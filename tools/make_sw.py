@@ -63,7 +63,23 @@ body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro [data-crit],
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
 body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
-@media (max-width:760px){ #whoPill .wn{display:none} }
+@media (max-width:760px){
+  #whoPill .wn{display:none}
+  header .hbar{flex-wrap:wrap!important;row-gap:8px;padding:8px 10px!important}
+  #btnMenu{order:0}
+  header .brand{order:1;flex:1 1 calc(100% - 170px)!important;min-width:0;gap:8px!important}
+  header .brand img{height:28px!important}
+  header .brand b{font-size:14.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #saveState{order:2}
+  #btnOut{order:3;padding:6px 10px!important}
+  header .hbar>label.pill{order:4;flex:1 1 100px;justify-content:space-between;padding:3px 6px!important;min-width:0}
+  header .hbar>label.pill select{flex:1;min-width:0}
+  #whoPill{order:5;padding:3px 6px}
+  #whoPill .rtag{margin-left:0;font-size:10px}
+  #btnTheme{order:6}#btnXlsx{order:7}#btnCopy{order:8}
+  #btnTheme,#btnXlsx,#btnCopy{padding:6px 8px!important}
+  header .hbar{gap:6px!important}
+}
 '''
 rep('</style>\n</head>', AUTH_CSS + '</style>\n</head>')
 
