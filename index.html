@@ -263,7 +263,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 .rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
 body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
-body.ro #tblExp button,body.ro #dz-pux,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
+body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
 @media (max-width:760px){ #whoPill .wn{display:none} }
 </style>
@@ -561,6 +561,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <label class="pill" title="Acima desse percentual da política o item fica vermelho (cortar)">Cortar acima de <input type="number" id="fpLim" min="0" max="500" step="5" style="width:56px;background:transparent;color:inherit;border:0;font:inherit"> % da política</label>
       <button id="fpLimSave" class="adminonly">Salvar limite</button>
       <button id="fpTrBtn">🚚 Tempo de viagem</button>
+      <button id="fpSlaBtn" title="Saldo extra acordado entre áreas: soma à política antes de avaliar o corte">📑 SLA entre áreas</button>
       <button id="fpPrint" title="Copiar o resumo e a tabela como imagem">📋 Print</button>
       <span class="note" id="fpInfo"></span>
     </div>
@@ -568,6 +569,18 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <h3>Tempo de viagem por fábrica <small>chegada = data da puxada + dias de viagem · "também aparece como" liga o nome que vem na base</small></h3>
       <div class="tablewrap" style="max-height:360px"><table id="tblFpTr" data-nosort><thead><tr><th class="l">Fábrica</th><th class="l">UF</th><th>Dias de viagem</th><th class="l">Também aparece como</th><th></th></tr></thead><tbody></tbody></table></div>
       <div class="toolbar" style="margin:10px 0 0"><button id="fpTrAdd" class="adminonly">+ Adicionar fábrica</button><button class="primary adminonly" id="fpTrSave">Salvar tempos de viagem</button><span class="note" id="fpTrNote"></span></div>
+    </div>
+    <div class="card" id="fpSla" style="display:none;margin-bottom:12px">
+      <h3>SLA entre áreas <small>paletes acordados acima da política · o corte só é sugerido acima de política + SLA</small></h3>
+      <div class="toolbar adminonly" id="fpSlaForm">
+        <input type="search" id="fpSlaCod" list="fpSlaList" placeholder="Código ou nome do produto" style="min-width:260px"><datalist id="fpSlaList"></datalist>
+        <label class="pill">SLA <input type="number" id="fpSlaPal" min="0" step="1" style="width:70px;background:transparent;color:inherit;border:0;font:inherit"> paletes</label>
+        <input type="search" id="fpSlaMot" placeholder="Motivo (ex.: Meta puxada NAB)" style="min-width:240px">
+        <label class="pill" title="Opcional: depois dessa data o SLA deixa de valer">Válido até <input type="date" id="fpSlaAte" style="background:transparent;color:inherit;border:0;font:inherit"></label>
+        <button class="primary" id="fpSlaAdd">Salvar SLA</button>
+        <span class="note" id="fpSlaNote"></span>
+      </div>
+      <div class="tablewrap" style="max-height:360px"><table id="tblFpSla" data-nosort><thead><tr><th class="l">Cód</th><th class="l">Produto</th><th>Política (pal)</th><th>SLA (pal)</th><th>Nova política (pal)</th><th class="l">Motivo</th><th class="l">Válido até</th><th class="l">Incluído em</th><th></th></tr></thead><tbody></tbody></table></div>
     </div>
     <div id="fpBody" style="display:none">
       <div id="fpCap">
@@ -1979,7 +1992,7 @@ function parsePux(rows){
   if(!dates.size) throw new Error('Nenhuma linha com data de puxada encontrada.');
   return {rows:out,dates:[...dates].sort()};
 }
-async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ S.fpDoc=await Store.get('puxada/atual'); S.fpCfg=await Store.get('config/farol'); S.fpTr=await Store.get('config/transito'); }catch(e){} S.fpLoaded=true; }
+async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ S.fpDoc=await Store.get('puxada/atual'); S.fpCfg=await Store.get('config/farol'); S.fpTr=await Store.get('config/transito'); S.fpSla=await Store.get('config/sla'); }catch(e){} S.fpLoaded=true; }
 async function fpImport(f){ const lab=$('#dz-pux .s'); if(!f) return; lab.innerHTML='Lendo pedidos…';
   try{ await fpLoad(); const P=parsePux(await readTable(f)); const old=(S.fpDoc&&S.fpDoc.rows)||[]; const nd=new Set(P.dates);
     const rows=old.filter(x=>!nd.has(x[0])).concat(P.rows).filter(x=>x[0]>=addDays(todayStr(),-15));
@@ -2016,10 +2029,11 @@ async function fpCalc(){
       if(e.trans){ est+=q; continue; }
       const o={c,amb:e.amb,d:(r&&r.d)||e.ds,cls:r?r.cls:'Sem cadastro',dt:e.dt,ch:e.ch,fabs:e.fabs,ovs:e.ovs,T:e.T,U:e.U,cx:r?r.cx:null,cpp,vd,val:valSet.has(c)};
       if(!r||!cpp||!r.cxp){ o.far='n'; o.lab='Sem cadastro'; o.motivo=!r?'produto fora do cadastro de estoque':!cpp?'sem paletização':'sem política'; o.est=r?est:null; est+=q; o.after=r?est:null; o.cut=0; o.rs=0; out.push(o); continue; }
-      o.est=est; est+=q; o.after=est; o.q=q; o.pol=r.cxp; o.pct=o.after/o.pol; o.cob=vd>0?o.after/vd:null; const exc=o.after-o.pol, rsu=(r.f||0)*(r.cm||0);
+      const sl=fpSlaOf(c,e.ch); o.polBase=r.cxp; o.slaPal=sl?Number(sl.pal)||0:0; o.slaMot=sl?sl.mot||'':'';
+      o.est=est; est+=q; o.after=est; o.q=q; o.pol=r.cxp+o.slaPal*cpp; o.pct=o.after/o.pol; o.cob=vd>0?o.after/vd:null; const exc=o.after-o.pol, rsu=(r.f||0)*(r.cm||0);
       if(o.pct>1+lim){o.far='r';o.lab='Cortar';} else if(o.pct>1){o.far='y';o.lab='Reduzir';} else if(o.pct>=.5){o.far='g';o.lab='Dentro';} else {o.far='b';o.lab='Abaixo';}
       o.cut=o.pct>1?(exc>=q?e.T:Math.min(e.T,Math.floor(exc/cpp))):0; o.rs=o.cut*cpp*rsu; o.rsPed=q*rsu;
-      o.motivo=o.far==='b'?'mesmo com o pedido fica abaixo da política':o.far==='g'?'fica dentro da política':`chega com ${f0(o.pct*100)}% da política`+(o.cob!=null?` · ${f0(o.cob)} dias de cobertura`:'');
+      o.motivo=(o.far==='b'?'mesmo com o pedido fica abaixo da política':o.far==='g'?'fica dentro da política':`chega com ${f0(o.pct*100)}% da política`+(o.cob!=null?` · ${f0(o.cob)} dias de cobertura`:''))+(o.slaPal?` · inclui SLA de ${f1(o.slaPal)} pal (${o.slaMot||'sem motivo'})`:'');
       out.push(o); } }
   return {rows:out,semTr:[...semTr],transPal,ref,hoje,lim};
 }
@@ -2029,7 +2043,7 @@ const fpTag=o=>({r:'st-critical',y:'st-warning',g:'st-good',b:'st-info',n:'st-mu
 async function renderFarol(){
   await fpLoad(); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} }
   $('#fpLim').value=fpLim(); const has=!!(S.fpDoc&&S.fpDoc.rows&&S.fpDoc.rows.length);
-  $('#fpEmpty').style.display=has?'none':''; $('#fpBody').style.display=has?'':'none'; renderFpTr();
+  $('#fpEmpty').style.display=has?'none':''; $('#fpBody').style.display=has?'':'none'; renderFpTr(); renderFpSla();
   if(!has){ $('#fpInfo').textContent=''; return; }
   const R=await fpCalc(); S.fpLast=R; if(!R) return;
   const C=agCfg(); $('#fpInfo').innerHTML=`base: ${esc(S.fpDoc.file)} (${new Date(S.fpDoc.at).toLocaleString('pt-BR')}) · saldo de ${brDate(R.ref)} · venda média dos últimos ${C.janela} dias`+(R.transPal?` · ${f1(R.transPal)} pal em trânsito somados na projeção`:'')+(R.semTr.length?` · <span style="color:var(--warning)">sem tempo de viagem: ${esc(R.semTr.join(', '))} (usei 4 dias)</span>`:'');
@@ -2053,14 +2067,14 @@ async function renderFarol(){
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'paletes'}}}}});
   const pal=S.ui.fpMed==='pal', u=pal?'pal':'cx';
   $('#fpSub').textContent=`${rows.length} itens · quantidades em ${pal?'paletes':'caixas (unidade do produto)'} · passe o mouse na fábrica para ver as ordens de venda`;
-  $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem venda / Remessa</th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
+  $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem venda / Remessa</th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
   const ord={r:0,y:1,n:2,g:3,b:4};
   $('#tblFp tbody').innerHTML=rows.sort((a,b)=>a.dt.localeCompare(b.dt)||ord[a.far]-ord[b.far]||b.rs-a.rs).map(o=>`<tr>
     <td class="l">${brDate(o.dt).slice(0,5)}</td><td class="l">${brDate(o.ch).slice(0,5)}</td><td class="l" title="${esc(o.ovs.map(v=>v[0]+' · OV '+v[1]+' · remessa '+v[2]+' · '+f1(v[3])+' pal').join('\n'))}"><b>${esc(o.fabs.join(', '))}</b></td>
     <td class="l">${o.c}</td><td class="l wrap">${esc(o.d)}${o.val?' <span class="tag st-critical" title="Já existe lote deste produto que vence antes de vender">⚠ validade</span>':''}</td>
     <td class="l"><span class="note">${o.ovs.map(v=>`<div style="white-space:nowrap">${esc(v[1])} / ${esc(v[2])}</div>`).join('')}</span></td>
     <td class="num"><b>${f1(o.T)}</b></td><td class="num">${o.U!==o.T?`<span style="color:var(--text-muted)">${f1(o.U)}</span>`:f1(o.U)}</td>
-    <td class="num">${fpQ(o,o.cx)}</td><td class="num">${fpQ(o,o.est)}</td><td class="num"><b>${fpQ(o,o.after)}</b></td><td class="num">${fpQ(o,o.pol)}</td>
+    <td class="num">${fpQ(o,o.cx)}</td><td class="num">${fpQ(o,o.est)}</td><td class="num"><b>${fpQ(o,o.after)}</b></td><td class="num" title="${o.slaPal?esc('Política '+fpQ(o,o.polBase)+' + SLA '+f1(o.slaPal)+' pal · '+(o.slaMot||'')):''}">${fpQ(o,o.pol)}${o.slaPal?`<br><span class="tag st-info" style="font-size:10px">SLA +${f1(o.slaPal)} pal</span>`:''}</td>
     <td class="num" style="${o.far==='r'?'color:var(--neg);font-weight:700':o.far==='y'?'color:var(--warning);font-weight:600':''}">${o.pct!=null?f0(o.pct*100)+'%':'–'}</td>
     <td class="num">${o.cob!=null?f0(o.cob):'–'}</td><td class="l"><span class="tag ${fpTag(o)}" title="${esc(o.motivo||'')}">${o.lab}</span></td>
     <td class="l">${fpTxt(o)}</td><td class="num" style="${o.rs?'color:var(--neg);font-weight:600':''}">${o.rs?fRk(o.rs):'–'}</td></tr>`).join('')||'<tr><td class="l" colspan="17">Nenhum item com esses filtros.</td></tr>';
@@ -2074,6 +2088,20 @@ $('#fpLim').addEventListener('change',()=>{ S.fpCfg=Object.assign({},S.fpCfg||{}
 $('#fpLimSave').onclick=async()=>{ const lim=Math.max(0,Number($('#fpLim').value)||0); try{ const doc=Object.assign({},S.fpCfg||{},{lim,updatedAt:new Date().toISOString()}); await Store.set('config/farol',doc); S.fpCfg=doc; toast('Limite salvo: '+lim+'% acima da política ✓'); renderFarol(); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
 $('#fpTrBtn').onclick=()=>{ const el=$('#fpTr'); el.style.display=el.style.display==='none'?'':'none'; renderFpTr(); };
 $('#fpPrint').onclick=()=>copyNodeImg($('#fpCap'));
+const fpSlaData=()=>(S.fpSla&&S.fpSla.data)||{};
+function fpSlaOf(c,dt){ const x=fpSlaData()[c]; if(!x||!(Number(x.pal)>0)) return null; if(x.ate&&dt&&dt>x.ate) return null; return x; }
+$('#fpSlaBtn').onclick=()=>{ const el=$('#fpSla'); el.style.display=el.style.display==='none'?'':'none'; renderFpSla(); };
+function renderFpSla(){ if($('#fpSla').style.display==='none') return; const D=fpSlaData();
+  const cand=S.rows.filter(r=>r.cxp||r.cx>0); $('#fpSlaList').innerHTML=cand.map(r=>`<option value="${r.c} · ${esc(r.d)}">`).join('');
+  const hoje=todayStr();
+  $('#tblFpSla tbody').innerHTML=Object.keys(D).sort().map(c=>{ const x=D[c]; const r=S.rows.find(y=>y.c===c)||{}; const pp=r.pp||null; const venc=x.ate&&x.ate<hoje;
+    return `<tr style="${venc?'opacity:.55':''}"><td class="l">${c}</td><td class="l wrap">${esc(r.d||x.n||'')}</td><td class="num">${pp!=null?f1(pp):'–'}</td><td class="num"><b>+${f1(Number(x.pal))}</b></td><td class="num"><b>${pp!=null?f1(pp+Number(x.pal)):'–'}</b></td><td class="l wrap">${esc(x.mot||'')}</td><td class="l">${x.ate?brDate(x.ate)+(venc?' <span class="tag st-muted">vencido</span>':''):'sem prazo'}</td><td class="l note">${x.at?new Date(x.at).toLocaleDateString('pt-BR'):''}${x.by?' · '+esc(x.by):''}</td><td><button class="adminonly" data-sladel="${c}" style="padding:2px 8px" title="Remover SLA">✕</button></td></tr>`; }).join('')||'<tr><td class="l" colspan="9">Nenhum SLA cadastrado.</td></tr>'; }
+$('#fpSlaAdd').onclick=async()=>{ const raw=$('#fpSlaCod').value.trim(); const c=codeKey(raw.split('·')[0]); const pal=Number($('#fpSlaPal').value);
+  if(!c||!/^\d+$/.test(c)) return $('#fpSlaNote').textContent='Informe o código do produto.'; if(!(pal>0)) return $('#fpSlaNote').textContent='Informe os paletes do SLA.';
+  const r=S.rows.find(y=>y.c===c); const data=Object.assign({},fpSlaData()); data[c]={pal,mot:$('#fpSlaMot').value.trim(),ate:$('#fpSlaAte').value||'',n:r?r.d:'',at:new Date().toISOString(),by:(typeof ME!=='undefined'&&ME)?(ME.nome||ME.email):''};
+  try{ const doc={updatedAt:new Date().toISOString(),data}; await Store.set('config/sla',doc); S.fpSla=doc; ['fpSlaCod','fpSlaPal','fpSlaMot','fpSlaAte'].forEach(id=>$('#'+id).value=''); $('#fpSlaNote').textContent='✓ SLA salvo'; renderFarol(); }catch(e){ $('#fpSlaNote').textContent='Erro ao salvar: '+(e.message||e.code); } };
+$('#tblFpSla').addEventListener('click',async e=>{ const b=e.target.closest('[data-sladel]'); if(!b) return; const data=Object.assign({},fpSlaData()); delete data[b.dataset.sladel];
+  try{ const doc={updatedAt:new Date().toISOString(),data}; await Store.set('config/sla',doc); S.fpSla=doc; toast('SLA removido'); renderFarol(); }catch(err){ toast('Erro: '+(err.message||err.code)); } });
 let fpTrEdit=null;
 function renderFpTr(){ if($('#fpTr').style.display==='none') return; if(!fpTrEdit) fpTrEdit=fpTrList().map(x=>Object.assign({},x));
   const used=new Set(((S.fpDoc&&S.fpDoc.rows)||[]).map(x=>x[1]));
@@ -2561,7 +2589,7 @@ function sheetsFor(v){
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
     return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
       cols:[C('Puxada',o=>brDate(o.dt),{w:11}),C('Chegada',o=>brDate(o.ch),{w:11}),C('Fábrica',o=>o.fabs.join(', '),{w:16,bold:true}),C('Cód',o=>o.c,{w:8}),C('Produto',o=>o.d,{w:40}),C('Ordem venda / Remessa',o=>o.ovs.map(v=>v[1]+' / '+v[2]).join(' · '),{w:28}),
-        C('Pal aceito',o=>o.T,{f:'d1',bold:true}),C('Pal marcado',o=>o.U,{f:'d1'}),C('Estoque hoje (pal)',o=>pcx(o,o.cx),{f:'d1'}),C('Na chegada (pal)',o=>pcx(o,o.est),{f:'d1'}),C('Após pedido (pal)',o=>pcx(o,o.after),{f:'d1',bold:true}),C('Política (pal)',o=>pcx(o,o.pol),{f:'d1'}),
+        C('Pal aceito',o=>o.T,{f:'d1',bold:true}),C('Pal marcado',o=>o.U,{f:'d1'}),C('Estoque hoje (pal)',o=>pcx(o,o.cx),{f:'d1'}),C('Na chegada (pal)',o=>pcx(o,o.est),{f:'d1'}),C('Após pedido (pal)',o=>pcx(o,o.after),{f:'d1',bold:true}),C('Política (pal)',o=>pcx(o,o.polBase),{f:'d1'}),C('SLA (pal)',o=>o.slaPal||null,{f:'d1',c:o=>o.slaPal?'b':null}),C('Política + SLA (pal)',o=>pcx(o,o.pol),{f:'d1',bold:true}),C('Motivo SLA',o=>o.slaMot||'',{w:22}),
         C('% política',o=>o.pct!=null?o.pct:null,{f:'pct',c:kf,bold:true}),C('Cobertura (dias)',o=>o.cob,{f:'int'}),C('Farol',o=>o.lab,{w:13,c:kf,bold:true}),C('Sugestão',o=>fpTxt(o),{w:26}),C('Corte (pal)',o=>o.cut||null,{f:'d1',c:o=>o.cut?'r':null}),C('Valor evitado',o=>o.rs||null,{f:'rs',w:15,c:o=>o.rs?'r':null}),C('Validade',o=>o.val?'lote vence antes de vender':'',{w:24,c:o=>o.val?'r':null})]}]; }
   if(v==='pzc'){ const d=(S.pzc&&S.pzc.data)||{}; return [{name:'PZC',title:'PZC – prazo de validade por produto',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:Object.keys(d).map(c=>Object.assign({c},d[c])),cols:[C('Cód',x=>x.c,{w:9}),C('Produto',x=>x.n,{w:44}),C('PZC (dias)',x=>x.d,{f:'int'})]}]; }
   if(v==='crit'){ if(!S.agData||!critDoc()||!Object.keys(critDoc().data||{}).length) return null; const A=critCalc(); const pal=S.ui.crMed==='pal'; const f=pal?'d1':'int';
