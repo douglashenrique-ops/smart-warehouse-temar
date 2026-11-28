@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -43,6 +44,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .shell{display:flex;align-items:flex-start}
 .content{flex:1;min-width:0}
 nav.tabs{flex:none;width:210px;position:sticky;top:var(--hh,58px);height:calc(100vh - var(--hh,58px));overflow-y:auto;background:var(--surface-1);border-right:1px solid var(--line);padding:6px 8px 16px;scrollbar-width:thin}
+nav.tabs .ng{margin:0 0 6px}
+nav.tabs .ngh{display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-primary);font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+nav.tabs .ngh:hover{border-color:var(--s-real)}
+nav.tabs .ng.open>.ngh{background:linear-gradient(90deg,#1f5fae,#2a78d6);border-color:#3987e5;color:#fff}
+nav.tabs .ngi{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+nav.tabs .ngn{flex:1;line-height:1.2;white-space:normal}
+nav.tabs .ngc{font-size:15px;opacity:.75;transition:transform .2s;flex:none}
+nav.tabs .ng.open>.ngh .ngc{transform:rotate(90deg)}
+nav.tabs .ngs{display:none;margin:6px 0 4px 24px;padding-left:9px;border-left:1px solid var(--line)}
+nav.tabs .ng.open>.ngs{display:block}
+nav.tabs .ngs a .ic{display:none}
+nav.tabs .ngs a{padding:6px 9px;font-size:12.5px}
+nav.tabs .ng.open .ngb{display:none}
+body.navmini nav.tabs .ngh{justify-content:center;padding:6px 0;background:transparent;border-color:transparent}
+body.navmini nav.tabs .ng.open>.ngh{background:transparent;border-color:transparent}
+body.navmini nav.tabs .ngh .ngc,body.navmini nav.tabs .ngs{display:none!important}
+body.navmini nav.tabs .ngh .ngb{position:absolute;margin:-26px 0 0 26px;font-size:9px;padding:0 4px}
 nav.tabs .grp{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;padding:14px 10px 4px;white-space:nowrap;font-weight:600}
 nav.tabs a{display:flex;align-items:center;gap:9px;padding:7px 10px;margin:1px 0;font-size:13px;border-radius:8px;color:var(--text-secondary);text-decoration:none;white-space:nowrap;font-weight:500;cursor:pointer;position:relative}
 nav.tabs a:hover{background:var(--surface-2);color:var(--text-primary)}
@@ -170,6 +188,9 @@ a.lnk{color:var(--pos);cursor:pointer;text-decoration:underline}
   body.navopen #navBack{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
   body.navmini nav.tabs .lb{display:inline}
   body.navmini nav.tabs .grp{font-size:10.5px;padding:14px 10px 4px;border-top:0;margin-top:0}
+  body.navmini nav.tabs .ngh{justify-content:flex-start;padding:8px 9px;background:var(--surface-2);border-color:var(--line)}
+  body.navmini nav.tabs .ngh .ngc{display:inline-block!important}
+  body.navmini nav.tabs .ng.open>.ngs{display:block!important}
   body.navmini nav.tabs a{justify-content:flex-start;padding:9px 10px}
   body.navmini nav.tabs .nbadge{position:static;font-size:10.5px;padding:1px 7px}
   nav.tabs a{padding:9px 10px}
@@ -319,30 +340,54 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 </header>
 <div class="shell">
 <nav class="tabs" id="tabs">
-  <div class="grp">Estoque e ocupação</div>
+  <div class="ng" data-g="Estoque e ocupação">
+  <button type="button" class="ngh" title="Estoque e ocupação"><span class="ngi" style="background:linear-gradient(135deg,#4c8dff,#1f5fae)"><i class="ti ti-package" aria-hidden="true"></i></span><span class="lb ngn">Estoque e ocupação</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
   <a data-v="geral" data-g="Estoque e ocupação" title="Visão geral" class="on"><span class="ic">📊</span><span class="lb">Visão geral</span></a>
   <a data-v="sku" data-g="Estoque e ocupação" title="Ocupação × Política"><span class="ic">⚖️</span><span class="lb">Ocupação × Política</span></a>
   <a data-v="disp" data-g="Estoque e ocupação" title="Maiores dispersões"><span class="ic">↕️</span><span class="lb">Maiores dispersões</span></a>
   <a data-v="pareto" data-g="Estoque e ocupação" title="Pareto por família"><span class="ic">📶</span><span class="lb">Pareto por família</span></a>
   <a data-v="hist" data-g="Estoque e ocupação" title="Histórico diário"><span class="ic">📅</span><span class="lb">Histórico diário</span></a>
-  <div class="grp">Giro e saídas</div>
+  </div>
+  </div>
+  <div class="ng" data-g="Giro e saídas">
+  <button type="button" class="ngh" title="Giro e saídas"><span class="ngi" style="background:linear-gradient(135deg,#36c47f,#1d8a55)"><i class="ti ti-chart-line" aria-hidden="true"></i></span><span class="lb ngn">Giro e saídas</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
   <a data-v="hs" data-g="Giro e saídas" title="Histórico de saída"><span class="ic">📤</span><span class="lb">Histórico de saída</span></a>
   <a data-v="crit" data-g="Giro e saídas" title="SKUs críticos"><span class="ic">⭐</span><span class="lb">SKUs críticos</span></a>
   <a data-v="aging" data-g="Giro e saídas" title="Aging / estoque parado"><span class="ic">⏳</span><span class="lb">Aging / estoque parado</span></a>
-  <div class="grp">Abastecimento</div>
+  </div>
+  </div>
+  <div class="ng" data-g="Abastecimento">
+  <button type="button" class="ngh" title="Abastecimento (Puxada)"><span class="ngi" style="background:linear-gradient(135deg,#ffc53d,#d98a00)"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="lb ngn">Abastecimento (Puxada)</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
   <a data-v="farol" data-g="Abastecimento" title="Pedidos Puxada"><span class="ic">🚚</span><span class="lb">Pedidos Puxada</span></a>
-  <div class="grp">Validade</div>
+  </div>
+  </div>
+  <div class="ng" data-g="Validade">
+  <button type="button" class="ngh" title="Validade (Shelf Life)"><span class="ngi" style="background:linear-gradient(135deg,#ff6b6f,#c2333a)"><i class="ti ti-calendar-time" aria-hidden="true"></i></span><span class="lb ngn">Validade (Shelf Life)</span> <span class="nbadge ngb" id="ngbVal"></span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
   <a data-v="vld" data-g="Validade" title="Validade"><span class="ic">🗓️</span><span class="lb">Validade</span></a>
   <a data-v="vlc" data-g="Validade" title="Validade críticos"><span class="ic">⚠️</span><span class="lb">Validade críticos</span> <span class="nbadge" id="nbVlc" title="Lotes que vencem antes de vender"></span></a>
   <a data-v="pzc" data-g="Validade" title="PZC"><span class="ic">⏱️</span><span class="lb">PZC</span></a>
-  <div class="grp">Financeiro</div>
+  </div>
+  </div>
+  <div class="ng" data-g="Financeiro">
+  <button type="button" class="ngh" title="Financeiro"><span class="ngi" style="background:linear-gradient(135deg,#b39dff,#6e54d6)"><i class="ti ti-coin" aria-hidden="true"></i></span><span class="lb ngn">Financeiro</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
   <a data-v="val" data-g="Financeiro" title="Valorização"><span class="ic">💰</span><span class="lb">Valorização</span></a>
-  <div class="grp">Cadastros e config.</div>
+  </div>
+  </div>
+  <div class="ng" data-g="Cadastros e config.">
+  <button type="button" class="ngh" title="Cadastros e config."><span class="ngi" style="background:linear-gradient(135deg,#9fb2c4,#5d7489)"><i class="ti ti-settings" aria-hidden="true"></i></span><span class="lb ngn">Cadastros e config.</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
   <a data-v="palet" data-g="Cadastros e config." title="Paletização"><span class="ic">🧱</span><span class="lb">Paletização</span></a>
   <a data-v="arm" data-g="Cadastros e config." title="Capacidade armazém"><span class="ic">🏭</span><span class="lb">Capacidade armazém</span></a>
   <a data-v="expurgo" data-g="Cadastros e config." title="Expurgo"><span class="ic">🗑️</span><span class="lb">Expurgo</span></a>
   <a data-v="users" data-g="Cadastros e config." title="Usuários"><span class="ic">👥</span><span class="lb">Usuários</span></a>
   <a data-v="carga" data-g="Cadastros e config." title="Carregar dados"><span class="ic">⬆️</span><span class="lb">Carregar dados</span></a>
+  </div>
+  </div>
   <div class="tg navtg" id="navTg" title="Recolher / expandir o menu" style="display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:12.5px;cursor:pointer"><span class="ic" id="navTgI">«</span><span class="lb" id="navTgL">Recolher menu</span></div>
 </nav>
 <div id="navBack"></div>
@@ -1119,7 +1164,7 @@ Chart.register({id:'barLabels',afterDatasetsDraw(chart,args,opts){
   ctx.restore(); }});
 
 /* ===================== navegação ===================== */
-function go(v){ $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); setCrumb(v); document.body.classList.remove('navopen'); $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+function go(v){ $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); { const a=$(`#tabs a[data-v="${v}"]`); const ng=a&&a.closest('.ng'); if(ng&&!ng.classList.contains('open')) openNavGroup(ng,true); } setCrumb(v); document.body.classList.remove('navopen'); $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(location.hash!=='#'+v) history.replaceState(null,'','#'+v); renderView(v); }
 $$('#tabs a').forEach(a=>a.onclick=()=>go(a.dataset.v));
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go); });
@@ -1132,7 +1177,10 @@ try{ if(localStorage.getItem('ocup:navmini')==='1') setNavMini(true); }catch(e){
 $('#btnMenu').onclick=()=>document.body.classList.toggle('navopen');
 $('#navBack').onclick=()=>document.body.classList.remove('navopen');
 setCrumb('geral');
-function setVlBadge(n){ const b=$('#nbVlc'); if(b) b.textContent=n>0?String(n):''; }
+function setVlBadge(n){ const b=$('#nbVlc'); if(b) b.textContent=n>0?String(n):''; const g=$('#ngbVal'); if(g) g.textContent=n>0?String(n):''; }
+function openNavGroup(ng,only){ $$('#tabs .ng').forEach(x=>x.classList.toggle('open',x===ng?(only===undefined?!x.classList.contains('open'):true):false)); }
+$$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(document.body.classList.contains('navmini')&&!window.matchMedia('(max-width:760px)').matches){ setNavMini(false); openNavGroup(ng,true); const a=ng.querySelector('a'); if(a&&!ng.querySelector('a.on')) go(a.dataset.v); return; } openNavGroup(ng); });
+{ const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
 function renderView(v){ if(v==='users') return renderUsers(); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
