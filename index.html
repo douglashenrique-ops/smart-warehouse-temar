@@ -567,7 +567,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
     </div>
     <div class="card" id="fpTr" style="display:none;margin-bottom:12px">
       <h3>Tempo de viagem por fábrica <small>chegada = data da puxada + dias de viagem · "também aparece como" liga o nome que vem na base</small></h3>
-      <div class="tablewrap" style="max-height:360px"><table id="tblFpTr" data-nosort><thead><tr><th class="l">Fábrica</th><th class="l">UF</th><th>Dias de viagem</th><th class="l">Também aparece como</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="tablewrap" style="max-height:360px"><table id="tblFpTr" data-nosort><thead><tr><th class="l">Fábrica</th><th class="l">Sigla</th><th class="l">UF</th><th>Dias de viagem</th><th class="l">Também aparece como</th><th></th></tr></thead><tbody></tbody></table></div>
       <div class="toolbar" style="margin:10px 0 0"><button id="fpTrAdd" class="adminonly">+ Adicionar fábrica</button><button class="primary adminonly" id="fpTrSave">Salvar tempos de viagem</button><span class="note" id="fpTrNote"></span></div>
     </div>
     <div class="card" id="fpSla" style="display:none;margin-bottom:12px">
@@ -1973,6 +1973,8 @@ seg('vcMed','vcMed',renderVlc);
 // ---------- FAROL DE PEDIDOS (puxada D+1, D+2, D+3) ----------
 const TR_DEF=[['Cebrasa','GO',2],['Água Lebrinha','',3],['CDR Sete Lagoas','MG',3],['Contagem','MG',3],['Minas','MG',3],['Nova Minas','MG',3],['Uberlândia','MG',3],['Bohemia','RJ',4],['Cachoeiras de Macacu','RJ',4,'Macacu'],['CDR Extrema','MG',4],['CDR Fulfillment RJ','RJ',4],['CDR Louveira','SP',4],['Colorado','SP',4],['Cuiabá','MT',4],['Guarulhos','SP',4],['Jacareí','SP',4],['Jaguariúna','SP',4],['Jundiaí','SP',4],['Manaus','AM',4],['Nova Rio','RJ',4,'Rio Janeiro, Rio de Janeiro'],['Piraí','RJ',4]];
 S.ui.fpMed='pal'; S.ui.fpDia='';
+const TR_SG={'cebrasa':'CE','agua lebrinha':'Lebrinha','cdr sete lagoas':'CDR SL','contagem':'CTG','minas':'F.Minas','nova minas':'Nv Minas','uberlandia':'UB','bohemia':'BOH','cachoeiras de macacu':'MCC','cdr extrema':'CDR EXT','cdr fulfillment rj':'CDR RJ','cdr louveira':'CDR LOU','colorado':'COL','cuiaba':'CUB','guarulhos':'GRU','jacarei':'Jcrì','jaguariuna':'JGA','jundiai':'JUND','manaus':'MAO','nova rio':'N. Rio','pirai':'Piraí'};
+function fpSg(t){ if(!t) return ''; if(t.sg) return t.sg; const nk=norm(t.n); const reg=fabReg(); for(const k in reg){ const r=reg[k]; if(r.st==='fab'&&r.sg&&norm(r.n||'').includes(nk)) return r.sg; } return TR_SG[nk]||t.n; }
 const fpTrList=()=>(S.fpTr&&S.fpTr.list)||TR_DEF.map(x=>({n:x[0],uf:x[1],d:x[2],al:x[3]||''}));
 const fpLim=()=>{ const v=S.fpCfg&&S.fpCfg.lim; return v==null?40:Number(v); };
 const fpFabName=raw=>String(raw||'').replace(/^\s*\d+\s*-\s*/,'').replace(/^[FC]\.\s*/i,'').trim();
@@ -2018,7 +2020,7 @@ async function fpCalc(){
   let valSet=new Set(), lots={}, contDate=null; try{ const ds=S.vlDates||[]; if(ds.length){ const cont=await getCont(ds[0]); if(cont){ contDate=cont.date; const L=vlCalc(cont); valSet=new Set(L.filter(x=>x.rk&&x.rk.k==='antes').map(x=>x.c)); for(const x of L){ if(!x.v) continue; (lots[x.c]=lots[x.c]||[]).push(x); } for(const c in lots) lots[c].sort((a,b)=>a.v.localeCompare(b.v)); } } }catch(e){}
   const semTr=new Set(); const ev={}; const groups={}; let transPal=0;
   for(const x of doc.rows){ const [dt,fab,ov,rem,amb,c,ds,T,U]=x; const tr=fpTrOf(fab); if(!tr) semTr.add(fpFabName(fab));
-    const ch=addDays(dt,tr?Number(tr.d)||0:4); const fn=tr?tr.n:fpFabName(fab);
+    const ch=addDays(dt,tr?Number(tr.d)||0:4); const fn=tr?fpSg(tr):fpFabName(fab);
     if(dt<hoje){ if(ch>ref&&T>0){ (ev[c]=ev[c]||[]).push({ch,T,trans:true}); transPal+=T; } continue; }
     const k=c+'|'+dt; const g=groups[k]=groups[k]||{c,amb,dt,ch,ds,T:0,U:0,fabs:[],ovs:[]};
     g.T+=T; g.U+=U; if(ch>g.ch) g.ch=ch; if(!g.fabs.includes(fn)) g.fabs.push(fn); g.ovs.push([fn,ov,rem,T,U]); }
@@ -2093,7 +2095,7 @@ async function renderFarol(){
     $$('#fpChips button').forEach(b=>b.onclick=()=>{ $('#fpFar').value=b.dataset.far; renderFarol(); }); }
   const pal=S.ui.fpMed==='pal', u=pal?'pal':'cx';
   $('#fpSub').textContent=`${rows.length} itens · em ${pal?'paletes':'caixas'}`; $('#fpSub').title='Passe o mouse na fábrica para ver as ordens de venda e nas validades para ver todos os lotes';
-  $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem de venda</th><th class="l">Validades em estoque<br><span style="font-weight:400;color:var(--text-muted)">${R.contDate?'contagem '+brDate(R.contDate).slice(0,5):'sem contagem'}</span></th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
+  $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem de venda</th><th class="l">Validades em estoque<br><span style="font-weight:400;color:var(--text-muted)">${R.contDate?'contagem '+brDate(R.contDate).slice(0,5):'sem contagem'}</span></th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
   const ord={r:0,y:1,n:2,g:3,b:4}; const topN=Number($('#fpTop').value)||0;
   let trows=rows; if(topN){ trows=[...rows].sort((a,b)=>(b.cut||0)-(a.cut||0)||b.rs-a.rs||b.T-a.T).slice(0,topN); }
   if(topN) $('#fpSub').textContent=`Top ${Math.min(topN,rows.length)} de ${rows.length} itens · em ${pal?'paletes':'caixas'}`;
@@ -2102,10 +2104,10 @@ async function renderFarol(){
     <td class="l">${o.c}</td><td class="l" title="${esc(o.d)}"><div style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.val?'<span title="Já existe lote deste produto que vence antes de vender" style="color:var(--neg)">⚠ </span>':''}${esc(o.d)}</div></td>
     <td class="l">${fpMore([...new Set(o.ovs.map(v=>v[1]))].map(v=>`<span class="note">${esc(v)}</span>`),o.ovs.map(v=>v[0]+' · OV '+v[1]+' · '+f1(v[3])+' pal').join('\n'))}</td><td class="l">${fpLots(o)}</td>
     <td class="num"><b>${f1(o.T)}</b></td><td class="num">${o.U!==o.T?`<span style="color:var(--text-muted)">${f1(o.U)}</span>`:f1(o.U)}</td>
-    <td class="num">${fpQ(o,o.cx)}</td><td class="num">${fpQ(o,o.est)}</td><td class="num"><b>${fpQ(o,o.after)}</b></td><td class="num" title="${o.slaPal?esc('Política '+fpQ(o,o.polBase)+' + SLA '+f1(o.slaPal)+' pal · '+(o.slaMot||'')):''}">${fpQ(o,o.pol)}${o.slaPal?`<br><span class="tag st-info" style="font-size:10px">SLA +${f1(o.slaPal)} pal</span>`:''}</td>
+    <td class="num">${fpQ(o,o.cx)}</td><td class="num" title="${o.slaPal?esc('Política '+fpQ(o,o.polBase)+' + SLA '+f1(o.slaPal)+' pal · '+(o.slaMot||'')):''}">${fpQ(o,o.pol)}${o.slaPal?`<br><span class="tag st-info" style="font-size:10px">SLA +${f1(o.slaPal)} pal</span>`:''}</td>
     <td class="num" style="${o.far==='r'?'color:var(--neg);font-weight:700':o.far==='y'?'color:var(--warning);font-weight:600':''}">${o.pct!=null?f0(o.pct*100)+'%':'–'}</td>
     <td class="num">${o.cob!=null?f0(o.cob):'–'}</td><td class="l"><span class="tag ${fpTag(o)}" title="${esc(o.motivo||'')}">${o.lab}</span></td>
-    <td class="l">${fpTxt(o)}</td><td class="num" style="${o.rs?'color:var(--neg);font-weight:600':''}">${o.rs?fRk(o.rs):'–'}</td></tr>`).join('')||'<tr><td class="l" colspan="18">Nenhum item com esses filtros.</td></tr>';
+    <td class="l">${fpTxt(o)}</td><td class="num" style="${o.rs?'color:var(--neg);font-weight:600':''}">${o.rs?fRk(o.rs):'–'}</td></tr>`).join('')||'<tr><td class="l" colspan="16">Nenhum item com esses filtros.</td></tr>';
 }
 function fpFilter(rows,noFar){ const q=norm($('#fpSearch').value), fb=$('#fpFab').value, fr=noFar?'':$('#fpFar').value, sm=$('#fpSmall').checked;
   return rows.filter(o=>(!S.ui.fpDia||o.dt===S.ui.fpDia)&&(!fb||o.fabs.includes(fb))&&(!fr||(fr==='v'?o.val:o.far===fr))&&(!q||norm(o.c+' '+o.amb+' '+o.d).includes(q))&&(!sm||o.T>=1)); }
@@ -2134,7 +2136,7 @@ let fpTrEdit=null;
 function renderFpTr(){ if($('#fpTr').style.display==='none') return; if(!fpTrEdit) fpTrEdit=fpTrList().map(x=>Object.assign({},x));
   const used=new Set(((S.fpDoc&&S.fpDoc.rows)||[]).map(x=>x[1]));
   const sem=[...used].filter(f=>!fpTrOf(f)).map(fpFabName);
-  $('#tblFpTr tbody').innerHTML=fpTrEdit.map((t,i)=>`<tr data-i="${i}"><td class="l"><input data-k="n" value="${esc(t.n)}" style="width:190px"></td><td class="l"><input data-k="uf" value="${esc(t.uf||'')}" style="width:50px"></td><td class="num"><input data-k="d" type="number" min="0" max="30" value="${t.d}" style="width:70px;text-align:right"></td><td class="l"><input data-k="al" value="${esc(t.al||'')}" placeholder="ex.: Rio Janeiro" style="width:220px"></td><td><button data-del="${i}" class="adminonly" style="padding:2px 8px">✕</button></td></tr>`).join('');
+  $('#tblFpTr tbody').innerHTML=fpTrEdit.map((t,i)=>`<tr data-i="${i}"><td class="l"><input data-k="n" value="${esc(t.n)}" style="width:190px"></td><td class="l"><input data-k="sg" value="${esc(t.sg||'')}" placeholder="${esc(fpSg(Object.assign({},t,{sg:''})))}" style="width:80px"></td><td class="l"><input data-k="uf" value="${esc(t.uf||'')}" style="width:50px"></td><td class="num"><input data-k="d" type="number" min="0" max="30" value="${t.d}" style="width:70px;text-align:right"></td><td class="l"><input data-k="al" value="${esc(t.al||'')}" placeholder="ex.: Rio Janeiro" style="width:220px"></td><td><button data-del="${i}" class="adminonly" style="padding:2px 8px">✕</button></td></tr>`).join('');
   $('#fpTrNote').innerHTML=sem.length?`<span style="color:var(--warning)">Na base e sem tempo cadastrado: ${esc(sem.join(', '))}</span>`:'Todas as fábricas da base têm tempo de viagem.'; }
 $('#tblFpTr').addEventListener('input',e=>{ const inp=e.target.closest('input[data-k]'); if(!inp) return; const i=Number(inp.closest('tr').dataset.i); fpTrEdit[i][inp.dataset.k]=inp.dataset.k==='d'?Number(inp.value)||0:inp.value; });
 $('#tblFpTr').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; fpTrEdit.splice(Number(b.dataset.del),1); renderFpTr(); });
