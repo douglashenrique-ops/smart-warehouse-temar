@@ -263,7 +263,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 .rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
 body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
-body.ro #tblExp button,body.ro #fpUp,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
+body.ro #tblExp button,body.ro #dz-pux,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
 @media (max-width:760px){ #whoPill .wn{display:none} }
 </style>
@@ -555,9 +555,8 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <!-- HISTÓRICO DE SAÍDA -->
   <!-- FAROL DE PEDIDOS -->
   <section class="view" id="v-farol">
-    <div id="fpEmpty" class="empty"><b>Nenhuma base de pedidos carregada</b>Envie a listagem de pedidos marcados no portal de puxada (CSV ou Excel) no botão abaixo.</div>
+    <div id="fpEmpty" class="empty"><b>Nenhuma base de pedidos carregada</b>Envie a listagem de pedidos marcados no portal de puxada em <a class="lnk" data-go="carga">⬆ Carregar dados</a> (quadro 7).</div>
     <div class="toolbar" style="margin-bottom:8px">
-      <label class="drop adminonly" style="padding:8px 14px;display:inline-flex;gap:8px;align-items:center;margin:0" id="fpUp"><input type="file" accept=".csv,.xlsx,.xls,.txt">📂 Carregar pedidos marcados</label>
       <label class="pill" title="Acima desse percentual da política o item fica vermelho (cortar)">Cortar acima de <input type="number" id="fpLim" min="0" max="500" step="5" style="width:56px;background:transparent;color:inherit;border:0;font:inherit"> % da política</label>
       <button id="fpLimSave" class="adminonly">Salvar limite</button>
       <button id="fpTrBtn">🚚 Tempo de viagem</button>
@@ -796,6 +795,8 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <div class="t">5 · Movimentações – 02.05.01</div><div class="d">Excel com as abas 020501, Fornecedores e Fábricas · compras (251/314) e saídas</div><div class="s"></div></label>
       <label class="drop" id="dz-cap"><input type="file" accept=".csv,.xlsx,.xls">
         <div class="t">4 · Capacidade conforme layout</div><div class="d">Excel · Cód Promax, Capacidade armazenamento</div><div class="s"></div></label>
+      <label class="drop" id="dz-pux"><input type="file" accept=".csv,.xlsx,.xls,.txt">
+        <div class="t">7 · Pedidos marcados – portal de puxada</div><div class="d">CSV/Excel · Data Puxada, Fábrica, Código, Paletes aceitos e marcados · salva na hora e alimenta o Farol de pedidos</div><div class="s"></div></label>
     </div>
     <div class="card" style="margin-top:12px">
       <div class="toolbar" style="margin:0">
@@ -1977,13 +1978,20 @@ function parsePux(rows){
   if(!dates.size) throw new Error('Nenhuma linha com data de puxada encontrada.');
   return {rows:out,dates:[...dates].sort()};
 }
-async function fpLoad(){ if(S.fpLoaded) return; try{ S.fpDoc=await Store.get('puxada/atual'); S.fpCfg=await Store.get('config/farol'); S.fpTr=await Store.get('config/transito'); }catch(e){} S.fpLoaded=true; }
-$('#fpUp input').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  try{ toast('Lendo pedidos…',1500); const P=parsePux(await readTable(f)); const old=(S.fpDoc&&S.fpDoc.rows)||[]; const nd=new Set(P.dates);
+async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ S.fpDoc=await Store.get('puxada/atual'); S.fpCfg=await Store.get('config/farol'); S.fpTr=await Store.get('config/transito'); }catch(e){} S.fpLoaded=true; }
+async function fpImport(f){ const lab=$('#dz-pux .s'); if(!f) return; lab.innerHTML='Lendo pedidos…';
+  try{ await fpLoad(); const P=parsePux(await readTable(f)); const old=(S.fpDoc&&S.fpDoc.rows)||[]; const nd=new Set(P.dates);
     const rows=old.filter(x=>!nd.has(x[0])).concat(P.rows).filter(x=>x[0]>=addDays(todayStr(),-15));
     const doc={file:f.name,at:new Date().toISOString(),rows}; await Store.set('puxada/atual',doc); S.fpDoc=doc;
-    toast(`✓ ${P.rows.length} itens de pedido carregados (${brDate(P.dates[0])} a ${brDate(P.dates[P.dates.length-1])})`,3500); renderFarol();
-  }catch(err){ toast('Erro: '+(err.message||err),5000); } });
+    toast(`✓ ${P.rows.length} itens de pedido salvos (${brDate(P.dates[0])} a ${brDate(P.dates[P.dates.length-1])})`,3500); fpPuxStatus();
+  }catch(err){ lab.innerHTML=`<span style="color:var(--neg)">✕ ${esc(err.message||err)}</span>`; } }
+function fpPuxStatus(){ const el=$('#dz-pux'), lab=$('#dz-pux .s'); const d=S.fpDoc;
+  if(d&&d.rows&&d.rows.length){ const ds=[...new Set(d.rows.map(x=>x[0]))].sort(); lab.innerHTML=`<span style="color:var(--okc)">✓ Salvo: ${esc(d.file)} · puxadas de ${brDate(ds[0])} a ${brDate(ds[ds.length-1])} · ${new Date(d.at).toLocaleString('pt-BR')}</span><br><span class="note">Envie a base nova quando sair · substitui só os dias que vierem no arquivo · <a class="lnk" data-go="farol">ver Farol de pedidos</a></span>`; el.classList.add('ok'); }
+  else { lab.innerHTML='<span class="note">Opcional · alimenta a aba Farol de pedidos</span>'; el.classList.remove('ok'); } }
+(function(){ const el=$('#dz-pux'), inp=el.querySelector('input');
+  inp.addEventListener('change',()=>{ fpImport(inp.files[0]); inp.value=''; });
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');}); el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');fpImport(e.dataTransfer.files[0]);}); })();
 function fpVd(c){ const D=S.agData, M=S.agMeta||{}, C=agCfg(); if(!D||!M.max) return 0; const ref=S.date||M.max; const end=M.max<ref?M.max:ref; let start=addDays(end,-(C.janela-1)); if(start<M.min) start=M.min;
   const days=dayDiff(start,end)+1; const ops=new Set(C.opsSaida.map(String)); let sai=0; const so=D.saidas[c]||{}; for(const op in so) if(ops.has(op)) for(const [dt,v] of so[op]) if(dt>=start&&dt<=end) sai+=v; return sai/days; }
 function fpBase(c,desc){ const r=S.rows.find(x=>x.c===c); if(r) return r;
@@ -2230,7 +2238,7 @@ seg('vMet','vMet',renderVend); seg('vPer','vPer',renderVend); seg('vOps','vOps',
 
 /* ===================== CARGA ===================== */
 const DZ={stock:'#dz-stock',pal:'#dz-pal',pol:'#dz-pol',cap:'#dz-cap',mov:'#dz-mov',cont:'#dz-cont'};
-function renderCarga(){
+function renderCarga(){ fpLoad().then(fpPuxStatus);
   if(!$('#snapDate').value) $('#snapDate').value=todayStr();
   const info=(k)=>{ const m=S.masters[k]; const p=S.pending[k];
     if(p) return `<span class="o" style="color:var(--okc)">✓ ${esc(p.file)} · ${p.count} SKUs lidos (será salvo)</span>`;
