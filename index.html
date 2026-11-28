@@ -595,7 +595,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       </div>
       <div class="grid kpis" id="fpKpis"></div>
       <div class="grid row2b" style="margin-top:12px">
-        <div class="card"><h3>Resumo por dia de puxada</h3><div class="tablewrap"><table id="tblFpDia" data-nosort><thead></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>Resumo por dia de puxada</h3><div class="tablewrap"><table id="tblFpDia" data-nosort><thead></thead><tbody></tbody></table></div><h3 style="margin-top:14px">Resumo por fábrica</h3><div class="tablewrap"><table id="tblFpFab" data-nosort><thead></thead><tbody></tbody></table></div></div>
         <div class="card"><h3>Paletes chegando × situação <small>por dia de chegada</small></h3><div class="chartbox" style="height:240px"><canvas id="chFp"></canvas></div></div>
       </div>
       <div class="card" style="margin-top:12px"><h3>Itens dos pedidos <small id="fpSub"></small></h3>
@@ -2014,7 +2014,7 @@ function fpBase(c,desc){ const r=S.rows.find(x=>x.c===c); if(r) return r;
   return derive({c,d:desc||(po&&po.n)||(pm&&pm[2])||'',cls:(po&&po.cls)||'Sem cadastro',cx:0,f:0,cm:0,cpp0:pm&&pm[0]>0?pm[0]:null,fh0:pm&&pm[3]>0?pm[3]:null,pp:po&&po.pal>0?po.pal:null,dias:po?po.dias:null}); }
 async function fpCalc(){
   const doc=S.fpDoc; if(!doc) return null; const hoje=todayStr(), ref=S.date||hoje, lim=fpLim()/100;
-  let valSet=new Set(); try{ const ds=S.vlDates||[]; if(ds.length){ const cont=await getCont(ds[0]); if(cont) valSet=new Set(vlCalc(cont).filter(x=>x.rk&&x.rk.k==='antes').map(x=>x.c)); } }catch(e){}
+  let valSet=new Set(), lots={}, contDate=null; try{ const ds=S.vlDates||[]; if(ds.length){ const cont=await getCont(ds[0]); if(cont){ contDate=cont.date; const L=vlCalc(cont); valSet=new Set(L.filter(x=>x.rk&&x.rk.k==='antes').map(x=>x.c)); for(const x of L){ if(!x.v) continue; (lots[x.c]=lots[x.c]||[]).push(x); } for(const c in lots) lots[c].sort((a,b)=>a.v.localeCompare(b.v)); } } }catch(e){}
   const semTr=new Set(); const ev={}; const groups={}; let transPal=0;
   for(const x of doc.rows){ const [dt,fab,ov,rem,amb,c,ds,T,U]=x; const tr=fpTrOf(fab); if(!tr) semTr.add(fpFabName(fab));
     const ch=addDays(dt,tr?Number(tr.d)||0:4); const fn=tr?tr.n:fpFabName(fab);
@@ -2027,7 +2027,7 @@ async function fpCalc(){
     const vd=fpVd(c); let est=r?r.cx:0, at=ref;
     for(const e of list){ est=Math.max(0,est-vd*Math.max(0,dayDiff(at,e.ch))); at=e.ch; const cpp=r&&r.cpp||null; const q=cpp?e.T*cpp:0;
       if(e.trans){ est+=q; continue; }
-      const o={c,amb:e.amb,d:(r&&r.d)||e.ds,cls:r?r.cls:'Sem cadastro',dt:e.dt,ch:e.ch,fabs:e.fabs,ovs:e.ovs,T:e.T,U:e.U,cx:r?r.cx:null,cpp,vd,val:valSet.has(c)};
+      const o={c,amb:e.amb,d:(r&&r.d)||e.ds,cls:r?r.cls:'Sem cadastro',dt:e.dt,ch:e.ch,fabs:e.fabs,ovs:e.ovs,T:e.T,U:e.U,cx:r?r.cx:null,cpp,vd,val:valSet.has(c),lots:lots[c]||[]};
       if(!r||!cpp||!r.cxp){ o.far='n'; o.lab='Sem cadastro'; o.motivo=!r?'produto fora do cadastro de estoque':!cpp?'sem paletização':'sem política'; o.est=r?est:null; est+=q; o.after=r?est:null; o.cut=0; o.rs=0; out.push(o); continue; }
       const sl=fpSlaOf(c,e.ch); o.polBase=r.cxp; o.slaPal=sl?Number(sl.pal)||0:0; o.slaMot=sl?sl.mot||'':'';
       o.est=est; est+=q; o.after=est; o.q=q; o.pol=r.cxp+o.slaPal*cpp; o.pct=o.after/o.pol; o.cob=vd>0?o.after/vd:null; const exc=o.after-o.pol, rsu=(r.f||0)*(r.cm||0);
@@ -2035,10 +2035,12 @@ async function fpCalc(){
       o.cut=o.pct>1?(exc>=q?e.T:Math.min(e.T,Math.floor(exc/cpp))):0; o.rs=o.cut*cpp*rsu; o.rsPed=q*rsu;
       o.motivo=(o.far==='b'?'mesmo com o pedido fica abaixo da política':o.far==='g'?'fica dentro da política':`chega com ${f0(o.pct*100)}% da política`+(o.cob!=null?` · ${f0(o.cob)} dias de cobertura`:''))+(o.slaPal?` · inclui SLA de ${f1(o.slaPal)} pal (${o.slaMot||'sem motivo'})`:'');
       out.push(o); } }
-  return {rows:out,semTr:[...semTr],transPal,ref,hoje,lim};
+  return {rows:out,semTr:[...semTr],transPal,ref,hoje,lim,contDate};
 }
 const fpQ=(o,cx)=>cx==null?'–':S.ui.fpMed==='pal'?(o.cpp?f1(cx/o.cpp):'–'):f0(cx);
 const fpTxt=o=>o.far==='n'?o.motivo:o.far==='b'?'não cortar':o.cut>0?(o.cut>=o.T?`cortar tudo (${f1(o.T)} pal)`:`cortar ${f1(o.cut)} de ${f1(o.T)} pal`):o.pct>1?'acima, mas menos de 1 palete':'manter';
+function fpLots(o){ if(!o.lots||!o.lots.length) return '<span class="note">–</span>'; const m=o.lots.slice(0,3).map(x=>{ const k=x.rk&&x.rk.k; const col=k==='antes'||k==='venc'?'var(--neg)':k==='aten'?'var(--warning)':'var(--s-real)';
+  return `<div style="white-space:nowrap"><b style="color:${col}">${brDate(x.v).slice(0,5)}/${x.v.slice(2,4)}</b> <span class="note">${f0(x.q)} cx</span></div>`; }).join(''); return m+(o.lots.length>3?`<div class="note">+${o.lots.length-3} lotes</div>`:''); }
 const fpTag=o=>({r:'st-critical',y:'st-warning',g:'st-good',b:'st-info',n:'st-muted'})[o.far];
 async function renderFarol(){
   await fpLoad(); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} }
@@ -2062,22 +2064,28 @@ async function renderFarol(){
   const byD={}; for(const o of rows){ const d=byD[o.dt]=byD[o.dt]||{T:0,cut:0,rs:0,r:0,ped:0}; d.T+=o.T; d.cut+=o.cut; d.rs+=o.rs; d.ped+=o.rsPed||0; if(o.far==='r') d.r++; }
   $('#tblFpDia thead').innerHTML='<tr><th class="l">Puxada</th><th>Paletes aceitos</th><th>Itens cortar</th><th>Corte sugerido</th><th>% do volume</th><th>Valor evitado</th></tr>';
   $('#tblFpDia tbody').innerHTML=Object.keys(byD).sort().map(d=>{ const x=byD[d], n=dayDiff(R.hoje,d); return `<tr><td class="l"><b>${n===0?'Hoje':'D+'+n}</b> ${brDate(d)}</td><td class="num">${f1(x.T)}</td><td class="num">${x.r}</td><td class="num" style="${x.cut?'color:var(--neg);font-weight:600':''}">${x.cut?f1(x.cut)+' pal':'–'}</td><td class="num">${x.T?f0(x.cut/x.T*100)+'%':'–'}</td><td class="num">${x.rs?fRk(x.rs):'–'}</td></tr>`; }).join('');
+  const byF={}; for(const o of rows){ for(const v of o.ovs){ const f=byF[v[0]]=byF[v[0]]||{T:0,U:0,cut:0,rs:0,r:0,it:new Set()}; f.T+=v[3]; f.U+=v[4]; f.it.add(o.c+'|'+o.dt); }
+    const share=o.T?1/o.fabs.length:0; for(const fn of o.fabs){ const f=byF[fn]; f.cut+=o.cut*share; f.rs+=o.rs*share; if(o.far==='r') f.r++; } }
+  const totT=Object.values(byF).reduce((a,f)=>a+f.T,0);
+  $('#tblFpFab thead').innerHTML='<tr><th class="l">Fábrica</th><th>Paletes aceitos</th><th>Marcados</th><th>% do total</th><th>Itens cortar</th><th>Corte sugerido</th><th>Valor evitado</th></tr>';
+  $('#tblFpFab tbody').innerHTML=Object.keys(byF).sort((a,b)=>byF[b].T-byF[a].T).map(k=>{ const f=byF[k]; return `<tr><td class="l"><b>${esc(k)}</b> <span class="note">${f.it.size} itens</span></td><td class="num"><b>${f1(f.T)}</b></td><td class="num">${f1(f.U)}</td><td class="num">${totT?f0(f.T/totT*100)+'%':'–'}</td><td class="num">${f.r}</td><td class="num" style="${f.cut>=0.05?'color:var(--neg);font-weight:600':''}">${f.cut>=0.05?f1(f.cut)+' pal':'–'}</td><td class="num">${f.rs?fRk(f.rs):'–'}</td></tr>`; }).join('')+
+    `<tr style="border-top:2px solid var(--line)"><td class="l"><b>Total</b></td><td class="num"><b>${f1(totT)}</b></td><td class="num">${f1(Object.values(byF).reduce((a,f)=>a+f.U,0))}</td><td class="num">100%</td><td class="num">${rows.filter(o=>o.far==='r').length}</td><td class="num">${f1(rows.reduce((a,o)=>a+o.cut,0))} pal</td><td class="num">${fRk(rows.reduce((a,o)=>a+o.rs,0))}</td></tr>`;
   const chs=[...new Set(rows.map(o=>o.ch))].sort(); const ser=k=>chs.map(d=>sm(rows.filter(o=>o.ch===d&&o.far===k).map(o=>o.T)));
   mkChart('chFp',{type:'bar',data:{labels:chs.map(d=>brDate(d).slice(0,5)),datasets:[['r','Cortar','#d03b3b'],['y','Reduzir','#fab219'],['g','Dentro','#0ca30c'],['b','Abaixo','#3987e5'],['n','Sem cadastro','#8d8c84']].map(([k,l,c])=>({label:l,data:ser(k),backgroundColor:c,stack:'s'}))},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'paletes'}}}}});
   const pal=S.ui.fpMed==='pal', u=pal?'pal':'cx';
-  $('#fpSub').textContent=`${rows.length} itens · quantidades em ${pal?'paletes':'caixas (unidade do produto)'} · passe o mouse na fábrica para ver as ordens de venda`;
-  $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem venda / Remessa</th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
+  $('#fpSub').textContent=`${rows.length} itens · quantidades em ${pal?'paletes':'caixas (unidade do produto)'} · passe o mouse na fábrica para ver as ordens de venda e nas validades para ver todos os lotes`;
+  $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem de venda</th><th class="l">Validades em estoque<br><span style="font-weight:400;color:var(--text-muted)">${R.contDate?'contagem '+brDate(R.contDate).slice(0,5):'sem contagem'}</span></th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
   const ord={r:0,y:1,n:2,g:3,b:4};
   $('#tblFp tbody').innerHTML=rows.sort((a,b)=>a.dt.localeCompare(b.dt)||ord[a.far]-ord[b.far]||b.rs-a.rs).map(o=>`<tr>
-    <td class="l">${brDate(o.dt).slice(0,5)}</td><td class="l">${brDate(o.ch).slice(0,5)}</td><td class="l" title="${esc(o.ovs.map(v=>v[0]+' · OV '+v[1]+' · remessa '+v[2]+' · '+f1(v[3])+' pal').join('\n'))}"><b>${esc(o.fabs.join(', '))}</b></td>
+    <td class="l">${brDate(o.dt).slice(0,5)}</td><td class="l">${brDate(o.ch).slice(0,5)}</td><td class="l" title="${esc(o.ovs.map(v=>v[0]+' · OV '+v[1]+' · '+f1(v[3])+' pal').join('\n'))}"><b>${esc(o.fabs.join(', '))}</b></td>
     <td class="l">${o.c}</td><td class="l wrap">${esc(o.d)}${o.val?' <span class="tag st-critical" title="Já existe lote deste produto que vence antes de vender">⚠ validade</span>':''}</td>
-    <td class="l"><span class="note">${o.ovs.map(v=>`<div style="white-space:nowrap">${esc(v[1])} / ${esc(v[2])}</div>`).join('')}</span></td>
+    <td class="l"><span class="note">${[...new Set(o.ovs.map(v=>v[1]))].map(v=>`<div style="white-space:nowrap">${esc(v)}</div>`).join('')}</span></td><td class="l" title="${esc(o.lots.map(x=>brDate(x.v)+' · '+f0(x.q)+' cx'+(x.rk&&x.rk.k==='antes'?' · vence antes de vender':x.rk&&x.rk.k==='venc'?' · vencido':'')).join('\n'))}">${fpLots(o)}</td>
     <td class="num"><b>${f1(o.T)}</b></td><td class="num">${o.U!==o.T?`<span style="color:var(--text-muted)">${f1(o.U)}</span>`:f1(o.U)}</td>
     <td class="num">${fpQ(o,o.cx)}</td><td class="num">${fpQ(o,o.est)}</td><td class="num"><b>${fpQ(o,o.after)}</b></td><td class="num" title="${o.slaPal?esc('Política '+fpQ(o,o.polBase)+' + SLA '+f1(o.slaPal)+' pal · '+(o.slaMot||'')):''}">${fpQ(o,o.pol)}${o.slaPal?`<br><span class="tag st-info" style="font-size:10px">SLA +${f1(o.slaPal)} pal</span>`:''}</td>
     <td class="num" style="${o.far==='r'?'color:var(--neg);font-weight:700':o.far==='y'?'color:var(--warning);font-weight:600':''}">${o.pct!=null?f0(o.pct*100)+'%':'–'}</td>
     <td class="num">${o.cob!=null?f0(o.cob):'–'}</td><td class="l"><span class="tag ${fpTag(o)}" title="${esc(o.motivo||'')}">${o.lab}</span></td>
-    <td class="l">${fpTxt(o)}</td><td class="num" style="${o.rs?'color:var(--neg);font-weight:600':''}">${o.rs?fRk(o.rs):'–'}</td></tr>`).join('')||'<tr><td class="l" colspan="17">Nenhum item com esses filtros.</td></tr>';
+    <td class="l">${fpTxt(o)}</td><td class="num" style="${o.rs?'color:var(--neg);font-weight:600':''}">${o.rs?fRk(o.rs):'–'}</td></tr>`).join('')||'<tr><td class="l" colspan="18">Nenhum item com esses filtros.</td></tr>';
 }
 function fpFilter(rows){ const q=norm($('#fpSearch').value), fb=$('#fpFab').value, fr=$('#fpFar').value, sm=$('#fpSmall').checked;
   return rows.filter(o=>(!S.ui.fpDia||o.dt===S.ui.fpDia)&&(!fb||o.fabs.includes(fb))&&(!fr||(fr==='v'?o.val:o.far===fr))&&(!q||norm(o.c+' '+o.amb+' '+o.d).includes(q))&&(!sm||o.T>=1)); }
@@ -2588,7 +2596,7 @@ function sheetsFor(v){
   if(v==='farol'){ const R=S.fpLast; if(!R) return null; const rows=fpFilter(R.rows).sort((a,b)=>a.dt.localeCompare(b.dt)||b.rs-a.rs); const kf=o=>({r:'r',y:'y',g:'g',b:'b'})[o.far]||null;
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
     return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
-      cols:[C('Puxada',o=>brDate(o.dt),{w:11}),C('Chegada',o=>brDate(o.ch),{w:11}),C('Fábrica',o=>o.fabs.join(', '),{w:16,bold:true}),C('Cód',o=>o.c,{w:8}),C('Produto',o=>o.d,{w:40}),C('Ordem venda / Remessa',o=>o.ovs.map(v=>v[1]+' / '+v[2]).join(' · '),{w:28}),
+      cols:[C('Puxada',o=>brDate(o.dt),{w:11}),C('Chegada',o=>brDate(o.ch),{w:11}),C('Fábrica',o=>o.fabs.join(', '),{w:16,bold:true}),C('Cód',o=>o.c,{w:8}),C('Produto',o=>o.d,{w:40}),C('Ordem de venda',o=>[...new Set(o.ovs.map(v=>v[1]))].join(' · '),{w:24}),C('Validades em estoque',o=>(o.lots||[]).map(x=>brDate(x.v)+' ('+f0(x.q)+' cx)').join(' · '),{w:34}),
         C('Pal aceito',o=>o.T,{f:'d1',bold:true}),C('Pal marcado',o=>o.U,{f:'d1'}),C('Estoque hoje (pal)',o=>pcx(o,o.cx),{f:'d1'}),C('Na chegada (pal)',o=>pcx(o,o.est),{f:'d1'}),C('Após pedido (pal)',o=>pcx(o,o.after),{f:'d1',bold:true}),C('Política (pal)',o=>pcx(o,o.polBase),{f:'d1'}),C('SLA (pal)',o=>o.slaPal||null,{f:'d1',c:o=>o.slaPal?'b':null}),C('Política + SLA (pal)',o=>pcx(o,o.pol),{f:'d1',bold:true}),C('Motivo SLA',o=>o.slaMot||'',{w:22}),
         C('% política',o=>o.pct!=null?o.pct:null,{f:'pct',c:kf,bold:true}),C('Cobertura (dias)',o=>o.cob,{f:'int'}),C('Farol',o=>o.lab,{w:13,c:kf,bold:true}),C('Sugestão',o=>fpTxt(o),{w:26}),C('Corte (pal)',o=>o.cut||null,{f:'d1',c:o=>o.cut?'r':null}),C('Valor evitado',o=>o.rs||null,{f:'rs',w:15,c:o=>o.rs?'r':null}),C('Validade',o=>o.val?'lote vence antes de vender':'',{w:24,c:o=>o.val?'r':null})]}]; }
   if(v==='pzc'){ const d=(S.pzc&&S.pzc.data)||{}; return [{name:'PZC',title:'PZC – prazo de validade por produto',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:Object.keys(d).map(c=>Object.assign({c},d[c])),cols:[C('Cód',x=>x.c,{w:9}),C('Produto',x=>x.n,{w:44}),C('PZC (dias)',x=>x.d,{f:'int'})]}]; }
