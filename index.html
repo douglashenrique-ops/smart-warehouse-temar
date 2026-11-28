@@ -595,10 +595,11 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       </div>
       <div class="grid kpis" id="fpKpis"></div>
       <div class="grid row2b" style="margin-top:12px">
-        <div class="card"><h3>Resumo por dia de puxada</h3><div class="tablewrap"><table id="tblFpDia" data-nosort><thead></thead><tbody></tbody></table></div><h3 style="margin-top:14px">Resumo por fábrica</h3><div class="tablewrap"><table id="tblFpFab" data-nosort><thead></thead><tbody></tbody></table></div></div>
-        <div class="card"><h3>Paletes chegando × situação <small>por dia de chegada</small></h3><div class="chartbox" style="height:240px"><canvas id="chFp"></canvas></div></div>
+        <div class="card"><h3>Resumo por dia de puxada</h3><div class="tablewrap"><table id="tblFpDia" data-nosort><thead></thead><tbody></tbody></table></div></div>
+        <div class="card"><h3>Resumo por fábrica</h3><div class="tablewrap"><table id="tblFpFab" data-nosort><thead></thead><tbody></tbody></table></div></div>
       </div>
-      <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Itens dos pedidos <small id="fpSub"></small></h3><div id="fpChips" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" data-html2canvas-ignore></div></div>
+      <div class="card" style="margin-top:12px"><h3>Paletes chegando × situação <small>por dia de chegada</small></h3><div class="chartbox" style="height:240px"><canvas id="chFp"></canvas></div></div>
+      <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Itens dos pedidos <small id="fpSub"></small></h3><div id="fpChips" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" data-html2canvas-ignore></div><select id="fpTop" title="Mostra só os SKUs com maior corte sugerido (e depois mais paletes aceitos)" style="border-radius:999px"><option value="">Todos os SKUs</option><option value="5">Top 5 SKUs</option><option value="10">Top 10 SKUs</option><option value="15">Top 15 SKUs</option><option value="20">Top 20 SKUs</option></select></div>
         <div class="tablewrap" style="max-height:640px"><table id="tblFp"><thead></thead><tbody></tbody></table></div></div>
       </div>
     </div>
@@ -2040,8 +2041,8 @@ async function fpCalc(){
 const fpQ=(o,cx)=>cx==null?'–':S.ui.fpMed==='pal'?(o.cpp?f1(cx/o.cpp):'–'):f0(cx);
 const fpTxt=o=>o.far==='n'?o.motivo:o.far==='b'?'não cortar':o.cut>0?(o.cut>=o.T?`cortar tudo (${f1(o.T)} pal)`:`cortar ${f1(o.cut)} de ${f1(o.T)} pal`):o.pct>1?'acima, mas menos de 1 palete':'manter';
 function fpMore(items,tip){ if(!items.length) return '<span class="note">–</span>'; const more=items.length-1;
-  return `<div class="fpm" title="${esc(tip||'')}"><div style="white-space:nowrap">${items[0]}${more?` <button type="button" class="fpmb" style="padding:0 7px;font-size:11px;border-radius:9px;line-height:17px">+${more}</button>`:''}</div>${more?`<div class="fpmx" style="display:none">${items.slice(1).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>`:''}</div>`; }
-document.addEventListener('click',e=>{ const b=e.target.closest('.fpmb'); if(!b) return; e.stopPropagation(); const x=b.closest('.fpm').querySelector('.fpmx'); const open=x.style.display==='none'; x.style.display=open?'':'none'; b.textContent=open?'▴':'+'+x.children.length; });
+  return `<div class="fpm" title="${esc(tip||'')}"><div style="white-space:nowrap">${items[0]}${more?` <button type="button" class="fpmb" title="Ver os demais (${more})" style="padding:0 7px;font-size:12px;border-radius:9px;line-height:17px;font-weight:700">+</button>`:''}</div>${more?`<div class="fpmx" style="display:none">${items.slice(1).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>`:''}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('.fpmb'); if(!b) return; e.stopPropagation(); const x=b.closest('.fpm').querySelector('.fpmx'); const open=x.style.display==='none'; x.style.display=open?'':'none'; b.textContent=open?'▴':'+'; });
 function fpLots(o){ const L=o.lots||[]; const it=L.map(x=>{ const k=x.rk&&x.rk.k; const col=k==='antes'||k==='venc'?'var(--neg)':k==='aten'?'var(--warning)':'var(--s-real)';
     return `<b style="color:${col}">${brDate(x.v).slice(0,5)}/${x.v.slice(2,4)}</b> <span class="note">${f0(x.q)} cx</span>`; });
   return fpMore(it,L.map(x=>brDate(x.v)+' · '+f0(x.q)+' cx'+(x.rk&&x.rk.k==='antes'?' · vence antes de vender':x.rk&&x.rk.k==='venc'?' · vencido':'')).join('\n')); }
@@ -2084,8 +2085,10 @@ async function renderFarol(){
   const pal=S.ui.fpMed==='pal', u=pal?'pal':'cx';
   $('#fpSub').textContent=`${rows.length} itens · em ${pal?'paletes':'caixas'}`; $('#fpSub').title='Passe o mouse na fábrica para ver as ordens de venda e nas validades para ver todos os lotes';
   $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem de venda</th><th class="l">Validades em estoque<br><span style="font-weight:400;color:var(--text-muted)">${R.contDate?'contagem '+brDate(R.contDate).slice(0,5):'sem contagem'}</span></th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
-  const ord={r:0,y:1,n:2,g:3,b:4};
-  $('#tblFp tbody').innerHTML=rows.sort((a,b)=>a.dt.localeCompare(b.dt)||ord[a.far]-ord[b.far]||b.rs-a.rs).map(o=>`<tr>
+  const ord={r:0,y:1,n:2,g:3,b:4}; const topN=Number($('#fpTop').value)||0;
+  let trows=rows; if(topN){ trows=[...rows].sort((a,b)=>(b.cut||0)-(a.cut||0)||b.rs-a.rs||b.T-a.T).slice(0,topN); }
+  if(topN) $('#fpSub').textContent=`Top ${Math.min(topN,rows.length)} de ${rows.length} itens · em ${pal?'paletes':'caixas'}`;
+  $('#tblFp tbody').innerHTML=(topN?trows:trows.sort((a,b)=>a.dt.localeCompare(b.dt)||ord[a.far]-ord[b.far]||b.rs-a.rs)).map(o=>`<tr>
     <td class="l">${brDate(o.dt).slice(0,5)}</td><td class="l">${brDate(o.ch).slice(0,5)}</td><td class="l" title="${esc(o.ovs.map(v=>v[0]+' · OV '+v[1]+' · '+f1(v[3])+' pal').join('\n'))}"><b>${esc(o.fabs.join(', '))}</b></td>
     <td class="l">${o.c}</td><td class="l" title="${esc(o.d)}"><div style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.val?'<span title="Já existe lote deste produto que vence antes de vender" style="color:var(--neg)">⚠ </span>':''}${esc(o.d)}</div></td>
     <td class="l">${fpMore([...new Set(o.ovs.map(v=>v[1]))].map(v=>`<span class="note">${esc(v)}</span>`),o.ovs.map(v=>v[0]+' · OV '+v[1]+' · '+f1(v[3])+' pal').join('\n'))}</td><td class="l">${fpLots(o)}</td>
@@ -2097,8 +2100,8 @@ async function renderFarol(){
 }
 function fpFilter(rows,noFar){ const q=norm($('#fpSearch').value), fb=$('#fpFab').value, fr=noFar?'':$('#fpFar').value, sm=$('#fpSmall').checked;
   return rows.filter(o=>(!S.ui.fpDia||o.dt===S.ui.fpDia)&&(!fb||o.fabs.includes(fb))&&(!fr||(fr==='v'?o.val:o.far===fr))&&(!q||norm(o.c+' '+o.amb+' '+o.d).includes(q))&&(!sm||o.T>=1)); }
-['fpSearch','fpFab','fpFar','fpSmall'].forEach(id=>$('#'+id).addEventListener('input',renderFarol));
-$('#fpClear').onclick=()=>{ $('#fpSearch').value=''; $('#fpFab').value=''; $('#fpFar').value=''; $('#fpSmall').checked=false; S.ui.fpDia=''; renderFarol(); };
+['fpSearch','fpFab','fpFar','fpSmall','fpTop'].forEach(id=>$('#'+id).addEventListener('input',renderFarol));
+$('#fpClear').onclick=()=>{ $('#fpTop').value=''; $('#fpSearch').value=''; $('#fpFab').value=''; $('#fpFar').value=''; $('#fpSmall').checked=false; S.ui.fpDia=''; renderFarol(); };
 seg('fpMed','fpMed',renderFarol);
 $('#fpLim').addEventListener('change',()=>{ S.fpCfg=Object.assign({},S.fpCfg||{},{lim:Math.max(0,Number($('#fpLim').value)||0)}); renderFarol(); });
 $('#fpLimSave').onclick=async()=>{ const lim=Math.max(0,Number($('#fpLim').value)||0); try{ const doc=Object.assign({},S.fpCfg||{},{lim,updatedAt:new Date().toISOString()}); await Store.set('config/farol',doc); S.fpCfg=doc; toast('Limite salvo: '+lim+'% acima da política ✓'); renderFarol(); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
