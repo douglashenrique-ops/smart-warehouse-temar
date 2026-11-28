@@ -598,7 +598,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <div class="card"><h3>Resumo por dia de puxada</h3><div class="tablewrap"><table id="tblFpDia" data-nosort><thead></thead><tbody></tbody></table></div><h3 style="margin-top:14px">Resumo por fábrica</h3><div class="tablewrap"><table id="tblFpFab" data-nosort><thead></thead><tbody></tbody></table></div></div>
         <div class="card"><h3>Paletes chegando × situação <small>por dia de chegada</small></h3><div class="chartbox" style="height:240px"><canvas id="chFp"></canvas></div></div>
       </div>
-      <div class="card" style="margin-top:12px"><h3>Itens dos pedidos <small id="fpSub"></small></h3>
+      <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Itens dos pedidos <small id="fpSub"></small></h3><div id="fpChips" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" data-html2canvas-ignore></div></div>
         <div class="tablewrap" style="max-height:640px"><table id="tblFp"><thead></thead><tbody></tbody></table></div></div>
       </div>
     </div>
@@ -2073,8 +2073,12 @@ async function renderFarol(){
   const chs=[...new Set(rows.map(o=>o.ch))].sort(); const ser=k=>chs.map(d=>sm(rows.filter(o=>o.ch===d&&o.far===k).map(o=>o.T)));
   mkChart('chFp',{type:'bar',data:{labels:chs.map(d=>brDate(d).slice(0,5)),datasets:[['r','Cortar','#d03b3b'],['y','Reduzir','#fab219'],['g','Dentro','#0ca30c'],['b','Abaixo','#3987e5'],['n','Sem cadastro','#8d8c84']].map(([k,l,c])=>({label:l,data:ser(k),backgroundColor:c,stack:'s'}))},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'paletes'}}}}});
+  { const base=fpFilter(R.rows,true), cur=$('#fpFar').value; const CH=[['','Todos',null],['r','Cortar','#d03b3b'],['y','Reduzir','#fab219'],['b','Abaixo','#3987e5'],['n','Sem cadastro','#8d8c84']];
+    $('#fpChips').innerHTML=CH.map(([k,l,c])=>{ const n=k?base.filter(o=>o.far===k).length:base.length; const on=cur===k;
+      return `<button data-far="${k}" style="padding:5px 12px;font-size:12.5px;border-radius:999px;${on?`background:${c||'var(--s-real)'};border-color:${c||'var(--s-real)'};color:#fff;font-weight:600`:c?`border-color:${c};color:var(--text-primary)`:''}">${c?`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${on?'#fff':c};margin-right:6px"></span>`:''}${l} <b>${n}</b></button>`; }).join('');
+    $$('#fpChips button').forEach(b=>b.onclick=()=>{ $('#fpFar').value=b.dataset.far; renderFarol(); }); }
   const pal=S.ui.fpMed==='pal', u=pal?'pal':'cx';
-  $('#fpSub').textContent=`${rows.length} itens · quantidades em ${pal?'paletes':'caixas (unidade do produto)'} · passe o mouse na fábrica para ver as ordens de venda e nas validades para ver todos os lotes`;
+  $('#fpSub').textContent=`${rows.length} itens · em ${pal?'paletes':'caixas'}`; $('#fpSub').title='Passe o mouse na fábrica para ver as ordens de venda e nas validades para ver todos os lotes';
   $('#tblFp thead').innerHTML=`<tr><th class="l">Puxada</th><th class="l">Chegada</th><th class="l">Fábrica</th><th class="l">Cód</th><th class="l">Produto</th><th class="l">Ordem de venda</th><th class="l">Validades em estoque<br><span style="font-weight:400;color:var(--text-muted)">${R.contDate?'contagem '+brDate(R.contDate).slice(0,5):'sem contagem'}</span></th><th>Pal aceito</th><th>Pal marcado</th><th>Estoque hoje (${u})</th><th>Na chegada (${u})</th><th>Após pedido (${u})</th><th>Política${'<br>'}+ SLA (${u})</th><th>% política</th><th>Cobertura (dias)</th><th class="l">Farol</th><th class="l">Sugestão</th><th>Valor evitado</th></tr>`;
   const ord={r:0,y:1,n:2,g:3,b:4};
   $('#tblFp tbody').innerHTML=rows.sort((a,b)=>a.dt.localeCompare(b.dt)||ord[a.far]-ord[b.far]||b.rs-a.rs).map(o=>`<tr>
@@ -2087,7 +2091,7 @@ async function renderFarol(){
     <td class="num">${o.cob!=null?f0(o.cob):'–'}</td><td class="l"><span class="tag ${fpTag(o)}" title="${esc(o.motivo||'')}">${o.lab}</span></td>
     <td class="l">${fpTxt(o)}</td><td class="num" style="${o.rs?'color:var(--neg);font-weight:600':''}">${o.rs?fRk(o.rs):'–'}</td></tr>`).join('')||'<tr><td class="l" colspan="18">Nenhum item com esses filtros.</td></tr>';
 }
-function fpFilter(rows){ const q=norm($('#fpSearch').value), fb=$('#fpFab').value, fr=$('#fpFar').value, sm=$('#fpSmall').checked;
+function fpFilter(rows,noFar){ const q=norm($('#fpSearch').value), fb=$('#fpFab').value, fr=noFar?'':$('#fpFar').value, sm=$('#fpSmall').checked;
   return rows.filter(o=>(!S.ui.fpDia||o.dt===S.ui.fpDia)&&(!fb||o.fabs.includes(fb))&&(!fr||(fr==='v'?o.val:o.far===fr))&&(!q||norm(o.c+' '+o.amb+' '+o.d).includes(q))&&(!sm||o.T>=1)); }
 ['fpSearch','fpFab','fpFar','fpSmall'].forEach(id=>$('#'+id).addEventListener('input',renderFarol));
 $('#fpClear').onclick=()=>{ $('#fpSearch').value=''; $('#fpFab').value=''; $('#fpFar').value=''; $('#fpSmall').checked=false; S.ui.fpDia=''; renderFarol(); };
