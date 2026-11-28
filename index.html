@@ -2039,8 +2039,12 @@ async function fpCalc(){
 }
 const fpQ=(o,cx)=>cx==null?'–':S.ui.fpMed==='pal'?(o.cpp?f1(cx/o.cpp):'–'):f0(cx);
 const fpTxt=o=>o.far==='n'?o.motivo:o.far==='b'?'não cortar':o.cut>0?(o.cut>=o.T?`cortar tudo (${f1(o.T)} pal)`:`cortar ${f1(o.cut)} de ${f1(o.T)} pal`):o.pct>1?'acima, mas menos de 1 palete':'manter';
-function fpLots(o){ if(!o.lots||!o.lots.length) return '<span class="note">–</span>'; const m=o.lots.slice(0,3).map(x=>{ const k=x.rk&&x.rk.k; const col=k==='antes'||k==='venc'?'var(--neg)':k==='aten'?'var(--warning)':'var(--s-real)';
-  return `<div style="white-space:nowrap"><b style="color:${col}">${brDate(x.v).slice(0,5)}/${x.v.slice(2,4)}</b> <span class="note">${f0(x.q)} cx</span></div>`; }).join(''); return m+(o.lots.length>3?`<div class="note">+${o.lots.length-3} lotes</div>`:''); }
+function fpMore(items,tip){ if(!items.length) return '<span class="note">–</span>'; const more=items.length-1;
+  return `<div class="fpm" title="${esc(tip||'')}"><div style="white-space:nowrap">${items[0]}${more?` <button type="button" class="fpmb" style="padding:0 7px;font-size:11px;border-radius:9px;line-height:17px">+${more}</button>`:''}</div>${more?`<div class="fpmx" style="display:none">${items.slice(1).map(x=>`<div style="white-space:nowrap">${x}</div>`).join('')}</div>`:''}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('.fpmb'); if(!b) return; e.stopPropagation(); const x=b.closest('.fpm').querySelector('.fpmx'); const open=x.style.display==='none'; x.style.display=open?'':'none'; b.textContent=open?'▴':'+'+x.children.length; });
+function fpLots(o){ const L=o.lots||[]; const it=L.map(x=>{ const k=x.rk&&x.rk.k; const col=k==='antes'||k==='venc'?'var(--neg)':k==='aten'?'var(--warning)':'var(--s-real)';
+    return `<b style="color:${col}">${brDate(x.v).slice(0,5)}/${x.v.slice(2,4)}</b> <span class="note">${f0(x.q)} cx</span>`; });
+  return fpMore(it,L.map(x=>brDate(x.v)+' · '+f0(x.q)+' cx'+(x.rk&&x.rk.k==='antes'?' · vence antes de vender':x.rk&&x.rk.k==='venc'?' · vencido':'')).join('\n')); }
 const fpTag=o=>({r:'st-critical',y:'st-warning',g:'st-good',b:'st-info',n:'st-muted'})[o.far];
 async function renderFarol(){
   await fpLoad(); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} }
@@ -2083,8 +2087,8 @@ async function renderFarol(){
   const ord={r:0,y:1,n:2,g:3,b:4};
   $('#tblFp tbody').innerHTML=rows.sort((a,b)=>a.dt.localeCompare(b.dt)||ord[a.far]-ord[b.far]||b.rs-a.rs).map(o=>`<tr>
     <td class="l">${brDate(o.dt).slice(0,5)}</td><td class="l">${brDate(o.ch).slice(0,5)}</td><td class="l" title="${esc(o.ovs.map(v=>v[0]+' · OV '+v[1]+' · '+f1(v[3])+' pal').join('\n'))}"><b>${esc(o.fabs.join(', '))}</b></td>
-    <td class="l">${o.c}</td><td class="l wrap">${esc(o.d)}${o.val?' <span class="tag st-critical" title="Já existe lote deste produto que vence antes de vender">⚠ validade</span>':''}</td>
-    <td class="l"><span class="note">${[...new Set(o.ovs.map(v=>v[1]))].map(v=>`<div style="white-space:nowrap">${esc(v)}</div>`).join('')}</span></td><td class="l" title="${esc(o.lots.map(x=>brDate(x.v)+' · '+f0(x.q)+' cx'+(x.rk&&x.rk.k==='antes'?' · vence antes de vender':x.rk&&x.rk.k==='venc'?' · vencido':'')).join('\n'))}">${fpLots(o)}</td>
+    <td class="l">${o.c}</td><td class="l" title="${esc(o.d)}"><div style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.val?'<span title="Já existe lote deste produto que vence antes de vender" style="color:var(--neg)">⚠ </span>':''}${esc(o.d)}</div></td>
+    <td class="l">${fpMore([...new Set(o.ovs.map(v=>v[1]))].map(v=>`<span class="note">${esc(v)}</span>`),o.ovs.map(v=>v[0]+' · OV '+v[1]+' · '+f1(v[3])+' pal').join('\n'))}</td><td class="l">${fpLots(o)}</td>
     <td class="num"><b>${f1(o.T)}</b></td><td class="num">${o.U!==o.T?`<span style="color:var(--text-muted)">${f1(o.U)}</span>`:f1(o.U)}</td>
     <td class="num">${fpQ(o,o.cx)}</td><td class="num">${fpQ(o,o.est)}</td><td class="num"><b>${fpQ(o,o.after)}</b></td><td class="num" title="${o.slaPal?esc('Política '+fpQ(o,o.polBase)+' + SLA '+f1(o.slaPal)+' pal · '+(o.slaMot||'')):''}">${fpQ(o,o.pol)}${o.slaPal?`<br><span class="tag st-info" style="font-size:10px">SLA +${f1(o.slaPal)} pal</span>`:''}</td>
     <td class="num" style="${o.far==='r'?'color:var(--neg);font-weight:700':o.far==='y'?'color:var(--warning);font-weight:600':''}">${o.pct!=null?f0(o.pct*100)+'%':'–'}</td>
