@@ -313,7 +313,8 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="hs" data-g="Giro e saídas" title="Histórico de saída"><span class="ic">📤</span><span class="lb">Histórico de saída</span></a>
   <a data-v="crit" data-g="Giro e saídas" title="SKUs críticos"><span class="ic">⭐</span><span class="lb">SKUs críticos</span></a>
   <a data-v="aging" data-g="Giro e saídas" title="Aging / estoque parado"><span class="ic">⏳</span><span class="lb">Aging / estoque parado</span></a>
-  <a data-v="farol" data-g="Giro e saídas" title="Farol de pedidos"><span class="ic">🚦</span><span class="lb">Farol de pedidos</span></a>
+  <div class="grp">Abastecimento</div>
+  <a data-v="farol" data-g="Abastecimento" title="Pedidos Puxada"><span class="ic">🚚</span><span class="lb">Pedidos Puxada</span></a>
   <div class="grp">Validade</div>
   <a data-v="vld" data-g="Validade" title="Validade"><span class="ic">🗓️</span><span class="lb">Validade</span></a>
   <a data-v="vlc" data-g="Validade" title="Validade críticos"><span class="ic">⚠️</span><span class="lb">Validade críticos</span> <span class="nbadge" id="nbVlc" title="Lotes que vencem antes de vender"></span></a>
@@ -796,7 +797,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <label class="drop" id="dz-cap"><input type="file" accept=".csv,.xlsx,.xls">
         <div class="t">4 · Capacidade conforme layout</div><div class="d">Excel · Cód Promax, Capacidade armazenamento</div><div class="s"></div></label>
       <label class="drop" id="dz-pux"><input type="file" accept=".csv,.xlsx,.xls,.txt">
-        <div class="t">7 · Pedidos marcados – portal de puxada</div><div class="d">CSV/Excel · Data Puxada, Fábrica, Código, Paletes aceitos e marcados · salva na hora e alimenta o Farol de pedidos</div><div class="s"></div></label>
+        <div class="t">7 · Pedidos marcados – portal de puxada</div><div class="d">CSV/Excel · Data Puxada, Fábrica, Código, Paletes aceitos e marcados · salva na hora e alimenta a aba Pedidos Puxada</div><div class="s"></div></label>
     </div>
     <div class="card" style="margin-top:12px">
       <div class="toolbar" style="margin:0">
@@ -1986,8 +1987,8 @@ async function fpImport(f){ const lab=$('#dz-pux .s'); if(!f) return; lab.innerH
     toast(`✓ ${P.rows.length} itens de pedido salvos (${brDate(P.dates[0])} a ${brDate(P.dates[P.dates.length-1])})`,3500); fpPuxStatus();
   }catch(err){ lab.innerHTML=`<span style="color:var(--neg)">✕ ${esc(err.message||err)}</span>`; } }
 function fpPuxStatus(){ const el=$('#dz-pux'), lab=$('#dz-pux .s'); const d=S.fpDoc;
-  if(d&&d.rows&&d.rows.length){ const ds=[...new Set(d.rows.map(x=>x[0]))].sort(); lab.innerHTML=`<span style="color:var(--okc)">✓ Salvo: ${esc(d.file)} · puxadas de ${brDate(ds[0])} a ${brDate(ds[ds.length-1])} · ${new Date(d.at).toLocaleString('pt-BR')}</span><br><span class="note">Envie a base nova quando sair · substitui só os dias que vierem no arquivo · <a class="lnk" data-go="farol">ver Farol de pedidos</a></span>`; el.classList.add('ok'); }
-  else { lab.innerHTML='<span class="note">Opcional · alimenta a aba Farol de pedidos</span>'; el.classList.remove('ok'); } }
+  if(d&&d.rows&&d.rows.length){ const ds=[...new Set(d.rows.map(x=>x[0]))].sort(); lab.innerHTML=`<span style="color:var(--okc)">✓ Salvo: ${esc(d.file)} · puxadas de ${brDate(ds[0])} a ${brDate(ds[ds.length-1])} · ${new Date(d.at).toLocaleString('pt-BR')}</span><br><span class="note">Envie a base nova quando sair · substitui só os dias que vierem no arquivo · <a class="lnk" data-go="farol">ver Pedidos Puxada</a></span>`; el.classList.add('ok'); }
+  else { lab.innerHTML='<span class="note">Opcional · alimenta a aba Pedidos Puxada</span>'; el.classList.remove('ok'); } }
 (function(){ const el=$('#dz-pux'), inp=el.querySelector('input');
   inp.addEventListener('change',()=>{ fpImport(inp.files[0]); inp.value=''; });
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');}); el.addEventListener('dragleave',()=>el.classList.remove('over'));
@@ -2558,7 +2559,7 @@ function sheetsFor(v){
         C('Dias p/ vender',x=>isFinite(x.dvend)?x.dvend:'sem saída',{f:'int'}),C('Folga',x=>x.folga,{f:'int',c:kr}),C('Previsto p/ vencer (cx)',x=>x.qr>0.5?x.qr:null,{f:'int',c:x=>x.qr>0.5?'r':null,bold:true}),C('Risco',x=>x.rk.t,{w:20,c:kr,bold:true}),C('R$ lote',x=>x.rs,{f:'rs',w:15}),C('R$ em risco',x=>x.rsr||null,{f:'rs',w:15,c:x=>x.rsr?'r':null})]})); }
   if(v==='farol'){ const R=S.fpLast; if(!R) return null; const rows=fpFilter(R.rows).sort((a,b)=>a.dt.localeCompare(b.dt)||b.rs-a.rs); const kf=o=>({r:'r',y:'y',g:'g',b:'b'})[o.far]||null;
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
-    return [{name:'Farol de pedidos',title:'Farol de pedidos – puxada',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
+    return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
       cols:[C('Puxada',o=>brDate(o.dt),{w:11}),C('Chegada',o=>brDate(o.ch),{w:11}),C('Fábrica',o=>o.fabs.join(', '),{w:16,bold:true}),C('Cód',o=>o.c,{w:8}),C('Produto',o=>o.d,{w:40}),C('Ordem venda / Remessa',o=>o.ovs.map(v=>v[1]+' / '+v[2]).join(' · '),{w:28}),
         C('Pal aceito',o=>o.T,{f:'d1',bold:true}),C('Pal marcado',o=>o.U,{f:'d1'}),C('Estoque hoje (pal)',o=>pcx(o,o.cx),{f:'d1'}),C('Na chegada (pal)',o=>pcx(o,o.est),{f:'d1'}),C('Após pedido (pal)',o=>pcx(o,o.after),{f:'d1',bold:true}),C('Política (pal)',o=>pcx(o,o.pol),{f:'d1'}),
         C('% política',o=>o.pct!=null?o.pct:null,{f:'pct',c:kf,bold:true}),C('Cobertura (dias)',o=>o.cob,{f:'int'}),C('Farol',o=>o.lab,{w:13,c:kf,bold:true}),C('Sugestão',o=>fpTxt(o),{w:26}),C('Corte (pal)',o=>o.cut||null,{f:'d1',c:o=>o.cut?'r':null}),C('Valor evitado',o=>o.rs||null,{f:'rs',w:15,c:o=>o.rs?'r':null}),C('Validade',o=>o.val?'lote vence antes de vender':'',{w:24,c:o=>o.val?'r':null})]}]; }
