@@ -133,6 +133,11 @@ td.num{font-family:"JetBrains Mono",monospace}
 .drop .d{font-size:12px;color:var(--text-muted);margin:4px 0 10px}
 .drop .s{font-size:12px;color:var(--text-secondary)}
 .drop input{display:none}
+.eqT td,.eqT th{white-space:nowrap}
+.eqT tr.eqG td{background:var(--surface-2);font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--text-secondary)}
+.eqT tr.eqS td{font-weight:700;border-top:1px solid var(--line)}
+.eqT tr.eqTot td{font-weight:800;font-size:14px;background:var(--surface-2)}
+.eqT .det{font-size:11px;color:var(--text-muted)}
 #updBar .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
 #updBar .uc{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:var(--surface-1)}
 #updBar .uc i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -456,11 +461,11 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Gestão de Pessoas"><span class="ngi" style="background:linear-gradient(135deg,#2dd4bf,#0f8f84)"><i class="ti ti-users" aria-hidden="true"></i></span><span class="lb ngn">Gestão de Pessoas</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="escala" data-g="Gestão de Pessoas" title="Escala de trabalho"><span class="ic">🕐</span><span class="lb">Escala de trabalho</span></a>
+  <a data-v="gp-equipe" data-g="Gestão de Pessoas" title="Equipe (QLP)"><span class="ic">🪪</span><span class="lb">Equipe (QLP)</span></a>
   <a data-v="gp-vag" data-g="Gestão de Pessoas" title="Vagas e recrutamento"><span class="ic">📢</span><span class="lb">Vagas e recrutamento</span></a>
   <a data-v="gp-fer" data-g="Gestão de Pessoas" title="Férias"><span class="ic">🏖️</span><span class="lb">Férias</span></a>
   <a data-v="gp-adv" data-g="Gestão de Pessoas" title="Advertências e medidas"><span class="ic">⚠️</span><span class="lb">Advertências e medidas</span></a>
   <a data-v="gp-painel" data-g="Gestão de Pessoas" title="Painel de Pessoas"><span class="ic">📊</span><span class="lb">Painel de Pessoas</span></a>
-  <a data-v="gp-equipe" data-g="Gestão de Pessoas" title="Equipe (QLP)"><span class="ic">🪪</span><span class="lb">Equipe (QLP)</span></a>
   <a data-v="gp-he" data-g="Gestão de Pessoas" title="Horas extras e banco de horas"><span class="ic">⏱️</span><span class="lb">Horas extras / banco</span></a>
   <a data-v="gp-abs" data-g="Gestão de Pessoas" title="Absenteísmo"><span class="ic">🤒</span><span class="lb">Absenteísmo</span></a>
   <a data-v="gp-mov" data-g="Gestão de Pessoas" title="Admissões, experiência e desligamentos"><span class="ic">🔁</span><span class="lb">Admissões e saídas</span></a>
@@ -1468,7 +1473,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2737,19 +2742,19 @@ function ferSheets(){ if(!S.ferDoc) return null; const t=advToday(), C=(h,vf,o={
       C('Aquisitivo de',o=>o.a&&o.a.ini?brDate(o.a.ini):'',{w:12}),C('Aquisitivo até',o=>o.a&&o.a.fim?brDate(o.a.fim):'',{w:12}),C('Limite p/ gozar',o=>o.a&&o.a.lim?brDate(o.a.lim):'',{w:13}),
       C('Mês programado',o=>o.a&&o.a.mes?ferMl(o.a.mes):'',{w:12}),C('Programação',o=>o.a?(o.a.prog||[]).map(x=>brDate(x.de)+' a '+brDate(x.ate)).join(' · '):'',{w:30}),C('Situação',o=>o.a?ferAqSt(o.a,t)[0]:'Sem dados',{w:24,c:o=>!o.a?null:/Vencida/.test(ferAqSt(o.a,t)[0])?'r':/Program|Em férias/.test(ferAqSt(o.a,t)[0])?'g':null,bold:true})]}]; }
 /* ===== Gestão de Pessoas · Vagas e recrutamento ===== */
-const VAG_CATS=['Empilhadeira','Conferência','Manobra','Auxiliar de armazém','Supervisão','Controle','Encarregado','Gerência'];
-const VAG_META0={'Empilhadeira':[8,1],'Conferência':[8,1],'Manobra':[2,0],'Auxiliar de armazém':[33,2],'Supervisão':[2,0],'Controle':[1,0],'Encarregado':[2,0],'Gerência':[1,0]};
+const VAG_CATS=['Empilhadeira','Conferência','Equipe de apoio','Auxiliar de armazém','Supervisão','Controle','Encarregado','Gerência'];
+const VAG_META0={'Empilhadeira':[8,1],'Conferência':[8,1],'Equipe de apoio':[3,0],'Auxiliar de armazém':[32,1],'Supervisão':[2,0],'Controle':[1,0],'Encarregado':[2,0],'Gerência':[1,0]};
 const VAG_ET=['Aberta','Triagem de currículos','Entrevista','Exame admissional / documentação','Aguardando início'];
-const VAG_COL={'Empilhadeira':'#d95926','Conferência':'#3987e5','Manobra':'#c98500','Auxiliar de armazém':'#199e70','Supervisão':'#8a6fe0','Controle':'#2aa7b8','Encarregado':'#d55181','Gerência':'#8d8c84'};
+const VAG_COL={'Empilhadeira':'#d95926','Conferência':'#3987e5','Equipe de apoio':'#c98500','Auxiliar de armazém':'#199e70','Supervisão':'#8a6fe0','Controle':'#2aa7b8','Encarregado':'#d55181','Gerência':'#8d8c84'};
 function vagCat(p){ const c=advNU((p.cargo||'')+' '+p.nome), f=advNU(p.funcao);
-  if(/ENCARREGAD/.test(c)) return 'Encarregado'; if(/SUPERVISOR/.test(c)) return 'Supervisão'; if(/TECNICO.*CONTROLE|ANALISTA.*CONTROLE/.test(c)) return 'Controle'; if(/MANOBR/.test(c)) return 'Manobra';
+  if(/ENCARREGAD/.test(c)) return 'Encarregado'; if(/SUPERVISOR/.test(c)) return 'Supervisão'; if(/TECNICO.*CONTROLE|ANALISTA.*CONTROLE/.test(c)) return 'Controle'; if(/MANOBR|FRENTISTA/.test(c)) return 'Equipe de apoio'; if(/GERENTE/.test(c)) return 'Gerência';
   if(/EMPILHADEIRA/.test(c)||/EMPILHADEIRA/.test(f)) return 'Empilhadeira'; if(/CONFERENTE/.test(c)||/CONFERENTE/.test(f)) return 'Conferência'; return 'Auxiliar de armazém'; }
 function vagMotivo(p){ const n=advNU(p.nome); if(/QLP/.test(n)) return 'Aumento de QLP'; if(/AFASTAD/.test(n)) return 'Cobertura de afastamento'; if(/SUBST/.test(n)) return 'Substituição'; if(p.st==='contratar') return 'Incremento escala 5x2'; return 'Posição do QLP em aberto'; }
 async function vagLoad(){ await esLoad(); if(S.vagLoaded||Store.mode==='init') return; let d=null; try{ d=await Store.get('pessoas/vagas'); }catch(e){} S.vagDoc=d&&d.meta?d:{meta:JSON.parse(JSON.stringify(VAG_META0)),v:{}}; S.vagDoc.v=S.vagDoc.v||{}; S.vagLoaded=true; }
 async function vagSave(msg){ S.vagDoc.at=new Date().toISOString(); await Store.set('pessoas/vagas',S.vagDoc); if(msg) toast(msg); }
 function vagData(){ const all=S.esDoc.pessoas.map(p=>Object.assign({},p,{cat:vagCat(p),tur:esTurno(p)})); 
-  /* posição de substituição de afastado não soma ao quadro: o afastado já ocupa a vaga do QLP */
-  return all; }
+  /* afastado que já tem vaga de substituição aberta não soma de novo: a posição dele é a vaga */
+  return all.filter(p=>!(p.st==='afastado'&&all.some(v=>(v.st==='vaga'||v.st==='contratar')&&/SUBST/.test(advNU(v.nome))&&advNU(v.nome).includes(advNU(p.nome).split(' ')[0])))); }
 async function renderVag(){
   await vagLoad(); const D=S.vagDoc, t=advToday(), adm=!Store.ro, tu=$('#vagTur').value; const all=vagData();
   { const s=$('#vagCat'), c=s.value; s.innerHTML='<option value="">Função: todas</option>'+VAG_CATS.filter(c=>c!=='Gerência').map(c=>`<option>${c}</option>`).join(''); s.value=c; }
@@ -2814,6 +2819,61 @@ function vagSheets(){ if(!S.vagDoc||!S.esDoc) return null; const C=(h,vf,o={})=>
   const vs=all.filter(opn);
   return [{name:'QLP 2027',title:'QLP 2027 × quadro atual – armazém',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:R,cols:[C('Função',r=>r.c,{w:24,bold:true}),C('Quadro base',r=>r.base,{f:'int'}),C('Incremento 5x2',r=>r.inc,{f:'int'}),C('Meta 2027',r=>r.mt,{f:'int',bold:true}),C('Ocupado',r=>r.oc,{f:'int'}),C('Afastados',r=>r.af,{f:'int'}),C('Vagas abertas',r=>r.va,{f:'int',c:r=>r.va?'r':null}),C('Falta abrir',r=>r.falta,{f:'int',c:r=>r.falta?'y':null}),C('Cobertura',r=>r.mt?r.oc/r.mt:null,{f:'pct',c:r=>r.oc>=r.mt?'g':r.oc/r.mt>=.9?'y':'r'})]},
     {name:'Vagas em aberto',title:'Vagas em aberto',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:vs,cols:[C('Função',p=>p.cat,{w:20}),C('Posição',p=>p.nome,{w:40,bold:true}),C('Situação',p=>ES_ST[p.st][0],{w:14}),C('Turno',p=>ES_TL[p.tur]||'',{w:8}),C('Motivo',p=>(D.v[p.id]||{}).motivo||vagMotivo(p),{w:22}),C('Aberta em',p=>(D.v[p.id]||{}).aberta?brDate(D.v[p.id].aberta):'',{w:11}),C('Dias em aberto',p=>(D.v[p.id]||{}).aberta?Math.round((new Date(t)-new Date(D.v[p.id].aberta))/864e5):null,{f:'int'}),C('Etapa',p=>(D.v[p.id]||{}).etapa||'Aberta',{w:26}),C('Candidato',p=>(D.v[p.id]||{}).cand||'',{w:26}),C('Previsão de início',p=>(D.v[p.id]||{}).prev?brDate(D.v[p.id].prev):'',{w:14})]}]; }
+/* ===== Equipe (QLP) · QLP aprovado 2027 × quadro da escala ===== */
+const EQ_QLP=[
+ {g:'OPERAÇÃO',f:'Operador de empilhadeira',cat:'Empilhadeira',q:8,i:1},
+ {g:'OPERAÇÃO',f:'Auxiliar · Manhã',det:'Picking + limpeza 6 · Repack 1',cat:'Auxiliar de armazém',tur:'M',q:7,i:0},
+ {g:'OPERAÇÃO',f:'Auxiliar · Tarde',det:'Retorno de rota 3 · Repack 1',cat:'Auxiliar de armazém',tur:'T',q:4,i:1},
+ {g:'OPERAÇÃO',f:'Auxiliar · Noite',det:'Montagem 20 · Stretch 1',cat:'Auxiliar de armazém',tur:'N',q:21,i:0},
+ {g:'OPERAÇÃO',f:'Conferente',cat:'Conferência',q:8,i:1},
+ {g:'EQUIPE DE APOIO',f:'Frentista - Auxiliar "Manhã"',cat:'Equipe de apoio',tur:'M',q:1,i:0},
+ {g:'EQUIPE DE APOIO',f:'Frentista / Manobrista "Tarde"',cat:'Equipe de apoio',tur:'T',q:1,i:0},
+ {g:'EQUIPE DE APOIO',f:'Manobrista "Carregamento"',cat:'Equipe de apoio',tur:'N',q:1,i:0},
+ {g:'EQUIPE ADMINISTRATIVA',f:'Supervisor de armazém / controle',cat:'Supervisão',q:2,i:0},
+ {g:'EQUIPE ADMINISTRATIVA',f:'Analista de controle',cat:'Controle',q:1,i:0},
+ {g:'EQUIPE ADMINISTRATIVA',f:'Encarregado de armazém',cat:'Encarregado',q:2,i:0},
+ {g:'EQUIPE ADMINISTRATIVA',f:'GOD – Gerente de Operações',cat:'Gerência',q:1,i:0}];
+const EQ_EQUIP={nec:4,hor:1040,hpe:260};
+function eqData(){ const all=vagData(); const occ=p=>p.st==='ativo'||p.st==='ferias';
+  const rows=EQ_QLP.map(r=>{ const g=all.filter(p=>p.cat===r.cat&&(!r.tur||p.tur===r.tur)); const o={...r,mt:r.q+r.i,at:g.filter(occ).length,fe:g.filter(p=>p.st==='ferias').length,af:g.filter(p=>p.st==='afastado').length,va:g.filter(p=>p.st==='vaga').length,ct:g.filter(p=>p.st==='contratar').length,ps:g};
+    o.pos=o.at+o.af+o.va+o.ct; o.saldo=o.pos-o.mt; return o; });
+  return {all,rows}; }
+function eqTempo(a){ if(!a) return ''; const d=(new Date(advToday())-new Date(a))/864e5; if(d<0) return ''; const y=Math.floor(d/365.25), m=Math.floor((d-y*365.25)/30.44); return y?`${y}a ${m}m`:`${m}m`; }
+function renderEq(){ const el=$('#v-gp-equipe'); el.classList.remove('gpv');
+  if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=`<div class="toolbar" style="margin-bottom:8px"><button id="eqPr">📋 Print</button><span class="note">QLP aprovado 2027 (57) + incremento da escala 5x2 (3) × quadro da <a class="lnk" data-go="escala">Escala de trabalho</a>. Vagas e contratações vêm da escala; detalhes em <a class="lnk" data-go="gp-vag">Vagas e recrutamento</a>.</span></div>
+    <div id="eqCap"><div class="grid kpis" id="eqK"></div>
+    <div class="grid row2b" style="margin-top:12px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="card" style="min-width:0"><h3>QLP 2027 × quadro atual <small>posições = ativos + afastados + vagas + a contratar</small></h3><div class="tablewrap"><table class="eqT" id="eqT" data-nosort><thead><tr><th class="l">Grupo</th><th class="l">Função</th><th>QLP</th><th>+5x2</th><th>Meta</th><th>Ativos</th><th>Afast.</th><th>Vagas</th><th>Contratar</th><th>Saldo</th></tr></thead><tbody></tbody></table></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="card"><h3>Equipamentos <small>referência QLP 2027 · jan</small></h3><div class="tablewrap"><table data-nosort><tbody>
+        <tr><td class="l">Empilhadeiras · necessidade (c/ reserva)</td><td><b>${EQ_EQUIP.nec}</b></td></tr><tr><td class="l">Horímetro total (h)</td><td><b>${EQ_EQUIP.hor.toLocaleString('pt-BR')}</b></td></tr><tr><td class="l">Horas por empilhadeira (h)</td><td><b>${EQ_EQUIP.hpe}</b></td></tr></tbody></table></div></div>
+        <div class="card"><h3>Quadro por turno</h3><div id="eqTur"></div></div></div></div></div>
+    <div class="card" style="margin-top:12px"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Ficha da equipe</h3><select id="eqSt"><option value="">Situação: todas</option><option value="ativo">Ativos</option><option value="afastado">Afastados</option><option value="vaga">Vagas / contratar</option></select><select id="eqTu"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select><input type="search" id="eqQ" placeholder="Nome, cadastro ou cargo…" style="min-width:200px"><span class="note" id="eqInfo"></span></div>
+      <div class="tablewrap" style="max-height:560px"><table id="eqF"><thead><tr><th>Cad.</th><th class="l">Nome</th><th class="l">Cargo</th><th class="l">Grupo QLP</th><th>Turno</th><th class="l">Horário (seg)</th><th>Folgas</th><th>Admissão</th><th>Tempo de casa</th><th class="l">Situação</th></tr></thead><tbody></tbody></table></div></div>`;
+    $('#eqPr').onclick=()=>copyNodeImg($('#eqCap')); ['#eqSt','#eqTu'].forEach(x=>$(x).onchange=()=>renderEq()); $('#eqQ').oninput=()=>renderEq(); }
+  esLoad().then(()=>{ if(!S.esDoc) return; const {all,rows}=eqData();
+    const T=rows.reduce((a,r)=>({q:a.q+r.q,i:a.i+r.i,mt:a.mt+r.mt,at:a.at+r.at,af:a.af+r.af,va:a.va+r.va,ct:a.ct+r.ct,pos:a.pos+r.pos}),{q:0,i:0,mt:0,at:0,af:0,va:0,ct:0,pos:0});
+    const fora=all.filter(p=>!rows.some(r=>r.ps.includes(p))&&p.st!=='afastado');
+    $('#eqK').innerHTML=kpi('QLP 2027',T.mt,`${T.q} aprovado + ${T.i} incremento 5x2`)+kpi('Ativos',T.at,`${all.filter(p=>p.st==='ferias').length} de férias · cobertura ${T.mt?Math.round(T.at/T.mt*100):0}%`)+kpi('Afastados',T.af,'ocupam posição do QLP',T.af?'alert':'')+kpi('Vagas em aberto',T.va,'substituição ou aumento de QLP',T.va?'alert':'')+kpi('A contratar',T.ct,'incremento da escala 5x2',T.ct?'alert':'')+kpi('Saldo',(T.pos-T.mt>0?'+':'')+(T.pos-T.mt),T.pos===T.mt?'posições = QLP':T.pos>T.mt?'posições acima do QLP':'posições abaixo do QLP',T.pos!==T.mt?'alert':'');
+    let h='', lg=''; const sub=(lab,rs)=>{ const s=rs.reduce((a,r)=>({q:a.q+r.q,i:a.i+r.i,mt:a.mt+r.mt,at:a.at+r.at,af:a.af+r.af,va:a.va+r.va,ct:a.ct+r.ct,pos:a.pos+r.pos}),{q:0,i:0,mt:0,at:0,af:0,va:0,ct:0,pos:0}); return `<tr class="eqS"><td></td><td class="l">${lab}</td><td>${s.q}</td><td>${s.i||''}</td><td>${s.mt}</td><td>${s.at}</td><td>${s.af||''}</td><td>${s.va||''}</td><td>${s.ct||''}</td><td>${eqSal(s.pos-s.mt)}</td></tr>`; };
+    const groups=[...new Set(rows.map(r=>r.g))];
+    groups.forEach(g=>{ const rs=rows.filter(r=>r.g===g); h+=`<tr class="eqG"><td colspan="10" class="l">${g}</td></tr>`;
+      rs.forEach(r=>{ h+=`<tr title="${esc(r.ps.map(p=>p.nome).join('\n'))}"><td class="l note">${r.tur?ES_TL[r.tur]:''}</td><td class="l">${esc(r.f)}${r.det?`<div class="det">${esc(r.det)}</div>`:''}</td><td>${r.q}</td><td>${r.i||''}</td><td><b>${r.mt}</b></td><td>${r.at}</td><td>${r.af||''}</td><td style="color:${r.va?'var(--neg2)':''}">${r.va||''}</td><td style="color:${r.ct?'var(--warning)':''}">${r.ct||''}</td><td>${eqSal(r.saldo)}</td></tr>`; });
+      if(g==='OPERAÇÃO'){ h+=sub('Total auxiliares de armazém',rs.filter(r=>r.cat==='Auxiliar de armazém')); }
+      h+=sub('Total '+g.toLowerCase(),rs); });
+    h+=`<tr class="eqTot"><td></td><td class="l">TOTAL QLP</td><td>${T.q}</td><td>${T.i}</td><td>${T.mt}</td><td>${T.at}</td><td>${T.af||''}</td><td>${T.va||''}</td><td>${T.ct||''}</td><td>${eqSal(T.pos-T.mt)}</td></tr>`;
+    if(fora.length) h+=`<tr><td colspan="10" class="l note">Fora das linhas do QLP: ${fora.map(p=>esc(p.nome)).join(', ')}</td></tr>`;
+    $('#eqT tbody').innerHTML=h;
+    $('#eqTur').innerHTML=['M','T','N'].map(k=>{ const g=all.filter(p=>p.tur===k&&p.cat!=='Gerência'); const at=g.filter(p=>p.st==='ativo'||p.st==='ferias').length, op=g.filter(p=>p.st==='vaga'||p.st==='contratar').length, af=g.filter(p=>p.st==='afastado').length; const tot=at+op+af; const pa=tot?at/tot*100:0, po=tot?op/tot*100:0;
+      return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${ES_TL[k]}</b><span class="note">${at} ativos${af?` · ${af} afast.`:''}${op?` · <b style="color:var(--neg2)">${op} em aberto</b>`:''} · ${tot} posições</span></div><div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin-top:4px;gap:2px"><div style="width:${pa}%;background:#199e70"></div><div style="width:${tot?af/tot*100:0}%;background:#94a3b8"></div><div style="width:${po}%;background:#d03b3b"></div></div></div>`; }).join('')+'<div class="note" style="margin-top:6px">verde ativos · cinza afastados · vermelho vagas/contratar</div>';
+    const fs=$('#eqSt').value, ft=$('#eqTu').value, q=advNU($('#eqQ').value||'');
+    const W=esWeekOf(new Date()); const list=S.esDoc.pessoas.map(p=>Object.assign({},p,{cat:vagCat(p),tur:esTurno(p)})).filter(p=>(!fs||(fs==='vaga'?(p.st==='vaga'||p.st==='contratar'):p.st===fs))&&(!ft||p.tur===ft)&&(!q||advNU(p.nome+' '+(p.cad||'')+' '+(p.cargo||'')).includes(q)));
+    const hr=p=>{ const d=ES_D.find(x=>p.h&&p.h[x]); return d?`${p.h[d][0]}–${p.h[d][3]}`:''; };
+    $('#eqF tbody').innerHTML=list.map(p=>`<tr><td>${p.cad||''}</td><td class="l">${esc(p.nome)}</td><td class="l">${esc(p.cargo||p.funcao||'')}</td><td class="l">${esc(p.cat)}</td><td>${ES_TL[p.tur]||''}</td><td class="l">${hr(p)}</td><td>${esc([...new Set((p.dsr&&p.dsr[W])||[])].join('/'))}</td><td data-v="${p.adm||''}">${p.adm?brDate(p.adm):''}</td><td data-v="${p.adm||''}">${eqTempo(p.adm)}</td><td class="l"><span class="pill ${ES_ST[p.st]?ES_ST[p.st][1]:''}">${ES_ST[p.st]?ES_ST[p.st][0]:esc(p.st)}</span></td></tr>`).join('');
+    $('#eqInfo').textContent=`${list.length} pessoas/posições`; }); }
+function eqSal(n){ return n===0?'<span style="color:#22c55e">✔ 0</span>':`<b style="color:${n<0?'var(--neg2)':'var(--warning)'}">${n>0?'+':''}${n}</b>`; }
+function eqSheets(){ if(!S.esDoc) return null; const {rows}=eqData(); const C=(h,vf,o={})=>Object.assign({h,v:vf},o); const W=esWeekOf(new Date());
+  const ps=S.esDoc.pessoas.map(p=>Object.assign({},p,{cat:vagCat(p),tur:esTurno(p)}));
+  return [{name:'QLP 2027',title:'QLP 2027 × quadro atual – armazém',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows,cols:[C('Grupo',r=>r.g,{w:22}),C('Turno',r=>r.tur?ES_TL[r.tur]:'',{w:8}),C('Função',r=>r.f+(r.det?' ('+r.det+')':''),{w:44,bold:true}),C('QLP aprovado',r=>r.q,{f:'int'}),C('Incremento 5x2',r=>r.i,{f:'int'}),C('Meta',r=>r.mt,{f:'int',bold:true}),C('Ativos',r=>r.at,{f:'int'}),C('Afastados',r=>r.af,{f:'int'}),C('Vagas',r=>r.va,{f:'int',c:r=>r.va?'r':null}),C('Contratar',r=>r.ct,{f:'int',c:r=>r.ct?'y':null}),C('Saldo',r=>r.saldo,{f:'int',c:r=>r.saldo?'y':'g'})]},
+   {name:'Equipe',title:'Ficha da equipe – armazém',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:ps,cols:[C('Cadastro',p=>p.cad||'',{w:9}),C('Nome',p=>p.nome,{w:40,bold:true}),C('Cargo',p=>p.cargo||p.funcao||'',{w:26}),C('Grupo QLP',p=>p.cat,{w:20}),C('Turno',p=>ES_TL[p.tur]||'',{w:8}),C('Folgas',p=>[...new Set((p.dsr&&p.dsr[W])||[])].join('/'),{w:10}),C('Admissão',p=>p.adm?brDate(p.adm):'',{w:11}),C('Tempo de casa',p=>eqTempo(p.adm),{w:12}),C('Situação',p=>ES_ST[p.st]?ES_ST[p.st][0]:p.st,{w:14})]}]; }
 /* ===== KPIs do Armazém · EFC / EFD / Erros de montagem ===== */
 const KP_CFG0={lim:{Fixo:['05:15','21:00'],Padronizada:['05:15','21:00'],Spot:['08:30','21:00'],Especial:['08:30','21:00']},meta:{efc:96,efd:90,erro:5},mot:{},login:{}};
 const KP_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -3594,7 +3654,7 @@ async function saveFile(filename,buf){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500); toast('Excel gerado ✓');
 }
 const LEG_POL=[['r','Estouro / acima'],['y','Atenção'],['g','Dentro / OK'],['b','Abaixo / falta']];
-function sheetsFor(v){
+function sheetsFor(v){ if(v==='gp-equipe') return eqSheets();
   const dt=brDate(S.date), sub=`Saldo de ${dt} · gerado em ${new Date().toLocaleString('pt-BR')}`;
   const C=(h,vf,o={})=>Object.assign({h,v:vf},o);
   const baseSku=[C('Cód',r=>r.c,{w:9}),C('Produto',r=>r.d,{w:44,wrap:true}),C('Classificação',r=>r.cls,{w:13}),C('Embalagem',r=>r.emb,{w:18}),C('Curva',r=>r.abc,{w:7})];
