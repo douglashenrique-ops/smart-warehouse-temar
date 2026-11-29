@@ -232,6 +232,41 @@ a.lnk{color:var(--pos);cursor:pointer;text-decoration:underline}
 }
 
 /* ===== tema claro ===== */
+.esF{margin-bottom:14px;padding:0;overflow:hidden}
+.esF .esH{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(45,212,191,.16),transparent 70%)}
+.esF .esH b{font-size:14px;letter-spacing:.3px;text-transform:uppercase}
+.esF .esH .note{margin-left:auto}
+.esF table{width:100%;border-collapse:collapse;font-size:12px}
+.esF th{position:sticky;top:0;background:var(--surface-2);color:var(--text-secondary);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:center}
+.esF td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.esF td.l,.esF th.l{text-align:left}
+.esF tr.esB td{border-top:2px solid var(--surface-3)}
+.esF tbody tr:hover td{background:rgba(255,255,255,.025)}
+.esF tr.esEdit{cursor:pointer}
+.esF .esN{max-width:235px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.esF .esN.vaga{color:var(--neg)} .esF .esN.contratar{color:var(--serious)} .esF .esN.afastado,.esF .esN.ferias{color:var(--text-muted)}
+.esF .esCg{color:var(--okc);font-weight:700}
+.esF td.esD{line-height:1.25;min-width:78px;padding:4px 3px}
+.esF td.esD b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:600}
+.esF td.esD small{display:block;color:var(--text-muted);font-size:9.5px}
+.esF td.esFo{background:rgba(57,135,229,.30);color:#cfe2ff;font-weight:700;font-size:10.5px;letter-spacing:.6px}
+.esF td.esX{color:var(--text-muted)}
+.esF .esDsr{display:inline-block;min-width:30px;padding:1px 4px;border-radius:4px;background:rgba(57,135,229,.30);color:#cfe2ff;font-weight:700;font-size:10.5px}
+.esF .esDsr.alt{background:rgba(12,163,12,.28);color:#c9f5c9}
+.esF .esTot{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700}
+.esF .esTot.bad{color:var(--neg2)}
+#tblEsMapa td,#tblEsMapa th{padding:4px 3px;font-size:11px;min-width:26px;text-align:center}
+#tblEsMapa td.l,#tblEsMapa th.l{text-align:left;min-width:48px}
+table.esEd{border-collapse:collapse;font-size:12px;width:100%}
+table.esEd td,table.esEd th{padding:3px 4px;text-align:center}
+table.esEd th{color:var(--text-muted);font-weight:600;font-size:11px}
+table.esEd input[type=time]{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:6px;padding:3px 4px;font:inherit;font-size:12px;width:98px}
+table.esEd select{padding:3px 6px;font-size:12px}
+table.esEd td.tt{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;min-width:44px}
+:root[data-theme="light"] .esF td.esFo,:root[data-theme="light"] .esF .esDsr{background:#1f6fd1;color:#fff}
+:root[data-theme="light"] .esF .esDsr.alt{background:#1a9a3a;color:#fff}
+@media(max-width:760px){.esF .esN{max-width:150px}}
+.esF .esIc{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#f4f4f2; --surface-1:#ffffff; --surface-2:#f0efec; --surface-3:#e4e3de; --line:#d9d8d2;
@@ -284,7 +319,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 .rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
 body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
-body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
+body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #esModal,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
 @media (max-width:760px){
   #whoPill .wn{display:none}
@@ -376,6 +411,12 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Financeiro"><span class="ngi" style="background:linear-gradient(135deg,#b39dff,#6e54d6)"><i class="ti ti-coin" aria-hidden="true"></i></span><span class="lb ngn">Financeiro</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="val" data-g="Financeiro" title="Valorização"><span class="ic">💰</span><span class="lb">Valorização</span></a>
+  </div>
+  </div>
+  <div class="ng" data-g="Gestão de Pessoas">
+  <button type="button" class="ngh" title="Gestão de Pessoas"><span class="ngi" style="background:linear-gradient(135deg,#2dd4bf,#0f8f84)"><i class="ti ti-users" aria-hidden="true"></i></span><span class="lb ngn">Gestão de Pessoas</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
+  <a data-v="escala" data-g="Gestão de Pessoas" title="Escala de trabalho"><span class="ic">🕐</span><span class="lb">Escala de trabalho</span></a>
   </div>
   </div>
   <div class="ng" data-g="Cadastros e config.">
@@ -616,6 +657,59 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 
   <!-- HISTÓRICO DE SAÍDA -->
   <!-- FAROL DE PEDIDOS -->
+  <section class="view" id="v-escala">
+    <div class="toolbar" style="margin-bottom:8px">
+      <div class="seg" id="esSem"></div>
+      <select id="esFun"><option value="">Função: todas</option></select>
+      <select id="esTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
+      <select id="esSt"><option value="">Situação: todas</option><option value="ativo">Ativos</option><option value="vaga">Vagas em aberto</option><option value="contratar">Contratar</option><option value="afastado">Afastados</option><option value="ferias">Férias</option><option value="alerta">⚠ Com alerta</option></select>
+      <input type="search" id="esSearch" placeholder="Buscar nome…" style="min-width:170px">
+      <div class="seg" id="esVis"><button data-v="grade" class="on">Grade</button><button data-v="cob">Cobertura por horário</button></div>
+      <button id="esPrint" title="Copiar a escala como imagem">📋 Print</button>
+      <button id="esAdd" class="adminonly">+ Pessoa</button>
+      <button id="esCicloBtn" class="adminonly" title="Data de início da 1ª semana do ciclo de 5 semanas">⚙ Ciclo</button>
+      <span class="note" id="esInfo"></span>
+    </div>
+    <div class="card adminonly" id="esCiclo" style="display:none;margin-bottom:12px">
+      <h3>Ciclo de folgas (DSR) <small>o rodízio tem 5 semanas · informe a segunda-feira em que começa a 1ª semana</small></h3>
+      <div class="toolbar" style="margin:0"><label class="pill">1ª semana começa em <input type="date" id="esCicloDt" style="background:transparent;color:inherit;border:0;font:inherit"></label><button class="primary" id="esCicloSave">Salvar ciclo</button><span class="note" id="esCicloNote"></span></div>
+    </div>
+    <div id="esCap">
+      <div class="grid kpis" id="esKpis"></div>
+      <div id="esGrade" style="margin-top:12px"></div>
+      <div id="esCob" style="display:none;margin-top:12px">
+        <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas trabalhando por horário <small id="esCobSub"></small></h3><div class="seg" id="esCobDia" style="margin-left:auto"></div></div>
+          <div class="chartbox" style="height:280px"><canvas id="chEs"></canvas></div><div id="esLg" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
+        <div class="card" style="margin-top:12px"><h3>Mapa da semana <small>quantidade de pessoas presentes em cada hora · não conta o horário de intervalo</small></h3><div class="tablewrap"><table id="tblEsMapa" data-nosort><thead></thead><tbody></tbody></table></div></div>
+      </div>
+      <div class="grid row2b" style="margin-top:12px">
+        <div class="card" style="min-width:0"><h3>Vagas, contratações e afastados</h3><div class="tablewrap" style="max-height:340px"><table id="tblEsVag" data-nosort><thead><tr><th class="l">Função</th><th class="l">Posição</th><th class="l">Situação</th><th class="l">Horário</th><th class="l">Obs.</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card" style="min-width:0"><h3>Alertas da escala <small>carga semanal, 2 folgas, intervalo e interjornada de 11h</small></h3><div class="tablewrap" style="max-height:340px"><table id="tblEsAl" data-nosort><thead><tr><th class="l">Pessoa</th><th class="l">Função</th><th class="l">Semana</th><th class="l">Alerta</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="modal" id="esModal"><div class="box" style="max-width:860px;max-height:92vh;overflow:auto">
+    <h3 style="margin:0 0 12px" id="esMTit">Editar pessoa</h3>
+    <div class="toolbar" style="margin-bottom:10px">
+      <input type="search" id="esMNome" placeholder="Nome (ou CONTRATAR / VAGA EM ABERTO - …)" style="flex:1;min-width:240px">
+      <input type="search" id="esMFun" list="esFunList" placeholder="Função" style="min-width:200px"><datalist id="esFunList"></datalist>
+    </div>
+    <div class="toolbar" style="margin-bottom:10px">
+      <label class="pill">Carga <select id="esMCarga" style="border:0;padding:2px"><option value="42">42 h</option><option value="44">44 h</option><option value="40">40 h</option><option value="37">37 h</option><option value="36">36 h</option></select></label>
+      <label class="pill">Situação <select id="esMSt" style="border:0;padding:2px"><option value="ativo">Ativo</option><option value="vaga">Vaga em aberto</option><option value="contratar">Contratar</option><option value="afastado">Afastado</option><option value="ferias">Férias</option></select></label>
+      <label class="pill" title="Agrupa as linhas dentro da função, como os blocos da planilha">Bloco <input type="number" id="esMBloco" min="1" max="9" style="width:44px;background:transparent;color:inherit;border:0;font:inherit"></label>
+      <input type="search" id="esMObs" placeholder="Observação (ex.: substitui Mathaus)" style="flex:1;min-width:200px">
+    </div>
+    <div class="grid row2b" style="gap:14px">
+      <div><div class="note" style="margin-bottom:6px"><b>Horário por dia</b> · entrada, saída p/ intervalo, volta, saída</div><table class="esEd" id="esMHor"></table>
+        <div class="toolbar" style="margin:8px 0 0"><button id="esMCopy" type="button" title="Copia o horário de segunda para terça a sexta">Copiar SEG → TER a SEX</button></div></div>
+      <div><div class="note" style="margin-bottom:6px"><b>Folgas (DSR) por semana do ciclo</b></div><table class="esEd" id="esMDsr"></table>
+        <div class="toolbar" style="margin:8px 0 0"><button id="esMDsrAll" type="button" title="Repete as folgas da 1ª semana nas demais">Repetir 1ª semana</button></div>
+        <div class="note" id="esMChk" style="margin-top:10px;line-height:1.5"></div></div>
+    </div>
+    <div class="acts"><button class="danger" id="esMDel" style="margin-right:auto">Excluir</button><button id="esMDup" type="button">Duplicar</button><button id="esMNo">Cancelar</button><button class="primary" id="esMSave">Salvar</button></div>
+  </div></div>
+
   <section class="view" id="v-farol">
     <div id="fpEmpty" class="empty"><b>Nenhuma base de pedidos carregada</b>Envie a listagem de pedidos marcados no portal de puxada em <a class="lnk" data-go="carga">⬆ Carregar dados</a> (quadro 7).</div>
     <div class="toolbar" style="margin-bottom:8px">
@@ -1183,7 +1277,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2059,6 +2153,150 @@ function parsePux(rows){
   if(!dates.size) throw new Error('Nenhuma linha com data de puxada encontrada.');
   return {rows:out,dates:[...dates].sort()};
 }
+const ES_SEED={"funcoes":["Conferente","Operador de empilhadeira","Auxiliar de armazém diurno","Auxiliar de armazém noturno","ADM armazém"],"ciclo":"2026-11-30","pessoas":[]};
+/* ===== Gestão de Pessoas · Escala de trabalho ===== */
+const ES_D=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'], ES_DL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const ES_ST={ativo:['Ativo','st-good'],vaga:['Vaga em aberto','st-critical'],contratar:['Contratar','st-warning'],afastado:['Afastado','st-muted'],ferias:['Férias','st-info']};
+const ES_COL=['#3987e5','#d95926','#199e70','#c98500','#d55181','#8a6fe0','#2aa7b8'];
+const esM=t=>{ if(!t) return null; const [h,m]=String(t).split(':').map(Number); return isNaN(h)?null:h*60+(m||0); };
+const esHM=n=>{ n=Math.round(n); const s=n<0?'-':''; n=Math.abs(n); return s+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'); };
+function esDur(h){ if(!h) return 0; const [e,s1,v,s2]=h.map(esM); if(e==null||s1==null) return 0; let t=(s1-e+1440)%1440; if(v!=null&&s2!=null) t+=(s2-v+1440)%1440; return t; }
+function esInt(h){ if(!h) return null; const s1=esM(h[1]), v=esM(h[2]); return s1==null||v==null||esM(h[3])==null?null:(v-s1+1440)%1440; }
+function esSpan(h){ const e=esM(h[0]); const last=esM(h[3])!=null?esM(h[3]):esM(h[1]); return (last-e+1440)%1440; }
+function esPeriods(h){ const [e,s1,v,s2]=h.map(esM); const out=[]; if(e==null||s1==null) return out; out.push([e,e+(s1-e+1440)%1440]); if(v!=null&&s2!=null){ const vs=e+(v-e+1440)%1440; out.push([vs,vs+(s2-v+1440)%1440]); } return out; }
+const esWorks=(p,w,d)=>!(p.dsr[w]||[]).includes(ES_D[d]);
+function esTurno(p){ const es=ES_D.map(d=>p.h[d]&&esM(p.h[d][0])).filter(x=>x!=null); if(!es.length) return ''; const c={}; es.forEach(x=>c[x]=(c[x]||0)+1); const e=+Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0]; return e<690?'M':e<1080?'T':'N'; }
+const ES_TL={M:'Manhã',T:'Tarde',N:'Noite'};
+function esWeekTot(p,w){ let t=0; ES_D.forEach((d,i)=>{ if(esWorks(p,w,i)) t+=esDur(p.h[d]); }); return t; }
+function esAlerts(p,w){ const A=[]; const ds=[...new Set(p.dsr[w]||[])];
+  if(ds.length!==2) A.push(`${ds.length} folga${ds.length===1?'':'s'} na semana (5x2 pede 2)`);
+  const miss=ES_D.filter((d,i)=>esWorks(p,w,i)&&!esDur(p.h[d])); if(miss.length) A.push('sem horário em '+miss.join(', '));
+  const tot=esWeekTot(p,w); if(!miss.length&&Math.abs(tot-p.carga*60)>1) A.push(`carga de ${esHM(tot)} (contrato ${p.carga}h)`);
+  ES_D.forEach((d,i)=>{ if(!esWorks(p,w,i)||!p.h[d]) return; const du=esDur(p.h[d]), it=esInt(p.h[d]);
+    if(du>360&&(it==null||it<60)) A.push(`${d}: intervalo menor que 1h`); else if(it!=null&&it>120) A.push(`${d}: intervalo maior que 2h`);
+    if(du>600) A.push(`${d}: jornada de ${esHM(du)} (acima de 10h)`); });
+  for(let i=0;i<7;i++){ const w2=i===6?(w+1)%5:w, j=(i+1)%7; if(!esWorks(p,w,i)||!esWorks(p,w2,j)) continue; const a=p.h[ES_D[i]], b=p.h[ES_D[j]]; if(!esDur(a)||!esDur(b)) continue;
+    const gap=1440+esM(b[0])-(esM(a[0])+esSpan(a)); if(gap<660) A.push(`interjornada ${ES_D[i]}→${ES_D[j]} de ${esHM(gap)} (mínimo 11h)`); }
+  return A; }
+function esCycle(){ const c=(S.esDoc&&S.esDoc.ciclo)||'2026-11-30'; return new Date(c+'T12:00:00'); }
+function esMonday(d){ const x=new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+function esWeekOf(d){ const n=Math.round((esMonday(d)-esCycle())/864e5/7); return n<0?0:n%5; }
+function esWeekRange(k){ const c=esCycle(), m=esMonday(new Date()); let n=Math.max(0,Math.floor(Math.round((m-c)/864e5/7)/5)); const st=new Date(c); st.setDate(st.getDate()+(n*5+k)*7); const en=new Date(st); en.setDate(en.getDate()+6); const f=x=>x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}); return [st,en,f(st)+'–'+f(en)]; }
+async function esLoad(){ if(S.esLoaded||Store.mode==='init') return; let d=null; try{ d=await Store.get('pessoas/escala'); }catch(e){}
+  if(!d||!Array.isArray(d.pessoas)){ d=JSON.parse(JSON.stringify(ES_SEED)); S.esSeed=true; } S.esDoc=d; S.esLoaded=true;
+  if(S.ui.esW==null) S.ui.esW=esWeekOf(new Date());
+  }
+async function esSave(quiet){ const d=S.esDoc; d.at=new Date().toISOString(); await Store.set('pessoas/escala',d); if(!quiet) toast('Escala salva'); }
+function esFuncs(){ const d=S.esDoc, f=[...(d.funcoes||[])]; d.pessoas.forEach(p=>{ if(p.funcao&&!f.includes(p.funcao)) f.push(p.funcao); }); return f; }
+function esFiltered(){ const w=S.ui.esW, fu=$('#esFun').value, tu=$('#esTur').value, st=$('#esSt').value, q=norm($('#esSearch').value);
+  return S.esDoc.pessoas.filter(p=>(!fu||p.funcao===fu)&&(!tu||esTurno(p)===tu)&&(!q||norm(p.nome+' '+(p.obs||'')).includes(q))&&(!st||(st==='alerta'?esAlerts(p,w).length:p.st===st))); }
+function esCell(p,w,i){ const d=ES_D[i]; if(!esWorks(p,w,i)) return `<td class="esFo" title="Folga (DSR)">FOLGA</td>`; const h=p.h[d]; if(!esDur(h)) return `<td class="esX">—</td>`;
+  const it=esInt(h); return `<td class="esD" title="${ES_DL[i]}: entrada ${h[0]} · intervalo ${h[1]}–${h[2]||'–'} · saída ${h[3]||h[1]} · ${esHM(esDur(h))} trabalhadas"><b>${h[0]} – ${h[3]||h[1]}</b><small>${it!=null?'intervalo '+h[1]+'–'+h[2]:esHM(esDur(h))}</small></td>`; }
+async function renderEscala(){
+  await esLoad(); if(!S.esDoc){ $('#esGrade').innerHTML='<div class="empty"><b>Carregando escala…</b></div>'; return; }
+  const D=S.esDoc, w=S.ui.esW, F=esFuncs(), adm=!Store.ro;
+  $('#esSem').innerHTML=[0,1,2,3,4].map(k=>{ const r=esWeekRange(k); return `<button data-w="${k}" class="${k===w?'on':''}" title="${r[2]}">${k+1}ª sem <small style="opacity:.75">${r[2]}</small></button>`; }).join('');
+  $$('#esSem button').forEach(b=>b.onclick=()=>{ S.ui.esW=+b.dataset.w; renderEscala(); });
+  { const s=$('#esFun'), cur=s.value; s.innerHTML='<option value="">Função: todas</option>'+F.map(f=>`<option>${esc(f)}</option>`).join(''); s.value=F.includes(cur)?cur:''; }
+  $('#esFunList').innerHTML=F.map(f=>`<option value="${esc(f)}">`).join('');
+  const vis=S.ui.esVis||'grade'; $$('#esVis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vis));
+  $('#esGrade').style.display=vis==='grade'?'':'none'; $('#esCob').style.display=vis==='cob'?'':'none';
+  const all=D.pessoas, rows=esFiltered(), cnt=k=>all.filter(p=>p.st===k).length, at=all.filter(p=>p.st==='ativo');
+  const alP=all.filter(p=>esAlerts(p,w).length); const hrs=at.reduce((a,p)=>a+esWeekTot(p,w),0);
+  const kp=[['Quadro (posições)',all.length,`${F.length} funções`],['Ativos',at.length,`${at.filter(p=>esTurno(p)==='N').length} no turno da noite`,'good'],['Vagas em aberto',cnt('vaga'),'substituições e QLP',cnt('vaga')?'alert':''],
+    ['Contratar',cnt('contratar'),'posições a contratar',cnt('contratar')?'warn':''],['Afastados / férias',cnt('afastado')+cnt('ferias'),`${cnt('afastado')} afastado(s) · ${cnt('ferias')} em férias`],
+    ['Alertas na semana',alP.length,alP.length?'pessoas com ajuste a fazer':'escala sem alertas',alP.length?'alert':'good']];
+  $('#esKpis').innerHTML=kp.map(k=>`<div class="card kpi ${k[3]||''}"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+  const r=esWeekRange(w); $('#esInfo').textContent=`${w+1}ª semana do ciclo · ${r[2]} · ${esHM(hrs).replace(/:00$/,'h')} planejadas (ativos)${D.at?' · atualizado em '+new Date(D.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}${S.esSeed?' · nenhuma escala salva ainda':''}`;
+  if(vis==='grade'){
+    $('#esGrade').innerHTML=F.map((f,fi)=>{ const ps=rows.filter(p=>p.funcao===f).map(p=>[p,all.indexOf(p)]).sort((a,b)=>(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]); if(!ps.length) return '';
+      const nA=ps.filter(p=>p.st==='ativo').length, nV=ps.filter(p=>p.st==='vaga'||p.st==='contratar').length; let lastB=null, n=0;
+      const body=ps.map(p=>{ const b=p.bloco||1, nb=lastB!==null&&b!==lastB; if(b!==lastB) n=0; lastB=b; n++; const tot=esWeekTot(p,w), al=esAlerts(p,w);
+        const alt=d=>[0,1,2,3,4].some(k=>!(p.dsr[k]||[]).includes(d));
+        return `<tr class="${nb?'esB':''} ${adm?'esEdit':''}" data-id="${p.id}"><td class="esX">${n}</td><td class="l"><div class="esN ${p.st}" title="${esc(p.nome)}${p.obs?' · '+esc(p.obs):''}">${esc(p.nome)}</div>${p.st!=='ativo'?`<span class="tag ${ES_ST[p.st][1]}" style="margin-top:2px">${ES_ST[p.st][0]}</span>`:''}</td>
+          <td class="esCg">${p.carga}h</td><td>${(p.dsr[w]||[]).map(d=>`<span class="esDsr ${alt(d)?'alt':''}" title="${alt(d)?'Folga que muda no rodízio':'Folga fixa'}">${d}</span>`).join(' ')}</td>
+          ${ES_D.map((d,i)=>esCell(p,w,i)).join('')}<td class="esTot ${Math.abs(tot-p.carga*60)>1?'bad':''}">${esHM(tot)}</td>
+          <td>${al.length?`<span class="tag st-critical" title="${esc(al.join('\n'))}">${al.length}</span>`:'<span class="tag st-good">ok</span>'}</td></tr>`; }).join('');
+      return `<div class="card esF"><div class="esH"><span class="esIc" style="background:${ES_COL[fi%ES_COL.length]}"><i class="ti ti-users" aria-hidden="true"></i></span><b>${esc(f)}</b><span class="note">${ps.length} posições · ${nA} ativos${nV?` · <span style="color:var(--neg)">${nV} a preencher</span>`:''}</span></div>
+        <div class="tablewrap"><table data-nosort><thead><tr><th>#</th><th class="l">Nome</th><th>Carga</th><th>Folgas</th>${ES_DL.map(d=>`<th>${d}</th>`).join('')}<th>Semana</th><th>⚠</th></tr></thead><tbody>${body}</tbody></table></div></div>`; }).join('')||'<div class="empty"><b>Nenhuma pessoa no filtro</b>Ajuste os filtros acima.</div>';
+    if(adm) $$('#esGrade tr.esEdit').forEach(tr=>tr.onclick=()=>esOpen(tr.dataset.id));
+  } else esCob(rows,w,F);
+  $('#tblEsVag tbody').innerHTML=all.filter(p=>p.st!=='ativo').map(p=>{ const t=esTurno(p), fd=ES_D.find((d,i)=>esWorks(p,w,i)&&esDur(p.h[d])); const h=fd&&p.h[fd];
+    return `<tr><td class="l">${esc(p.funcao)}</td><td class="l"><b>${esc(p.nome)}</b></td><td class="l"><span class="tag ${ES_ST[p.st][1]}">${ES_ST[p.st][0]}</span></td><td class="l">${t?ES_TL[t]:''}${h?' · '+h[0]+'–'+(h[3]||h[1]):''} · ${p.carga}h</td><td class="l">${esc(p.obs||'')}</td></tr>`; }).join('')||'<tr><td colspan="5" class="note">Nenhuma vaga ou afastamento.</td></tr>';
+  const AL=[]; all.forEach(p=>[0,1,2,3,4].forEach(k=>esAlerts(p,k).forEach(a=>AL.push([p,k,a]))));
+  $('#tblEsAl tbody').innerHTML=AL.sort((a,b)=>(a[1]===w?-1:0)-(b[1]===w?-1:0)).map(([p,k,a])=>`<tr><td class="l"><b>${esc(p.nome)}</b></td><td class="l">${esc(p.funcao)}</td><td class="l">${k+1}ª</td><td class="l" style="color:var(--neg2);white-space:normal;min-width:180px">${esc(a)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">✔ Nenhum alerta nas 5 semanas do ciclo.</td></tr>';
+}
+function esPresence(ps,w){ /* minutos ocupados por hora (7 dias × 24h) na semana w, incluindo virada da semana anterior */
+  const M=ps.map(()=>Array.from({length:7},()=>new Array(24).fill(0)));
+  ps.forEach((p,pi)=>[[w,0],[(w+4)%5,-7]].forEach(([wk,off])=>{ ES_D.forEach((d,i)=>{ if(!esWorks(p,wk,i)||!esDur(p.h[d])) return; esPeriods(p.h[d]).forEach(([a,b])=>{ const base=(i+off)*1440;
+    for(let t=Math.floor((base+a)/60)*60;t<base+b;t+=60){ if(t<0||t>=7*1440) continue; const ov=Math.min(t+60,base+b)-Math.max(t,base+a); if(ov>0){ const dd=Math.floor(t/1440), hh=(t%1440)/60; M[pi][dd][hh]+=ov; } } }); }); }));
+  return M; }
+function esCob(rows,w,F){ const di=S.ui.esCd??(((new Date().getDay()+6)%7)); S.ui.esCd=di;
+  $('#esCobDia').innerHTML=ES_D.map((d,i)=>`<button data-d="${i}" class="${i===di?'on':''}">${d}</button>`).join(''); $$('#esCobDia button').forEach(b=>b.onclick=()=>{ S.ui.esCd=+b.dataset.d; renderEscala(); });
+  const act=rows.filter(p=>p.st==='ativo'), opn=rows.filter(p=>p.st==='vaga'||p.st==='contratar');
+  const MA=esPresence(act,w), MO=esPresence(opn,w), on=(M,pi,d,h)=>M[pi][d][h]>=30;
+  const fs=F.filter(f=>act.some(p=>p.funcao===f)); const H=[...Array(24).keys()];
+  const ser=f=>H.map(h=>act.reduce((a,p,pi)=>a+(p.funcao===f&&on(MA,pi,di,h)?1:0),0)); const sv=H.map(h=>opn.reduce((a,p,pi)=>a+(on(MO,pi,di,h)?1:0),0));
+  const DS=fs.map(f=>[f,ser(f),ES_COL[F.indexOf(f)%ES_COL.length]]); if(sv.some(x=>x)) DS.push(['Vagas / contratar (previsto)',sv,'#8d8c84']);
+  const tot=H.map((h,i)=>DS.reduce((a,x)=>a+x[1][i],0)); const dk=document.documentElement.dataset.theme!=='light'; const bgCard=getComputedStyle($('#chEs').closest('.card')).backgroundColor;
+  $('#esCobSub').textContent=`${ES_DL[di]} · ${w+1}ª semana · pico de ${Math.max(...tot)} pessoas`;
+  $('#esLg').innerHTML=DS.map(([l,,c])=>`<span style="font-size:11.5px;color:var(--text-secondary);background:var(--surface-2);border-radius:999px;padding:3px 10px"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px"></i>${esc(l)}</span>`).join('');
+  mkChart('chEs',{type:'bar',data:{labels:H.map(h=>String(h).padStart(2,'0')+'h'),datasets:DS.map(([l,d,c])=>({label:l,data:d,backgroundColor:c,borderRadius:4,borderSkipped:false,borderColor:bgCard,borderWidth:2,barPercentage:.8,categoryPercentage:.9,stack:'s'}))},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>`${ES_DL[di]} ${it[0].label}`,label:it=>` ${it.dataset.label}: ${it.raw}`,footer:it=>'Total: '+tot[it[0].dataIndex]+' pessoas'}}},
+      scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:dk?'rgba(143,163,181,.12)':'rgba(0,0,0,.07)'},border:{display:false},title:{display:true,text:'pessoas'}}}},
+    plugins:[{id:'esLbl',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.textBaseline='bottom'; x.fillStyle=dk?'#f2f2ef':'#1b1b1a'; x.font='700 11px Inter,sans-serif';
+      H.forEach((_,i)=>{ if(!tot[i]) return; let top=Infinity,bx=null; c.data.datasets.forEach((d,k)=>{ const e=c.getDatasetMeta(k).data[i]; bx=e.x; if(d.data[i]>0) top=Math.min(top,e.y); }); if(top<Infinity) x.fillText(tot[i],bx,top-3); }); x.restore(); }}]});
+  const cntD=(d,h)=>act.reduce((a,p,pi)=>a+(on(MA,pi,d,h)?1:0),0); const mx=Math.max(1,...ES_D.flatMap((_,d)=>H.map(h=>cntD(d,h))));
+  $('#tblEsMapa thead').innerHTML=`<tr><th class="l">Dia</th>${H.map(h=>`<th>${String(h).padStart(2,'0')}</th>`).join('')}<th>Pico</th></tr>`;
+  $('#tblEsMapa tbody').innerHTML=ES_D.map((d,i)=>{ const v=H.map(h=>cntD(i,h)); return `<tr><td class="l"><b>${d}</b></td>${v.map(x=>`<td style="${x?`background:rgba(45,212,191,${(0.12+0.68*x/mx).toFixed(2)});${x/mx>.55?'color:#fff;font-weight:700':''}`:'color:var(--text-muted)'}">${x||'·'}</td>`).join('')}<td><b>${Math.max(...v)}</b></td></tr>`; }).join('');
+}
+/* ----- editor ----- */
+function esOpen(id,copy){ const D=S.esDoc; let p=id?D.pessoas.find(x=>x.id===id):null; const isNew=!p||copy;
+  p=p?JSON.parse(JSON.stringify(p)):{nome:'',funcao:$('#esFun').value||'',carga:42,st:'ativo',bloco:1,obs:'',dsr:[0,1,2,3,4].map(()=>['SÁB','DOM']),h:Object.fromEntries(ES_D.map(d=>[d,null]))};
+  if(copy) p.nome=p.nome+' (cópia)'; S.esEd={p,id:isNew?null:id};
+  $('#esMTit').textContent=isNew?(copy?'Duplicar pessoa':'Nova pessoa'):'Editar pessoa'; $('#esMDel').style.display=isNew?'none':'';  $('#esMDup').style.display=isNew?'none':'';
+  $('#esMNome').value=p.nome; $('#esMFun').value=p.funcao; $('#esMCarga').value=String(p.carga); if($('#esMCarga').value!==String(p.carga)){ $('#esMCarga').insertAdjacentHTML('beforeend',`<option value="${p.carga}">${p.carga} h</option>`); $('#esMCarga').value=String(p.carga); }
+  $('#esMSt').value=p.st; $('#esMBloco').value=p.bloco||1; $('#esMObs').value=p.obs||'';
+  const ti=(d,k)=>`<input type="time" data-d="${d}" data-k="${k}" value="${(p.h[d]&&p.h[d][k])||''}">`;
+  $('#esMHor').innerHTML=`<tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Volta</th><th>Saída</th><th>Total</th></tr>`+ES_D.map(d=>`<tr><th>${d}</th>${[0,1,2,3].map(k=>`<td>${ti(d,k)}</td>`).join('')}<td class="tt" data-tt="${d}"></td></tr>`).join('');
+  const op=v=>ES_D.map(d=>`<option${d===v?' selected':''}>${d}</option>`).join('');
+  $('#esMDsr').innerHTML=`<tr><th>Semana</th><th>Folga 1</th><th>Folga 2</th></tr>`+[0,1,2,3,4].map(k=>`<tr><th>${k+1}ª</th><td><select data-w="${k}" data-i="0">${op(p.dsr[k][0])}</select></td><td><select data-w="${k}" data-i="1">${op(p.dsr[k][1])}</select></td></tr>`).join('');
+  $$('#esModal input,#esModal select').forEach(el=>el.oninput=esChk); esChk(); $('#esModal').classList.add('on'); }
+function esRead(){ const p=S.esEd.p; p.nome=$('#esMNome').value.trim().toUpperCase(); p.funcao=$('#esMFun').value.trim(); p.carga=+$('#esMCarga').value; p.st=$('#esMSt').value; p.bloco=Math.max(1,+$('#esMBloco').value||1); p.obs=$('#esMObs').value.trim();
+  ES_D.forEach(d=>{ const v=[0,1,2,3].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value||''); p.h[d]=v[0]&&v[1]?v:null; });
+  p.dsr=[0,1,2,3,4].map(k=>[0,1].map(i=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value)); return p; }
+function esChk(){ const p=esRead(); ES_D.forEach(d=>{ const c=$(`#esMHor [data-tt="${d}"]`); c.textContent=p.h[d]?esHM(esDur(p.h[d])):''; });
+  $('#esMChk').innerHTML=[0,1,2,3,4].map(k=>{ const a=esAlerts(p,k), t=esWeekTot(p,k); return `<div><b>${k+1}ª sem:</b> ${esHM(t)} · folgas ${p.dsr[k].join('/')} ${a.length?`<span style="color:var(--neg2)">· ${esc(a.join(' · '))}</span>`:'<span style="color:var(--okc)">· ok</span>'}</div>`; }).join(''); }
+function esBind(){
+  $$('#esVis button').forEach(b=>b.onclick=()=>{ S.ui.esVis=b.dataset.v; renderEscala(); });
+  ['#esFun','#esTur','#esSt'].forEach(s=>$(s).onchange=()=>renderEscala()); $('#esSearch').oninput=()=>renderEscala();
+  $('#esPrint').onclick=()=>copyNodeImg($('#esCap'));
+  $('#esAdd').onclick=()=>esOpen(null);
+  $('#esCicloBtn').onclick=()=>{ const c=$('#esCiclo'); c.style.display=c.style.display==='none'?'':'none'; $('#esCicloDt').value=(S.esDoc&&S.esDoc.ciclo)||''; };
+  $('#esCicloSave').onclick=async()=>{ const v=$('#esCicloDt').value; if(!v) return; const d=new Date(v+'T12:00:00'); if(d.getDay()!==1){ $('#esCicloNote').textContent='Escolha uma segunda-feira.'; return; }
+    S.esDoc.ciclo=v; S.ui.esW=esWeekOf(new Date()); await esSave(); $('#esCicloNote').textContent='✔ Ciclo salvo'; renderEscala(); };
+  $('#esMNo').onclick=()=>$('#esModal').classList.remove('on');
+  $('#esMCopy').onclick=()=>{ [0,1,2,3].forEach(k=>{ const v=$(`#esMHor input[data-d="SEG"][data-k="${k}"]`).value; ['TER','QUA','QUI','SEX'].forEach(d=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value=v); }); esChk(); };
+  $('#esMDsrAll').onclick=()=>{ [0,1].forEach(i=>{ const v=$(`#esMDsr select[data-w="0"][data-i="${i}"]`).value; [1,2,3,4].forEach(k=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value=v); }); esChk(); };
+  $('#esMDup').onclick=()=>{ const id=S.esEd.id; esOpen(id,true); };
+  $('#esMSave').onclick=async()=>{ const p=esRead(); if(!p.nome||!p.funcao){ toast('Informe nome e função'); return; } const D=S.esDoc;
+    if(S.esEd.id){ const i=D.pessoas.findIndex(x=>x.id===S.esEd.id); D.pessoas[i]=Object.assign(p,{id:S.esEd.id}); } else { p.id='p'+Date.now().toString(36); D.pessoas.push(p); }
+    if(!(D.funcoes||[]).includes(p.funcao)) (D.funcoes=D.funcoes||[]).push(p.funcao);
+    $('#esModal').classList.remove('on'); await esSave(); renderEscala(); };
+  $('#esMDel').onclick=async()=>{ const D=S.esDoc, p=D.pessoas.find(x=>x.id===S.esEd.id); if(!p) return; $('#esModal').classList.remove('on');
+    if(!await confirmBox(`Excluir <b>${esc(p.nome)}</b> da escala de <b>${esc(p.funcao)}</b>?`)) return; D.pessoas=D.pessoas.filter(x=>x!==p); await esSave(); renderEscala(); };
+}
+function esSheets(sub){ if(!S.esDoc) return null; const w=S.ui.esW, F=esFuncs(), rows=esFiltered().map(p=>[p,S.esDoc.pessoas.indexOf(p)]).sort((a,b)=>F.indexOf(a[0].funcao)-F.indexOf(b[0].funcao)||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]);
+  const C=(h,vf,o={})=>Object.assign({h,v:vf},o); const r=esWeekRange(w);
+  const dc=[]; ES_D.forEach((d,i)=>{ const fo=p=>!esWorks(p,w,i); const g=k=>p=>fo(p)?(k===0?'FOLGA':''):(p.h[d]&&p.h[d][k])||'';
+    dc.push(C(d+' entrada',g(0),{w:9,c:p=>fo(p)?'b':null}),C(d+' saída',g(1),{w:8,c:p=>fo(p)?'b':null}),C(d+' intervalo',g(2),{w:9,c:p=>fo(p)?'b':null}),C(d+' saída',g(3),{w:8,c:p=>fo(p)?'b':null}),C(d+' total',p=>fo(p)||!esDur(p.h[d])?'':esHM(esDur(p.h[d])),{w:8,bold:true,c:p=>fo(p)?'b':null})); });
+  const esc2=p=>esAlerts(p,w).join(' · ');
+  return [{name:'Escala',title:`Escala de trabalho 5x2 – ${w+1}ª semana do ciclo (${r[2]})`,sub:`Revenda TEMAR · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['b','Folga (DSR)'],['r','Alerta']],
+    cols:[C('Função',p=>p.funcao,{w:24}),C('Nome',p=>p.nome,{w:38,bold:true,c:p=>p.st==='vaga'?'r':p.st==='contratar'?'y':null}),C('Situação',p=>ES_ST[p.st][0],{w:14}),C('Turno',p=>ES_TL[esTurno(p)]||'',{w:8}),C('Carga',p=>p.carga+'h',{w:7}),
+      ...[0,1,2,3,4].map(k=>C(`Folgas ${k+1}ª sem`,p=>(p.dsr[k]||[]).join('/'),{w:11,c:()=>k===w?'b':null})),...dc,C('Total semana',p=>esHM(esWeekTot(p,w)),{w:11,bold:true,c:p=>Math.abs(esWeekTot(p,w)-p.carga*60)>1?'r':'g'}),C('Alertas',esc2,{w:40,c:p=>esc2(p)?'r':null})]},
+    {name:'Vagas e afastados',title:'Vagas, contratações e afastados',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:S.esDoc.pessoas.filter(p=>p.st!=='ativo'),
+      cols:[C('Função',p=>p.funcao,{w:24}),C('Posição',p=>p.nome,{w:40,bold:true}),C('Situação',p=>ES_ST[p.st][0],{w:16,c:p=>p.st==='vaga'?'r':p.st==='contratar'?'y':null}),C('Turno',p=>ES_TL[esTurno(p)]||'',{w:8}),C('Carga',p=>p.carga+'h',{w:7}),C('Obs.',p=>p.obs||'',{w:30})]}]; }
+
 async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ S.fpDoc=await Store.get('puxada/atual'); S.fpCfg=await Store.get('config/farol'); S.fpTr=await Store.get('config/transito'); S.fpSla=await Store.get('config/sla'); }catch(e){} S.fpLoaded=true; }
 async function fpImport(f){ const lab=$('#dz-pux .s'); if(!f) return; lab.innerHTML='Lendo pedidos…';
   try{ await fpLoad(); const P=parsePux(await readTable(f)); const old=(S.fpDoc&&S.fpDoc.rows)||[]; const nd=new Set(P.dates);
@@ -2182,6 +2420,7 @@ $('#fpLim').addEventListener('change',()=>{ S.fpCfg=Object.assign({},S.fpCfg||{}
 $('#fpLimSave').onclick=async()=>{ const lim=Math.max(0,Number($('#fpLim').value)||0); try{ const doc=Object.assign({},S.fpCfg||{},{lim,updatedAt:new Date().toISOString()}); await Store.set('config/farol',doc); S.fpCfg=doc; toast('Limite salvo: '+lim+'% acima da política ✓'); renderFarol(); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
 $('#fpTrBtn').onclick=()=>{ const el=$('#fpTr'); el.style.display=el.style.display==='none'?'':'none'; renderFpTr(); };
 $('#fpPrint').onclick=()=>copyNodeImg($('#fpCap'));
+esBind();
 const fpSlaData=()=>(S.fpSla&&S.fpSla.data)||{};
 function fpSlaOf(c,dt){ const x=fpSlaData()[c]; if(!x||!(Number(x.pal)>0)) return null; if(x.ate&&dt&&dt>x.ate) return null; return x; }
 $('#fpSlaBtn').onclick=()=>{ const el=$('#fpSla'); el.style.display=el.style.display==='none'?'':'none'; renderFpSla(); };
@@ -2679,6 +2918,7 @@ function sheetsFor(v){
     return VC_FX.map(f=>({name:f[1].replace('Vencimentos ','').slice(0,31),title:f[1],sub:`Contagem de ${brDate(cont.date)} · dias a partir de ${brDate(todayStr())}`,rows:all.filter(x=>vcIn(f,x)).sort((a,b)=>a.dv-b.dv),legend:[['r','Vencido / vence antes de vender'],['y','Atenção'],['g','Tranquilo']],
       cols:[C('Cód',x=>x.c,{w:9}),C('Produto',x=>x.d,{w:40}),C('Origem (fábrica)',x=>x.origem,{w:22}),C('Última compra',x=>x.ult?brDate(x.ult):'antes do histórico',{w:14}),C('Validade',x=>brDate(x.v),{w:12,c:()=>'b',bold:true}),C('Dias p/ vencer',x=>x.dv,{f:'int',c:kr}),C('Qtde lote (cx)',x=>x.q,{f:'int'}),C('Disp. p/ venda (cx)',x=>x.disp,{f:'int',bold:true}),
         C('Dias p/ vender',x=>isFinite(x.dvend)?x.dvend:'sem saída',{f:'int'}),C('Folga',x=>x.folga,{f:'int',c:kr}),C('Previsto p/ vencer (cx)',x=>x.qr>0.5?x.qr:null,{f:'int',c:x=>x.qr>0.5?'r':null,bold:true}),C('Risco',x=>x.rk.t,{w:20,c:kr,bold:true}),C('R$ lote',x=>x.rs,{f:'rs',w:15}),C('R$ em risco',x=>x.rsr||null,{f:'rs',w:15,c:x=>x.rsr?'r':null})]})); }
+  if(v==='escala') return esSheets(sub);
   if(v==='farol'){ const R=S.fpLast; if(!R) return null; const rows=fpFilter(R.rows).sort((a,b)=>a.dt.localeCompare(b.dt)||b.rs-a.rs); const kf=o=>({r:'r',y:'y',g:'g',b:'b'})[o.far]||null;
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
     return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
@@ -2745,7 +2985,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
