@@ -342,7 +342,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 #whoPill b{font-weight:600;color:var(--text-primary)}
 .rtag{font-size:10.5px;padding:1px 7px;border-radius:999px;font-weight:700;margin-left:4px}
 .rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
-body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro #advModal,body.ro #ferModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
+body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro #advModal,body.ro #ferModal,body.ro #vagModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
 body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #esModal,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
@@ -760,7 +760,42 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
     <div class="note" id="advMHist" style="margin-top:10px;line-height:1.5"></div>
     <div class="acts"><button class="danger" id="advMDel" style="margin-right:auto">Excluir</button><button id="advMNo">Cancelar</button><button id="advMSave">Salvar</button><button class="primary" id="advMSavePr">Salvar e imprimir</button></div>
   </div></div>
-  <section class="view gpv" id="v-gp-vag"></section>
+  <section class="view" id="v-gp-vag">
+    <div class="toolbar" style="margin-bottom:8px">
+      <select id="vagTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
+      <select id="vagCat"><option value="">Função: todas</option></select>
+      <button id="vagMetaBtn" class="adminonly" title="Editar a meta de QLP 2027">🎯 Meta QLP 2027</button>
+      <button id="vagPrint">📋 Print</button>
+      <span class="note" id="vagInfo"></span>
+    </div>
+    <div class="card adminonly" id="vagMeta" style="display:none;margin-bottom:12px">
+      <h3>Meta de QLP 2027 <small>quadro base + incremento da escala 5x2</small></h3>
+      <div class="tablewrap"><table id="tblVagMeta" data-nosort><thead><tr><th class="l">Função</th><th>Quadro base</th><th>Incremento 5x2</th><th>Meta 2027</th></tr></thead><tbody></tbody></table></div>
+      <div class="toolbar" style="margin:10px 0 0"><button class="primary" id="vagMetaSave">Salvar meta</button><span class="note">A Gerência (GOD) conta como 1 posição ocupada fora da escala.</span></div>
+    </div>
+    <div id="vagCap">
+      <div class="grid kpis" id="vagKpis"></div>
+      <div class="grid row2b" style="margin-top:12px">
+        <div class="card" style="min-width:0"><h3>QLP 2027 × quadro atual <small>ocupado + vagas abertas na escala contra a meta</small></h3><div class="tablewrap"><table id="tblVagQlp" data-nosort><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div>
+        <div class="card" style="min-width:0"><h3>Cobertura da meta por função <small>ocupado · vaga aberta · falta abrir</small></h3><div class="chartbox" style="height:300px"><canvas id="chVagQlp"></canvas></div><div id="vagLg1" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
+      </div>
+      <div class="grid row2b" style="margin-top:12px">
+        <div class="card" style="min-width:0"><h3>Criticidade por turno <small>vagas e afastamentos sobre as posições do turno</small></h3><div class="tablewrap"><table id="tblVagTur" data-nosort><thead></thead><tbody></tbody></table></div><div class="note" style="margin-top:8px;line-height:1.5">Alta: 15% ou mais das posições descobertas, ou ⚑ vaga de liderança/conferência no turno · Média: 8% a 15% · Baixa: abaixo de 8%</div></div>
+        <div class="card" style="min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas faltando por horário <small id="vagHrSub"></small></h3><div class="seg" id="vagDia" style="margin-left:auto"></div></div><div class="chartbox" style="height:260px"><canvas id="chVagHr"></canvas></div><div id="vagLg2" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
+      </div>
+      <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Vagas em aberto <small id="vagListSub"></small></h3><div id="vagFunil" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"></div></div>
+        <div class="tablewrap" style="max-height:520px"><table id="tblVag" data-nosort><thead><tr><th class="l">Função</th><th class="l">Posição</th><th>Turno</th><th class="l">Horário</th><th class="l">Motivo</th><th>Aberta em</th><th>Dias em aberto</th><th class="l">Etapa</th><th class="l">Candidato</th><th>Previsão de início</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </section>
+  <div class="modal" id="vagModal"><div class="box" style="max-width:560px">
+    <h3 style="margin:0 0 4px" id="vagMTit">Vaga</h3><div class="note" id="vagMSub" style="margin-bottom:12px"></div>
+    <div class="toolbar" style="margin-bottom:8px"><span class="note" style="min-width:90px">Motivo</span><select id="vagMMot" style="flex:1"><option>Substituição</option><option>Aumento de QLP</option><option>Incremento escala 5x2</option><option>Cobertura de afastamento</option><option>Posição do QLP em aberto</option><option>Outro</option></select></div>
+    <div class="toolbar" style="margin-bottom:8px"><span class="note" style="min-width:90px">Aberta em</span><input type="date" id="vagMAb"><span class="note">Previsão de início</span><input type="date" id="vagMPrev"></div>
+    <div class="toolbar" style="margin-bottom:8px"><span class="note" style="min-width:90px">Etapa</span><select id="vagMEt" style="flex:1"></select></div>
+    <div class="toolbar" style="margin-bottom:8px"><span class="note" style="min-width:90px">Candidato</span><input type="search" id="vagMCand" placeholder="Nome do candidato (opcional)" style="flex:1"></div>
+    <div class="toolbar"><span class="note" style="min-width:90px">Observação</span><input type="search" id="vagMObs" style="flex:1"></div>
+    <div class="acts"><button id="vagMNo">Cancelar</button><button class="primary" id="vagMSave">Salvar</button></div>
+  </div></div>
   <section class="view gpv" id="v-gp-mov"></section>
   <section class="view gpv" id="v-gp-trein"></section>
   <section class="view gpv" id="v-gp-feed"></section>
@@ -1391,7 +1426,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v.startsWith('gp-')) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v.startsWith('gp-')) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2645,6 +2680,84 @@ function ferSheets(){ if(!S.ferDoc) return null; const t=advToday(), C=(h,vf,o={
     cols:[C('Cad.',o=>o.p.cad||'',{w:7}),C('Colaborador',o=>o.p.nome,{w:38,bold:true}),C('Função',o=>o.p.funcao,{w:24}),C('Turno',o=>ES_TL[esTurno(o.p)]||'',{w:8}),C('Admissão',o=>o.p.adm?brDate(o.p.adm):'',{w:11}),
       C('Aquisitivo de',o=>o.a&&o.a.ini?brDate(o.a.ini):'',{w:12}),C('Aquisitivo até',o=>o.a&&o.a.fim?brDate(o.a.fim):'',{w:12}),C('Limite p/ gozar',o=>o.a&&o.a.lim?brDate(o.a.lim):'',{w:13}),
       C('Mês programado',o=>o.a&&o.a.mes?ferMl(o.a.mes):'',{w:12}),C('Programação',o=>o.a?(o.a.prog||[]).map(x=>brDate(x.de)+' a '+brDate(x.ate)).join(' · '):'',{w:30}),C('Situação',o=>o.a?ferAqSt(o.a,t)[0]:'Sem dados',{w:24,c:o=>!o.a?null:/Vencida/.test(ferAqSt(o.a,t)[0])?'r':/Program|Em férias/.test(ferAqSt(o.a,t)[0])?'g':null,bold:true})]}]; }
+/* ===== Gestão de Pessoas · Vagas e recrutamento ===== */
+const VAG_CATS=['Empilhadeira','Conferência','Manobra','Auxiliar de armazém','Supervisão','Controle','Encarregado','Gerência'];
+const VAG_META0={'Empilhadeira':[8,1],'Conferência':[8,1],'Manobra':[2,0],'Auxiliar de armazém':[33,2],'Supervisão':[2,0],'Controle':[1,0],'Encarregado':[2,0],'Gerência':[1,0]};
+const VAG_ET=['Aberta','Triagem de currículos','Entrevista','Exame admissional / documentação','Aguardando início'];
+const VAG_COL={'Empilhadeira':'#d95926','Conferência':'#3987e5','Manobra':'#c98500','Auxiliar de armazém':'#199e70','Supervisão':'#8a6fe0','Controle':'#2aa7b8','Encarregado':'#d55181','Gerência':'#8d8c84'};
+function vagCat(p){ const c=advNU((p.cargo||'')+' '+p.nome), f=advNU(p.funcao);
+  if(/ENCARREGAD/.test(c)) return 'Encarregado'; if(/SUPERVISOR/.test(c)) return 'Supervisão'; if(/TECNICO.*CONTROLE|ANALISTA.*CONTROLE/.test(c)) return 'Controle'; if(/MANOBR/.test(c)) return 'Manobra';
+  if(/EMPILHADEIRA/.test(c)||/EMPILHADEIRA/.test(f)) return 'Empilhadeira'; if(/CONFERENTE/.test(c)||/CONFERENTE/.test(f)) return 'Conferência'; return 'Auxiliar de armazém'; }
+function vagMotivo(p){ const n=advNU(p.nome); if(/QLP/.test(n)) return 'Aumento de QLP'; if(/AFASTAD/.test(n)) return 'Cobertura de afastamento'; if(/SUBST/.test(n)) return 'Substituição'; if(p.st==='contratar') return 'Incremento escala 5x2'; return 'Posição do QLP em aberto'; }
+async function vagLoad(){ await esLoad(); if(S.vagLoaded||Store.mode==='init') return; let d=null; try{ d=await Store.get('pessoas/vagas'); }catch(e){} S.vagDoc=d&&d.meta?d:{meta:JSON.parse(JSON.stringify(VAG_META0)),v:{}}; S.vagDoc.v=S.vagDoc.v||{}; S.vagLoaded=true; }
+async function vagSave(msg){ S.vagDoc.at=new Date().toISOString(); await Store.set('pessoas/vagas',S.vagDoc); if(msg) toast(msg); }
+function vagData(){ const all=S.esDoc.pessoas.map(p=>Object.assign({},p,{cat:vagCat(p),tur:esTurno(p)})); 
+  /* posição de substituição de afastado não soma ao quadro: o afastado já ocupa a vaga do QLP */
+  return all; }
+async function renderVag(){
+  await vagLoad(); const D=S.vagDoc, t=advToday(), adm=!Store.ro, tu=$('#vagTur').value; const all=vagData();
+  { const s=$('#vagCat'), c=s.value; s.innerHTML='<option value="">Função: todas</option>'+VAG_CATS.filter(c=>c!=='Gerência').map(c=>`<option>${c}</option>`).join(''); s.value=c; }
+  const ca=$('#vagCat').value; const ps=all.filter(p=>(!tu||p.tur===tu)&&(!ca||p.cat===ca));
+  const occ=p=>['ativo','afastado','ferias'].includes(p.st), opn=p=>p.st==='vaga'||p.st==='contratar';
+  const by=c=>{ const g=all.filter(p=>p.cat===c); const o={meta:(D.meta[c]||[0,0]), oc:g.filter(occ).length, af:g.filter(p=>p.st==='afastado').length, va:g.filter(opn).length}; if(c==='Gerência'){ o.oc=1; } o.mt=o.meta[0]+o.meta[1]; o.falta=Math.max(0,o.mt-o.oc-o.va); o.acima=Math.max(0,o.oc+o.va-o.mt); return o; };
+  const R=VAG_CATS.map(c=>[c,by(c)]); const T=R.reduce((a,[,o])=>({mt:a.mt+o.mt,oc:a.oc+o.oc,af:a.af+o.af,va:a.va+o.va,falta:a.falta+o.falta,base:a.base+o.meta[0],inc:a.inc+o.meta[1]}),{mt:0,oc:0,af:0,va:0,falta:0,base:0,inc:0});
+  const vs=ps.filter(opn); const dias=vs.map(p=>{ const a=(D.v[p.id]||{}).aberta; return a?Math.max(0,Math.round((new Date(t)-new Date(a))/864e5)):null; }).filter(x=>x!=null);
+  /* turnos */
+  const TU=['M','T','N'].map(k=>{ const g=all.filter(p=>p.tur===k&&p.cat!=='Gerência'); const pos=g.filter(p=>occ(p)||opn(p)).length, va=g.filter(opn).length, af=g.filter(p=>p.st==='afastado').length; const lid=g.some(p=>opn(p)&&['Encarregado','Supervisão','Conferência'].includes(p.cat));
+    const pct=pos?(va+af)/pos:0; const cr=pct>=.15||lid?['Alta','st-critical']:pct>=.08?['Média','st-warning']:['Baixa','st-good']; return {k,pos,oc:g.filter(p=>p.st==='ativo'||p.st==='ferias').length,va,af,pct,cr,lid,cats:g.filter(opn)}; });
+  const worst=TU.slice().sort((a,b)=>b.pct-a.pct)[0];
+  const kp=[['Meta QLP 2027',T.mt,`${T.base} quadro base + ${T.inc} incremento 5x2`],['Quadro ocupado',T.oc,`${T.af} afastado(s) · inclui Gerência`],['Vagas em aberto',T.va,`${all.filter(p=>p.st==='contratar').length} a contratar · ${all.filter(p=>p.st==='vaga').length} vagas`,T.va?'alert':''],
+    ['Cobertura da meta',Math.round(T.oc/T.mt*100)+'%',`faltam ${T.mt-T.oc} pessoas para a meta`],['Turno mais crítico',ES_TL[worst.k],`${Math.round(worst.pct*100)}% descoberto (vagas + afastados)`,worst.cr[0]==='Alta'?'alert':''],['Dias em aberto (média)',dias.length?Math.round(dias.reduce((a,b)=>a+b,0)/dias.length):'—',dias.length?`${dias.length} vaga(s) com data de abertura`:'informe a data de abertura das vagas']];
+  $('#vagKpis').innerHTML=kp.map(k=>`<div class="card kpi ${k[3]||''}"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${esc(k[2])}</div></div>`).join('');
+  $('#vagInfo').textContent='Cruza a Escala de trabalho (VAGA EM ABERTO / CONTRATAR / afastados) com a meta de QLP 2027';
+  /* tabela QLP */
+  $('#tblVagQlp thead').innerHTML='<tr><th class="l">Função</th><th>Meta 2027</th><th>Ocupado</th><th>Afastados</th><th>Vagas abertas</th><th>Falta abrir</th><th class="l">Cobertura</th></tr>';
+  $('#tblVagQlp tbody').innerHTML=R.map(([c,o])=>{ const pc=o.mt?o.oc/o.mt:1; return `<tr><td class="l"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${VAG_COL[c]};margin-right:7px"></i><b>${c}</b>${o.meta[1]?` <span class="note">(+${o.meta[1]} 5x2)</span>`:''}</td><td><b>${o.mt}</b></td><td>${o.oc}</td><td>${o.af||'<span class="note">·</span>'}</td><td>${o.va?`<b style="color:var(--neg2)">${o.va}</b>`:'<span class="note">·</span>'}</td><td>${o.falta?`<b style="color:var(--warning)">${o.falta}</b>`:o.acima?`<span class="tag st-info" title="Posições na escala acima da meta">+${o.acima} acima</span>`:'<span class="note">·</span>'}</td>
+    <td class="l"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:56px;min-width:56px"><i style="width:${Math.min(100,pc*100)}%;background:${pc>=1?'var(--good)':pc>=.9?'var(--warning)':'var(--critical)'}"></i></div><span class="mono">${Math.round(pc*100)}%</span></div></td></tr>`; }).join('');
+  $('#tblVagQlp tfoot').innerHTML=`<tr><td class="l"><b>Total</b></td><td><b>${T.mt}</b></td><td><b>${T.oc}</b></td><td><b>${T.af}</b></td><td><b>${T.va}</b></td><td><b>${T.falta||'·'}</b></td><td class="l"><span class="mono"><b>${Math.round(T.oc/T.mt*100)}%</b></span></td></tr>`;
+  /* gráfico cobertura */
+  const dk=document.documentElement.dataset.theme!=='light', bg=getComputedStyle($('#chVagQlp').closest('.card')).backgroundColor; const cs=R.filter(([c])=>c!=='Gerência');
+  const D1=[['Ocupado',cs.map(([,o])=>o.oc-o.af),'#199e70'],['Afastado',cs.map(([,o])=>o.af),'#8d8c84'],['Vaga aberta',cs.map(([,o])=>o.va),'#d03b3b'],['Falta abrir vaga',cs.map(([,o])=>o.falta),'#e3a51a']];
+  $('#vagLg1').innerHTML=D1.map(([l,,c])=>`<span style="font-size:11.5px;color:var(--text-secondary);background:var(--surface-2);border-radius:999px;padding:3px 10px"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px"></i>${l}</span>`).join('');
+  mkChart('chVagQlp',{type:'bar',data:{labels:cs.map(([c])=>c.replace(' de armazém','')),datasets:D1.map(([l,d,c])=>({label:l,data:d,backgroundColor:c,borderRadius:4,borderSkipped:false,borderColor:bg,borderWidth:2,barPercentage:.7,stack:'s'}))},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:50}},plugins:{legend:{display:false},tooltip:{callbacks:{footer:it=>'Meta 2027: '+cs[it[0].dataIndex][1].mt}}},scales:{x:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:dk?'rgba(143,163,181,.12)':'rgba(0,0,0,.07)'},border:{display:false}},y:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:11.5}}}}},
+    plugins:[{id:'vagMeta',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textBaseline='middle'; x.font='600 11px Inter,sans-serif'; x.fillStyle=dk?'#c3c2b7':'#555'; cs.forEach(([,o],i)=>{ const xs=c.scales.x.getPixelForValue(o.mt), y=c.scales.y.getPixelForValue(i); x.strokeStyle=dk?'#f0efec':'#1b1b1a'; x.lineWidth=2; x.beginPath(); x.moveTo(xs,y-11); x.lineTo(xs,y+11); x.stroke(); x.fillText('meta '+o.mt,Math.max(xs,c.scales.x.getPixelForValue(o.oc+o.va+o.falta))+6,y); }); x.restore(); }}]});
+  /* turnos */
+  $('#tblVagTur thead').innerHTML='<tr><th class="l">Turno</th><th>Posições</th><th>Trabalhando</th><th>Afastados</th><th>Vagas</th><th>% descoberto</th><th class="l">Criticidade</th><th class="l">Vagas do turno</th></tr>';
+  $('#tblVagTur tbody').innerHTML=TU.map(o=>`<tr><td class="l"><b>${ES_TL[o.k]}</b></td><td>${o.pos}</td><td>${o.oc}</td><td>${o.af||'·'}</td><td>${o.va?`<b style="color:var(--neg2)">${o.va}</b>`:'·'}</td><td class="mono"><b>${Math.round(o.pct*100)}%</b></td><td class="l"><span class="tag ${o.cr[1]}" title="${o.lid?'Há vaga de liderança ou conferência neste turno':''}">${o.cr[0]}${o.lid?' ⚑':''}</span></td><td class="l" style="white-space:normal;font-size:12px;color:var(--text-secondary)">${Object.entries(o.cats.reduce((m,p)=>(m[p.cat]=(m[p.cat]||0)+1,m),{})).map(([c,n])=>`${n} ${c.replace(' de armazém','')}`).join(' · ')||'—'}</td></tr>`).join('');
+  /* faltando por hora */
+  const di=S.ui.vagDia??0; $('#vagDia').innerHTML=ES_D.map((d,i)=>`<button data-d="${i}" class="${i===di?'on':''}">${d}</button>`).join(''); $$('#vagDia button').forEach(b=>b.onclick=()=>{ S.ui.vagDia=+b.dataset.d; renderVag(); });
+  const w=esWeekOf(new Date()), miss=all.filter(p=>opn(p)||p.st==='afastado'), M=esPresence(miss,w), H=[...Array(24).keys()]; const cats=[...new Set(miss.map(p=>p.cat))];
+  const D2=cats.map(c=>[c,H.map(h=>miss.reduce((a,p,i)=>a+(p.cat===c&&M[i][di][h]>=30?1:0),0)),VAG_COL[c]]); const tot=H.map((_,i)=>D2.reduce((a,x)=>a+x[1][i],0));
+  $('#vagHrSub').textContent=`${ES_DL[di]} · vagas + afastados pela escala · pico de ${Math.max(0,...tot)} pessoas`;
+  $('#vagLg2').innerHTML=D2.map(([l,,c])=>`<span style="font-size:11.5px;color:var(--text-secondary);background:var(--surface-2);border-radius:999px;padding:3px 10px"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px"></i>${l}</span>`).join('');
+  mkChart('chVagHr',{type:'bar',data:{labels:H.map(h=>String(h).padStart(2,'0')+'h'),datasets:D2.map(([l,d,c])=>({label:l,data:d,backgroundColor:c,borderRadius:3,borderSkipped:false,borderColor:bg,borderWidth:1.5,barPercentage:.85,categoryPercentage:.9,stack:'s'}))},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16}},plugins:{legend:{display:false},tooltip:{callbacks:{footer:it=>'Faltando: '+tot[it[0].dataIndex]}}},scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:9.5}}},y:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:dk?'rgba(143,163,181,.12)':'rgba(0,0,0,.07)'},border:{display:false},title:{display:true,text:'pessoas'}}}},
+    plugins:[{id:'vagHl',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.textBaseline='bottom'; x.fillStyle=dk?'#f2f2ef':'#1b1b1a'; x.font='700 10px Inter,sans-serif'; H.forEach((_,i)=>{ if(!tot[i]) return; let top=Infinity,bx=null; c.data.datasets.forEach((d,k)=>{ const e=c.getDatasetMeta(k).data[i]; bx=e.x; if(d.data[i]>0) top=Math.min(top,e.y); }); if(top<Infinity) x.fillText(tot[i],bx,top-2); }); x.restore(); }}]});
+  /* lista */
+  const fe=VAG_ET.map(e=>[e,vs.filter(p=>((D.v[p.id]||{}).etapa||'Aberta')===e).length]);
+  $('#vagFunil').innerHTML=fe.map(([e,n],i)=>`<span class="pill" style="${n?'':'opacity:.55'}"><b>${n}</b> ${e}</span>${i<fe.length-1?'<span class="note">›</span>':''}`).join('');
+  $('#vagListSub').textContent=`${vs.length} posições${adm?' · clique para registrar abertura, etapa e candidato':''}`;
+  $('#tblVag tbody').innerHTML=vs.sort((a,b)=>VAG_CATS.indexOf(a.cat)-VAG_CATS.indexOf(b.cat)||a.nome.localeCompare(b.nome)).map(p=>{ const v=D.v[p.id]||{}, fd=ES_D.find((d,i)=>esWorks(p,w,i)&&esDur(p.h[d])), h=fd&&p.h[fd], dd=v.aberta?Math.max(0,Math.round((new Date(t)-new Date(v.aberta))/864e5)):null;
+    return `<tr class="${adm?'vagEd':''}" data-id="${p.id}" style="${adm?'cursor:pointer':''}"><td class="l"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${VAG_COL[p.cat]};margin-right:7px"></i>${esc(p.cat)}</td><td class="l"><b>${esc(p.nome)}</b> <span class="tag ${ES_ST[p.st][1]}">${ES_ST[p.st][0]}</span></td><td>${ES_TL[p.tur]||''}</td><td class="l mono">${h?h[0]+'–'+(h[3]||h[1]):''}</td><td class="l">${esc(v.motivo||vagMotivo(p))}</td><td class="mono">${v.aberta?brDate(v.aberta):'<span class="note">—</span>'}</td>
+      <td>${dd!=null?`<b style="color:${dd>45?'var(--neg2)':dd>30?'var(--warning)':'inherit'}">${dd}</b>`:'<span class="note">—</span>'}</td><td class="l">${esc(v.etapa||'Aberta')}</td><td class="l">${esc(v.cand||'')}</td><td class="mono">${v.prev?brDate(v.prev):''}</td></tr>`; }).join('')||'<tr><td colspan="10" class="note">✔ Nenhuma vaga em aberto.</td></tr>';
+  if(adm) $$('#tblVag tr.vagEd').forEach(tr=>tr.onclick=()=>vagOpen(tr.dataset.id));
+  /* meta editor */
+  $('#tblVagMeta tbody').innerHTML=VAG_CATS.map(c=>{ const m=D.meta[c]||[0,0]; return `<tr><td class="l">${c}</td><td><input type="number" min="0" data-c="${c}" data-i="0" value="${m[0]}" style="width:64px"></td><td><input type="number" min="0" data-c="${c}" data-i="1" value="${m[1]}" style="width:64px"></td><td><b>${m[0]+m[1]}</b></td></tr>`; }).join('');
+}
+function vagOpen(id){ const p=S.esDoc.pessoas.find(x=>x.id===id); if(!p) return; const v=S.vagDoc.v[id]||{}; S.vagEd=id;
+  $('#vagMTit').textContent=p.nome; $('#vagMSub').textContent=`${vagCat(p)} · ${ES_TL[esTurno(p)]||''} · ${ES_ST[p.st][0]}`;
+  $('#vagMEt').innerHTML=VAG_ET.map(e=>`<option>${e}</option>`).join(''); $('#vagMMot').value=v.motivo||vagMotivo(p); $('#vagMAb').value=v.aberta||''; $('#vagMPrev').value=v.prev||''; $('#vagMEt').value=v.etapa||'Aberta'; $('#vagMCand').value=v.cand||''; $('#vagMObs').value=v.obs||''; $('#vagModal').classList.add('on'); }
+function vagBind(){ ['#vagTur','#vagCat'].forEach(s=>$(s).onchange=()=>renderVag()); $('#vagPrint').onclick=()=>copyNodeImg($('#vagCap'));
+  $('#vagMetaBtn').onclick=()=>{ const c=$('#vagMeta'); c.style.display=c.style.display==='none'?'':'none'; };
+  $('#vagMetaSave').onclick=async()=>{ $$('#tblVagMeta input').forEach(i=>{ const m=S.vagDoc.meta[i.dataset.c]=S.vagDoc.meta[i.dataset.c]||[0,0]; m[+i.dataset.i]=Math.max(0,+i.value||0); }); await vagSave('Meta de QLP salva'); renderVag(); };
+  $('#vagMNo').onclick=()=>$('#vagModal').classList.remove('on');
+  $('#vagMSave').onclick=async()=>{ S.vagDoc.v[S.vagEd]={motivo:$('#vagMMot').value,aberta:$('#vagMAb').value||null,prev:$('#vagMPrev').value||null,etapa:$('#vagMEt').value,cand:$('#vagMCand').value.trim(),obs:$('#vagMObs').value.trim()}; $('#vagModal').classList.remove('on'); await vagSave('Vaga atualizada'); renderVag(); }; }
+function vagSheets(){ if(!S.vagDoc||!S.esDoc) return null; const C=(h,vf,o={})=>Object.assign({h,v:vf},o), t=advToday(), D=S.vagDoc, w=esWeekOf(new Date()); const all=vagData(), occ=p=>['ativo','afastado','ferias'].includes(p.st), opn=p=>p.st==='vaga'||p.st==='contratar';
+  const R=VAG_CATS.map(c=>{ const g=all.filter(p=>p.cat===c), m=D.meta[c]||[0,0]; const oc=c==='Gerência'?1:g.filter(occ).length, va=g.filter(opn).length; return {c,base:m[0],inc:m[1],mt:m[0]+m[1],oc,af:g.filter(p=>p.st==='afastado').length,va,falta:Math.max(0,m[0]+m[1]-oc-va)}; });
+  const vs=all.filter(opn);
+  return [{name:'QLP 2027',title:'QLP 2027 × quadro atual – armazém',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:R,cols:[C('Função',r=>r.c,{w:24,bold:true}),C('Quadro base',r=>r.base,{f:'int'}),C('Incremento 5x2',r=>r.inc,{f:'int'}),C('Meta 2027',r=>r.mt,{f:'int',bold:true}),C('Ocupado',r=>r.oc,{f:'int'}),C('Afastados',r=>r.af,{f:'int'}),C('Vagas abertas',r=>r.va,{f:'int',c:r=>r.va?'r':null}),C('Falta abrir',r=>r.falta,{f:'int',c:r=>r.falta?'y':null}),C('Cobertura',r=>r.mt?r.oc/r.mt:null,{f:'pct',c:r=>r.oc>=r.mt?'g':r.oc/r.mt>=.9?'y':'r'})]},
+    {name:'Vagas em aberto',title:'Vagas em aberto',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:vs,cols:[C('Função',p=>p.cat,{w:20}),C('Posição',p=>p.nome,{w:40,bold:true}),C('Situação',p=>ES_ST[p.st][0],{w:14}),C('Turno',p=>ES_TL[p.tur]||'',{w:8}),C('Motivo',p=>(D.v[p.id]||{}).motivo||vagMotivo(p),{w:22}),C('Aberta em',p=>(D.v[p.id]||{}).aberta?brDate(D.v[p.id].aberta):'',{w:11}),C('Dias em aberto',p=>(D.v[p.id]||{}).aberta?Math.round((new Date(t)-new Date(D.v[p.id].aberta))/864e5):null,{f:'int'}),C('Etapa',p=>(D.v[p.id]||{}).etapa||'Aberta',{w:26}),C('Candidato',p=>(D.v[p.id]||{}).cand||'',{w:26}),C('Previsão de início',p=>(D.v[p.id]||{}).prev?brDate(D.v[p.id].prev):'',{w:14})]}]; }
 function esTh(f,k,l,cls){ const c=(S.ui.esSort||{})[f], on=c&&c.k===k; return `<th data-k="${k}" class="${cls||''}" style="cursor:pointer;user-select:none" title="Clique para ordenar (3º clique volta à ordem original)">${l}${on?(c.d>0?' ▲':' ▼'):''}</th>`; }
 function esSortKey(k,w){ if(k==='cad') return p=>p.cad?+p.cad:null; if(k==='nome') return p=>norm(p.nome); if(k==='carga') return p=>p.carga; if(k==='sem') return p=>esWeekTot(p,w); if(k==='al') return p=>esAlerts(p,w).length;
   if(k==='folgas') return p=>{ const d=p.dsr[w]||[]; return d.length?Math.min(...d.map(x=>ES_D.indexOf(x)))*10+Math.max(...d.map(x=>ES_D.indexOf(x))):null; };
@@ -2813,7 +2926,7 @@ $('#fpLim').addEventListener('change',()=>{ S.fpCfg=Object.assign({},S.fpCfg||{}
 $('#fpLimSave').onclick=async()=>{ const lim=Math.max(0,Number($('#fpLim').value)||0); try{ const doc=Object.assign({},S.fpCfg||{},{lim,updatedAt:new Date().toISOString()}); await Store.set('config/farol',doc); S.fpCfg=doc; toast('Limite salvo: '+lim+'% acima da política ✓'); renderFarol(); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
 $('#fpTrBtn').onclick=()=>{ const el=$('#fpTr'); el.style.display=el.style.display==='none'?'':'none'; renderFpTr(); };
 $('#fpPrint').onclick=()=>copyNodeImg($('#fpCap'));
-esBind(); advBind(); ferBind();
+esBind(); advBind(); ferBind(); vagBind();
 const fpSlaData=()=>(S.fpSla&&S.fpSla.data)||{};
 function fpSlaOf(c,dt){ const x=fpSlaData()[c]; if(!x||!(Number(x.pal)>0)) return null; if(x.ate&&dt&&dt>x.ate) return null; return x; }
 $('#fpSlaBtn').onclick=()=>{ const el=$('#fpSla'); el.style.display=el.style.display==='none'?'':'none'; renderFpSla(); };
@@ -3314,6 +3427,7 @@ function sheetsFor(v){
   if(v==='escala') return esSheets(sub);
   if(v==='gp-adv') return advSheets();
   if(v==='gp-fer') return ferSheets();
+  if(v==='gp-vag') return vagSheets();
   if(v==='farol'){ const R=S.fpLast; if(!R) return null; const rows=fpFilter(R.rows).sort((a,b)=>a.dt.localeCompare(b.dt)||b.rs-a.rs); const kf=o=>({r:'r',y:'y',g:'g',b:'b'})[o.far]||null;
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
     return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
