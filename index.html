@@ -3350,7 +3350,7 @@ function kpMaps(){ const L=S.kpCfg.lim, out=[]; (S.kpEfc||[]).forEach(d=>d.rows.
   const o={m,em,tipo,frota,placa,mot,motN:S.kpCfg.mot[String(+mot)]||(mot?('Mot. '+mot):''),car,ent,sai,ng,cx,recarga:/recarga/i.test(tipo),rota:tipo==='Rota'};
   if(lm){ const limC=em+' '+lm[0], limD=em+' '+lm[1]; const cd=car&&kpIso(car), ed=pcf&&kpIso(pcf); /* EFD: hora da prestação de contas física (conferência do retorno de rota) */
     o.limC=lm[0]; o.limD=lm[1]; if(cd){ o.okC=cd<=limC; o.atrC=o.okC?0:Math.round((new Date(cd.replace(' ','T'))-new Date(limC.replace(' ','T')))/6e4); o.hC=cd.slice(11,16); o.dC=cd.slice(0,10); }
-    if(ed){ o.okD=ed<=limD; o.atrD=o.okD?0:Math.round((new Date(ed.replace(' ','T'))-new Date(limD.replace(' ','T')))/6e4); o.hD=ed.slice(11,16); } }
+    if(ed){ /* EFD: PC física até o horário limite (21:00) do próprio dia; depois da meia-noite (antes das 05:00) conta como atraso do dia anterior */ const hm=ed.slice(11,16); const [h,mi]=hm.split(':').map(Number), [lh,lmi]=lm[1].split(':').map(Number); const t=h*60+mi, lt=lh*60+lmi; const madr=h<5; o.okD=!madr&&t<=lt; o.atrD=o.okD?0:(madr?t+1440-lt:t-lt); o.hD=hm; } }
   out.push(o); })); return out; }
 function kpIso(s){ const m=String(s).match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/); return m?`${m[1]} ${m[2].padStart(2,'0')}:${m[3]}`:null; }
 /* --- tela EFC/EFD (mesma estrutura) --- */
