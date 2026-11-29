@@ -2219,7 +2219,7 @@ async function renderEscala(){
   $('#esKpis').innerHTML=kp.map(k=>`<div class="card kpi ${k[3]||''}"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
   const r=esWeekRange(w); $('#esInfo').textContent=`${w+1}ª semana do ciclo · ${r[2]} · ${esHM(hrs).replace(/:00$/,'h')} planejadas (ativos)${D.at?' · atualizado em '+new Date(D.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}${S.esSeed?' · nenhuma escala salva ainda':''}`;
   if(vis==='grade'){
-    $('#esGrade').innerHTML=F.map((f,fi)=>{ const SO=S.ui.esSort; let ps=rows.filter(p=>p.funcao===f).map(p=>[p,all.indexOf(p)]).sort((a,b)=>(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]); if(!ps.length) return '';
+    $('#esGrade').innerHTML=F.map((f,fi)=>{ const SO=(S.ui.esSort||{})[f]; let ps=rows.filter(p=>p.funcao===f).map(p=>[p,all.indexOf(p)]).sort((a,b)=>(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]); if(!ps.length) return '';
       if(SO){ const kf=esSortKey(SO.k,w); ps=ps.map((p,i)=>[p,kf(p),i]).sort((a,b)=>{ const x=a[1],y=b[1]; if(x==null&&y==null) return a[2]-b[2]; if(x==null) return 1; if(y==null) return -1; const c=typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y; return c*SO.d||a[2]-b[2]; }).map(x=>x[0]); }
       const nA=ps.filter(p=>p.st==='ativo').length, nV=ps.filter(p=>p.st==='vaga'||p.st==='contratar').length; let lastB=null, n=0;
       const body=ps.map(p=>{ const b=SO?1:(p.bloco||1), nb=lastB!==null&&b!==lastB; if(b!==lastB) n=0; lastB=b; n++; const tot=esWeekTot(p,w), al=esAlerts(p,w);
@@ -2228,10 +2228,10 @@ async function renderEscala(){
           <td class="esCg">${p.carga}h</td><td>${(p.dsr[w]||[]).map(d=>`<span class="esDsr ${alt(d)?'alt':''}" title="${alt(d)?'Folga que muda no rodízio':'Folga fixa'}">${d}</span>`).join(' ')}</td>
           ${ES_D.map((d,i)=>esCell(p,w,i)).join('')}<td class="esTot ${Math.abs(tot-p.carga*60)>1?'bad':''}">${esHM(tot)}</td>
           <td>${al.length?`<span class="tag st-critical" title="${esc(al.join('\n'))}">${al.length}</span>`:'<span class="tag st-good">ok</span>'}</td></tr>`; }).join('');
-      return `<div class="card esF"><div class="esH"><span class="esIc" style="background:${ES_COL[fi%ES_COL.length]}"><i class="ti ti-users" aria-hidden="true"></i></span><b>${esc(f)}</b><span class="note">${ps.length} posições · ${nA} ativos${nV?` · <span style="color:var(--neg)">${nV} a preencher</span>`:''}</span></div>
-        <div class="tablewrap"><table data-nosort><thead><tr><th>#</th>${esTh('cad','Cad.')}${esTh('nome','Nome','l')}${esTh('carga','Carga')}${esTh('folgas','Folgas')}${ES_DL.map((d,i)=>esTh('d'+i,d)).join('')}${esTh('sem','Semana')}${esTh('al','⚠')}</tr></thead><tbody>${body}</tbody></table></div></div>`; }).join('')||'<div class="empty"><b>Nenhuma pessoa no filtro</b>Ajuste os filtros acima.</div>';
+      return `<div class="card esF" data-f="${esc(f)}"><div class="esH"><span class="esIc" style="background:${ES_COL[fi%ES_COL.length]}"><i class="ti ti-users" aria-hidden="true"></i></span><b>${esc(f)}</b><span class="note">${ps.length} posições · ${nA} ativos${nV?` · <span style="color:var(--neg)">${nV} a preencher</span>`:''}</span></div>
+        <div class="tablewrap"><table data-nosort><thead><tr><th>#</th>${esTh(f,'cad','Cad.')}${esTh(f,'nome','Nome','l')}${esTh(f,'carga','Carga')}${esTh(f,'folgas','Folgas')}${ES_DL.map((d,i)=>esTh(f,'d'+i,d)).join('')}${esTh(f,'sem','Semana')}${esTh(f,'al','⚠')}</tr></thead><tbody>${body}</tbody></table></div></div>`; }).join('')||'<div class="empty"><b>Nenhuma pessoa no filtro</b>Ajuste os filtros acima.</div>';
     if(adm) $$('#esGrade tr.esEdit').forEach(tr=>tr.onclick=()=>esOpen(tr.dataset.id));
-    $$('#esGrade th[data-k]').forEach(th=>th.onclick=()=>{ const k=th.dataset.k, c=S.ui.esSort; S.ui.esSort=!c||c.k!==k?{k,d:['sem','al','carga'].includes(k)?-1:1}:c.d===(['sem','al','carga'].includes(k)?-1:1)?{k,d:-c.d}:null; renderEscala(); });
+    $$('#esGrade th[data-k]').forEach(th=>th.onclick=()=>{ const k=th.dataset.k, f=th.closest('.esF').dataset.f, M=S.ui.esSort=S.ui.esSort||{}, c=M[f]; M[f]=!c||c.k!==k?{k,d:['sem','al','carga'].includes(k)?-1:1}:c.d===(['sem','al','carga'].includes(k)?-1:1)?{k,d:-c.d}:null; renderEscala(); });
   } else esCob(rows,w,F);
   $('#tblEsVag tbody').innerHTML=all.filter(p=>p.st!=='ativo').map(p=>{ const t=esTurno(p), fd=ES_D.find((d,i)=>esWorks(p,w,i)&&esDur(p.h[d])); const h=fd&&p.h[fd];
     return `<tr><td class="l">${esc(p.funcao)}</td><td class="l"><b>${esc(p.nome)}</b></td><td class="l"><span class="tag ${ES_ST[p.st][1]}">${ES_ST[p.st][0]}</span></td><td class="l">${t?ES_TL[t]:''}${h?' · '+h[0]+'–'+(h[3]||h[1]):''} · ${p.carga}h</td><td class="l">${esc(p.obs||'')}</td></tr>`; }).join('')||'<tr><td colspan="5" class="note">Nenhuma vaga ou afastamento.</td></tr>';
@@ -2302,7 +2302,7 @@ function esBind(){
 }
 
 
-function esTh(k,l,cls){ const c=S.ui.esSort, on=c&&c.k===k; return `<th data-k="${k}" class="${cls||''}" style="cursor:pointer;user-select:none" title="Clique para ordenar (3º clique volta à ordem original)">${l}${on?(c.d>0?' ▲':' ▼'):''}</th>`; }
+function esTh(f,k,l,cls){ const c=(S.ui.esSort||{})[f], on=c&&c.k===k; return `<th data-k="${k}" class="${cls||''}" style="cursor:pointer;user-select:none" title="Clique para ordenar (3º clique volta à ordem original)">${l}${on?(c.d>0?' ▲':' ▼'):''}</th>`; }
 function esSortKey(k,w){ if(k==='cad') return p=>p.cad?+p.cad:null; if(k==='nome') return p=>norm(p.nome); if(k==='carga') return p=>p.carga; if(k==='sem') return p=>esWeekTot(p,w); if(k==='al') return p=>esAlerts(p,w).length;
   if(k==='folgas') return p=>{ const d=p.dsr[w]||[]; return d.length?Math.min(...d.map(x=>ES_D.indexOf(x)))*10+Math.max(...d.map(x=>ES_D.indexOf(x))):null; };
   const i=+k.slice(1); return p=>esWorks(p,w,i)&&esDur(p.h[ES_D[i]])?esM(p.h[ES_D[i]][0]):null; }
