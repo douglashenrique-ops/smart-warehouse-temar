@@ -2323,9 +2323,9 @@ async function esQlpImport(file){ try{
  }catch(e){ toast('Não consegui ler o QLP: '+e.message,5000); } }
 function esQlpRender(){ const D=S.esDoc, Q=D&&D.qlp; $('#esQlpCard').style.display=Q?'':'none'; if(!Q) return;
   const ps=D.pessoas.filter(p=>p.st!=='vaga'&&p.st!=='contratar'&&!/^SUPERVISOR DE CONTROLE$/.test(p.nome)), byCad=new Map(ps.filter(p=>p.cad).map(p=>[+p.cad,p])); const L=[];
-  Q.rows.forEach(q=>{ const p=q.cad&&byCad.get(+q.cad); if(!p){ L.push(['Fora da escala','st-critical',q,'—']); return; }
-    const tq=ES_QT[norm(q.turno).toUpperCase()], te=esTurno(p); if(tq&&te&&tq!==te) L.push(['Turno diferente','st-warning',q,`${ES_TL[te]} · ${esc(p.funcao)}`]); });
-  const qc=new Set(Q.rows.map(q=>+q.cad)); ps.filter(p=>!p.cad||!qc.has(+p.cad)).forEach(p=>L.push(['Na escala, não está no QLP','st-info',{cad:p.cad,nome:p.nome,cargo:p.cargo||'',turno:''},`${ES_TL[esTurno(p)]||''} · ${esc(p.funcao)}`]));
+  const byNm=new Map(ps.map(p=>[norm(p.nome),p])), hit=new Set(); Q.rows.forEach(q=>{ const p=(q.cad&&byCad.get(+q.cad))||byNm.get(norm(q.nome)); if(p) hit.add(p.id); if(p&&!q.cad) L.push(['Sem nº de cadastro','st-muted',q,`${ES_TL[esTurno(p)]||''} · ${esc(p.funcao)}`]); if(!p){ L.push(['Fora da escala','st-critical',q,'—']); return; }
+    const tq=ES_QT[norm(q.turno).toUpperCase()], te=esTurno(p); if(tq&&te&&tq!==te&&p.st==='ativo') L.push(['Turno diferente','st-warning',q,`${ES_TL[te]} · ${esc(p.funcao)}`]); });
+  ps.filter(p=>!hit.has(p.id)).forEach(p=>L.push(['Na escala, não está no QLP','st-info',{cad:p.cad,nome:p.nome,cargo:p.cargo||'',turno:''},`${ES_TL[esTurno(p)]||''} · ${esc(p.funcao)}`]));
   $('#esQlpSub').textContent=`${Q.file} · ${Q.rows.length} pessoas · importado em ${new Date(Q.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${L.length?L.length+' divergência(s)':'tudo batendo'}`;
   $('#tblEsQlp tbody').innerHTML=L.map(([s,c,q,e])=>`<tr><td class="l"><span class="tag ${c}">${s}</span></td><td class="mono">${q.cad||''}</td><td class="l"><b>${esc(q.nome)}</b></td><td class="l">${esc(q.cargo||'')}</td><td class="l">${esc(q.turno||'')}</td><td class="l">${e}</td></tr>`).join('')||'<tr><td colspan="6" class="note">✔ Escala e QLP batendo.</td></tr>'; }
 function esSheets(sub){ if(!S.esDoc) return null; const w=S.ui.esW, F=esFuncs(), rows=esFiltered().map(p=>[p,S.esDoc.pessoas.indexOf(p)]).sort((a,b)=>F.indexOf(a[0].funcao)-F.indexOf(b[0].funcao)||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]);
