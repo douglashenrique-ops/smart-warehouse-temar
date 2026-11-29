@@ -15,9 +15,9 @@ SB_URL = 'https://qakaijyjbrrgmepwghmr.supabase.co'
 SB_KEY = 'sb_publishable_rzHdLJk_X4WgbOPJOgvw3w_IhPEG2R9'
 
 # 1. título, marca, biblioteca supabase
-rep('<title>Painel de Ocupação de Estoque – TEMAR</title>', '<title>Smart Warehouse – Revenda TEMAR</title>\n<link rel="icon" type="image/png" href="favicon.png">')
+rep('<title>Painel de Ocupação de Estoque – TEMAR</title>', '<title>LogTower Warehouse – Revenda TEMAR</title>\n<link rel="icon" type="image/png" href="favicon.png">')
 rep('<div class="brand"><b>Painel de Ocupação de Estoque</b><span>Revenda TEMAR · Saldo real × Política × Capacidade do layout</span></div>',
-    '<div class="brand" style="flex-direction:row;align-items:center;gap:10px"><img src="logo.png" alt="" style="height:36px;width:auto"><div style="display:flex;flex-direction:column;line-height:1.15"><b>Smart Warehouse</b><span>Revenda TEMAR · Painel de Ocupação de Estoque</span></div></div>')
+    '<div class="brand" style="flex-direction:row;align-items:center;gap:10px"><img src="logo.png" alt="" style="height:36px;width:auto"><div style="display:flex;flex-direction:column;line-height:1.15"><b>LogTower Warehouse</b><span>Revenda TEMAR</span></div></div>')
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>',
     '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>\n'
     '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>')
@@ -93,8 +93,8 @@ rep('<body>\n', '''<body class="booting">
   <div id="introHint">role para conhecer<b>⌄</b></div>
   <button type="button" id="introSkip">Entrar ›</button>
   <div class="abox">
-    <div class="alogo"><img src="logo.png" alt="" style="height:42px;width:auto"><b>Smart Warehouse</b></div>
-    <p class="asub">Revenda TEMAR · Painel de Estoque</p>
+    <div class="alogo"><img src="logo.png" alt="" style="height:42px;width:auto"><b>LogTower Warehouse</b></div>
+    <p class="asub">Revenda TEMAR</p>
     <form id="fLogin">
       <label>E-mail</label><input type="email" id="lEmail" autocomplete="username" required>
       <label>Senha</label><input type="password" id="lPass" autocomplete="current-password" required>
@@ -272,7 +272,7 @@ function startIntro(){
    {k:'02 · OCUPAÇÃO',t:'Ocupação × Política × Capacidade',s:'Paletes, caixas, hecto e R$ comparados ao aprovado e ao layout.',cam:[0,9,17],look:[0,2.5,0]},
    {k:'03 · VALIDADE',t:'Controle de validade e PEPS',s:'Lotes que vencem antes de vender ficam em destaque.',cam:[8,6,12],look:[0,3,0]},
    {k:'04 · VALORIZAÇÃO',t:'Valorização e estoque parado',s:'Quanto vale o estoque e onde o dinheiro está parado.',cam:[14,11,10],look:[0,2,0]},
-   {k:'05 · SMART WAREHOUSE',t:'',s:'',cam:[0,14,22],look:[0,1,0]}];
+   {k:'05 · LOGTOWER WAREHOUSE',t:'',s:'',cam:[0,14,22],look:[0,1,0]}];
   const L=(a,b,t)=>a+(b-a)*t, E=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   let prog=seen?4.6:0, target=prog, last=performance.now(), time=0, alive=true, shown=-1, auto=!seen, idle=0;
   const tx=$('#introTxt'), dots=[...document.querySelectorAll('#introDots i')];

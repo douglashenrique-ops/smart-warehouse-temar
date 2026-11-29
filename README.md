@@ -1,4 +1,4 @@
-# Smart Warehouse – Revenda TEMAR
+# LogTower Warehouse – Revenda TEMAR
 
 Painel de ocupação de estoque com login (Supabase) publicado no Vercel.
 
