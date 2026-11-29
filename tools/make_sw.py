@@ -59,7 +59,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 #whoPill b{font-weight:600;color:var(--text-primary)}
 .rtag{font-size:10.5px;padding:1px 7px;border-radius:999px;font-weight:700;margin-left:4px}
 .rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
-body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro #advModal,body.ro #ferModal,body.ro #vagModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
+body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro .ng[data-g="Remuneração"],body.ro #advModal,body.ro #ferModal,body.ro #vagModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
 body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #esModal,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
@@ -177,8 +177,8 @@ rep("if(first){ importSaldos(); importValidade().then(importValidadeAdd).then(()
 rep("(async function init(){", "async function appInit(){")
 i = s.rindex("})();\n</script>")
 s = s[:i] + "}\n" + s[i+len("})();\n"):]
-rep("['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','expurgo','palet','arm','carga'].includes(h)",
-    "['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv'].includes(h))")
+rep("['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','expurgo','palet','arm','carga'].includes(h)",
+    "['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))")
 rep("function renderView(v){ ", "function renderView(v){ if(v==='users') return renderUsers(); ")
 rep("$('#btnBackup').onclick=exportBackup;\n", "")
 
