@@ -270,6 +270,9 @@ table.esEd td.tt{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight
 :root[data-theme="light"] .esF .esDsr.alt{background:#1a9a3a;color:#fff}
 @media(max-width:760px){.esF .esN{max-width:150px}}
 .esF .esIc{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}
+.gpEmpty{display:flex;gap:18px;align-items:flex-start;padding:22px;max-width:860px;background:linear-gradient(135deg,rgba(45,212,191,.10),transparent 60%),var(--surface-1)}
+.gpIc{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,#2dd4bf,#0f8f84);flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.gpList{margin:0;padding-left:18px;line-height:1.75;color:var(--text-secondary)}
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#f4f4f2; --surface-1:#ffffff; --surface-2:#f0efec; --surface-3:#e4e3de; --line:#d9d8d2;
@@ -419,7 +422,17 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <div class="ng" data-g="Gestão de Pessoas">
   <button type="button" class="ngh" title="Gestão de Pessoas"><span class="ngi" style="background:linear-gradient(135deg,#2dd4bf,#0f8f84)"><i class="ti ti-users" aria-hidden="true"></i></span><span class="lb ngn">Gestão de Pessoas</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
+  <a data-v="gp-painel" data-g="Gestão de Pessoas" title="Painel de Pessoas"><span class="ic">📊</span><span class="lb">Painel de Pessoas</span></a>
+  <a data-v="gp-equipe" data-g="Gestão de Pessoas" title="Equipe (QLP)"><span class="ic">🪪</span><span class="lb">Equipe (QLP)</span></a>
   <a data-v="escala" data-g="Gestão de Pessoas" title="Escala de trabalho"><span class="ic">🕐</span><span class="lb">Escala de trabalho</span></a>
+  <a data-v="gp-he" data-g="Gestão de Pessoas" title="Horas extras e banco de horas"><span class="ic">⏱️</span><span class="lb">Horas extras / banco</span></a>
+  <a data-v="gp-abs" data-g="Gestão de Pessoas" title="Absenteísmo"><span class="ic">🤒</span><span class="lb">Absenteísmo</span></a>
+  <a data-v="gp-fer" data-g="Gestão de Pessoas" title="Férias"><span class="ic">🏖️</span><span class="lb">Férias</span></a>
+  <a data-v="gp-adv" data-g="Gestão de Pessoas" title="Advertências e medidas"><span class="ic">⚠️</span><span class="lb">Advertências e medidas</span></a>
+  <a data-v="gp-vag" data-g="Gestão de Pessoas" title="Vagas e recrutamento"><span class="ic">📢</span><span class="lb">Vagas e recrutamento</span></a>
+  <a data-v="gp-mov" data-g="Gestão de Pessoas" title="Admissões, experiência e desligamentos"><span class="ic">🔁</span><span class="lb">Admissões e saídas</span></a>
+  <a data-v="gp-trein" data-g="Gestão de Pessoas" title="Treinamentos e habilitações"><span class="ic">🎓</span><span class="lb">Treinamentos</span></a>
+  <a data-v="gp-feed" data-g="Gestão de Pessoas" title="Feedback e desempenho"><span class="ic">💬</span><span class="lb">Feedback e desempenho</span></a>
   </div>
   </div>
   <div class="ng" data-g="Cadastros e config.">
@@ -660,6 +673,16 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 
   <!-- HISTÓRICO DE SAÍDA -->
   <!-- FAROL DE PEDIDOS -->
+  <section class="view gpv" id="v-gp-painel"></section>
+  <section class="view gpv" id="v-gp-equipe"></section>
+  <section class="view gpv" id="v-gp-he"></section>
+  <section class="view gpv" id="v-gp-abs"></section>
+  <section class="view gpv" id="v-gp-fer"></section>
+  <section class="view gpv" id="v-gp-adv"></section>
+  <section class="view gpv" id="v-gp-vag"></section>
+  <section class="view gpv" id="v-gp-mov"></section>
+  <section class="view gpv" id="v-gp-trein"></section>
+  <section class="view gpv" id="v-gp-feed"></section>
   <section class="view" id="v-escala">
     <div class="toolbar" style="margin-bottom:8px">
       <div class="seg" id="esSem"></div>
@@ -1287,7 +1310,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v.startsWith('gp-')) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2302,6 +2325,11 @@ function esBind(){
 }
 
 
+const GP_PAGES={"gp-painel": {"ic": "📊", "t": "Painel de Pessoas", "d": "A visão geral do time numa tela só.", "it": ["Quadro atual × QLP aprovado, por função e turno", "Turnover do mês e acumulado do ano", "% de absenteísmo e horas extras do mês", "Vagas abertas e dias em aberto", "Alertas: experiência vencendo, férias vencendo, treinamentos a vencer"], "src": "Junta as informações das outras abas deste grupo."}, "gp-equipe": {"ic": "🪪", "t": "Equipe (QLP)", "d": "Ficha de cada colaborador do armazém.", "it": ["Cadastro, nome, cargo, turno e função na escala", "Admissão e tempo de casa", "Aniversariantes do mês", "Histórico: mudanças de cargo/turno, advertências, faltas, treinamentos", "Importação do QLP do RH (já usado na Escala)"], "src": "QLP do RH (planilha Cadastro, Nome, Admissão, Cargo, Turno)."}, "gp-he": {"ic": "⏱️", "t": "Horas extras e banco de horas", "d": "Controle de horas além da jornada.", "it": ["Lançamento manual ou importação do relatório do ponto", "Horas extras por pessoa, função, turno e dia", "Alerta acima de 2h extras no dia e de interjornada menor que 11h", "Custo estimado (50% / 100%)", "Saldo do banco de horas e vencimentos"], "src": "Relatório do ponto eletrônico (arquivo a definir)."}, "gp-abs": {"ic": "🤒", "t": "Absenteísmo", "d": "Faltas e ausências do time.", "it": ["Faltas, atestados, atrasos e saídas antecipadas", "% de absenteísmo por turno, função e mês", "Ranking de reincidência", "Impacto na escala do dia (quem cobre)", "Só o tipo e os dias de ausência — sem diagnóstico/CID"], "src": "Lançamento diário ou relatório do ponto."}, "gp-fer": {"ic": "🏖️", "t": "Férias", "d": "Programação de férias sem gerar gargalo.", "it": ["Períodos aquisitivos e férias vencendo / em dobro", "Programação por mês, turno e função", "Quem está fora em cada semana (integrado à Escala)", "Cronograma 2027"], "src": "Programação de férias do RH."}, "gp-adv": {"ic": "⚠️", "t": "Advertências e medidas", "d": "Registro e emissão de medidas disciplinares.", "it": ["Orientação verbal, advertência escrita e suspensão", "Progressão de cada colaborador (histórico)", "Emissão do documento pronto para impressão e assinatura", "Motivo, data, testemunhas e responsável"], "src": "Lançamento no sistema."}, "gp-vag": {"ic": "📢", "t": "Vagas e recrutamento", "d": "Acompanhamento das vagas até a contratação.", "it": ["Vagas abertas (já aparecem como VAGA EM ABERTO / CONTRATAR na Escala)", "Motivo: substituição, afastamento ou aumento de QLP", "Dias em aberto e meta de fechamento", "Candidatos, etapas e status"], "src": "Escala + lançamento das vagas."}, "gp-mov": {"ic": "🔁", "t": "Admissões, experiência e desligamentos", "d": "Entradas e saídas do time.", "it": ["Contratos de experiência de 45 e 90 dias com alerta de vencimento", "Checklist de integração do novo colaborador", "Desligamentos com motivo (pedido, dispensa, término de experiência)", "Turnover mensal e por função"], "src": "QLP + lançamentos do RH."}, "gp-trein": {"ic": "🎓", "t": "Treinamentos e habilitações", "d": "Quem está apto para cada atividade.", "it": ["NR-11 (empilhadeira), integração e reciclagens com validade", "ASO com data de vencimento (sem dados de saúde)", "Alerta antes de vencer", "Matriz de polivalência: quem confere, opera empilhadeira, faz manobra"], "src": "Lançamento no sistema."}, "gp-feed": {"ic": "💬", "t": "Feedback e desempenho", "d": "Desenvolvimento do time.", "it": ["Registro de feedbacks e conversas 1:1", "Avaliação periódica", "Plano de desenvolvimento individual (PDI)", "Histórico por colaborador"], "src": "Lançamento no sistema."}};
+function renderGp(v){ const g=GP_PAGES[v], el=$('#v-'+v); if(!g||el.dataset.done) return; el.dataset.done=1;
+  el.innerHTML=`<div class="card gpEmpty"><div class="gpIc">${g.ic}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">${g.t}</h2><span class="tag st-warning">Em construção</span></div>
+    <p style="color:var(--text-secondary);margin:6px 0 14px">${g.d}</p><div class="note" style="margin-bottom:6px;font-weight:600;color:var(--text-primary)">O que vai ter aqui</div>
+    <ul class="gpList">${g.it.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="note" style="margin-top:12px">📥 Fonte dos dados: ${esc(g.src)}</div></div></div>`; }
 function esTh(f,k,l,cls){ const c=(S.ui.esSort||{})[f], on=c&&c.k===k; return `<th data-k="${k}" class="${cls||''}" style="cursor:pointer;user-select:none" title="Clique para ordenar (3º clique volta à ordem original)">${l}${on?(c.d>0?' ▲':' ▼'):''}</th>`; }
 function esSortKey(k,w){ if(k==='cad') return p=>p.cad?+p.cad:null; if(k==='nome') return p=>norm(p.nome); if(k==='carga') return p=>p.carga; if(k==='sem') return p=>esWeekTot(p,w); if(k==='al') return p=>esAlerts(p,w).length;
   if(k==='folgas') return p=>{ const d=p.dsr[w]||[]; return d.length?Math.min(...d.map(x=>ES_D.indexOf(x)))*10+Math.max(...d.map(x=>ES_D.indexOf(x))):null; };
@@ -3035,7 +3063,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }

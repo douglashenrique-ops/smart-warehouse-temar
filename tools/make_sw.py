@@ -177,8 +177,8 @@ rep("if(first){ importSaldos(); importValidade().then(importValidadeAdd).then(()
 rep("(async function init(){", "async function appInit(){")
 i = s.rindex("})();\n</script>")
 s = s[:i] + "}\n" + s[i+len("})();\n"):]
-rep("['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','expurgo','palet','arm','carga'].includes(h)",
-    "['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users'].includes(h))")
+rep("['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','expurgo','palet','arm','carga'].includes(h)",
+    "['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users'].includes(h))")
 rep("function renderView(v){ ", "function renderView(v){ if(v==='users') return renderUsers(); ")
 rep("$('#btnBackup').onclick=exportBackup;\n", "")
 
