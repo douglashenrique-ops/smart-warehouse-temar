@@ -1548,13 +1548,13 @@ function kpi(lbl,val,sub,alert){ return `<div class="card kpi${alert?' alert':''
 const UPD_COR={ok:'#22c55e',parcial:'#fab219',login:'#fab219',erro:'#ef4444',pulado:'#94a3b8'};
 const UPD_TXT={ok:'atualizado',parcial:'parcial',login:'precisa de login',erro:'erro',pulado:'não rodou'};
 async function updRender(){ const el=$('#updBar'); if(!el||Store.mode==='init') return; let d=null; try{ d=await Store.get('sys/atualizacao'); }catch(e){}
-  if(!d||!d.at){ el.style.display='none'; return; } el.style.display='';
-  const dt=new Date(d.at), hoje=new Date().toDateString()===dt.toDateString(); const hh=dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  if(!d||!d.at) d={at:null,fontes:{},itens:[]}; el.style.display='';
+  const dt=new Date(d.at||0), hoje=new Date().toDateString()===dt.toDateString(); const hh=dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const F=d.fontes||{}; const chips=Object.keys(F).map(k=>{ const f=F[k]||{}; return `<span class="uc" title="${esc(f.msg||'')}"><i style="background:${UPD_COR[f.st]||'#94a3b8'}"></i><b>${esc(k)}</b> ${UPD_TXT[f.st]||esc(f.st||'')}</span>`; }).join('');
   const it=(d.itens||[]).map(x=>`<li><span style="color:${UPD_COR[x.st]||'inherit'}">●</span> ${esc(x.nome)} — ${esc(x.msg||UPD_TXT[x.st]||'')}</li>`).join('');
   const geral=Object.values(F).every(f=>f&&f.st==='ok')?'ok':(Object.values(F).some(f=>f&&f.st==='ok')?'parcial':'erro');
   el.style.borderColor=hoje?(geral==='ok'?'rgba(34,197,94,.45)':'rgba(250,178,25,.5)'):'rgba(239,68,68,.5)';
-  el.innerHTML=`<div class="uh"><b>🔄 Atualização automática</b><span class="note">${hoje?'hoje':'<b style="color:var(--danger,#ef4444)">última em</b>'} ${hh}${d.origem?' · '+esc(d.origem):''}</span>${chips}</div>${it?`<details><summary>Detalhes por arquivo</summary><ul style="margin:6px 0 0 16px;padding:0">${it}</ul></details>`:''}`; }
+  const q=encodeURIComponent('Rode agora a tarefa agendada "Atualização diária LogTower" (atualização sob demanda do LogTower Warehouse).'); el.innerHTML=`<div class="uh"><b>🔄 Atualização automática</b><a class="adminonly" href="https://claude.ai/new?q=${q}" target="_blank" rel="noopener" style="margin-left:auto;order:9;padding:5px 12px;border-radius:999px;background:#2a78d6;color:#fff;font-weight:600;font-size:12.5px;text-decoration:none" title="Abre o Claude com o pedido pronto — é só enviar">🔄 Atualizar agora</a><span class="note">${!d.at?'nenhuma atualização registrada ainda':(hoje?'hoje':'<b style="color:var(--danger,#ef4444)">última em</b>')+' '+hh}${d.origem?' · '+esc(d.origem):''}</span>${chips}</div>${it?`<details><summary>Detalhes por arquivo</summary><ul style="margin:6px 0 0 16px;padding:0">${it}</ul></details>`:''}`; }
 function renderGeral(){ updRender();
   const has=S.rows.length>0; $('#geralEmpty').style.display=has?'none':''; $('#geralBody').style.display=has?'':'none'; if(!has) return;
   const t=S.tot;
