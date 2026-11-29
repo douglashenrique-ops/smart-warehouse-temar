@@ -133,6 +133,11 @@ td.num{font-family:"JetBrains Mono",monospace}
 .drop .d{font-size:12px;color:var(--text-muted);margin:4px 0 10px}
 .drop .s{font-size:12px;color:var(--text-secondary)}
 .drop input{display:none}
+#updBar .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+#updBar .uc{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:var(--surface-1)}
+#updBar .uc i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#updBar details{margin-top:6px;font-size:12px;color:var(--text-secondary)}
+#updBar details li{margin:2px 0}
 .log{font-size:12.5px;color:var(--text-secondary);line-height:1.6}
 .log .e{color:var(--neg)}.log .w{color:var(--warning)}.log .o{color:var(--okc)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-bottom:8px}
@@ -497,6 +502,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <div class="crumb" id="crumb"></div>
   <!-- VISÃO GERAL -->
   <section class="view on" id="v-geral">
+    <div class="card" id="updBar" style="display:none;margin-bottom:12px;padding:10px 14px"></div>
     <div id="geralEmpty" class="empty"><b>Nenhum dia salvo ainda</b>Vá em <a class="lnk" data-go="carga">⬆ Carregar dados</a>, envie os 4 arquivos e clique em “Processar e salvar dia”.</div>
     <div id="geralBody" style="display:none">
       <div class="grid kpis" id="kpis"></div>
@@ -1492,7 +1498,18 @@ sortMO.observe(document.body,{childList:true,subtree:true});
 
 /* ===================== VISÃO GERAL ===================== */
 function kpi(lbl,val,sub,alert){ return `<div class="card kpi${alert?' alert':''}"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="sub">${sub||''}</div></div>`; }
-function renderGeral(){
+/* --- status da atualização automática (gravado pela tarefa agendada em sys/atualizacao) --- */
+const UPD_COR={ok:'#22c55e',parcial:'#fab219',login:'#fab219',erro:'#ef4444',pulado:'#94a3b8'};
+const UPD_TXT={ok:'atualizado',parcial:'parcial',login:'precisa de login',erro:'erro',pulado:'não rodou'};
+async function updRender(){ const el=$('#updBar'); if(!el||Store.mode==='init') return; let d=null; try{ d=await Store.get('sys/atualizacao'); }catch(e){}
+  if(!d||!d.at){ el.style.display='none'; return; } el.style.display='';
+  const dt=new Date(d.at), hoje=new Date().toDateString()===dt.toDateString(); const hh=dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const F=d.fontes||{}; const chips=Object.keys(F).map(k=>{ const f=F[k]||{}; return `<span class="uc" title="${esc(f.msg||'')}"><i style="background:${UPD_COR[f.st]||'#94a3b8'}"></i><b>${esc(k)}</b> ${UPD_TXT[f.st]||esc(f.st||'')}</span>`; }).join('');
+  const it=(d.itens||[]).map(x=>`<li><span style="color:${UPD_COR[x.st]||'inherit'}">●</span> ${esc(x.nome)} — ${esc(x.msg||UPD_TXT[x.st]||'')}</li>`).join('');
+  const geral=Object.values(F).every(f=>f&&f.st==='ok')?'ok':(Object.values(F).some(f=>f&&f.st==='ok')?'parcial':'erro');
+  el.style.borderColor=hoje?(geral==='ok'?'rgba(34,197,94,.45)':'rgba(250,178,25,.5)'):'rgba(239,68,68,.5)';
+  el.innerHTML=`<div class="uh"><b>🔄 Atualização automática</b><span class="note">${hoje?'hoje':'<b style="color:var(--danger,#ef4444)">última em</b>'} ${hh}${d.origem?' · '+esc(d.origem):''}</span>${chips}</div>${it?`<details><summary>Detalhes por arquivo</summary><ul style="margin:6px 0 0 16px;padding:0">${it}</ul></details>`:''}`; }
+function renderGeral(){ updRender();
   const has=S.rows.length>0; $('#geralEmpty').style.display=has?'none':''; $('#geralBody').style.display=has?'':'none'; if(!has) return;
   const t=S.tot;
   $('#kpis').innerHTML=[
