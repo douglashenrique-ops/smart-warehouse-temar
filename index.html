@@ -154,6 +154,25 @@ td.num{font-family:"JetBrains Mono",monospace}
 .gauge .gs{font-size:11.5px;color:var(--text-secondary);margin-top:46px;text-align:center}
 .alerts li{margin-bottom:6px}
 .note{font-size:12px;color:var(--text-muted)}
+#v-cockpit{--ckTrack:rgba(143,163,181,.22)}
+.ckWrap{display:flex;flex-direction:column;gap:14px;padding:4px 0 12px}
+.ckHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ckBrand{font-size:22px;font-weight:800;letter-spacing:.3px}.ckBrand span{color:#38bdf8}.ckDate{font-size:13px;color:var(--text-muted)}
+.ckHr{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ckChip{font-size:12px;padding:5px 10px;border-radius:999px}.ckUpd{font-size:12px;color:var(--text-muted)}
+.ckBtn{padding:6px 14px;border-radius:999px;background:#0ea5e9;color:#04121f!important;font-weight:700;font-size:12.5px;text-decoration:none}.ckBtn2{padding:6px 12px;border-radius:999px;font-size:12.5px}
+.ckGauges{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.ckG,.ckTile,.ckAl{font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--line);transition:border-color .15s,transform .12s}
+.ckG:hover,.ckTile:hover,.ckAl:hover{border-color:#38bdf8}
+.ckG{background:var(--surface-2);border-radius:16px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ckGV{margin-top:-30px;font-size:24px;font-weight:800}.ckGN{font-size:13px;font-weight:700;margin-top:8px}.ckS{display:block;font-size:11px;color:var(--text-muted)}
+.ckCols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ckPanel{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.ckT{font-size:12px;font-weight:700;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase}
+.ckAl{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-1)}.ckDot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none}.ckAt{display:block;font-size:13.5px;font-weight:600}.ckOpen{font-size:11px;color:#38bdf8}
+.ckGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ckTile{display:flex;flex-direction:column;align-items:flex-start;padding:12px;border-radius:12px;background:var(--surface-1)}.ckN{font-size:11.5px;color:var(--text-muted)}.ckV{font-size:23px;font-weight:800;line-height:1.25}
+.ckDpo{margin-top:auto}.ckBars{display:flex;gap:4px;width:100%;margin-top:8px;align-items:flex-end;height:58px}.ckBars>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end;height:100%}.ckBars i{display:block;width:100%;border-radius:4px 4px 0 0}.ckBars em{font-style:normal;font-size:9.5px;color:var(--text-muted)}
+@media(max-width:1100px){.ckGauges{grid-template-columns:repeat(3,minmax(0,1fr))}.ckCols{grid-template-columns:1fr}}
+@media(max-width:560px){.ckGauges{grid-template-columns:repeat(2,minmax(0,1fr))}.ckHr{margin-left:0}}
 .dpoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .dpoBt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 18px;min-height:150px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);border-left:5px solid var(--pc);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}
 .dpoBt:hover{transform:translateY(-2px);border-color:var(--pc)}.dpoBt[disabled]{opacity:.45;cursor:default;transform:none}
@@ -434,10 +453,16 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 </header>
 <div class="shell">
 <nav class="tabs" id="tabs">
+  <div class="ng open" data-g="Cockpit">
+  <button type="button" class="ngh" title="Cockpit"><span class="ngi" style="background:linear-gradient(135deg,#38bdf8,#0369a1)"><i class="ti ti-gauge" aria-hidden="true"></i></span><span class="lb ngn">Cockpit</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
+  <a data-v="cockpit" data-g="Cockpit" title="Visão do dia" class="on"><span class="ic">🛰️</span><span class="lb">Visão do dia</span></a>
+  </div>
+  </div>
   <div class="ng" data-g="Estoque e ocupação">
   <button type="button" class="ngh" title="Estoque e ocupação"><span class="ngi" style="background:linear-gradient(135deg,#4c8dff,#1f5fae)"><i class="ti ti-package" aria-hidden="true"></i></span><span class="lb ngn">Estoque e ocupação</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
-  <a data-v="geral" data-g="Estoque e ocupação" title="Visão geral" class="on"><span class="ic">📊</span><span class="lb">Visão geral</span></a>
+  <a data-v="geral" data-g="Estoque e ocupação" title="Visão geral"><span class="ic">📊</span><span class="lb">Visão geral</span></a>
   <a data-v="sku" data-g="Estoque e ocupação" title="Ocupação × Política"><span class="ic">⚖️</span><span class="lb">Ocupação × Política</span></a>
   <a data-v="disp" data-g="Estoque e ocupação" title="Maiores dispersões"><span class="ic">↕️</span><span class="lb">Maiores dispersões</span></a>
   <a data-v="pareto" data-g="Estoque e ocupação" title="Pareto por família"><span class="ic">📶</span><span class="lb">Pareto por família</span></a>
@@ -539,7 +564,8 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 <main id="main">
   <div class="crumb" id="crumb"></div>
   <!-- VISÃO GERAL -->
-  <section class="view on" id="v-geral">
+  <section class="view on" id="v-cockpit"></section>
+  <section class="view" id="v-geral">
     <div class="card" id="updBar" style="display:none;margin-bottom:12px;padding:10px 14px"></div>
     <div id="geralEmpty" class="empty"><b>Nenhum dia salvo ainda</b>Vá em <a class="lnk" data-go="carga">⬆ Carregar dados</a>, envie os 4 arquivos e clique em “Processar e salvar dia”.</div>
     <div id="geralBody" style="display:none">
@@ -1508,13 +1534,13 @@ $('#btnMenu').onclick=()=>document.body.classList.toggle('navopen');
 $('#navBack').onclick=()=>document.body.classList.remove('navopen');
 setCrumb('geral');
 function setVlBadge(n){ const b=$('#nbVlc'); if(b) b.textContent=n>0?String(n):''; const g=$('#ngbVal'); if(g) g.textContent=n>0?String(n):''; }
-document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ng[data-g="Book DPO"] .ngh'); if(h){ S.ui.dpoP=null; setTimeout(()=>go('dpo'),0); } const h2=e.target.closest&&e.target.closest('.ng[data-g="Conciliação estoque"] .ngh'); if(h2){ S.ui.ceD=null; S.ui.ceT=null; setTimeout(()=>go('ce'),0); } },true);
+document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ng[data-g="Book DPO"] .ngh'); if(h){ S.ui.dpoP=null; setTimeout(()=>go('dpo'),0); } const h3=e.target.closest&&e.target.closest('.ng[data-g="Cockpit"] .ngh'); if(h3) setTimeout(()=>go('cockpit'),0); const h2=e.target.closest&&e.target.closest('.ng[data-g="Conciliação estoque"] .ngh'); if(h2){ S.ui.ceD=null; S.ui.ceT=null; setTimeout(()=>go('ce'),0); } },true);
 function openNavGroup(ng,only){ $$('#tabs .ng').forEach(x=>x.classList.toggle('open',x===ng?(only===undefined?!x.classList.contains('open'):true):false)); }
 $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(document.body.classList.contains('navmini')&&!window.matchMedia('(max-width:760px)').matches){ setNavMini(false); openNavGroup(ng,true); const a=ng.querySelector('a'); if(a&&!ng.querySelector('a.on')) go(a.dataset.v); return; } openNavGroup(ng); });
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -3296,6 +3322,78 @@ async function ceRenderAG(el,D){ const dep=D[0]; const si=await ceIdx('saldo'); 
   $$('#ceAG tr[data-ag]').forEach(t=>t.onclick=()=>{ S.ui.ceAg=S.ui.ceAg===t.dataset.ag?null:t.dataset.ag; renderCe(); });
 }
 
+/* ===================== Cockpit (tela inicial) ===================== */
+const CK_R='#f43f5e', CK_G='#22c55e', CK_Y='#facc15', CK_B='#38bdf8', CK_W='var(--text-primary)';
+function ckMonth(list,key){ let last=''; list.forEach(o=>{ if(o[key]>last) last=o[key]; }); return last; }
+async function ckCe(){ try{ const [ci,si]=await Promise.all([ceIdx('cont'),ceIdx('saldo')]); const out={}; const dS=si[si.length-1]; const sal=dS?await ceDoc('saldo',dS):null; if(!sal) return out;
+  const dC=ci[ci.length-1]; const cont=dC?await ceDoc('cont',dC):null; const P=sal.rows.filter(r=>r[0]==='1'&&r[5]!=='AG');
+  if(cont){ const saldoC=ceNear(si,dC); const s2=saldoC&&saldoC!==dS?await ceDoc('saldo',saldoC):sal; const P2=s2.rows.filter(r=>r[0]==='1'&&r[5]!=='AG'); const M={}; P2.forEach(r=>M[r[1]]={disp:r[6],f:r[4]>1?r[4]:1,cu:r[8],cont:0});
+    Object.entries(cont.itens).forEach(([k,[cx,un]])=>{ const r=s2.rows.find(x=>x[1]===k)||[]; const o=M[k]=M[k]||{disp:0,f:r[4]>1?r[4]:1,cu:r[8]||0,cont:0}; o.cont+=cx*o.f+un; });
+    const L=Object.values(M).filter(o=>o.disp||o.cont); const dv=L.filter(o=>Math.round(o.cont-o.disp)); out.acc=L.length?(L.length-dv.length)/L.length:null; out.div=dv.length; out.val=dv.reduce((a,o)=>a+(o.cont-o.disp)*o.cu,0); out.dC=dC; }
+  const map=await ceMap(); const V={}; const v=c=>V[c]=V[c]||{saldo:0,nec:0}; const R=sal.rows.filter(r=>r[0]==='1');
+  R.filter(r=>r[5]==='AG'&&!/^(PALETE|CHAPATEX)/i.test(r[2])).forEach(r=>{ v(r[1]).saldo+=r[6]; });
+  R.filter(r=>r[5]!=='AG'&&r[6]>0).forEach(r=>{ const m=map[r[1]]; if(!m) return; const f=r[4]>1?r[4]:1, bar=(m[2]||'').match(/BARRIL\s*(\d+)/i); if(bar){ v(m[0]).nec+=r[3].toUpperCase()==='L'?Math.floor(r[6]/(+bar[1])):r[6]; return; } if(m[0]) v(m[0]).nec+=Math.floor(r[6]/f); if(m[1]) v(m[1]).nec+=r[6]; });
+  out.vasFalta=Object.values(V).filter(o=>o.nec&&o.saldo<o.nec).length; out.dS=dS; return out; }catch(e){ return {}; } }
+async function ckDpo(){ try{ await dpoLoadBook(); const ix=S.dpoIdx; if(!ix) return null; const m=dpoMes0(), hoje=todayStr(); let pts=0,tot=0,mz=0,venc=0,ava=0; const pil=[];
+  for(const p of ix.pilares){ const [b,a]=await Promise.all([dpoPilar(p.slug),dpoAval(m,p.slug)]); if(!b) continue; const sc=dpoScore(b,a); pts+=sc.pts; tot+=sc.tot; mz+=sc.mz; ava+=sc.ava; pil.push([p.p,sc.pct,sc.ava]);
+    for(const s of b.s) for(const q of s.q){ const r=a.q[q.nr]; if(r&&r.prazo&&r.prazo<hoje&&dpoNota(q,r)!==3) venc++; } }
+  return {pct:tot?Math.round(pts/tot*100):0,mz,venc,ava,pil}; }catch(e){ return null; } }
+async function ckVal(){ try{ const ds=S.vlDates||[]; if(!ds.length) return null; if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return null; const cont=await getCont(ds[0]); return vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length; }catch(e){ return null; } }
+async function renderCockpit(){ const el=$('#v-cockpit'); if(Store.mode==='init') return;
+  if(!el.dataset.built){ el.dataset.built=1; el.addEventListener('click',e=>{ const t=e.target.closest('[data-ck]'); if(!t) return; const [v,x]=t.dataset.ck.split('|'); if(v==='ce'){ S.ui.ceD='1'; S.ui.ceT=x||'pa'; } if(v==='dpo') S.ui.dpoP=null; go(v); }); }
+  if(!el.innerHTML.trim()) el.innerHTML='<div class="note" style="padding:24px">Montando o cockpit…</div>';
+  await Promise.all([kpLoad(),esLoad()]); const M=S.kpCfg.meta;
+  const [ce,dpo,val,upd]=await Promise.all([ckCe(),ckDpo(),ckVal(),Store.get('sys/atualizacao').catch(()=>null)]);
+  /* KPIs do mês */
+  const maps=kpMaps().filter(o=>o.rota&&!o.ng); const mm=(ckMonth(maps,'em')||'').slice(0,7); const mon=maps.filter(o=>o.em&&o.em.slice(0,7)===mm);
+  const rC=mon.filter(o=>o.okC!=null), rD=mon.filter(o=>o.okD!=null); const efc=rC.length?rC.filter(o=>o.okC).length/rC.length:null, efd=rD.length?rD.filter(o=>o.okD).length/rD.length:null;
+  const hojeS=todayStr(); const lastC=ckMonth(rC.filter(o=>o.em<hojeS||(o.em===hojeS)),'em'); const ontem=rC.filter(o=>o.em===lastC), ontemNok=ontem.filter(o=>!o.okC).length, efcOntem=ontem.length?(ontem.length-ontemNok)/ontem.length:null;
+  const exF=kpExp('efm'), exE=kpExp('erro'); const E=efmRows().filter(o=>o.login&&exF[o.login]==null); const em2=(ckMonth(E,'d')||'').slice(0,7); const Em=E.filter(o=>o.d.slice(0,7)===em2); const efm=Em.length?Em.filter(efmOk).length/Em.length:null;
+  const ER=[]; (S.kpErr||[]).forEach(d=>d.rows.forEach(a=>ER.push({d:a[0],mapa:a[2],pal:a[3],login:a[9]}))); const erM=(ckMonth(ER,'d')||'').slice(0,7); const palErr=new Set(ER.filter(o=>o.d.slice(0,7)===erM&&exE[o.login]==null).map(o=>o.mapa+'|'+o.pal)).size;
+  let palTot=0; (S.kpPal||[]).forEach(d=>d.rows.forEach(a=>{ if(String(a[0]).slice(0,7)===erM&&exE[a[1]]==null) palTot+=a[2]; })); const perr=palTot?palErr/palTot:null;
+  let cxh=null; try{ const U=cxhData().U; const cm=(ckMonth(U,'d')||'').slice(0,7); const Um=U.filter(o=>o.d.slice(0,7)===cm); const cx=Um.reduce((a,o)=>a+o.cx,0), at=Um.reduce((a,o)=>a+o.at,0); cxh=at?cx/(at/3600):null; }catch(e){}
+  const ckM=v=>{ const a=Math.abs(v), s=v<0?'−':''; return a>=1e6?s+'R$ '+(a/1e6).toFixed(1).replace('.',',')+' mi':a>=1e3?s+'R$ '+(a/1e3).toFixed(1).replace('.',',')+' mil':s+'R$ '+Math.round(a); }; const MU='var(--text-muted)'; const pc=v=>v==null?'—':(Math.round(v*1000)/10).toString().replace('.',',')+'%';
+  const gauge=(n,v,p,s,c,go)=>({n,v,s,c,p:p==null?0:Math.max(0,Math.min(1,p)),go});
+  const cor=(v,meta,inv)=>v==null?'var(--text-muted)':(inv?(v<=meta?CK_G:CK_R):(v>=meta?CK_G:v>=meta-.05?CK_Y:CK_R));
+  const G=[gauge('EFC',pc(efc),efc,`meta ${M.efc}%`,cor(efc,M.efc/100),'kp-efc'),gauge('EFD',pc(efd),efd,`meta ${M.efd}%`,cor(efd,M.efd/100),'kp-efd'),gauge('EFM',pc(efm),efm,`meta ${M.efm}%`,cor(efm,M.efm/100),'kp-efm'),gauge('Palete errado',pc(perr),perr==null?null:perr/(M.erro/100)/2,`máx. ${M.erro}%`,cor(perr,M.erro/100,true),'kp-erros'),gauge('Caixas/hora',cxh==null?'—':Math.round(cxh).toLocaleString('pt-BR'),cxh==null?null:cxh/500,'por montador',CK_B,'kp-cxh'),gauge('Acuracidade',pc(ce.acc),ce.acc,ce.dC?'depósito 1 · '+brDate(ce.dC).slice(0,5):'depósito 1',cor(ce.acc,.98),'ce|pa')];
+  /* pessoas */
+  let esc_=null; if(S.esDoc){ const hj=new Date(), w=esWeekOf(hj), d=(hj.getDay()+6)%7; const P=S.esDoc.pessoas.filter(p=>['ativo','ferias','afastado'].includes(p.st)); const fer=P.filter(p=>p.st==='ferias').length, afa=P.filter(p=>p.st==='afastado').length; const at=P.filter(p=>p.st==='ativo'); const pres=at.filter(p=>esWorks(p,w,d)).length; esc_={pres,tot:P.length,folga:at.length-pres,fer,afa}; }
+  let qlp=null; try{ if(S.esDoc){ const {rows}=eqData(); const T=rows.reduce((a,r)=>({mt:a.mt+r.mt,pos:a.pos+r.pos}),{mt:0,pos:0}); qlp=T.pos-T.mt; } }catch(e){}
+  /* alertas */
+  const A=[]; const al=(g,t,s,go)=>A.push({g,t,s,go});
+  if(efcOntem!=null&&efcOntem<M.efc/100) al(2,`EFC de ${brDate(lastC).slice(0,5)} em ${pc(efcOntem)}`,`${ontemNok} mapa${ontemNok>1?'s':''} carregado${ontemNok>1?'s':''} fora da janela`,'kp-efc');
+  if(val) al(2,`${val} lote${val>1?'s':''} de validade crítica`,'vencem antes de vender','vlc');
+  if(perr!=null&&perr>M.erro/100) al(2,`Palete errado em ${pc(perr)} no mês`,`acima do máximo de ${M.erro}%`,'kp-erros');
+  if(dpo&&dpo.mz) al(2,`Book DPO: ${dpo.mz} mandatória${dpo.mz>1?'s':''} com nota 0`,`autoavaliação ${dpoMesLbl(dpoMes0())}`,'dpo');
+  if(dpo&&dpo.venc) al(2,`${dpo.venc} ação${dpo.venc>1?'ões':''} do Book DPO vencida${dpo.venc>1?'s':''}`,'prazo passou e a questão não está com 3','dpo');
+  if(efm!=null&&efm<M.efm/100) al(1,`EFM do mês em ${pc(efm)}`,`meta ${M.efm}% · veja o ranking por montador`,'kp-efm');
+  if(ce.div) al(1,`${ce.div} ite${ce.div>1?'ns':'m'} com diferença na contagem`,`${ckM(ce.val||0)} · lista pronta para recontagem`,'ce|pa');
+  if(ce.vasFalta) al(1,`${ce.vasFalta} tipo${ce.vasFalta>1?'s':''} de vasilhame abaixo do necessário`,'depósito 1 · vasilhames','ce|ag');
+  if(qlp!=null&&qlp<0) al(1,`QLP 2027: faltam ${-qlp} posiç${-qlp>1?'ões':'ão'}`,'vagas e contratações','gp-equipe');
+  const F=(upd&&upd.fontes)||{}; Object.entries(F).forEach(([k,f])=>{ if(f&&f.st&&f.st!=='ok') al(1,`${k} ${f.st==='login'?'pediu login':'com problema'} na atualização`,f.msg||'','geral'); });
+  if(upd&&upd.at&&new Date(upd.at).toDateString()!==new Date().toDateString()) al(2,'A atualização de hoje ainda não rodou',`última em ${new Date(upd.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`,'geral');
+  A.sort((a,b)=>b.g-a.g);
+  /* estoque */
+  const t=S.tot; const stock=[{n:'Ocupação',v:t&&t.ocup!=null?pc(t.ocup):'—',s:'posições do armazém',c:t&&t.ocup>.9?CK_R:CK_W,go:'geral'},{n:'Validade críticos',v:val==null?'—':String(val),s:'lotes vencem antes de vender',c:val==null?MU:val?CK_R:CK_G,go:'vlc'},{n:'Diferença da contagem',v:ce.div==null?'—':ckM(ce.val||0),s:ce.div!=null?`${ce.div} itens · depósito 1`:'sem contagem',c:ce.div==null?MU:ce.div?CK_Y:CK_G,go:'ce|pa'},{n:'Vasilhame em falta',v:ce.vasFalta==null?'—':String(ce.vasFalta),s:'tipos · depósito 1',c:ce.vasFalta==null?MU:ce.vasFalta?CK_R:CK_G,go:'ce|ag'},{n:'Mapas fora da janela',v:lastC?String(ontemNok):'—',s:lastC?`carregamento de ${brDate(lastC).slice(0,5)}`:'',c:ontemNok?CK_R:CK_G,go:'kp-efc'},{n:'Paletes com erro',v:String(palErr),s:`no mês · ${palTot.toLocaleString('pt-BR')} montados`,c:CK_W,go:'kp-erros'}];
+  const people=[{n:'Escala hoje',v:esc_?`${esc_.pres}/${esc_.tot}`:'—',s:esc_?`${esc_.folga} folga · ${esc_.fer} férias · ${esc_.afa} afast.`:'',c:CK_W,go:'escala'},{n:'QLP 2027',v:qlp==null?'—':(qlp>0?'+':'')+qlp,s:qlp==null?'':qlp<0?'posições a preencher':'posições = QLP',c:qlp==null?MU:qlp<0?CK_Y:CK_G,go:'gp-equipe'},{n:'Book DPO',v:dpo&&dpo.ava?dpo.pct+'%':'—',s:dpo?(dpo.ava?`${dpo.mz} mandatórias com 0`:'sem autoavaliação no mês'):'importe o Book',c:dpo&&dpo.ava?(dpo.pct>=80?CK_G:dpo.pct>=65?CK_Y:CK_R):CK_W,go:'dpo'},{n:'Ações vencidas',v:dpo?String(dpo.venc):'—',s:'plano de ação DPO',c:!dpo?MU:dpo.venc?CK_R:CK_G,go:'dpo'}];
+  const chips=Object.entries(F).map(([k,f])=>`<span class="ckChip" style="color:${f.st==='ok'?'#4ade80':'#facc15'};background:${f.st==='ok'?'rgba(34,197,94,.12)':'rgba(250,204,21,.12)'}">${esc(k)} ${f.st==='ok'?'ok':f.st==='login'?'pediu login':esc(f.st)}</span>`).join('');
+  const q=encodeURIComponent('Rode agora a tarefa agendada "Atualização diária LogTower" (atualização sob demanda do LogTower Warehouse).');
+  const hj=new Date(); const dl=hj.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}); const hh=hj.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const tile=s=>`<button type="button" class="ckTile" data-ck="${s.go}"><span class="ckN">${esc(s.n)}</span><span class="ckV" style="color:${s.c}">${esc(s.v)}</span><span class="ckS">${esc(s.s)}</span></button>`;
+  const arc=167;
+  el.innerHTML=`<div id="ckCap" class="ckWrap">
+   <div class="ckHead"><div class="ckBrand">LogTower <span>Cockpit</span></div><div class="ckDate">${esc(dl.charAt(0).toUpperCase()+dl.slice(1))} · ${hh}</div>
+    <div class="ckHr">${chips}${upd&&upd.at?`<span class="ckUpd">atualizado ${new Date(upd.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>`:''}<a class="ckBtn adminonly" href="https://claude.ai/new?q=${q}" target="_blank" rel="noopener" title="Abre o Claude com o pedido pronto — é só enviar">Atualizar agora</a><button type="button" class="ckBtn2" id="ckPr" title="Copiar o cockpit como imagem">Copiar imagem</button></div></div>
+   <div class="ckGauges">${G.map(g=>`<button type="button" class="ckG" data-ck="${g.go}"><svg viewBox="0 0 120 72" width="128" height="76" role="img" aria-label="${esc(g.n)} ${esc(g.v)}"><path d="M10 66 A50 50 0 0 1 110 66" fill="none" stroke="var(--ckTrack)" stroke-width="10" stroke-linecap="round"></path><path d="M10 66 A50 50 0 0 1 110 66" fill="none" stroke="${g.c}" stroke-width="10" stroke-linecap="round" stroke-opacity="${g.p>0?1:0}" stroke-dasharray="${Math.round(arc*g.p)} 300"></path></svg><span class="ckGV" style="color:${g.c}">${esc(g.v)}</span><span class="ckGN">${esc(g.n)}</span><span class="ckS">${esc(g.s)}</span></button>`).join('')}</div>
+   <div class="ckCols">
+    <div class="ckPanel"><div class="ckT">Precisa de você hoje</div>${A.length?A.slice(0,6).map(a=>`<button type="button" class="ckAl" data-ck="${a.go}"><span class="ckDot" style="background:${a.g>1?CK_R:CK_Y};box-shadow:0 0 10px ${a.g>1?CK_R:CK_Y}"></span><span style="flex:1;text-align:left"><span class="ckAt">${esc(a.t)}</span><span class="ckS">${esc(a.s)}</span></span><span class="ckOpen">abrir</span></button>`).join(''):'<div class="ckS" style="padding:12px">Nada pendente. Tudo dentro da meta.</div>'}</div>
+    <div class="ckPanel"><div class="ckT">Estoque e operação</div><div class="ckGrid">${stock.map(tile).join('')}</div></div>
+    <div class="ckPanel"><div class="ckT">Pessoas e gestão</div><div class="ckGrid">${people.map(tile).join('')}</div>
+     ${dpo&&dpo.pil.length?`<button type="button" class="ckTile ckDpo" data-ck="dpo"><span class="ckN" style="display:flex;justify-content:space-between;width:100%"><span>Book DPO · nota por pilar</span><b style="color:var(--text-primary)">${dpo.ava?dpo.pct+'%':'—'}</b></span><span class="ckBars">${dpo.pil.map(([n,v,av])=>`<span title="${esc(n)}: ${av?v+'%':'sem avaliação'}"><i style="height:${av?Math.max(4,Math.round(v*.42)):4}px;background:${!av?'var(--ckTrack)':v>=80?CK_G:v>=65?CK_Y:CK_R}"></i><em>${esc(n.slice(0,3))}</em></span>`).join('')}</span></button>`:''}</div>
+   </div></div>`;
+  const pr=$('#ckPr'); if(pr) pr.onclick=()=>copyNodeImg($('#ckCap'));
+}
+
 async function renderKpEfo(){ const el=$('#v-kp-efo');
   if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=`<div class="toolbar" style="margin-bottom:8px"><div class="seg" id="koP"></div><label class="pill">De <input type="date" id="koDe" style="background:transparent;color:inherit;border:0;font:inherit"></label><label class="pill">até <input type="date" id="koAte" style="background:transparent;color:inherit;border:0;font:inherit"></label>
       <button id="koPr">📋 Print</button><button class="adminonly" id="koImp" title="Controle de horímetro (Excel, uma aba por mês) e/ou relatório de ponto">⬆ Importar horímetro / ponto</button><input type="file" id="koFile" accept=".csv,.txt,.xlsx,.xls,.xlsm" multiple style="display:none"><label class="pill adminonly">Meta EFO <input type="number" id="koMeta" style="width:50px;background:transparent;color:inherit;border:0;font:inherit">%</label><span class="note" id="koInfo"></span><span id="koDr"></span></div>
@@ -4266,7 +4364,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','dpo','ce','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','dpo','ce','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
@@ -4281,7 +4379,7 @@ async function appInit(){
   Store.watchHist((list,meta)=>{
     if(!meta||!meta.fromCache){ clearTimeout(timer); if(Store.mode==='cloud') setState('ok','Salvo na nuvem'); }
     S.hist=list.filter(x=>x&&x.date&&x.t);
-    syncDateSel(); repairPending(); if(first){ setTimeout(updateVlBadge,1500); }
+    syncDateSel(); repairPending(); if(first){ setTimeout(()=>updateVlBadge().then(()=>{ if(curView()==='cockpit') renderCockpit(); }),1500); }
     if(first||!S.hist.some(x=>x.date===S.date)){
       first=false;
       const latest=[...S.hist].sort((a,b)=>b.date.localeCompare(a.date))[0];
