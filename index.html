@@ -157,6 +157,7 @@ td.num{font-family:"JetBrains Mono",monospace}
 .dpoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .dpoBt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 18px;min-height:150px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);border-left:5px solid var(--pc);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}
 .dpoBt:hover{transform:translateY(-2px);border-color:var(--pc)}.dpoBt[disabled]{opacity:.45;cursor:default;transform:none}
+.ceNum{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pc)}
 .dpoBt .ti{font-size:34px;color:var(--pc)}.dpoN{font-size:20px;font-weight:700}.dpoS,.dpoSc{font-size:12.5px;color:var(--text-secondary)}.dpoSc b{color:var(--text-primary)}
 .dpoHead{display:flex;gap:14px;align-items:center;padding:14px;flex-wrap:wrap}.dpoK{display:flex;gap:18px}.dpoK div{text-align:center;font-size:13px}.dpoK b{font-size:20px}.dpoK small{display:block;font-size:11px;color:var(--text-muted)}
 .dpoCh{padding:4px 11px;border-radius:999px;font-size:12px}.dpoCh.on{background:#2a78d6;color:#fff;border-color:#2a78d6}
@@ -499,10 +500,10 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="dpo" data-g="Book DPO" title="Pilares"><span class="ic">📘</span><span class="lb">Pilares</span></a>
   </div>
   </div>
-  <div class="ng" data-g="Conciliação">
-  <button type="button" class="ngh" title="Conciliação"><span class="ngi" style="background:linear-gradient(135deg,#34d399,#047857)"><i class="ti ti-scale" aria-hidden="true"></i></span><span class="lb ngn">Conciliação</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ng" data-g="Conciliação estoque">
+  <button type="button" class="ngh" title="Conciliação estoque"><span class="ngi" style="background:linear-gradient(135deg,#34d399,#047857)"><i class="ti ti-scale" aria-hidden="true"></i></span><span class="lb ngn">Conciliação estoque</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
-  <a data-v="pj-carta" data-g="Conciliação" title="Carta de saldo de vasilhames"><span class="ic">📄</span><span class="lb">Carta de saldo</span> <span class="nbadge" style="display:inline-block;background:rgba(143,163,181,.18);color:var(--text-secondary)">em breve</span></a>
+  <a data-v="ce" data-g="Conciliação estoque" title="Depósitos"><span class="ic">🏷️</span><span class="lb">Depósitos</span></a>
   </div>
   </div>
   <div class="ng" data-g="Remuneração">
@@ -875,7 +876,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view gpv" id="v-rm-ppr"></section>
   <section class="view gpv" id="v-rm-premios"></section>
   <section class="view gpv" id="v-pj-obz"></section>
-  <section class="view gpv" id="v-pj-carta"></section>
+  <section class="view" id="v-ce"></section>
   <section class="view gpv" id="v-pj-perdas"></section>
   <section class="view" id="v-escala">
     <div class="toolbar" style="margin-bottom:8px">
@@ -1505,13 +1506,13 @@ $('#btnMenu').onclick=()=>document.body.classList.toggle('navopen');
 $('#navBack').onclick=()=>document.body.classList.remove('navopen');
 setCrumb('geral');
 function setVlBadge(n){ const b=$('#nbVlc'); if(b) b.textContent=n>0?String(n):''; const g=$('#ngbVal'); if(g) g.textContent=n>0?String(n):''; }
-document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ng[data-g="Book DPO"] .ngh'); if(h){ S.ui.dpoP=null; setTimeout(()=>go('dpo'),0); } },true);
+document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ng[data-g="Book DPO"] .ngh'); if(h){ S.ui.dpoP=null; setTimeout(()=>go('dpo'),0); } const h2=e.target.closest&&e.target.closest('.ng[data-g="Conciliação estoque"] .ngh'); if(h2){ S.ui.ceD=null; S.ui.ceT=null; setTimeout(()=>go('ce'),0); } },true);
 function openNavGroup(ng,only){ $$('#tabs .ng').forEach(x=>x.classList.toggle('open',x===ng?(only===undefined?!x.classList.contains('open'):true):false)); }
 $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(document.body.classList.contains('navmini')&&!window.matchMedia('(max-width:760px)').matches){ setNavMini(false); openNavGroup(ng,true); const a=ng.querySelector('a'); if(a&&!ng.querySelector('a.on')) go(a.dataset.v); return; } openNavGroup(ng); });
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='dpo') return renderDpo(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -3191,6 +3192,29 @@ async function dpoImport(file){ try{ toast('Lendo o Book…');
   await Store.set('dpo/book/index',idx); S.dpoIdx=idx; toast(`Book importado: ${idx.nq} questões em ${idx.pilares.length} pilares`); renderDpo();
  }catch(e){ toast('Erro ao importar: '+(e.message||e)); } }
 
+/* ===================== Conciliação de estoque ===================== */
+const CE_DEP=[['0','Carta de saldo','ti-file-certificate'],['1','Central','ti-building-warehouse'],['2','Varejo (Empório)','ti-building-store'],['3','Análise (Trocas)','ti-zoom-check'],['4','Consignação','ti-handshake'],['5','Faltas','ti-alert-triangle'],['6','Devolução','ti-arrow-back-up'],['21','Repack','ti-recycle'],['25','MKT venda/bonif.','ti-gift'],['28','Controle','ti-clipboard-check'],['32','PNC','ti-ban']];
+function renderCe(){ const el=$('#v-ce'); const d=S.ui.ceD, t=S.ui.ceT; const D=d!=null&&CE_DEP.find(x=>x[0]===d);
+  const back=(lbl,fn)=>`<button id="ceBack">← ${lbl}</button>`;
+  if(!D){ el.innerHTML=`<div class="toolbar" style="margin-bottom:14px"><h2 style="margin:0;font-size:20px">Conciliação de estoque</h2><span class="note">escolha o depósito</span></div>
+    <div class="dpoGrid">${CE_DEP.map(([n,l,ic])=>`<button class="dpoBt ceBt" data-d="${n}" style="--pc:${n==='0'?'#f59e0b':'#10b981'}"><i class="ti ${ic}" aria-hidden="true"></i><span class="ceNum">${n==='0'?'':'Depósito '+n}</span><span class="dpoN">${l}</span><span class="dpoS">${n==='0'?'NFs de vasilhame × extrato conta corrente':'Produtos e vasilhames'}</span></button>`).join('')}</div>`;
+    $$('#v-ce .ceBt').forEach(b=>b.onclick=()=>{ S.ui.ceD=b.dataset.d; S.ui.ceT=null; renderCe(); window.scrollTo(0,0); }); return; }
+  if(D[0]==='0'){ el.innerHTML=`<div class="toolbar" style="margin-bottom:12px">${back('Depósitos')}</div>${ceShell('Carta de saldo','ti-file-certificate','Conferir o saldo de vasilhames com a fábrica antes de assinar a carta de saldo.',['NFs de vasilhame enviadas para a fábrica (Promax)','Entradas no extrato de conta corrente de vasilhame (Ambev)','Cruzamento NF a NF e por material: o que bate, o que falta e o que sobra','Diferença final pronta para validar e assinar a carta'],'Rotina do Promax das NFs de remessa, extrato de conta corrente e modelo da carta de saldo.')}`;
+    $('#ceBack').onclick=()=>{ S.ui.ceD=null; renderCe(); }; return; }
+  if(!t){ el.innerHTML=`<div class="toolbar" style="margin-bottom:14px">${back('Depósitos')}<h2 style="margin:0;font-size:20px">Depósito ${D[0]} · ${D[1]}</h2></div>
+    <div class="dpoGrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+      <button class="dpoBt ceT" data-t="pa" style="--pc:#3b82f6;min-height:170px"><i class="ti ti-package" aria-hidden="true"></i><span class="ceNum">01 · Produto acabado</span><span class="dpoN">Produtos</span><span class="dpoS">Contagem do WMS × disponível da 02.05.02</span></button>
+      <button class="dpoBt ceT" data-t="ag" style="--pc:#8b5cf6;min-height:170px"><i class="ti ti-bottle" aria-hidden="true"></i><span class="ceNum">01 · Ativo de giro</span><span class="dpoN">Vasilhames</span><span class="dpoS">Garrafeiras e garrafas que devem existir para o líquido em estoque</span></button></div>`;
+    $('#ceBack').onclick=()=>{ S.ui.ceD=null; renderCe(); }; $$('#v-ce .ceT').forEach(b=>b.onclick=()=>{ S.ui.ceT=b.dataset.t; renderCe(); window.scrollTo(0,0); }); return; }
+  const pa=t==='pa';
+  el.innerHTML=`<div class="toolbar" style="margin-bottom:12px">${back('Depósito '+D[0])}<span class="note">Depósito ${D[0]} · ${D[1]}</span></div>`+(pa
+    ?ceShell('Produtos (produto acabado)','ti-package',`Depósito ${D[0]} · ${D[1]}: a contagem física do WMS comparada com o saldo disponível da rotina 02.05.02.`,['Por produto: contagem WMS × disponível 02.05.02 e a diferença em caixas','Sobras e faltas destacadas, com valor estimado pelo custo médio','Filtros por produto, marca e tamanho da diferença','Histórico das conciliações por data'],'Relatório de contagem/posição de estoque do WMS (a definir) e rotina 02.05.02 do Promax com este depósito.')
+    :ceShell('Vasilhames (ativo de giro)','ti-bottle',`Depósito ${D[0]} · ${D[1]}: para cada produto no disponível da 02.05.02, quantos vasilhames precisam existir. Exemplo: 50 caixas de Litrão (cód. 1743) = 50 garrafeiras + 600 garrafas.`,['Vasilhames necessários calculados a partir do líquido em estoque (tabela produto → garrafeira/garrafa)','Comparação com o saldo de vasilhames do depósito','Diferença por tipo de vasilhame (garrafeira, garrafa 300 ml, 600 ml, 1 L, barril…)','Total pronto para conferir com a carta de saldo'],'Rotina 02.05.02 (produtos e vasilhames) e a tabela de códigos produto → vasilhame (a enviar).'));
+  $('#ceBack').onclick=()=>{ S.ui.ceT=null; renderCe(); };
+}
+function ceShell(t,ic,d,it,src){ return `<div class="card" style="max-width:820px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><i class="ti ${ic}" style="font-size:30px;color:var(--text-secondary)" aria-hidden="true"></i><div><div style="font-size:19px;font-weight:700">${t}</div><span class="nbadge" style="display:inline-block;margin:0;background:rgba(143,163,181,.18);color:var(--text-secondary)">em construção</span></div></div>
+  <p style="margin:6px 0 12px;color:var(--text-secondary)">${d}</p><h3 style="margin:0 0 6px">O que vai ter aqui</h3><ul style="margin:0 0 12px;padding-left:20px;line-height:1.8">${it.map(x=>`<li>${x}</li>`).join('')}</ul><div class="note">📥 Fonte dos dados: ${src}</div></div>`; }
+
 async function renderKpEfo(){ const el=$('#v-kp-efo');
   if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=`<div class="toolbar" style="margin-bottom:8px"><div class="seg" id="koP"></div><label class="pill">De <input type="date" id="koDe" style="background:transparent;color:inherit;border:0;font:inherit"></label><label class="pill">até <input type="date" id="koAte" style="background:transparent;color:inherit;border:0;font:inherit"></label>
       <button id="koPr">📋 Print</button><button class="adminonly" id="koImp" title="Controle de horímetro (Excel, uma aba por mês) e/ou relatório de ponto">⬆ Importar horímetro / ponto</button><input type="file" id="koFile" accept=".csv,.txt,.xlsx,.xls,.xlsm" multiple style="display:none"><label class="pill adminonly">Meta EFO <input type="number" id="koMeta" style="width:50px;background:transparent;color:inherit;border:0;font:inherit">%</label><span class="note" id="koInfo"></span><span id="koDr"></span></div>
@@ -4157,7 +4181,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','dpo','pj-carta','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','dpo','ce','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
