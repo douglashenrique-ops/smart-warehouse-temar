@@ -273,6 +273,25 @@ table.esEd td.tt{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight
 .gpEmpty{display:flex;gap:18px;align-items:flex-start;padding:22px;max-width:860px;background:linear-gradient(135deg,rgba(45,212,191,.10),transparent 60%),var(--surface-1)}
 .gpIc{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(135deg,#2dd4bf,#0f8f84);flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .gpList{margin:0;padding-left:18px;line-height:1.75;color:var(--text-secondary)}
+#tblFer{font-size:12px}
+#tblFer th,#tblFer td{padding:5px 4px;white-space:nowrap}
+#tblFer th.ferM{min-width:40px;font-size:11px}
+#tblFer .ferY{border-left:2px solid var(--line)}
+#tblFer th.ferNow{color:#2dd4bf}
+#tblFer tr.ferG td{background:var(--surface-2);font-weight:700;text-transform:uppercase;font-size:11.5px;letter-spacing:.3px;text-align:left;padding:7px 10px}
+#tblFer tr.ferEd{cursor:pointer}
+#tblFer td.ferC{position:relative;text-align:center}
+.ferP{display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(45,212,191,.30);color:#cff7ef;font-weight:700;font-size:10.5px;margin:1px}
+.ferP.mo{background:transparent;border:1.5px dashed rgba(45,212,191,.7);color:#8fe9da;font-weight:600}
+.ferP.late{background:rgba(208,59,59,.35);border-color:#d03b3b;color:#ffd0d0}
+.ferL{position:absolute;top:1px;right:2px;font-style:normal;font-size:10px;color:var(--warning)}
+#tblFer tfoot td{background:var(--surface-2);font-size:11px;text-align:center}
+#tblFer tfoot td.l{text-align:left}
+.ferV{height:22px;display:flex;align-items:flex-end;justify-content:center}.ferV i{display:block;width:14px;background:rgba(127,179,240,.55);border-radius:3px 3px 0 0}
+#tblFer tfoot small{display:block;color:var(--text-muted);font-size:9.5px}
+:root[data-theme="light"] .ferP{background:rgba(15,143,132,.16);color:#0b6b62}
+:root[data-theme="light"] .ferP.mo{color:#0b6b62}
+:root[data-theme="light"] .ferP.late{background:rgba(208,59,59,.14);color:#b42323}
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#f4f4f2; --surface-1:#ffffff; --surface-2:#f0efec; --surface-3:#e4e3de; --line:#d9d8d2;
@@ -323,7 +342,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 #whoPill b{font-weight:600;color:var(--text-primary)}
 .rtag{font-size:10.5px;padding:1px 7px;border-radius:999px;font-weight:700;margin-left:4px}
 .rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
-body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro #advModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
+body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro #advModal,body.ro #ferModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
 body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #esModal,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
 body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPal input,body.ro #tblPz input,body.ro #tblFab input,body.ro #tblFab select,body.ro #tblFpTr input{pointer-events:none;opacity:.6}
@@ -677,7 +696,31 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view gpv" id="v-gp-equipe"></section>
   <section class="view gpv" id="v-gp-he"></section>
   <section class="view gpv" id="v-gp-abs"></section>
-  <section class="view gpv" id="v-gp-fer"></section>
+  <section class="view" id="v-gp-fer">
+    <div class="toolbar" style="margin-bottom:8px">
+      <select id="ferFun"><option value="">Função: todas</option></select>
+      <select id="ferTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
+      <select id="ferSt"><option value="">Situação: todas</option><option value="prog">Programadas</option><option value="sem">Sem programação</option><option value="risco">⚠ Risco / alerta</option><option value="semdados">Sem dados de férias</option></select>
+      <input type="search" id="ferSearch" placeholder="Buscar nome ou cadastro…" style="min-width:180px">
+      <button id="ferPrint">📋 Print</button>
+      <button id="ferImpBtn" class="adminonly" title="Importar a planilha de programação de férias (.xlsm/.xlsx)">⬆ Importar férias</button><input type="file" id="ferImpFile" accept=".xlsx,.xlsm,.xls" multiple style="display:none">
+      <span class="note" id="ferInfo"></span>
+    </div>
+    <div id="ferCap">
+      <div class="grid kpis" id="ferKpis"></div>
+      <div class="card" style="margin-top:12px;padding:0;overflow:hidden"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px 8px"><h3 style="margin:0">Mapa de férias <small>jan/2027 a abr/2028 · ▮ datas definidas · ▯ só o mês · ⚑ limite para gozar</small></h3><span class="note adminonly" style="margin-left:auto">clique no nome para programar</span></div>
+        <div class="tablewrap" style="max-height:680px"><table id="tblFer" data-nosort><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div>
+      <div class="grid row2b" style="margin-top:12px">
+        <div class="card" style="min-width:0"><h3>Pessoas em férias por mês <small>por turno · evita juntar muita gente do mesmo turno</small></h3><div class="chartbox" style="height:250px"><canvas id="chFer"></canvas></div><div id="ferLg" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
+        <div class="card" style="min-width:0"><h3>Alertas de férias <small id="ferAlSub"></small></h3><div class="tablewrap" style="max-height:300px"><table id="tblFerAl" data-nosort><thead><tr><th class="l">Colaborador</th><th class="l">Alerta</th><th class="l">Limite</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="modal" id="ferModal"><div class="box" style="max-width:640px;max-height:92vh;overflow:auto">
+    <h3 style="margin:0 0 4px" id="ferMTit">Programar férias</h3><div class="note" id="ferMSub" style="margin-bottom:12px"></div>
+    <div id="ferMAq"></div>
+    <div class="acts"><button id="ferMAdd" style="margin-right:auto">+ Período aquisitivo</button><button id="ferMNo">Cancelar</button><button class="primary" id="ferMSave">Salvar</button></div>
+  </div></div>
   <section class="view" id="v-gp-adv">
     <div class="toolbar" style="margin-bottom:8px">
       <div class="seg" id="advPer"><button data-v="12" class="on">Últimos 12 meses</button><button data-v="ano">Ano atual</button><button data-v="all">Desde a admissão</button></div>
@@ -1348,7 +1391,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v.startsWith('gp-')) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v.startsWith('gp-')) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2501,6 +2544,107 @@ function advSheets(){ if(!S.advDoc||Store.ro) return null; const team=advTeam(),
     cols:[C('Cad.',x=>x.p.cad||'',{w:7}),C('Colaborador',x=>x.p.nome,{w:38,bold:true}),C('Função',x=>x.p.funcao,{w:24}),C('Admissão',x=>x.p.adm?brDate(x.p.adm):'',{w:11}),C('Verbal',x=>x.rs.filter(r=>r.tipo==='verbal').length,{f:'int'}),C('Escrita',x=>x.rs.filter(r=>r.tipo==='escrita').length,{f:'int',c:x=>x.rs.some(r=>r.tipo==='escrita')?'y':null}),C('Suspensão',x=>x.rs.filter(r=>r.tipo==='suspensao').length,{f:'int',c:x=>x.rs.some(r=>r.tipo==='suspensao')?'r':null}),C('Total',x=>x.rs.length,{f:'int',bold:true}),C('Última medida',x=>brDate(x.rs.at(-1).dt)+' · '+advLab(x.rs.at(-1)),{w:30}),C('Próximo degrau',x=>advNext(x.rs)[0],{w:26})]},
    {name:'Medidas',title:'Medidas disciplinares',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['y','Escrita'],['r','Suspensão']],
     cols:[C('Data',r=>brDate(r.dt),{w:11}),C('Cad.',r=>(pOf.get(r.pid)||{}).cad||'',{w:7}),C('Colaborador',r=>(pOf.get(r.pid)||{}).nome||r.nome,{w:36,bold:true}),C('Função',r=>(pOf.get(r.pid)||{}).funcao||'',{w:22}),C('Medida',r=>advLab(r),{w:20,c:kc,bold:true}),C('Motivo',r=>r.cat,{w:24}),C('Descrição',r=>r.motivo,{w:80,wrap:true}),C('Área na época',r=>r.area||'Armazém',{w:12})]}]; }
+/* ===== Gestão de Pessoas · Férias ===== */
+const FER_MS=(()=>{ const a=[]; for(let y=2027;y<=2028;y++) for(let m=1;m<=12;m++){ if(y===2028&&m>4) break; a.push(`${y}-${String(m).padStart(2,'0')}`); } return a; })();
+const FER_ML=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ferMl=m=>FER_ML[+m.slice(5)-1]+'/'+m.slice(2,4);
+async function ferLoad(){ await esLoad(); if(S.ferLoaded||Store.mode==='init') return; let d=null; try{ d=await Store.get('pessoas/ferias'); }catch(e){} S.ferDoc=d&&Array.isArray(d.p)?d:{p:[],vol:null}; S.ferLoaded=true; }
+async function ferSave(msg){ S.ferDoc.at=new Date().toISOString(); await Store.set('pessoas/ferias',S.ferDoc); if(msg) toast(msg); }
+function ferRec(p){ return p.cad?S.ferDoc.p.find(x=>+x.cad===+p.cad):null; }
+function ferAqSt(a,t){ const pr=(a.prog||[]).filter(x=>x.de&&x.ate);
+  if(pr.length){ if(pr.some(x=>x.de<=t&&t<=x.ate)) return ['Em férias','st-info']; if(pr.every(x=>x.ate<t)) return ['Gozada','st-muted']; return ['Programada','st-good']; }
+  if(a.mes) return ['Programada (mês)','st-good']; if(a.fim&&a.fim<t) return ['Vencida — sem programação','st-critical']; return ['Período em curso','st-muted']; }
+function ferAlerts(p,r,t){ const A=[]; if(!r||!r.aq.length){ if(p.adm&&p.adm<=new Date(Date.now()-300*864e5).toISOString().slice(0,10)) A.push(['Sem dados de férias (admitido há mais de 10 meses)',null]); return A; }
+  const d90=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
+  r.aq.forEach(a=>{ const pr=(a.prog||[]).filter(x=>x.de), ini=pr.length?pr.map(x=>x.de).sort()[0]:a.mes?a.mes+'-01':null, done=pr.length&&pr.every(x=>x.ate<t);
+    if(done) return; if(a.lim&&ini&&ini>a.lim) A.push([`Programada para ${pr.length?brDate(ini):ferMl(a.mes)}, depois do limite — risco de pagar em dobro`,a.lim]);
+    else if(a.lim&&!ini&&a.fim&&a.fim<t&&a.lim<=d90) A.push(['Vencida, sem programação e limite em menos de 90 dias',a.lim]);
+    else if(a.fim&&a.fim<t&&!ini) A.push(['Vencida e sem programação',a.lim]);
+    if(a.mes&&!pr.length&&a.mes<=t.slice(0,7)) A.push([`Mês programado (${ferMl(a.mes)}) chegou e ainda sem datas definidas`,a.lim]); });
+  return A; }
+function ferInMonth(r,m){ const out=[]; if(!r) return out; const ms=m+'-01', me=m+'-31';
+  r.aq.forEach(a=>{ const pr=(a.prog||[]).filter(x=>x.de&&x.ate&&x.de<=me&&x.ate>=ms); pr.forEach(x=>out.push({k:'d',x,a})); if(!pr.length&&a.mes===m&&!(a.prog||[]).some(x=>x.de)) out.push({k:'m',a}); }); return out; }
+async function renderFer(){
+  await ferLoad(); const D=S.ferDoc, t=advToday(), adm=!Store.ro, team=advTeam();
+  { const F=esFuncs(), s=$('#ferFun'), c=s.value; s.innerHTML='<option value="">Função: todas</option>'+F.map(f=>`<option>${esc(f)}</option>`).join(''); s.value=F.includes(c)?c:''; }
+  const fu=$('#ferFun').value, tu=$('#ferTur').value, st=$('#ferSt').value, q=norm($('#ferSearch').value);
+  const info=team.map(p=>{ const r=ferRec(p), al=ferAlerts(p,r,t), prog=r&&r.aq.some(a=>a.mes||(a.prog||[]).some(x=>x.de&&x.ate>=t)); return {p,r,al,prog}; });
+  const vis=info.filter(o=>(!fu||o.p.funcao===fu)&&(!tu||esTurno(o.p)===tu)&&(!q||norm(o.p.nome+' '+(o.p.cad||'')).includes(q))&&(!st||(st==='prog'?o.prog:st==='sem'?(o.r&&!o.prog):st==='risco'?o.al.length:!o.r)));
+  const nowF=info.filter(o=>o.r&&o.r.aq.some(a=>(a.prog||[]).some(x=>x.de<=t&&t<=x.ate)));
+  const kp=[['Colaboradores (QLP)',info.length,`${info.filter(o=>o.r).length} com dados de férias`],['Com férias programadas',info.filter(o=>o.prog).length,'datas ou mês definidos'],['Sem programação',info.filter(o=>o.r&&!o.prog).length,'têm período, falta programar',info.filter(o=>o.r&&!o.prog).length?'warn':''],
+    ['Sem dados de férias',info.filter(o=>!o.r).length,'não estão na planilha (admissões recentes)'],['Alertas',info.filter(o=>o.al.length).length,'vencidas, risco de dobra ou sem datas',info.some(o=>o.al.length)?'alert':''],['Em férias hoje',nowF.length,nowF.map(o=>o.p.nome.split(' ')[0]).join(', ')||'ninguém']];
+  $('#ferKpis').innerHTML=kp.map(k=>`<div class="card kpi ${k[3]||''}"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${esc(k[2])}</div></div>`).join('');
+  $('#ferInfo').textContent=D.at?`Base de ${new Date(D.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}${D.file?' · '+D.file:''}`:'Nenhuma programação importada';
+  /* mapa */
+  const F=esFuncs(); const cm=FER_MS.map(m=>m===t.slice(0,7));
+  $('#tblFer thead').innerHTML=`<tr><th>Cad.</th><th class="l">Colaborador</th><th>Turno</th><th>Limite</th>${FER_MS.map((m,i)=>`<th class="ferM${cm[i]?' ferNow':''}${m.endsWith('-01')?' ferY':''}">${ferMl(m)}</th>`).join('')}</tr>`;
+  const cell=(o,m)=>{ const items=ferInMonth(o.r,m); const lims=o.r?o.r.aq.filter(a=>a.lim&&a.lim.slice(0,7)===m&&!(a.prog||[]).every(x=>x.ate&&x.ate<t&&(a.prog||[]).length)):[];
+    const pills=items.map(it=>{ const late=it.a.lim&&((it.k==='d'?it.x.de:m+'-01')>it.a.lim); const txt=it.k==='d'?`${it.x.de.slice(5,7)===m.slice(5)?it.x.de.slice(8):'‹'}–${it.x.ate.slice(5,7)===m.slice(5)?it.x.ate.slice(8):'›'}`:'mês';
+      return `<span class="ferP ${it.k==='m'?'mo':''} ${late?'late':''}" title="${it.k==='d'?brDate(it.x.de)+' a '+brDate(it.x.ate):'Programado para '+ferMl(m)+' (sem datas)'}${late?' · depois do limite '+brDate(it.a.lim):''}">${txt}</span>`; }).join('');
+    return `<td class="ferC${m.endsWith('-01')?' ferY':''}">${pills}${lims.length?`<i class="ferL" title="Limite para gozar: ${lims.map(a=>brDate(a.lim)).join(', ')}">⚑</i>`:''}</td>`; };
+  let body=''; F.forEach(f=>{ const g=vis.filter(o=>o.p.funcao===f).sort((a,b)=>{ const tm={M:0,T:1,N:2}; return (tm[esTurno(a.p)]??3)-(tm[esTurno(b.p)]??3)||a.p.nome.localeCompare(b.p.nome); }); if(!g.length) return;
+    body+=`<tr class="ferG"><td colspan="${4+FER_MS.length}">${esc(f)} <span class="note">· ${g.length}</span></td></tr>`;
+    body+=g.map(o=>{ const cur=o.r&&(o.r.aq.find(a=>ferAqSt(a,t)[0]!=='Gozada')||o.r.aq[o.r.aq.length-1]); const s=cur?ferAqSt(cur,t):['Sem dados','st-muted'];
+      return `<tr class="${adm?'ferEd':''}" data-id="${o.p.id}"><td class="mono">${o.p.cad||''}</td><td class="l" title="${esc(s[0])}"><b>${esc(o.p.nome)}</b>${s[0]==='Em férias'?' <span class="tag st-info">em férias</span>':''}${o.al.length?` <span class="tag st-critical" title="${esc(o.al.map(x=>x[0]).join('\n'))}">${o.al.length}</span>`:''}</td><td>${ES_TL[esTurno(o.p)]||''}</td><td class="mono">${cur&&cur.lim?brDate(cur.lim):'—'}</td>${FER_MS.map(m=>cell(o,m)).join('')}</tr>`; }).join(''); });
+  $('#tblFer tbody').innerHTML=body||`<tr><td colspan="${4+FER_MS.length}" class="note" style="padding:14px">Nenhum colaborador no filtro.</td></tr>`;
+  const cnt=(m,tt)=>vis.filter(o=>(!tt||esTurno(o.p)===tt)&&ferInMonth(o.r,m).length).length;
+  const vol=D.vol||{}, vmx=Math.max(1,...Object.values(vol));
+  $('#tblFer tfoot').innerHTML=['M','T','N'].map(tt=>`<tr class="ferF"><td></td><td class="l" colspan="3">Em férias · ${ES_TL[tt]}</td>${FER_MS.map(m=>{ const c=cnt(m,tt); return `<td class="${m.endsWith('-01')?'ferY':''}" style="${c>=3?'color:var(--neg2);font-weight:700':''}">${c||'·'}</td>`; }).join('')}</tr>`).join('')
+    +`<tr class="ferF"><td></td><td class="l" colspan="3"><b>Total em férias</b></td>${FER_MS.map(m=>`<td class="${m.endsWith('-01')?'ferY':''}"><b>${cnt(m)||'·'}</b></td>`).join('')}</tr>`
+    +(Object.keys(vol).length?`<tr class="ferF"><td></td><td class="l" colspan="3" title="Volume previsto de 2027 (planilha de férias)">Volume previsto 2027</td>${FER_MS.map(m=>vol[m]?`<td class="${m.endsWith('-01')?'ferY':''}" title="${f0(vol[m])}"><div class="ferV"><i style="height:${Math.round(vol[m]/vmx*22)}px"></i></div><small>${Math.round(vol[m]/1000)}k</small></td>`:`<td class="${m.endsWith('-01')?'ferY':''}"></td>`).join('')}</tr>`:'');
+  if(adm) $$('#tblFer tr.ferEd').forEach(tr=>tr.onclick=()=>ferOpen(tr.dataset.id));
+  /* gráfico */
+  const DS=[['M','Manhã','#e3a51a'],['T','Tarde','#ec835a'],['N','Noite','#8a6fe0']].map(([k,l,c])=>[l,FER_MS.map(m=>cnt(m,k)),c]); const tot=FER_MS.map((_,i)=>DS.reduce((a,x)=>a+x[1][i],0)); const dk=document.documentElement.dataset.theme!=='light'; const bg=getComputedStyle($('#chFer').closest('.card')).backgroundColor;
+  $('#ferLg').innerHTML=DS.map(([l,d,c])=>`<span style="font-size:11.5px;color:var(--text-secondary);background:var(--surface-2);border-radius:999px;padding:3px 10px"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:6px"></i>${l}</span>`).join('');
+  mkChart('chFer',{type:'bar',data:{labels:FER_MS.map(ferMl),datasets:DS.map(([l,d,c])=>({label:l,data:d,backgroundColor:c,borderRadius:4,borderSkipped:false,borderColor:bg,borderWidth:2,barPercentage:.7,categoryPercentage:.85,stack:'s'}))},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16}},plugins:{legend:{display:false},tooltip:{callbacks:{footer:it=>'Total: '+tot[it[0].dataIndex]}}},scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:dk?'rgba(143,163,181,.12)':'rgba(0,0,0,.07)'},border:{display:false},title:{display:true,text:'pessoas'}}}},
+    plugins:[{id:'ferLbl',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.textBaseline='bottom'; x.fillStyle=dk?'#f2f2ef':'#1b1b1a'; x.font='700 10.5px Inter,sans-serif'; FER_MS.forEach((_,i)=>{ if(!tot[i]) return; let top=Infinity,bx=null; c.data.datasets.forEach((d,k)=>{ const e=c.getDatasetMeta(k).data[i]; bx=e.x; if(d.data[i]>0) top=Math.min(top,e.y); }); if(top<Infinity) x.fillText(tot[i],bx,top-2); }); x.restore(); }}]});
+  /* alertas */
+  const AL=info.flatMap(o=>o.al.map(a=>[o.p,a])).sort((a,b)=>(a[1][1]||'9').localeCompare(b[1][1]||'9')); $('#ferAlSub').textContent=AL.length?`${AL.length} alerta(s)`:'nenhum alerta';
+  $('#tblFerAl tbody').innerHTML=AL.map(([p,a])=>`<tr><td class="l"><b>${esc(p.nome)}</b></td><td class="l" style="white-space:normal;color:var(--neg2)">${esc(a[0])}</td><td class="mono">${a[1]?brDate(a[1]):''}</td></tr>`).join('')||'<tr><td colspan="3" class="note">✔ Nenhum alerta.</td></tr>';
+}
+/* editor */
+function ferOpen(pid){ const p=advTeam().find(x=>x.id===pid); if(!p) return; if(!p.cad){ toast('Cadastre o número de cadastro desta pessoa na Escala antes de programar férias'); return; }
+  let r=ferRec(p); S.ferEd={p,aq:r?JSON.parse(JSON.stringify(r.aq)):[]};
+  $('#ferMTit').textContent='Férias · '+p.nome; $('#ferMSub').textContent=`Cad. ${p.cad} · ${p.funcao}${p.adm?' · admissão '+brDate(p.adm):''}`; if(!S.ferEd.aq.length) ferAddAq(); ferMRender(); $('#ferModal').classList.add('on'); }
+function ferAddAq(){ const p=S.ferEd.p, L=S.ferEd.aq[S.ferEd.aq.length-1]; let ini=L&&L.fim?new Date(L.fim+'T12:00:00'):p.adm?new Date(p.adm+'T12:00:00'):new Date(); if(L) ini.setDate(ini.getDate()+1);
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const fim=new Date(ini); fim.setFullYear(fim.getFullYear()+1); fim.setDate(fim.getDate()-1); const lim=new Date(fim); lim.setMonth(lim.getMonth()+11);
+  S.ferEd.aq.push({ini:iso(ini),fim:iso(fim),lim:iso(lim),sit:'',prog:[]}); }
+function ferMRead(){ $$('#ferMAq .ferAq').forEach((el,i)=>{ const a=S.ferEd.aq[i], v=k=>el.querySelector(`[data-k="${k}"]`).value||null; a.ini=v('ini'); a.fim=v('fim'); a.lim=v('lim'); a.mes=v('mes'); a.prog=[[v('d1'),v('a1')],[v('d2'),v('a2')],[v('d3'),v('a3')]].filter(x=>x[0]&&x[1]).map(x=>({de:x[0],ate:x[1]})); }); }
+function ferMRender(){ const t=advToday(); const inp=(k,v,ty='date')=>`<input type="${ty}" data-k="${k}" value="${v||''}" style="background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;font-size:12.5px">`;
+  $('#ferMAq').innerHTML=S.ferEd.aq.map((a,i)=>{ const pr=a.prog||[], s=ferAqSt(a,t), dias=pr.reduce((n,x)=>n+Math.round((new Date(x.ate)-new Date(x.de))/864e5)+1,0);
+    return `<div class="card ferAq" style="margin-bottom:10px;padding:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>Período aquisitivo ${i+1}</b><span class="tag ${s[1]}">${s[0]}</span>${dias?`<span class="note">${dias} dias programados${dias>30?' — acima de 30!':''}</span>`:''}<button class="danger ferDelAq" data-i="${i}" style="margin-left:auto;padding:3px 9px;font-size:12px">Remover</button></div>
+      <div class="toolbar" style="margin-bottom:6px"><span class="note">De</span>${inp('ini',a.ini)}<span class="note">até</span>${inp('fim',a.fim)}<span class="note">Limite p/ gozar</span>${inp('lim',a.lim)}</div>
+      <div class="toolbar" style="margin-bottom:6px"><span class="note">Mês programado</span>${inp('mes',a.mes,'month')}<span class="note">(quando ainda não tem as datas)</span></div>
+      ${[0,1,2].map(k=>`<div class="toolbar" style="margin-bottom:4px"><span class="note" style="min-width:64px">${k+1}º período</span>${inp('d'+(k+1),pr[k]&&pr[k].de)}<span class="note">até</span>${inp('a'+(k+1),pr[k]&&pr[k].ate)}</div>`).join('')}</div>`; }).join('');
+  $$('#ferMAq .ferDelAq').forEach(b=>b.onclick=()=>{ ferMRead(); S.ferEd.aq.splice(+b.dataset.i,1); ferMRender(); }); }
+async function ferMSave(){ ferMRead(); const {p,aq}=S.ferEd; const bad=aq.find(a=>(a.prog||[]).some(x=>x.ate<x.de)); if(bad){ toast('Há período com data final antes da inicial'); return; }
+  const D=S.ferDoc; let r=ferRec(p); if(!r){ r={cad:p.cad,pid:p.id,aq:[]}; D.p.push(r); } r.aq=aq; r.pid=p.id; $('#ferModal').classList.remove('on'); await ferSave('Férias salvas'); renderFer(); }
+/* importação */
+async function ferImport(files){ try{ await ferLoad(); const team=advTeam(), byCad=new Map(team.filter(p=>p.cad).map(p=>[+p.cad,p])); const MES={JANEIRO:1,FEVEREIRO:2,MARCO:3,ABRIL:4,MAIO:5,JUNHO:6,JULHO:7,AGOSTO:8,SETEMBRO:9,OUTUBRO:10,NOVEMBRO:11,DEZEMBRO:12,JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,SET:9,OUT:10,NOV:11,DEZ:12};
+  const dt=v=>{ if(v instanceof Date&&v.getFullYear()>1950) return new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10); if(typeof v==='number'&&v>20000){ const d=XLSX.SSF.parse_date_code(v); return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`; } return null; };
+  const P=new Map(), fora=new Set(); let vol=null; const rec=c=>{ if(!P.has(c)) P.set(c,{cad:c,pid:byCad.get(c).id,aq:[]}); return P.get(c); };
+  for(const file of files){ const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    for(const sn of wb.SheetNames){ const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null}); const hi=A.findIndex(r=>r&&r.some(v=>advNU(v||'')==='MATRICULA')&&r.some(v=>advNU(v||'')==='COLABORADOR')); 
+      A.forEach(r=>{ const i=r?r.findIndex(v=>String(v||'').toUpperCase()==='VOLUME_2027'):-1; if(i>=0){ vol={}; for(let k=0;k<12;k++) if(typeof r[i+1+k]==='number') vol[`2027-${String(k+1).padStart(2,'0')}`]=Math.round(r[i+1+k]); } });
+      if(hi<0) continue; const H=A[hi].map(v=>advNU(v||'')), ix=k=>H.findIndex(h=>h.startsWith(k)); const cM=ix('MATRICULA'),cP=ix('PERIODO AQUISITIVO'),cS=ix('SITUACAO'),cL=ix('LIMITE DE GOZO'),cT=ix('TURNO');
+      const progs=H.map((h,i)=>h.startsWith('PROGRAMACAO')||/^\d\S* PERIODO/.test(h)?i:-1).filter(i=>i>=0); const isAn=cT>=0&&H.includes('JAN');
+      A.slice(hi+1).forEach(r=>{ if(!r||typeof r[cM]!=='number') return; const c=Math.round(r[cM]); if(!byCad.has(c)){ fora.add(String(r[ix('COLABORADOR')]||c)); return; } const o=rec(c);
+        if(isAn){ const u=advNU(r[cL+1]||''); const m=u.match(/^([A-Z]+)\s*-?\s*(\d{4})?/); if(m&&MES[m[1]]){ const mm=`${m[2]||2027}-${String(MES[m[1]]).padStart(2,'0')}`; const tg=o.aq.find(a=>/^PROGRAM/i.test(a.sit||'')||!(a.prog||[]).length)||o.aq[0]; if(tg) tg.mes=mm; else o.aq.push({mes:mm,prog:[]}); } return; }
+        const pr=progs.map(i=>({de:dt(r[i]),ate:dt(r[i+1])})).filter(x=>x.de&&x.ate); o.aq.push({ini:dt(r[cP]),fim:dt(r[cP+1]),sit:String(r[cS]||'').trim(),lim:dt(r[cL]),prog:pr}); }); } }
+  if(!P.size) throw new Error('não encontrei colaboradores do QLP na planilha');
+  const semD=team.filter(p=>!p.cad||!P.has(+p.cad)).length;
+  const ok=await confirmBox(`<b>${files.length} arquivo(s)</b><br>✔ ${P.size} colaboradores do QLP com dados de férias${fora.size?`<br>· ${fora.size} fora do QLP ignorados (ex.: ${[...fora].slice(0,3).map(esc).join(', ')})`:''}<br>· ${semD} do QLP sem dados na planilha${vol?'<br>· volume previsto 2027 incluído':''}<br><br>Substituir a programação de férias atual?`);
+  if(!ok) return; S.ferDoc.p=[...P.values()]; if(vol) S.ferDoc.vol=vol; S.ferDoc.file=[...files].map(f=>f.name).join(' + '); await ferSave(`Férias importadas: ${P.size} colaboradores`); renderFer(); }catch(e){ toast('Não consegui ler a planilha: '+e.message,5000); } }
+function ferBind(){ ['#ferFun','#ferTur','#ferSt'].forEach(s=>$(s).onchange=()=>renderFer()); $('#ferSearch').oninput=()=>renderFer(); $('#ferPrint').onclick=()=>copyNodeImg($('#ferCap'));
+  $('#ferImpBtn').onclick=()=>$('#ferImpFile').click(); $('#ferImpFile').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) ferImport(f); };
+  $('#ferMNo').onclick=()=>$('#ferModal').classList.remove('on'); $('#ferMSave').onclick=ferMSave; $('#ferMAdd').onclick=()=>{ ferMRead(); ferAddAq(); ferMRender(); }; }
+function ferSheets(){ if(!S.ferDoc) return null; const t=advToday(), C=(h,vf,o={})=>Object.assign({h,v:vf},o); const rows=[];
+  advTeam().forEach(p=>{ const r=ferRec(p); if(!r||!r.aq.length){ rows.push({p,a:null}); return; } r.aq.forEach(a=>rows.push({p,a})); });
+  return [{name:'Férias',title:'Programação de férias – armazém',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['g','Programada'],['r','Vencida/alerta']],
+    cols:[C('Cad.',o=>o.p.cad||'',{w:7}),C('Colaborador',o=>o.p.nome,{w:38,bold:true}),C('Função',o=>o.p.funcao,{w:24}),C('Turno',o=>ES_TL[esTurno(o.p)]||'',{w:8}),C('Admissão',o=>o.p.adm?brDate(o.p.adm):'',{w:11}),
+      C('Aquisitivo de',o=>o.a&&o.a.ini?brDate(o.a.ini):'',{w:12}),C('Aquisitivo até',o=>o.a&&o.a.fim?brDate(o.a.fim):'',{w:12}),C('Limite p/ gozar',o=>o.a&&o.a.lim?brDate(o.a.lim):'',{w:13}),
+      C('Mês programado',o=>o.a&&o.a.mes?ferMl(o.a.mes):'',{w:12}),C('Programação',o=>o.a?(o.a.prog||[]).map(x=>brDate(x.de)+' a '+brDate(x.ate)).join(' · '):'',{w:30}),C('Situação',o=>o.a?ferAqSt(o.a,t)[0]:'Sem dados',{w:24,c:o=>!o.a?null:/Vencida/.test(ferAqSt(o.a,t)[0])?'r':/Program|Em férias/.test(ferAqSt(o.a,t)[0])?'g':null,bold:true})]}]; }
 function esTh(f,k,l,cls){ const c=(S.ui.esSort||{})[f], on=c&&c.k===k; return `<th data-k="${k}" class="${cls||''}" style="cursor:pointer;user-select:none" title="Clique para ordenar (3º clique volta à ordem original)">${l}${on?(c.d>0?' ▲':' ▼'):''}</th>`; }
 function esSortKey(k,w){ if(k==='cad') return p=>p.cad?+p.cad:null; if(k==='nome') return p=>norm(p.nome); if(k==='carga') return p=>p.carga; if(k==='sem') return p=>esWeekTot(p,w); if(k==='al') return p=>esAlerts(p,w).length;
   if(k==='folgas') return p=>{ const d=p.dsr[w]||[]; return d.length?Math.min(...d.map(x=>ES_D.indexOf(x)))*10+Math.max(...d.map(x=>ES_D.indexOf(x))):null; };
@@ -2669,7 +2813,7 @@ $('#fpLim').addEventListener('change',()=>{ S.fpCfg=Object.assign({},S.fpCfg||{}
 $('#fpLimSave').onclick=async()=>{ const lim=Math.max(0,Number($('#fpLim').value)||0); try{ const doc=Object.assign({},S.fpCfg||{},{lim,updatedAt:new Date().toISOString()}); await Store.set('config/farol',doc); S.fpCfg=doc; toast('Limite salvo: '+lim+'% acima da política ✓'); renderFarol(); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
 $('#fpTrBtn').onclick=()=>{ const el=$('#fpTr'); el.style.display=el.style.display==='none'?'':'none'; renderFpTr(); };
 $('#fpPrint').onclick=()=>copyNodeImg($('#fpCap'));
-esBind(); advBind();
+esBind(); advBind(); ferBind();
 const fpSlaData=()=>(S.fpSla&&S.fpSla.data)||{};
 function fpSlaOf(c,dt){ const x=fpSlaData()[c]; if(!x||!(Number(x.pal)>0)) return null; if(x.ate&&dt&&dt>x.ate) return null; return x; }
 $('#fpSlaBtn').onclick=()=>{ const el=$('#fpSla'); el.style.display=el.style.display==='none'?'':'none'; renderFpSla(); };
@@ -3169,6 +3313,7 @@ function sheetsFor(v){
         C('Dias p/ vender',x=>isFinite(x.dvend)?x.dvend:'sem saída',{f:'int'}),C('Folga',x=>x.folga,{f:'int',c:kr}),C('Previsto p/ vencer (cx)',x=>x.qr>0.5?x.qr:null,{f:'int',c:x=>x.qr>0.5?'r':null,bold:true}),C('Risco',x=>x.rk.t,{w:20,c:kr,bold:true}),C('R$ lote',x=>x.rs,{f:'rs',w:15}),C('R$ em risco',x=>x.rsr||null,{f:'rs',w:15,c:x=>x.rsr?'r':null})]})); }
   if(v==='escala') return esSheets(sub);
   if(v==='gp-adv') return advSheets();
+  if(v==='gp-fer') return ferSheets();
   if(v==='farol'){ const R=S.fpLast; if(!R) return null; const rows=fpFilter(R.rows).sort((a,b)=>a.dt.localeCompare(b.dt)||b.rs-a.rs); const kf=o=>({r:'r',y:'y',g:'g',b:'b'})[o.far]||null;
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
     return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
