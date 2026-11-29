@@ -243,10 +243,12 @@ a.lnk{color:var(--pos);cursor:pointer;text-decoration:underline}
 .esF tr.esB td{border-top:2px solid var(--surface-3)}
 .esF tbody tr:hover td{background:rgba(255,255,255,.025)}
 .esF tr.esEdit{cursor:pointer}
-.esF .esN{max-width:235px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.esF .esN{max-width:215px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .esF .esN.vaga{color:var(--neg)} .esF .esN.contratar{color:var(--serious)} .esF .esN.afastado,.esF .esN.ferias{color:var(--text-muted)}
 .esF .esCg{color:var(--okc);font-weight:700}
-.esF td.esD{line-height:1.25;min-width:78px;padding:4px 3px}
+.esF td.esCad{font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--text-muted);font-size:11px}
+.esF .esSub{display:block;font-size:10.5px;color:var(--text-muted);font-weight:400;max-width:215px;overflow:hidden;text-overflow:ellipsis}
+.esF td.esD{line-height:1.25;min-width:74px;padding:4px 2px}
 .esF td.esD b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:600}
 .esF td.esD small{display:block;color:var(--text-muted);font-size:9.5px}
 .esF td.esFo{background:rgba(57,135,229,.30);color:#cfe2ff;font-weight:700;font-size:10.5px;letter-spacing:.6px}
@@ -667,6 +669,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <div class="seg" id="esVis"><button data-v="grade" class="on">Grade</button><button data-v="cob">Cobertura por horário</button></div>
       <button id="esPrint" title="Copiar a escala como imagem">📋 Print</button>
       <button id="esAdd" class="adminonly">+ Pessoa</button>
+      <button id="esQlpBtn" class="adminonly" title="Importar a planilha do QLP (Cadastro, Nome, Admissão, Cargo, Turno)">⬆ Importar QLP</button><input type="file" id="esQlpFile" accept=".xlsx,.xls,.csv" style="display:none">
       <button id="esCicloBtn" class="adminonly" title="Data de início da 1ª semana do ciclo de 5 semanas">⚙ Ciclo</button>
       <span class="note" id="esInfo"></span>
     </div>
@@ -686,13 +689,19 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <div class="card" style="min-width:0"><h3>Vagas, contratações e afastados</h3><div class="tablewrap" style="max-height:340px"><table id="tblEsVag" data-nosort><thead><tr><th class="l">Função</th><th class="l">Posição</th><th class="l">Situação</th><th class="l">Horário</th><th class="l">Obs.</th></tr></thead><tbody></tbody></table></div></div>
         <div class="card" style="min-width:0"><h3>Alertas da escala <small>carga semanal, 2 folgas, intervalo e interjornada de 11h</small></h3><div class="tablewrap" style="max-height:340px"><table id="tblEsAl" data-nosort><thead><tr><th class="l">Pessoa</th><th class="l">Função</th><th class="l">Semana</th><th class="l">Alerta</th></tr></thead><tbody></tbody></table></div></div>
       </div>
+      <div class="card" id="esQlpCard" style="margin-top:12px;display:none"><h3>Conferência com o QLP <small id="esQlpSub"></small></h3><div class="tablewrap" style="max-height:340px"><table id="tblEsQlp" data-nosort><thead><tr><th class="l">Situação</th><th>Cad.</th><th class="l">Nome</th><th class="l">Cargo (QLP)</th><th class="l">Turno QLP</th><th class="l">Na escala</th></tr></thead><tbody></tbody></table></div></div>
     </div>
   </section>
   <div class="modal" id="esModal"><div class="box" style="max-width:860px;max-height:92vh;overflow:auto">
     <h3 style="margin:0 0 12px" id="esMTit">Editar pessoa</h3>
     <div class="toolbar" style="margin-bottom:10px">
       <input type="search" id="esMNome" placeholder="Nome (ou CONTRATAR / VAGA EM ABERTO - …)" style="flex:1;min-width:240px">
-      <input type="search" id="esMFun" list="esFunList" placeholder="Função" style="min-width:200px"><datalist id="esFunList"></datalist>
+      <input type="search" id="esMFun" list="esFunList" placeholder="Função (grupo da escala)" style="min-width:200px"><datalist id="esFunList"></datalist>
+    </div>
+    <div class="toolbar" style="margin-bottom:10px">
+      <label class="pill">Cadastro <input type="number" id="esMCad" min="0" style="width:80px;background:transparent;color:inherit;border:0;font:inherit"></label>
+      <input type="search" id="esMCargo" placeholder="Cargo (como no RH)" style="min-width:220px;flex:1">
+      <label class="pill">Admissão <input type="date" id="esMAdm" style="background:transparent;color:inherit;border:0;font:inherit"></label>
     </div>
     <div class="toolbar" style="margin-bottom:10px">
       <label class="pill">Carga <select id="esMCarga" style="border:0;padding:2px"><option value="42">42 h</option><option value="44">44 h</option><option value="40">40 h</option><option value="37">37 h</option><option value="36">36 h</option></select></label>
@@ -2189,7 +2198,7 @@ async function esLoad(){ if(S.esLoaded||Store.mode==='init') return; let d=null;
 async function esSave(quiet){ const d=S.esDoc; d.at=new Date().toISOString(); await Store.set('pessoas/escala',d); if(!quiet) toast('Escala salva'); }
 function esFuncs(){ const d=S.esDoc, f=[...(d.funcoes||[])]; d.pessoas.forEach(p=>{ if(p.funcao&&!f.includes(p.funcao)) f.push(p.funcao); }); return f; }
 function esFiltered(){ const w=S.ui.esW, fu=$('#esFun').value, tu=$('#esTur').value, st=$('#esSt').value, q=norm($('#esSearch').value);
-  return S.esDoc.pessoas.filter(p=>(!fu||p.funcao===fu)&&(!tu||esTurno(p)===tu)&&(!q||norm(p.nome+' '+(p.obs||'')).includes(q))&&(!st||(st==='alerta'?esAlerts(p,w).length:p.st===st))); }
+  return S.esDoc.pessoas.filter(p=>(!fu||p.funcao===fu)&&(!tu||esTurno(p)===tu)&&(!q||norm(p.nome+' '+(p.obs||'')+' '+(p.cad||'')+' '+(p.cargo||'')).includes(q))&&(!st||(st==='alerta'?esAlerts(p,w).length:p.st===st))); }
 function esCell(p,w,i){ const d=ES_D[i]; if(!esWorks(p,w,i)) return `<td class="esFo" title="Folga (DSR)">FOLGA</td>`; const h=p.h[d]; if(!esDur(h)) return `<td class="esX">—</td>`;
   const it=esInt(h); return `<td class="esD" title="${ES_DL[i]}: entrada ${h[0]} · intervalo ${h[1]}–${h[2]||'–'} · saída ${h[3]||h[1]} · ${esHM(esDur(h))} trabalhadas"><b>${h[0]} – ${h[3]||h[1]}</b><small>${it!=null?'intervalo '+h[1]+'–'+h[2]:esHM(esDur(h))}</small></td>`; }
 async function renderEscala(){
@@ -2213,18 +2222,19 @@ async function renderEscala(){
       const nA=ps.filter(p=>p.st==='ativo').length, nV=ps.filter(p=>p.st==='vaga'||p.st==='contratar').length; let lastB=null, n=0;
       const body=ps.map(p=>{ const b=p.bloco||1, nb=lastB!==null&&b!==lastB; if(b!==lastB) n=0; lastB=b; n++; const tot=esWeekTot(p,w), al=esAlerts(p,w);
         const alt=d=>[0,1,2,3,4].some(k=>!(p.dsr[k]||[]).includes(d));
-        return `<tr class="${nb?'esB':''} ${adm?'esEdit':''}" data-id="${p.id}"><td class="esX">${n}</td><td class="l"><div class="esN ${p.st}" title="${esc(p.nome)}${p.obs?' · '+esc(p.obs):''}">${esc(p.nome)}</div>${p.st!=='ativo'?`<span class="tag ${ES_ST[p.st][1]}" style="margin-top:2px">${ES_ST[p.st][0]}</span>`:''}</td>
+        return `<tr class="${nb?'esB':''} ${adm?'esEdit':''}" data-id="${p.id}"><td class="esX">${n}</td><td class="esCad">${p.cad||''}</td><td class="l"><div class="esN ${p.st}" title="${esc(p.nome)}${p.cargo?' · '+esc(p.cargo):''}${p.adm?' · admissão '+brDate(p.adm):''}${p.obs?' · '+esc(p.obs):''}">${esc(p.nome)}</div>${p.st!=='ativo'?`<span class="tag ${ES_ST[p.st][1]}" style="margin-top:2px">${ES_ST[p.st][0]}</span> `:''}${p.cargo||p.adm?`<span class="esSub">${esc(p.cargo||'')}${p.adm?` · ${esCasa(p.adm)} de casa`:''}</span>`:''}</td>
           <td class="esCg">${p.carga}h</td><td>${(p.dsr[w]||[]).map(d=>`<span class="esDsr ${alt(d)?'alt':''}" title="${alt(d)?'Folga que muda no rodízio':'Folga fixa'}">${d}</span>`).join(' ')}</td>
           ${ES_D.map((d,i)=>esCell(p,w,i)).join('')}<td class="esTot ${Math.abs(tot-p.carga*60)>1?'bad':''}">${esHM(tot)}</td>
           <td>${al.length?`<span class="tag st-critical" title="${esc(al.join('\n'))}">${al.length}</span>`:'<span class="tag st-good">ok</span>'}</td></tr>`; }).join('');
       return `<div class="card esF"><div class="esH"><span class="esIc" style="background:${ES_COL[fi%ES_COL.length]}"><i class="ti ti-users" aria-hidden="true"></i></span><b>${esc(f)}</b><span class="note">${ps.length} posições · ${nA} ativos${nV?` · <span style="color:var(--neg)">${nV} a preencher</span>`:''}</span></div>
-        <div class="tablewrap"><table data-nosort><thead><tr><th>#</th><th class="l">Nome</th><th>Carga</th><th>Folgas</th>${ES_DL.map(d=>`<th>${d}</th>`).join('')}<th>Semana</th><th>⚠</th></tr></thead><tbody>${body}</tbody></table></div></div>`; }).join('')||'<div class="empty"><b>Nenhuma pessoa no filtro</b>Ajuste os filtros acima.</div>';
+        <div class="tablewrap"><table data-nosort><thead><tr><th>#</th><th>Cad.</th><th class="l">Nome</th><th>Carga</th><th>Folgas</th>${ES_DL.map(d=>`<th>${d}</th>`).join('')}<th>Semana</th><th>⚠</th></tr></thead><tbody>${body}</tbody></table></div></div>`; }).join('')||'<div class="empty"><b>Nenhuma pessoa no filtro</b>Ajuste os filtros acima.</div>';
     if(adm) $$('#esGrade tr.esEdit').forEach(tr=>tr.onclick=()=>esOpen(tr.dataset.id));
   } else esCob(rows,w,F);
   $('#tblEsVag tbody').innerHTML=all.filter(p=>p.st!=='ativo').map(p=>{ const t=esTurno(p), fd=ES_D.find((d,i)=>esWorks(p,w,i)&&esDur(p.h[d])); const h=fd&&p.h[fd];
     return `<tr><td class="l">${esc(p.funcao)}</td><td class="l"><b>${esc(p.nome)}</b></td><td class="l"><span class="tag ${ES_ST[p.st][1]}">${ES_ST[p.st][0]}</span></td><td class="l">${t?ES_TL[t]:''}${h?' · '+h[0]+'–'+(h[3]||h[1]):''} · ${p.carga}h</td><td class="l">${esc(p.obs||'')}</td></tr>`; }).join('')||'<tr><td colspan="5" class="note">Nenhuma vaga ou afastamento.</td></tr>';
   const AL=[]; all.forEach(p=>[0,1,2,3,4].forEach(k=>esAlerts(p,k).forEach(a=>AL.push([p,k,a]))));
   $('#tblEsAl tbody').innerHTML=AL.sort((a,b)=>(a[1]===w?-1:0)-(b[1]===w?-1:0)).map(([p,k,a])=>`<tr><td class="l"><b>${esc(p.nome)}</b></td><td class="l">${esc(p.funcao)}</td><td class="l">${k+1}ª</td><td class="l" style="color:var(--neg2);white-space:normal;min-width:180px">${esc(a)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">✔ Nenhum alerta nas 5 semanas do ciclo.</td></tr>';
+  esQlpRender();
 }
 function esPresence(ps,w){ /* minutos ocupados por hora (7 dias × 24h) na semana w, incluindo virada da semana anterior */
   const M=ps.map(()=>Array.from({length:7},()=>new Array(24).fill(0)));
@@ -2256,13 +2266,13 @@ function esOpen(id,copy){ const D=S.esDoc; let p=id?D.pessoas.find(x=>x.id===id)
   if(copy) p.nome=p.nome+' (cópia)'; S.esEd={p,id:isNew?null:id};
   $('#esMTit').textContent=isNew?(copy?'Duplicar pessoa':'Nova pessoa'):'Editar pessoa'; $('#esMDel').style.display=isNew?'none':'';  $('#esMDup').style.display=isNew?'none':'';
   $('#esMNome').value=p.nome; $('#esMFun').value=p.funcao; $('#esMCarga').value=String(p.carga); if($('#esMCarga').value!==String(p.carga)){ $('#esMCarga').insertAdjacentHTML('beforeend',`<option value="${p.carga}">${p.carga} h</option>`); $('#esMCarga').value=String(p.carga); }
-  $('#esMSt').value=p.st; $('#esMBloco').value=p.bloco||1; $('#esMObs').value=p.obs||'';
+  $('#esMCad').value=p.cad||''; $('#esMCargo').value=p.cargo||''; $('#esMAdm').value=p.adm||''; $('#esMSt').value=p.st; $('#esMBloco').value=p.bloco||1; $('#esMObs').value=p.obs||'';
   const ti=(d,k)=>`<input type="time" data-d="${d}" data-k="${k}" value="${(p.h[d]&&p.h[d][k])||''}">`;
   $('#esMHor').innerHTML=`<tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Volta</th><th>Saída</th><th>Total</th></tr>`+ES_D.map(d=>`<tr><th>${d}</th>${[0,1,2,3].map(k=>`<td>${ti(d,k)}</td>`).join('')}<td class="tt" data-tt="${d}"></td></tr>`).join('');
   const op=v=>ES_D.map(d=>`<option${d===v?' selected':''}>${d}</option>`).join('');
   $('#esMDsr').innerHTML=`<tr><th>Semana</th><th>Folga 1</th><th>Folga 2</th></tr>`+[0,1,2,3,4].map(k=>`<tr><th>${k+1}ª</th><td><select data-w="${k}" data-i="0">${op(p.dsr[k][0])}</select></td><td><select data-w="${k}" data-i="1">${op(p.dsr[k][1])}</select></td></tr>`).join('');
   $$('#esModal input,#esModal select').forEach(el=>el.oninput=esChk); esChk(); $('#esModal').classList.add('on'); }
-function esRead(){ const p=S.esEd.p; p.nome=$('#esMNome').value.trim().toUpperCase(); p.funcao=$('#esMFun').value.trim(); p.carga=+$('#esMCarga').value; p.st=$('#esMSt').value; p.bloco=Math.max(1,+$('#esMBloco').value||1); p.obs=$('#esMObs').value.trim();
+function esRead(){ const p=S.esEd.p; p.nome=$('#esMNome').value.trim().toUpperCase(); p.funcao=$('#esMFun').value.trim(); p.carga=+$('#esMCarga').value; p.st=$('#esMSt').value; p.bloco=Math.max(1,+$('#esMBloco').value||1); p.obs=$('#esMObs').value.trim(); p.cad=+$('#esMCad').value||null; p.cargo=$('#esMCargo').value.trim(); p.adm=$('#esMAdm').value||null;
   ES_D.forEach(d=>{ const v=[0,1,2,3].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value||''); p.h[d]=v[0]&&v[1]?v:null; });
   p.dsr=[0,1,2,3,4].map(k=>[0,1].map(i=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value)); return p; }
 function esChk(){ const p=esRead(); ES_D.forEach(d=>{ const c=$(`#esMHor [data-tt="${d}"]`); c.textContent=p.h[d]?esHM(esDur(p.h[d])):''; });
@@ -2272,6 +2282,7 @@ function esBind(){
   ['#esFun','#esTur','#esSt'].forEach(s=>$(s).onchange=()=>renderEscala()); $('#esSearch').oninput=()=>renderEscala();
   $('#esPrint').onclick=()=>copyNodeImg($('#esCap'));
   $('#esAdd').onclick=()=>esOpen(null);
+  $('#esQlpBtn').onclick=()=>$('#esQlpFile').click(); $('#esQlpFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) esQlpImport(f); };
   $('#esCicloBtn').onclick=()=>{ const c=$('#esCiclo'); c.style.display=c.style.display==='none'?'':'none'; $('#esCicloDt').value=(S.esDoc&&S.esDoc.ciclo)||''; };
   $('#esCicloSave').onclick=async()=>{ const v=$('#esCicloDt').value; if(!v) return; const d=new Date(v+'T12:00:00'); if(d.getDay()!==1){ $('#esCicloNote').textContent='Escolha uma segunda-feira.'; return; }
     S.esDoc.ciclo=v; S.ui.esW=esWeekOf(new Date()); await esSave(); $('#esCicloNote').textContent='✔ Ciclo salvo'; renderEscala(); };
@@ -2286,13 +2297,44 @@ function esBind(){
   $('#esMDel').onclick=async()=>{ const D=S.esDoc, p=D.pessoas.find(x=>x.id===S.esEd.id); if(!p) return; $('#esModal').classList.remove('on');
     if(!await confirmBox(`Excluir <b>${esc(p.nome)}</b> da escala de <b>${esc(p.funcao)}</b>?`)) return; D.pessoas=D.pessoas.filter(x=>x!==p); await esSave(); renderEscala(); };
 }
+
+function esCasa(adm){ const a=new Date(adm+'T12:00:00'), t=new Date(); let m=(t.getFullYear()-a.getFullYear())*12+t.getMonth()-a.getMonth(); if(t.getDate()<a.getDate()) m--; if(m<0) return '—'; if(m<1){ const d=Math.max(0,Math.round((t-a)/864e5)); return d+' dia'+(d===1?'':'s'); } const y=Math.floor(m/12), r=m%12; return (y?y+(y===1?' ano':' anos'):'')+(y&&r?' e ':'')+(r?r+(r===1?' mês':' meses'):''); }
+const ES_QT={DIURNO:'M',MANHA:'M',VESPERTINO:'T',TARDE:'T',NOTURNO:'N',NOITE:'N'};
+function esLev(a,b){ const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j; for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function esMatch(ps,q,used){ /* cadastro → nome igual → todas as palavras → 1º nome parecido */
+  const nq=norm(q.nome).toUpperCase(), tq=nq.split(' '); const free=ps.filter(p=>!used.has(p.id)&&p.st!=='vaga'&&p.st!=='contratar');
+  let c=q.cad?free.filter(p=>p.cad&&+p.cad===+q.cad):[]; if(c.length===1) return c[0];
+  c=free.filter(p=>norm(p.nome).toUpperCase()===nq); if(c.length===1) return c[0];
+  c=free.filter(p=>!p.cad&&norm(p.nome).toUpperCase().split(' ').every(t=>tq.includes(t))); if(c.length===1) return c[0];
+  c=free.filter(p=>{ if(p.cad) return false; const tp=norm(p.nome).toUpperCase().split(' '); return tp.length<=2&&esLev(tp[0],tq[0])<=2&&tp.slice(1).every(t=>tq.includes(t)); }); return c.length===1?c[0]:null; }
+async function esQlpImport(file){ try{
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true}); const ws=wb.Sheets[wb.SheetNames[0]]; const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  const hi=A.findIndex(r=>r.some(v=>/nome/i.test(String(v||'')))); if(hi<0) throw new Error('não achei a coluna Nome'); const H=A[hi].map(v=>norm(v||''));
+  const col=re=>H.findIndex(h=>re.test(h)); const cC=col(/^cad|matric|codigo/), cN=col(/^nome/), cA=col(/admiss|contrat/), cG=col(/cargo|funcao/), cT=col(/turno/);
+  const dt=v=>{ if(!v) return null; if(v instanceof Date) return new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10); if(typeof v==='number'){ const d=XLSX.SSF.parse_date_code(v); return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`; } const m=String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null; };
+  const tc=s=>String(s||'').toLowerCase().replace(/(^|\s|\/|\()\S/g,x=>x.toUpperCase()).replace(/Armazem/g,'Armazém').replace(/ (De|Da|Do|Dos|Das|E)(?= )/g,m=>m.toLowerCase()).replace(/\((\w)\)/g,(m,x)=>'('+x.toLowerCase()+')');
+  const rows=A.slice(hi+1).filter(r=>r[cN]).map(r=>({cad:cC>=0&&r[cC]?+r[cC]:null,nome:String(r[cN]).trim().toUpperCase(),adm:cA>=0?dt(r[cA]):null,cargo:cG>=0?tc(r[cG]):'',turno:cT>=0?tc(r[cT]):''}));
+  if(!rows.length) throw new Error('planilha vazia');
+  const D=S.esDoc, used=new Set(), upd=[], ren=[]; rows.forEach(q=>{ const p=esMatch(D.pessoas,q,used); if(!p) return; used.add(p.id); if(norm(p.nome)!==norm(q.nome)) ren.push([p.nome,q.nome]); upd.push([p,q]); });
+  const miss=rows.filter(q=>!upd.some(u=>u[1]===q));
+  const ok=await confirmBox(`<b>QLP: ${rows.length} pessoas</b><br>✔ ${upd.length} encontradas na escala — vou gravar cadastro, cargo e admissão${ren.length?`<br>✎ ${ren.length} nomes completados (ex.: ${esc(ren[0][0])} → ${esc(ren[0][1])})`:''}${miss.length?`<br>⚠ ${miss.length} fora da escala: ${miss.slice(0,6).map(q=>esc(q.nome)).join(', ')}${miss.length>6?'…':''}<br><small>Elas ficam listadas na Conferência com o QLP para você incluir.</small>`:''}<br><br>Aplicar?`);
+  if(!ok) return; upd.forEach(([p,q])=>{ p.cad=q.cad; p.nome=q.nome; if(q.adm) p.adm=q.adm; if(q.cargo) p.cargo=q.cargo; });
+  D.qlp={file:file.name,at:new Date().toISOString(),rows}; await esSave(); toast(`QLP aplicado: ${upd.length} pessoas atualizadas`); renderEscala();
+ }catch(e){ toast('Não consegui ler o QLP: '+e.message,5000); } }
+function esQlpRender(){ const D=S.esDoc, Q=D&&D.qlp; $('#esQlpCard').style.display=Q?'':'none'; if(!Q) return;
+  const ps=D.pessoas.filter(p=>p.st!=='vaga'&&p.st!=='contratar'&&!/^SUPERVISOR DE CONTROLE$/.test(p.nome)), byCad=new Map(ps.filter(p=>p.cad).map(p=>[+p.cad,p])); const L=[];
+  Q.rows.forEach(q=>{ const p=q.cad&&byCad.get(+q.cad); if(!p){ L.push(['Fora da escala','st-critical',q,'—']); return; }
+    const tq=ES_QT[norm(q.turno).toUpperCase()], te=esTurno(p); if(tq&&te&&tq!==te) L.push(['Turno diferente','st-warning',q,`${ES_TL[te]} · ${esc(p.funcao)}`]); });
+  const qc=new Set(Q.rows.map(q=>+q.cad)); ps.filter(p=>!p.cad||!qc.has(+p.cad)).forEach(p=>L.push(['Na escala, não está no QLP','st-info',{cad:p.cad,nome:p.nome,cargo:p.cargo||'',turno:''},`${ES_TL[esTurno(p)]||''} · ${esc(p.funcao)}`]));
+  $('#esQlpSub').textContent=`${Q.file} · ${Q.rows.length} pessoas · importado em ${new Date(Q.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${L.length?L.length+' divergência(s)':'tudo batendo'}`;
+  $('#tblEsQlp tbody').innerHTML=L.map(([s,c,q,e])=>`<tr><td class="l"><span class="tag ${c}">${s}</span></td><td class="mono">${q.cad||''}</td><td class="l"><b>${esc(q.nome)}</b></td><td class="l">${esc(q.cargo||'')}</td><td class="l">${esc(q.turno||'')}</td><td class="l">${e}</td></tr>`).join('')||'<tr><td colspan="6" class="note">✔ Escala e QLP batendo.</td></tr>'; }
 function esSheets(sub){ if(!S.esDoc) return null; const w=S.ui.esW, F=esFuncs(), rows=esFiltered().map(p=>[p,S.esDoc.pessoas.indexOf(p)]).sort((a,b)=>F.indexOf(a[0].funcao)-F.indexOf(b[0].funcao)||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]);
   const C=(h,vf,o={})=>Object.assign({h,v:vf},o); const r=esWeekRange(w);
   const dc=[]; ES_D.forEach((d,i)=>{ const fo=p=>!esWorks(p,w,i); const g=k=>p=>fo(p)?(k===0?'FOLGA':''):(p.h[d]&&p.h[d][k])||'';
     dc.push(C(d+' entrada',g(0),{w:9,c:p=>fo(p)?'b':null}),C(d+' saída',g(1),{w:8,c:p=>fo(p)?'b':null}),C(d+' intervalo',g(2),{w:9,c:p=>fo(p)?'b':null}),C(d+' saída',g(3),{w:8,c:p=>fo(p)?'b':null}),C(d+' total',p=>fo(p)||!esDur(p.h[d])?'':esHM(esDur(p.h[d])),{w:8,bold:true,c:p=>fo(p)?'b':null})); });
   const esc2=p=>esAlerts(p,w).join(' · ');
   return [{name:'Escala',title:`Escala de trabalho 5x2 – ${w+1}ª semana do ciclo (${r[2]})`,sub:`Revenda TEMAR · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['b','Folga (DSR)'],['r','Alerta']],
-    cols:[C('Função',p=>p.funcao,{w:24}),C('Nome',p=>p.nome,{w:38,bold:true,c:p=>p.st==='vaga'?'r':p.st==='contratar'?'y':null}),C('Situação',p=>ES_ST[p.st][0],{w:14}),C('Turno',p=>ES_TL[esTurno(p)]||'',{w:8}),C('Carga',p=>p.carga+'h',{w:7}),
+    cols:[C('Função',p=>p.funcao,{w:24}),C('Cad.',p=>p.cad||'',{w:7}),C('Nome',p=>p.nome,{w:38,bold:true,c:p=>p.st==='vaga'?'r':p.st==='contratar'?'y':null}),C('Cargo',p=>p.cargo||'',{w:24}),C('Admissão',p=>p.adm?brDate(p.adm):'',{w:11}),C('Tempo de casa',p=>p.adm?esCasa(p.adm):'',{w:12}),C('Situação',p=>ES_ST[p.st][0],{w:14}),C('Turno',p=>ES_TL[esTurno(p)]||'',{w:8}),C('Carga',p=>p.carga+'h',{w:7}),
       ...[0,1,2,3,4].map(k=>C(`Folgas ${k+1}ª sem`,p=>(p.dsr[k]||[]).join('/'),{w:11,c:()=>k===w?'b':null})),...dc,C('Total semana',p=>esHM(esWeekTot(p,w)),{w:11,bold:true,c:p=>Math.abs(esWeekTot(p,w)-p.carga*60)>1?'r':'g'}),C('Alertas',esc2,{w:40,c:p=>esc2(p)?'r':null})]},
     {name:'Vagas e afastados',title:'Vagas, contratações e afastados',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:S.esDoc.pessoas.filter(p=>p.st!=='ativo'),
       cols:[C('Função',p=>p.funcao,{w:24}),C('Posição',p=>p.nome,{w:40,bold:true}),C('Situação',p=>ES_ST[p.st][0],{w:16,c:p=>p.st==='vaga'?'r':p.st==='contratar'?'y':null}),C('Turno',p=>ES_TL[esTurno(p)]||'',{w:8}),C('Carga',p=>p.carga+'h',{w:7}),C('Obs.',p=>p.obs||'',{w:30})]}]; }
