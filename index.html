@@ -251,7 +251,7 @@ a.lnk{color:var(--pos);cursor:pointer;text-decoration:underline}
 .esF td.esD{line-height:1.25;min-width:74px;padding:4px 2px}
 .esF td.esD b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:600}
 .esF td.esD small{display:block;color:var(--text-muted);font-size:9.5px}
-.esF td.esFo{background:rgba(57,135,229,.30);color:#cfe2ff;font-weight:700;font-size:10.5px;letter-spacing:.6px}
+.esF td.esFo span{display:inline-block;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,#4c8dff,#1f5fae);color:#fff;font-weight:700;font-size:10.5px;letter-spacing:.6px;box-shadow:0 2px 6px rgba(31,95,174,.45)}
 .esF td.esX{color:var(--text-muted)}
 .esF .esDsr{display:inline-block;min-width:30px;padding:1px 4px;border-radius:4px;background:rgba(57,135,229,.30);color:#cfe2ff;font-weight:700;font-size:10.5px}
 .esF .esDsr.alt{background:rgba(12,163,12,.28);color:#c9f5c9}
@@ -265,7 +265,7 @@ table.esEd th{color:var(--text-muted);font-weight:600;font-size:11px}
 table.esEd input[type=time]{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:6px;padding:3px 4px;font:inherit;font-size:12px;width:98px}
 table.esEd select{padding:3px 6px;font-size:12px}
 table.esEd td.tt{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;min-width:44px}
-:root[data-theme="light"] .esF td.esFo,:root[data-theme="light"] .esF .esDsr{background:#1f6fd1;color:#fff}
+:root[data-theme="light"] .esF .esDsr{background:#1f6fd1;color:#fff}
 :root[data-theme="light"] .esF .esDsr.alt{background:#1a9a3a;color:#fff}
 @media(max-width:760px){.esF .esN{max-width:150px}}
 .esF .esIc{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}
@@ -2199,7 +2199,7 @@ async function esSave(quiet){ const d=S.esDoc; d.at=new Date().toISOString(); aw
 function esFuncs(){ const d=S.esDoc, f=[...(d.funcoes||[])]; d.pessoas.forEach(p=>{ if(p.funcao&&!f.includes(p.funcao)) f.push(p.funcao); }); return f; }
 function esFiltered(){ const w=S.ui.esW, fu=$('#esFun').value, tu=$('#esTur').value, st=$('#esSt').value, q=norm($('#esSearch').value);
   return S.esDoc.pessoas.filter(p=>(!fu||p.funcao===fu)&&(!tu||esTurno(p)===tu)&&(!q||norm(p.nome+' '+(p.obs||'')+' '+(p.cad||'')+' '+(p.cargo||'')).includes(q))&&(!st||(st==='alerta'?esAlerts(p,w).length:p.st===st))); }
-function esCell(p,w,i){ const d=ES_D[i]; if(!esWorks(p,w,i)) return `<td class="esFo" title="Folga (DSR)">FOLGA</td>`; const h=p.h[d]; if(!esDur(h)) return `<td class="esX">—</td>`;
+function esCell(p,w,i){ const d=ES_D[i]; if(!esWorks(p,w,i)) return `<td class="esFo" title="Folga (DSR)"><span>FOLGA</span></td>`; const h=p.h[d]; if(!esDur(h)) return `<td class="esX">—</td>`;
   const it=esInt(h); return `<td class="esD" title="${ES_DL[i]}: entrada ${h[0]} · intervalo ${h[1]}–${h[2]||'–'} · saída ${h[3]||h[1]} · ${esHM(esDur(h))} trabalhadas"><b>${h[0]} – ${h[3]||h[1]}</b><small>${it!=null?'intervalo '+h[1]+'–'+h[2]:esHM(esDur(h))}</small></td>`; }
 async function renderEscala(){
   await esLoad(); if(!S.esDoc){ $('#esGrade').innerHTML='<div class="empty"><b>Carregando escala…</b></div>'; return; }
