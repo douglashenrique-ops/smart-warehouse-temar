@@ -1148,6 +1148,10 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <div class="t">4 · Capacidade conforme layout</div><div class="d">Excel · Cód Promax, Capacidade armazenamento</div><div class="s"></div></label>
       <label class="drop" id="dz-pux"><input type="file" accept=".csv,.xlsx,.xls,.txt">
         <div class="t">7 · Pedidos marcados – portal de puxada</div><div class="d">CSV/Excel · Data Puxada, Fábrica, Código, Paletes aceitos e marcados · salva na hora e alimenta a aba Pedidos Puxada</div><div class="s"></div></label>
+      <label class="drop" id="dz-kpmpd"><input type="file" accept=".csv,.txt" multiple>
+        <div class="t">8 · KPIs · EFC e EFD – 03.11.20</div><div class="d">CSV · fases do mapa (BI\PRODUTIVIDADE\GESTÃO MPD\03.11.20) · opcional junto: 01.20.01.47 (motoristas) e Armazém (horário limite por frota) · pode enviar vários de uma vez</div><div class="s"></div></label>
+      <label class="drop" id="dz-kperr"><input type="file" accept=".csv,.txt" multiple>
+        <div class="t">9 · KPIs · Erros de montagem</div><div class="d">CSV · Relatório de Ocorrências Conferências e Tempos de Separação por Palete (BI\PRODUTIVIDADE\PICKING FULL) · pode enviar vários de uma vez</div><div class="s"></div></label>
     </div>
     <div class="card" style="margin-top:12px">
       <div class="toolbar" style="margin:0">
@@ -3030,6 +3034,13 @@ function fpPuxStatus(){ const el=$('#dz-pux'), lab=$('#dz-pux .s'); const d=S.fp
   inp.addEventListener('change',()=>{ fpImport(inp.files[0]); inp.value=''; });
   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');}); el.addEventListener('dragleave',()=>el.classList.remove('over'));
   el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');fpImport(e.dataTransfer.files[0]);}); })();
+function kpDzStatus(){ const ml=a=>a.map(d=>d.mes).sort(); const set=(id,arr,un)=>{ const el=$(id); if(!el) return; const ms=ml(arr||[]); el.classList.toggle('ok',ms.length>0);
+    el.querySelector('.s').innerHTML=ms.length?`✔ ${ms.length} ${ms.length>1?'meses salvos':'mês salvo'} (${ms.map(kpMl).join(', ')}) · último envio ${(()=>{const t=(arr||[]).map(d=>d.at||'').sort().pop(); return t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';})()}${un?` · ${un}`:''}`:'Nenhum mês salvo ainda'; };
+  set('#dz-kpmpd',S.kpEfc,S.kpCfg?Object.keys(S.kpCfg.mot||{}).length+' motoristas':''); set('#dz-kperr',S.kpErr,(S.kpPal||[]).length?(S.kpPal.length+' '+(S.kpPal.length>1?'meses':'mês')+' de paletes montados'):'sem Tempos por Palete'); }
+[['#dz-kpmpd',f=>kpImportMpd(f)],['#dz-kperr',f=>kpImportErr(f)]].forEach(([id,fn])=>{ const el=$(id); if(!el) return; const inp=el.querySelector('input'); const go=async fl=>{ const f=[...fl]; if(!f.length) return; el.querySelector('.s').innerHTML='Lendo arquivos…'; await fn(f); await kpLoad(true); kpDzStatus(); };
+  inp.addEventListener('change',()=>{ go(inp.files); inp.value=''; });
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');}); el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over');go(e.dataTransfer.files);}); });
 function fpVd(c){ const D=S.agData, M=S.agMeta||{}, C=agCfg(); if(!D||!M.max) return 0; const ref=S.date||M.max; const end=M.max<ref?M.max:ref; let start=addDays(end,-(C.janela-1)); if(start<M.min) start=M.min;
   const days=dayDiff(start,end)+1; const ops=new Set(C.opsSaida.map(String)); let sai=0; const so=D.saidas[c]||{}; for(const op in so) if(ops.has(op)) for(const [dt,v] of so[op]) if(dt>=start&&dt<=end) sai+=v; return sai/days; }
 function fpBase(c,desc){ const r=S.rows.find(x=>x.c===c); if(r) return r;
@@ -3319,7 +3330,7 @@ seg('vMet','vMet',renderVend); seg('vPer','vPer',renderVend); seg('vOps','vOps',
 
 /* ===================== CARGA ===================== */
 const DZ={stock:'#dz-stock',pal:'#dz-pal',pol:'#dz-pol',cap:'#dz-cap',mov:'#dz-mov',cont:'#dz-cont'};
-function renderCarga(){ fpLoad().then(fpPuxStatus);
+function renderCarga(){ fpLoad().then(fpPuxStatus); kpLoad().then(kpDzStatus).catch(()=>{});
   if(!$('#snapDate').value) $('#snapDate').value=todayStr();
   const info=(k)=>{ const m=S.masters[k]; const p=S.pending[k];
     if(p) return `<span class="o" style="color:var(--okc)">✓ ${esc(p.file)} · ${p.count} SKUs lidos (será salvo)</span>`;
