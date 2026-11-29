@@ -154,6 +154,25 @@ td.num{font-family:"JetBrains Mono",monospace}
 .gauge .gs{font-size:11.5px;color:var(--text-secondary);margin-top:46px;text-align:center}
 .alerts li{margin-bottom:6px}
 .note{font-size:12px;color:var(--text-muted)}
+.dpoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.dpoBt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 18px;min-height:150px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);border-left:5px solid var(--pc);color:var(--text-primary);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}
+.dpoBt:hover{transform:translateY(-2px);border-color:var(--pc)}.dpoBt[disabled]{opacity:.45;cursor:default;transform:none}
+.dpoBt .ti{font-size:34px;color:var(--pc)}.dpoN{font-size:20px;font-weight:700}.dpoS,.dpoSc{font-size:12.5px;color:var(--text-secondary)}.dpoSc b{color:var(--text-primary)}
+.dpoHead{display:flex;gap:14px;align-items:center;padding:14px;flex-wrap:wrap}.dpoK{display:flex;gap:18px}.dpoK div{text-align:center;font-size:13px}.dpoK b{font-size:20px}.dpoK small{display:block;font-size:11px;color:var(--text-muted)}
+.dpoCh{padding:4px 11px;border-radius:999px;font-size:12px}.dpoCh.on{background:#2a78d6;color:#fff;border-color:#2a78d6}
+.dpoSec{display:flex;justify-content:space-between;padding:8px 14px;background:var(--surface-1);border-top:1px solid var(--line);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.dpoQ{border-top:1px solid var(--line)}.dpoQ.open{background:var(--surface-1)}
+.dpoQh{display:grid;grid-template-columns:48px minmax(0,1fr) 54px 40px;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;font-size:13.5px}.dpoQh:hover{background:var(--surface-1)}
+.dpoNr{color:var(--text-muted);font-weight:600}.dpoPe{font-size:11.5px;color:var(--text-muted);text-align:right}
+.dpoNota{display:inline-flex;justify-content:center;align-items:center;height:26px;border-radius:7px;color:#fff;font-weight:700}
+.dpoMand{font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:600;margin-left:4px}.dpoTag{font-size:11px;color:var(--text-muted);margin-left:6px}
+.dpoQb{padding:4px 14px 14px 72px}.dpoVt{font-size:12.5px;font-weight:700;margin:4px 0}.dpoVt small{font-weight:400;color:var(--text-muted)}
+.dpoV{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line);font-size:13px;cursor:pointer}.dpoV input{margin-top:3px;width:16px;height:16px;flex:none}
+.dpoRow2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:10px}.dpoBox{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px}
+.dpoBox select,.dpoBox input,#v-dpo textarea{width:100%;margin-top:3px}#v-dpo input:not([type=checkbox]),#v-dpo textarea,#v-dpo select{background:var(--surface-1);border:1px solid var(--line);color:var(--text-primary);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.pre{white-space:pre-wrap;font-size:12.5px;color:var(--text-secondary);margin-top:4px}
+@media(max-width:760px){.dpoQb{padding-left:14px}.dpoRow2{grid-template-columns:1fr}.dpoK{gap:10px}.dpoGrid{grid-template-columns:1fr 1fr}.dpoBt{min-height:120px;padding:16px 12px}}
+
 .banner{display:none;margin:12px 18px 0;padding:10px 14px;border-radius:8px;font-size:13px}
 .banner.on{display:block}
 .banner.warn{background:rgba(250,178,25,.1);border:1px solid rgba(250,178,25,.4);color:var(--warning)}
@@ -472,6 +491,12 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="gp-mov" data-g="Gestão de Pessoas" title="Admissões, experiência e desligamentos"><span class="ic">🔁</span><span class="lb">Admissões e saídas</span></a>
   <a data-v="gp-trein" data-g="Gestão de Pessoas" title="Treinamentos e habilitações"><span class="ic">🎓</span><span class="lb">Treinamentos</span></a>
   <a data-v="gp-feed" data-g="Gestão de Pessoas" title="Feedback e desempenho"><span class="ic">💬</span><span class="lb">Feedback e desempenho</span></a>
+  </div>
+  </div>
+  <div class="ng" data-g="Book DPO">
+  <button type="button" class="ngh" title="Book DPO"><span class="ngi" style="background:linear-gradient(135deg,#facc15,#ca8a04)"><i class="ti ti-book" aria-hidden="true"></i></span><span class="lb ngn">Book DPO</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
+  <a data-v="dpo" data-g="Book DPO" title="Pilares"><span class="ic">📘</span><span class="lb">Pilares</span></a>
   </div>
   </div>
   <div class="ng" data-g="Remuneração">
@@ -840,6 +865,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view" id="v-kp-cxh"></section>
   <section class="view gpv" id="v-kp-erros"></section>
   <section class="view" id="v-kp-efo"></section>
+  <section class="view" id="v-dpo"></section>
   <section class="view gpv" id="v-rm-ppr"></section>
   <section class="view gpv" id="v-rm-premios"></section>
   <section class="view gpv" id="v-pj-obz"></section>
@@ -1472,12 +1498,13 @@ $('#btnMenu').onclick=()=>document.body.classList.toggle('navopen');
 $('#navBack').onclick=()=>document.body.classList.remove('navopen');
 setCrumb('geral');
 function setVlBadge(n){ const b=$('#nbVlc'); if(b) b.textContent=n>0?String(n):''; const g=$('#ngbVal'); if(g) g.textContent=n>0?String(n):''; }
+document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ng[data-g="Book DPO"] .ngh'); if(h){ S.ui.dpoP=null; setTimeout(()=>go('dpo'),0); } },true);
 function openNavGroup(ng,only){ $$('#tabs .ng').forEach(x=>x.classList.toggle('open',x===ng?(only===undefined?!x.classList.contains('open'):true):false)); }
 $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(document.body.classList.contains('navmini')&&!window.matchMedia('(max-width:760px)').matches){ setNavMini(false); openNavGroup(ng,true); const a=ng.querySelector('a'); if(a&&!ng.querySelector('a.on')) go(a.dataset.v); return; } openNavGroup(ng); });
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='dpo') return renderDpo(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -3055,6 +3082,96 @@ async function kpImportEfo(files){ try{ await kpLoad(); const hor={}, pon={}; le
   await kpLoad(true); toast('Importado'); renderKpEfo(); }catch(e){ toast('Não consegui ler: '+e.message,6000); } }
 function efoDisp(de,ate){ /* horas disponíveis por dia = escala dos operadores de empilhadeira ativos */ const out={}; if(!S.esDoc) return out; const ops=S.esDoc.pessoas.filter(p=>/empilhadeira/i.test(p.funcao)&&(p.st==='ativo'||p.st==='ferias'));
   for(let d=new Date(de+'T12:00:00'); d<=new Date(ate+'T12:00:00'); d.setDate(d.getDate()+1)){ const iso=d.toISOString().slice(0,10), w=esWeekOf(d), di=(d.getDay()+6)%7; out[iso]=ops.reduce((a,p)=>a+(esWorks(p,w,di)?esDur(p.h[ES_D[di]]):0),0)/60; } return out; }
+/* ===================== Book DPO ===================== */
+const DPO_P=[['Segurança','seguranca','ti-shield-check','#ef4444'],['Armazém','armazem','ti-building-warehouse','#3b82f6'],['Entrega','entrega','ti-truck-delivery','#f59e0b'],['Frota','frota','ti-truck','#8b5cf6'],['Planejamento','planejamento','ti-calendar-stats','#14b8a6'],['Gente','gente','ti-users','#ec4899'],['Gestão','gestao','ti-chart-dots','#64748b']];
+const dpoMes0=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const dpoMesLbl=m=>{ const [y,mo]=m.split('-'); return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mo-1]+'/'+y.slice(2); };
+async function dpoLoadBook(){ if(S.dpoIdx!==undefined) return; let ix=null; try{ ix=await Store.get('dpo/book/index'); }catch(e){} S.dpoIdx=ix; S.dpoBook=S.dpoBook||{}; }
+async function dpoPilar(sl){ if(S.dpoBook[sl]) return S.dpoBook[sl]; let d=null; try{ d=await Store.get('dpo/book/'+sl); }catch(e){} S.dpoBook[sl]=d; return d; }
+async function dpoAval(m,sl){ S.dpoAv=S.dpoAv||{}; const k=m+'/'+sl; if(S.dpoAv[k]) return S.dpoAv[k]; let d=null; try{ d=await Store.get('dpo/aval/'+k); }catch(e){} S.dpoAv[k]=d||{q:{}}; return S.dpoAv[k]; }
+async function dpoCfg(){ if(S.dpoCfg) return S.dpoCfg; let c=null; try{ c=await Store.get('dpo/cfg'); }catch(e){} S.dpoCfg=c||{donos:{}}; S.dpoCfg.donos=S.dpoCfg.donos||{}; return S.dpoCfg; }
+function dpoAuto(q,r){ const v=(r&&r.v)||[]; const n=q.v.length; if(!n) return null; const ok=i=>!!v[i-1];
+  if(q.v.every((_,i)=>ok(i+1))) return 3; if(q.r1&&q.r1.length&&q.r1.every(ok)) return 1; return 0; }
+function dpoNota(q,r){ if(!r) return null; if(r.n===0||r.n===1||r.n===3) return r.n; const a=dpoAuto(q,r); return (r.v&&r.v.some(Boolean))||r.ok?a:null; }
+function dpoScore(book,av){ let pts=0,tot=0,nq=0,ava=0,mz=0,mt=0; for(const s of book.s) for(const q of s.q){ nq++; tot+=q.pe; const n=dpoNota(q,av.q[q.nr]); if(n!=null){ ava++; pts+=n*q.pe/3; } if(q.m){ mt++; if(n===0) mz++; } } return {pts:Math.round(pts),tot,nq,ava,mz,mt,pct:tot?Math.round(pts/tot*100):0}; }
+const dpoCor=n=>n===3?'var(--s-ok,#22c55e)':n===1?'#f59e0b':n===0?'#ef4444':'var(--muted,#8a94a6)';
+function dpoSaveLater(m,sl){ clearTimeout(S._dpoT); S._dpoT=setTimeout(async()=>{ const d=S.dpoAv[m+'/'+sl]; d.at=new Date().toISOString(); try{ await Store.set('dpo/aval/'+m+'/'+sl,d); $('#dpoSv')&&($('#dpoSv').textContent='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } },700); }
+
+async function renderDpo(){ const el=$('#v-dpo'); await dpoLoadBook(); S.ui.dpoM=S.ui.dpoM||dpoMes0();
+  if(S.ui.dpoP) return dpoRenderPilar(el,S.ui.dpoP);
+  const ix=S.dpoIdx; const m=S.ui.dpoM;
+  const meses=[]; { const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+1); for(let i=0;i<14;i++){ meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); d.setMonth(d.getMonth()-1); } }
+  el.innerHTML=`<div class="toolbar" style="margin-bottom:14px"><h2 style="margin:0;font-size:20px">Book DPO</h2><select id="dpoMes" title="Mês da autoavaliação">${meses.map(x=>`<option value="${x}" ${x===m?'selected':''}>Autoavaliação ${dpoMesLbl(x)}</option>`).join('')}</select><span class="note">${ix?`${esc(ix.fonte||'')} · ${ix.nq} questões · ${ix.pts} pontos`:'Book ainda não importado'}</span><span style="flex:1"></span><button id="dpoImpBtn" class="adminonly" title="Importar ou atualizar o Check List DPO (.xlsm/.xlsx)">⬆ Importar Book</button><input type="file" id="dpoImpFile" accept=".xlsm,.xlsx" style="display:none"></div>
+  <div class="dpoGrid" id="dpoGrid">${DPO_P.map(([n,sl,ic,c])=>{ const p=ix&&ix.pilares.find(x=>x.slug===sl); return `<button class="dpoBt" data-sl="${sl}" ${p?'':'disabled'} style="--pc:${c}"><i class="ti ${ic}" aria-hidden="true"></i><span class="dpoN">${n}</span><span class="dpoS">${p?`${p.nq} questões · ${p.nm} mandatórias`:'—'}</span><span class="dpoSc" data-sc="${sl}"></span></button>`; }).join('')}</div>`;
+  $('#dpoMes').onchange=e=>{ S.ui.dpoM=e.target.value; renderDpo(); };
+  $('#dpoImpBtn').onclick=()=>$('#dpoImpFile').click(); $('#dpoImpFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) dpoImport(f); };
+  $$('#dpoGrid .dpoBt').forEach(b=>b.onclick=()=>{ S.ui.dpoP=b.dataset.sl; S.ui.dpoF=''; S.ui.dpoOpen=null; renderDpo(); window.scrollTo(0,0); });
+  if(ix) for(const p of ix.pilares){ Promise.all([dpoPilar(p.slug),dpoAval(m,p.slug)]).then(([b,a])=>{ if(!b) return; const sc=dpoScore(b,a); const e=$(`[data-sc="${p.slug}"]`); if(!e) return; e.innerHTML=sc.ava?`<b>${sc.pct}%</b> · ${sc.ava}/${sc.nq} avaliadas${sc.mz?` · <span style="color:#ef4444">${sc.mz} mandatória${sc.mz>1?'s':''} com 0</span>`:''}`:'não avaliado no mês'; }); }
+}
+
+async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=S.ui.dpoM; const ro=!!Store.ro;
+  el.innerHTML='<div class="note" style="padding:20px">Carregando…</div>';
+  const [book,av,cfg]=await Promise.all([dpoPilar(sl),dpoAval(m,sl),dpoCfg()]); if(!book){ el.innerHTML='<div class="note">Pilar não encontrado. Importe o Book.</div>'; return; }
+  const F=S.ui.dpoF||''; const qy=(S.ui.dpoQ||'').toLowerCase();
+  const sc=dpoScore(book,av);
+  const row=q=>{ const r=av.q[q.nr]; const n=dpoNota(q,r); const open=S.ui.dpoOpen===q.nr; const auto=dpoAuto(q,r||{});
+    let body='';
+    if(open){ const v=(r&&r.v)||[];
+      body=`<div class="dpoQb">
+        <div class="dpoVt">Verificações <small>marque o que está garantido — a nota se calcula pela regra do Book</small></div>
+        ${q.v.map((t,i)=>`<label class="dpoV"><input type="checkbox" data-vi="${i}" ${v[i]?'checked':''} ${ro?'disabled':''}><span><b>V.${i+1}</b> ${esc(t).replace(/\n/g,'<br>')}</span></label>`).join('')||'<div class="note">Sem verificações numeradas — escolha a nota manualmente.</div>'}
+        <div class="dpoRow2">
+          <div class="dpoBox"><b>Regra de pontos</b><div class="pre">${esc(q.ex)}</div></div>
+          <div class="dpoBox"><b>Nota</b><select data-f="n" ${ro?'disabled':''}><option value="">Automática${auto!=null?` (${auto})`:''}</option><option value="3" ${r&&r.n===3?'selected':''}>3 — todas atendidas</option><option value="1" ${r&&r.n===1?'selected':''}>1 — parcial</option><option value="0" ${r&&r.n===0?'selected':''}>0 — não atendida</option></select>
+            <label class="note" style="display:block;margin-top:6px">Responsável<input data-f="resp" value="${esc(r&&r.resp||'')}" ${ro?'disabled':''} placeholder="Nome"></label>
+            <label class="note" style="display:block">Prazo da ação<input type="date" data-f="prazo" value="${esc(r&&r.prazo||'')}" ${ro?'disabled':''}></label></div>
+        </div>
+        <label class="note" style="display:block;margin-top:8px">Evidência / ação / observação<textarea data-f="obs" rows="2" ${ro?'disabled':''} placeholder="Onde está a evidência, o que falta, plano de ação">${esc(r&&r.obs||'')}</textarea></label>
+        <details style="margin-top:8px"><summary>How to check</summary><div class="pre">${esc(q.hc)}</div></details>
+      </div>`; }
+    return `<div class="dpoQ${open?' open':''}" data-nr="${q.nr}"><div class="dpoQh"><span class="dpoNr">${q.nr}</span><span class="dpoT">${esc(q.t)}${q.m?' <span class="dpoMand">mandatória</span>':''}${r&&(r.resp||r.prazo)?` <span class="dpoTag">${esc(r.resp||'')}${r.prazo?' · '+brDate(r.prazo):''}</span>`:''}</span><span class="dpoPe">${q.pe} pts</span><span class="dpoNota" style="background:${dpoCor(n)}">${n==null?'—':n}</span></div>${body}</div>`; };
+  const pass=q=>{ const n=dpoNota(q,av.q[q.nr]); if(F==='m'&&!q.m) return false; if(F==='z'&&n!==0) return false; if(F==='n'&&n!=null) return false; if(F==='p'&&!(n===0||n===1)) return false; if(qy&&!(q.nr+' '+q.t+' '+q.v.join(' ')).toLowerCase().includes(qy)) return false; return true; };
+  const secs=book.s.map(s=>{ const qs=s.q.filter(pass); if(!qs.length) return ''; let p=0,t=0; s.q.forEach(q=>{ t+=q.pe; const n=dpoNota(q,av.q[q.nr]); if(n!=null) p+=n*q.pe/3; }); return `<div class="dpoSec"><span>${s.n} ${esc(s.t)}</span><span>${Math.round(p)}/${t}</span></div>${qs.map(row).join('')}`; }).join('');
+  const chip=(k,l)=>`<button class="dpoCh${F===k?' on':''}" data-fl="${k}">${l}</button>`;
+  el.innerHTML=`<div class="toolbar" style="margin-bottom:10px"><button id="dpoBack">← Pilares</button><span class="note">Autoavaliação ${dpoMesLbl(m)}</span><span style="flex:1"></span><span class="note" id="dpoSv">${av.at?'Salvo '+new Date(av.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><button id="dpoPr">📋 Print</button></div>
+  <div class="card" id="dpoCap" style="padding:0;overflow:hidden;border-top:3px solid ${P[3]}">
+    <div class="dpoHead"><i class="ti ${P[2]}" style="font-size:30px;color:${P[3]}" aria-hidden="true"></i><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:700">Pilar ${P[0]}</div><div class="note">Dono do pilar: ${ro?`<b>${esc(cfg.donos[sl]||'—')}</b>`:`<input id="dpoDono" value="${esc(cfg.donos[sl]||'')}" placeholder="definir" style="width:170px;padding:2px 6px">`} · ${sc.nq} questões · ${sc.mt} mandatórias</div></div>
+      <div class="dpoK" id="dpoK"><div><b>${sc.pts}</b>/${sc.tot}<small>pontos</small></div><div><b>${sc.pct}%</b><small>nota</small></div><div><b>${sc.ava}</b>/${sc.nq}<small>avaliadas</small></div><div style="${sc.mz?'color:#ef4444':''}"><b>${sc.mz}</b><small>mandat. com 0</small></div></div></div>
+    <div class="toolbar" style="padding:0 12px 10px;margin:0">${chip('','Todas')}${chip('m','Mandatórias')}${chip('p','Com 0 ou 1')}${chip('z','Nota 0')}${chip('n','Não avaliadas')}<input type="search" id="dpoQs" placeholder="Buscar questão…" value="${esc(S.ui.dpoQ||'')}" style="min-width:180px"></div>
+    <div id="dpoList">${secs||'<div class="note" style="padding:14px">Nenhuma questão neste filtro.</div>'}</div></div>`;
+  $('#dpoBack').onclick=()=>{ S.ui.dpoP=null; renderDpo(); };
+  $('#dpoPr').onclick=()=>copyNodeImg($('#dpoCap'));
+  $$('#v-dpo [data-fl]').forEach(b=>b.onclick=()=>{ S.ui.dpoF=b.dataset.fl; renderDpo(); });
+  $('#dpoQs').onchange=e=>{ S.ui.dpoQ=e.target.value; renderDpo(); };
+  const dn=$('#dpoDono'); if(dn) dn.onchange=async()=>{ cfg.donos[sl]=dn.value.trim(); try{ await Store.set('dpo/cfg',cfg); toast('Dono do pilar salvo'); }catch(e){ toast('Erro: '+(e.message||e.code)); } };
+  $$('#dpoList .dpoQh').forEach(h=>h.onclick=()=>{ const nr=h.parentNode.dataset.nr; S.ui.dpoOpen=S.ui.dpoOpen===nr?null:nr; const y=h.getBoundingClientRect().top; renderDpo().then(()=>{ const n=$(`#dpoList [data-nr="${nr}"]`); if(n) window.scrollBy(0,n.getBoundingClientRect().top-y); }); });
+  const qo=S.ui.dpoOpen&&book.s.flatMap(s=>s.q).find(q=>q.nr===S.ui.dpoOpen); const box=qo&&$(`#dpoList [data-nr="${qo.nr}"]`);
+  if(box&&!ro){ const rec=()=>av.q[qo.nr]=av.q[qo.nr]||{v:[]};
+    const upd=()=>{ const z=dpoScore(book,av), K=$('#dpoK'); if(K) K.innerHTML=`<div><b>${z.pts}</b>/${z.tot}<small>pontos</small></div><div><b>${z.pct}%</b><small>nota</small></div><div><b>${z.ava}</b>/${z.nq}<small>avaliadas</small></div><div style="${z.mz?'color:#ef4444':''}"><b>${z.mz}</b><small>mandat. com 0</small></div>`; const n=dpoNota(qo,av.q[qo.nr]); const e=box.querySelector('.dpoNota'); e.textContent=n==null?'—':n; e.style.background=dpoCor(n); const a=dpoAuto(qo,av.q[qo.nr]||{}); const o=box.querySelector('select[data-f="n"] option[value=""]'); if(o) o.textContent='Automática'+(a!=null?` (${a})`:''); dpoSaveLater(m,sl); };
+    box.querySelectorAll('input[data-vi]').forEach(c=>c.onchange=()=>{ const r=rec(); r.v[+c.dataset.vi]=c.checked?1:0; for(let i=0;i<qo.v.length;i++) r.v[i]=r.v[i]?1:0; r.ok=1; upd(); });
+    box.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{ const r=rec(); const f=c.dataset.f; if(f==='n'){ r.n=c.value===''?null:+c.value; r.ok=1; } else r[f]=c.value; upd(); });
+  }
+}
+
+/* importa o Check List DPO (.xlsm) — mesmas regras do extrator usado na carga inicial */
+function dpoSplitV(t){ t=String(t||'').replace(/\r/g,''); const re=/(?:^|\n)\s*(\d{1,2})(?:\s*[\.\)\-](?!\d)|\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ]))\s*/g; const keep=[]; let mm;
+  while((mm=re.exec(t))){ if(+mm[1]===keep.length+1) keep.push({s:mm.index,e:mm.index+mm[0].length}); }
+  if(!keep.length) return t.trim()?[t.replace(/\s+/g,' ').trim()]:[];
+  return keep.map((k,i)=>t.slice(k.e,i+1<keep.length?keep[i+1].s:t.length).replace(/[ \t]+/g,' ').trim()); }
+function dpoRule1(e){ const mm=String(e||'').match(/(?:^|\n)\s*1\s*-\s*([\s\S]*?)(?:\n\s*0\s*-|$)/); if(!mm) return null; const seg=mm[1].split(/\bMAS\b|\bmas\b/)[0]; return [...new Set([...seg.matchAll(/V\.?\s*(\d+)/g)].map(x=>+x[1]))].sort((a,b)=>a-b); }
+async function dpoImport(file){ try{ toast('Lendo o Book…');
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}); const out=[]; const nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
+  for(const [nome,sl] of DPO_P){ const sn=wb.SheetNames.find(x=>nrm(x)===nrm(nome)); if(!sn) continue; const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''}); let hd=-1; const secs=[]; let cur=null;
+    for(let i=0;i<A.length;i++){ const r=A[i].map(x=>String(x??'').trim()); if(hd<0){ if(/^quest[aã]o/i.test(r[1])) hd=i; continue; }
+      const nr=r[1]; if(/^\d+\.0$/.test(nr)){ cur={n:nr,t:r[2].charAt(0).toUpperCase()+r[2].slice(1).toLowerCase(),q:[]}; secs.push(cur); continue; }
+      if(/^\d+\.\d+$/.test(nr)&&r[2]&&cur) cur.q.push({nr,t:r[2].replace(/\s+/g,' '),m:r[0].toUpperCase()==='SIM',v:dpoSplitV(r[3]),ex:r[4],hc:r[5],pe:parseInt(r[7])||3,r1:dpoRule1(r[4])}); }
+    if(secs.length) out.push({p:nome,slug:sl,s:secs}); }
+  if(!out.length) throw new Error('Nenhuma aba de pilar encontrada');
+  const idx={at:new Date().toISOString(),fonte:file.name.replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{6,}-/,'').replace(/_+$/,'').replace(/_/g,' '),pilares:[],nq:0,pts:0};
+  for(const p of out){ await Store.set('dpo/book/'+p.slug,{p:p.p,s:p.s}); S.dpoBook[p.slug]={p:p.p,s:p.s}; const qs=p.s.flatMap(s=>s.q); const it={p:p.p,slug:p.slug,nq:qs.length,nm:qs.filter(q=>q.m).length,pts:qs.reduce((a,q)=>a+q.pe,0)}; idx.pilares.push(it); idx.nq+=it.nq; idx.pts+=it.pts; }
+  await Store.set('dpo/book/index',idx); S.dpoIdx=idx; toast(`Book importado: ${idx.nq} questões em ${idx.pilares.length} pilares`); renderDpo();
+ }catch(e){ toast('Erro ao importar: '+(e.message||e)); } }
+
 async function renderKpEfo(){ const el=$('#v-kp-efo');
   if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=`<div class="toolbar" style="margin-bottom:8px"><div class="seg" id="koP"></div><label class="pill">De <input type="date" id="koDe" style="background:transparent;color:inherit;border:0;font:inherit"></label><label class="pill">até <input type="date" id="koAte" style="background:transparent;color:inherit;border:0;font:inherit"></label>
       <button id="koPr">📋 Print</button><button class="adminonly" id="koImp" title="Controle de horímetro (Excel, uma aba por mês) e/ou relatório de ponto">⬆ Importar horímetro / ponto</button><input type="file" id="koFile" accept=".csv,.txt,.xlsx,.xls,.xlsm" multiple style="display:none"><label class="pill adminonly">Meta EFO <input type="number" id="koMeta" style="width:50px;background:transparent;color:inherit;border:0;font:inherit">%</label><span class="note" id="koInfo"></span><span id="koDr"></span></div>
@@ -4020,7 +4137,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','dpo','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
