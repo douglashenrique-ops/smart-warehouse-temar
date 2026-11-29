@@ -1534,7 +1534,7 @@ $('#btnMenu').onclick=()=>document.body.classList.toggle('navopen');
 $('#navBack').onclick=()=>document.body.classList.remove('navopen');
 setCrumb('geral');
 function setVlBadge(n){ const b=$('#nbVlc'); if(b) b.textContent=n>0?String(n):''; const g=$('#ngbVal'); if(g) g.textContent=n>0?String(n):''; }
-document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ng[data-g="Book DPO"] .ngh'); if(h){ S.ui.dpoP=null; setTimeout(()=>go('dpo'),0); } const h3=e.target.closest&&e.target.closest('.ng[data-g="Cockpit"] .ngh'); if(h3) setTimeout(()=>go('cockpit'),0); const h2=e.target.closest&&e.target.closest('.ng[data-g="Conciliação estoque"] .ngh'); if(h2){ S.ui.ceD=null; S.ui.ceT=null; setTimeout(()=>go('ce'),0); } },true);
+document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('.ngh'); if(!h) return; const ng=h.closest('.ng'); if(!ng||ng.classList.contains('open')) return; const G={'Book DPO':()=>{ S.ui.dpoP=null; return 'dpo'; },'Cockpit':()=>'cockpit','Conciliação estoque':()=>{ S.ui.ceD=null; S.ui.ceT=null; return 'ce'; }}[ng.dataset.g]; if(G){ const v=G(); setTimeout(()=>go(v),0); } },true);
 function openNavGroup(ng,only){ $$('#tabs .ng').forEach(x=>x.classList.toggle('open',x===ng?(only===undefined?!x.classList.contains('open'):true):false)); }
 $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(document.body.classList.contains('navmini')&&!window.matchMedia('(max-width:760px)').matches){ setNavMini(false); openNavGroup(ng,true); const a=ng.querySelector('a'); if(a&&!ng.querySelector('a.on')) go(a.dataset.v); return; } openNavGroup(ng); });
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
