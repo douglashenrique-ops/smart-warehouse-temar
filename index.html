@@ -292,6 +292,10 @@ table.esEd td.tt{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight
 :root[data-theme="light"] .ferP{background:rgba(15,143,132,.16);color:#0b6b62}
 :root[data-theme="light"] .ferP.mo{color:#0b6b62}
 :root[data-theme="light"] .ferP.late{background:rgba(208,59,59,.14);color:#b42323}
+.kp4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:1750px){.kp4{grid-template-columns:repeat(4,minmax(0,1fr))}}.kp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1200px){.kp3{grid-template-columns:1fr}}@media(max-width:700px){.kp4{grid-template-columns:1fr}}
+.kpP{display:inline-block;min-width:46px;padding:1px 7px;border-radius:999px;color:#fff;font-weight:700;font-size:11px;text-align:center}
+tr.kpTot td{background:var(--surface-2)}
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#f4f4f2; --surface-1:#ffffff; --surface-2:#f0efec; --surface-3:#e4e3de; --line:#d9d8d2;
@@ -437,6 +441,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="KPIs do Armazém"><span class="ngi" style="background:linear-gradient(135deg,#f472b6,#be185d)"><i class="ti ti-gauge" aria-hidden="true"></i></span><span class="lb ngn">KPIs do Armazém</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="kp-efc" data-g="KPIs do Armazém" title="EFC – Eficiência de Carregamento"><span class="ic">🚛</span><span class="lb">EFC · Carregamento</span></a>
+  <a data-v="kp-efd" data-g="KPIs do Armazém" title="EFD – Eficiência de Descarregamento"><span class="ic">📥</span><span class="lb">EFD · Descarregamento</span></a>
   <a data-v="kp-efm" data-g="KPIs do Armazém" title="EFM – Eficiência de Montagem"><span class="ic">📦</span><span class="lb">EFM · Montagem</span></a>
   <a data-v="kp-erros" data-g="KPIs do Armazém" title="Erros de Montagem"><span class="ic">❌</span><span class="lb">Erros de Montagem</span></a>
   <a data-v="kp-efo" data-g="KPIs do Armazém" title="EFO – Eficiência Operacional (Empilhadeiras)"><span class="ic">🏗️</span><span class="lb">EFO · Empilhadeiras</span></a>
@@ -818,6 +823,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view gpv" id="v-gp-trein"></section>
   <section class="view gpv" id="v-gp-feed"></section>
   <section class="view gpv" id="v-kp-efc"></section>
+  <section class="view" id="v-kp-efd"></section>
   <section class="view gpv" id="v-kp-efm"></section>
   <section class="view gpv" id="v-kp-erros"></section>
   <section class="view gpv" id="v-kp-efo"></section>
@@ -1452,7 +1458,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2787,6 +2793,184 @@ function vagSheets(){ if(!S.vagDoc||!S.esDoc) return null; const C=(h,vf,o={})=>
   const vs=all.filter(opn);
   return [{name:'QLP 2027',title:'QLP 2027 × quadro atual – armazém',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:R,cols:[C('Função',r=>r.c,{w:24,bold:true}),C('Quadro base',r=>r.base,{f:'int'}),C('Incremento 5x2',r=>r.inc,{f:'int'}),C('Meta 2027',r=>r.mt,{f:'int',bold:true}),C('Ocupado',r=>r.oc,{f:'int'}),C('Afastados',r=>r.af,{f:'int'}),C('Vagas abertas',r=>r.va,{f:'int',c:r=>r.va?'r':null}),C('Falta abrir',r=>r.falta,{f:'int',c:r=>r.falta?'y':null}),C('Cobertura',r=>r.mt?r.oc/r.mt:null,{f:'pct',c:r=>r.oc>=r.mt?'g':r.oc/r.mt>=.9?'y':'r'})]},
     {name:'Vagas em aberto',title:'Vagas em aberto',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:vs,cols:[C('Função',p=>p.cat,{w:20}),C('Posição',p=>p.nome,{w:40,bold:true}),C('Situação',p=>ES_ST[p.st][0],{w:14}),C('Turno',p=>ES_TL[p.tur]||'',{w:8}),C('Motivo',p=>(D.v[p.id]||{}).motivo||vagMotivo(p),{w:22}),C('Aberta em',p=>(D.v[p.id]||{}).aberta?brDate(D.v[p.id].aberta):'',{w:11}),C('Dias em aberto',p=>(D.v[p.id]||{}).aberta?Math.round((new Date(t)-new Date(D.v[p.id].aberta))/864e5):null,{f:'int'}),C('Etapa',p=>(D.v[p.id]||{}).etapa||'Aberta',{w:26}),C('Candidato',p=>(D.v[p.id]||{}).cand||'',{w:26}),C('Previsão de início',p=>(D.v[p.id]||{}).prev?brDate(D.v[p.id].prev):'',{w:14})]}]; }
+/* ===== KPIs do Armazém · EFC / EFD / Erros de montagem ===== */
+const KP_CFG0={lim:{Fixo:['05:15','21:00'],Padronizada:['05:15','21:00'],Spot:['08:30','21:00'],Especial:['08:30','21:00']},meta:{efc:96,efd:90,erro:5},mot:{},login:{}};
+const KP_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+async function kpLoad(force){ if(Store.mode==='init') return; if(S.kpLoaded&&!force) return;
+  let c=null; try{ c=await Store.get('kpi/cfg'); }catch(e){} S.kpCfg=Object.assign(JSON.parse(JSON.stringify(KP_CFG0)),c||{}); ['lim','meta','mot','login'].forEach(k=>S.kpCfg[k]=Object.assign({},KP_CFG0[k],(c||{})[k]||{}));
+  try{ S.kpEfc=(await Store.list('kpi/efc')).filter(d=>d&&d.mes); }catch(e){ S.kpEfc=[]; }
+  try{ S.kpErr=(await Store.list('kpi/erros')).filter(d=>d&&d.mes); }catch(e){ S.kpErr=[]; }
+  try{ S.kpPal=(await Store.list('kpi/paletes')).filter(d=>d&&d.mes); }catch(e){ S.kpPal=[]; }
+  S.kpLoaded=true; }
+async function kpSaveCfg(){ await Store.set('kpi/cfg',S.kpCfg); }
+async function kpReadText(file){ const buf=await file.arrayBuffer(); const u8=new Uint8Array(buf); if(u8[0]===0xEF&&u8[1]===0xBB&&u8[2]===0xBF) return new TextDecoder('utf-8').decode(u8.slice(3));
+  const t=new TextDecoder('utf-8',{fatal:false}).decode(u8); return /�/.test(t)?new TextDecoder('windows-1252').decode(u8):t; }
+function kpCsv(text){ const r=Papa.parse(text,{delimiter:';',header:true,skipEmptyLines:true,transformHeader:h=>h.replace(/^﻿/,'').trim()}); return r.data.map(o=>{ const x={}; for(const k in o) x[k]=String(o[k]??'').trim(); return x; }); }
+const kpD=s=>{ const m=String(s||'').match(/(\d{2})\/(\d{2})\/(\d{4})/); return m?`${m[3]}-${m[2]}-${m[1]}`:null; };
+const kpMin=h=>{ const m=String(h||'').match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+const kpMl=m=>KP_MES[+m.slice(5,7)-1]+'/'+m.slice(2,4);
+const kpPct=(a,b)=>b?a/b:null; const kpFmtP=v=>v==null?'—':(v*100).toFixed(v>=0.995&&v<1?1:0).replace('.',',')+'%';
+/* --- importação 03.11.20 (+ 01.20.01.47 + Armazém) --- */
+async function kpImportMpd(files){ try{ await kpLoad(); const out={}; let nMot=0, lim=false;
+  for(const f of files){ const rows=kpCsv(await kpReadText(f)); if(!rows.length) continue; const H=Object.keys(rows[0]);
+    if(H.includes('Fase')&&H.includes('Mapa')){ /* 03.11.20 */
+      const M={}; rows.forEach(r=>{ const k=r['Mapa']; if(!k) return; const m=M[k]=M[k]||{m:+k,em:kpD(r['Emissao']),t:'',fr:'',fc:'',pl:r['Placa'],mo:'',f:{}};
+        if(r['Tipo Mapa']) m.t=r['Tipo Mapa']; if(r['Frota Mapa']) m.fr=r['Frota Mapa']; if(r['Frota Cadastro']) m.fc=r['Frota Cadastro']; if(r['Placa']) m.pl=r['Placa']; if(r['Motorista']&&r['Motorista']!=='0') m.mo=r['Motorista'];
+        if(+r['Cx Carregadas']) m.cx=+String(r['Cx Carregadas']).replace(',','.'); if(r['Conferente']&&r['Conferente']!=='0') m.cf=r['Conferente'];
+        const d=kpD(r['DtOper']); if(d) m.f[r['Fase']]=d+' '+r['HrOper']; });
+      Object.values(M).forEach(m=>{ if(!m.em) return; const mes=m.em.slice(0,7); const o=out[mes]=out[mes]||{}; o[m.m]=[m.m,m.em,m.t,m.fr||m.fc,m.pl,m.mo,m.f['Carregado']||'',m.f['Entrada Cdd/Fab']||'',m.f['Saida Cdd/Fab']||'',m.f['Nao gera carregamento']?1:0,m.cx||0,m.f['Carga Montada']||'']; });
+    } else if(H.includes('Codigo')&&H.includes('Nome')&&(H.includes('Habilitacao')||H.includes('Supervisor Rota')||H.some(h=>/Nome Motorista/i.test(h)))){ rows.forEach(r=>{ const c=String(+r['Codigo']); if(c&&c!=='NaN'){ S.kpCfg.mot[c]=(r['Nome Motorista']||r['Nome']||'').replace(/\s+/g,' ').trim(); nMot++; } }); }
+    else if(H.includes('Frota')&&H.includes('Carregamento')){ rows.forEach(r=>{ if(r['Frota']) S.kpCfg.lim[r['Frota']]=[String(r['Carregamento']).slice(0,5),String(r['Descarregamento']).slice(0,5)]; }); lim=true; } }
+  const ms=Object.keys(out).sort(); if(!ms.length&&!nMot&&!lim) throw new Error('não reconheci o arquivo (esperado 03.11.20, 01.20.01.47 ou Armazém)');
+  const ok=await confirmBox(`<b>Importar para EFC / EFD</b>${ms.map(m=>`<br>✔ ${kpMl(m)}: ${Object.keys(out[m]).length} mapas`).join('')}${nMot?`<br>✔ ${nMot} motoristas (nomes)`:''}${lim?'<br>✔ horários limite por frota':''}<br><br>Os meses importados substituem os que já existem.`);
+  if(!ok) return; for(const m of ms){ const d={mes:m,at:new Date().toISOString(),cols:['m','em','tipo','frota','placa','mot','carregado','entrada','saida','naoGera','cx','montada'],rows:Object.values(out[m])}; await Store.set('kpi/efc/'+m,d); }
+  if(nMot||lim) await kpSaveCfg(); await kpLoad(true); toast('Importado: '+(ms.map(kpMl).join(', ')||'cadastros')); renderView((($('.view.on')||{}).id||'v-kp-efc').slice(2)); }catch(e){ toast('Não consegui ler: '+e.message,5000); } }
+/* --- cálculo EFC / EFD --- */
+function kpMaps(){ const L=S.kpCfg.lim, out=[]; (S.kpEfc||[]).forEach(d=>d.rows.forEach(a=>{ const [m,em,tipo,frota,placa,mot,car,ent,sai,ng,cx]=a; const lm=L[frota]||null;
+  const o={m,em,tipo,frota,placa,mot,motN:S.kpCfg.mot[String(+mot)]||(mot?('Mot. '+mot):''),car,ent,sai,ng,cx,recarga:/recarga/i.test(tipo),rota:tipo==='Rota'};
+  if(lm){ const limC=em+' '+lm[0], limD=em+' '+lm[1]; const cd=car&&kpIso(car), ed=ent&&kpIso(ent);
+    o.limC=lm[0]; o.limD=lm[1]; if(cd){ o.okC=cd<=limC; o.atrC=o.okC?0:Math.round((new Date(cd.replace(' ','T'))-new Date(limC.replace(' ','T')))/6e4); o.hC=cd.slice(11,16); o.dC=cd.slice(0,10); }
+    if(ed){ o.okD=ed<=limD; o.atrD=o.okD?0:Math.round((new Date(ed.replace(' ','T'))-new Date(limD.replace(' ','T')))/6e4); o.hD=ed.slice(11,16); } }
+  out.push(o); })); return out; }
+function kpIso(s){ const m=String(s).match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/); return m?`${m[1]} ${m[2].padStart(2,'0')}:${m[3]}`:null; }
+/* --- tela EFC/EFD (mesma estrutura) --- */
+function kpShell(k){ const D=k==='efd'; return `<div class="toolbar" style="margin-bottom:8px">
+    <div class="seg" id="kpPer_${k}"></div><label class="pill">De <input type="date" id="kpDe_${k}" style="background:transparent;color:inherit;border:0;font:inherit"></label><label class="pill">até <input type="date" id="kpAte_${k}" style="background:transparent;color:inherit;border:0;font:inherit"></label>
+    <select id="kpFr_${k}"><option value="">Frota: todas</option></select><input type="search" id="kpQ_${k}" placeholder="Mapa, placa ou motorista…" style="min-width:180px">
+    <button id="kpPr_${k}">📋 Print</button><button class="adminonly" id="kpImp_${k}" title="03.11.20 (fases do mapa) · opcional: 01.20.01.47 (motoristas) e Armazém (horário limite por frota)">⬆ Importar 03.11.20</button><input type="file" id="kpFile_${k}" accept=".csv,.txt" multiple style="display:none">
+    <button class="adminonly" id="kpCfgB_${k}">⚙ Metas e horários</button><span class="note" id="kpInfo_${k}"></span></div>
+  <div class="card adminonly" id="kpCfg_${k}" style="display:none;margin-bottom:12px"><h3>Metas e horário limite por frota</h3><div class="toolbar"><label class="pill">Meta EFC <input type="number" id="kpMEfc_${k}" style="width:54px;background:transparent;color:inherit;border:0;font:inherit">%</label><label class="pill">Meta EFD <input type="number" id="kpMEfd_${k}" style="width:54px;background:transparent;color:inherit;border:0;font:inherit">%</label></div>
+    <div class="tablewrap"><table id="kpLim_${k}" data-nosort><thead><tr><th class="l">Frota</th><th>Carregar até</th><th>Descarregar até</th></tr></thead><tbody></tbody></table></div><div class="toolbar" style="margin:10px 0 0"><button class="primary" id="kpCfgS_${k}">Salvar</button></div></div>
+  <div id="kpEmpty_${k}" class="empty" style="display:none"><b>Nenhum dado importado</b>Suba a rotina <b>03.11.20</b> do mês (fases do mapa) em "⬆ Importar 03.11.20".</div>
+  <div id="kpBody_${k}"><div id="kpCap_${k}">
+    <div class="grid kpis" id="kpK_${k}"></div>
+    <div class="grid row2b" style="margin-top:12px"><div class="card" style="min-width:0"><h3>${D?'EFD':'EFC'} por mês <small>linha = meta</small></h3><div class="chartbox" style="height:240px"><canvas id="kpChM_${k}"></canvas></div></div>
+      <div class="card" style="min-width:0"><h3>${D?'EFD':'EFC'} por dia</h3><div class="chartbox" style="height:240px"><canvas id="kpChD_${k}"></canvas></div></div></div>
+    <div class="grid row2b" style="margin-top:12px"><div class="card" style="min-width:0"><h3>Horário de ${D?'entrada no CDD':'carregamento'} <small>mapas por hora · verde dentro do limite da frota, vermelho fora${D?'':' · última barra inclui carregados no dia seguinte'}</small></h3><div class="chartbox" style="height:240px"><canvas id="kpChH_${k}"></canvas></div></div>
+      <div class="card" style="min-width:0"><h3>Por frota</h3><div class="tablewrap"><table id="kpFrT_${k}" data-nosort><thead></thead><tbody></tbody></table></div></div></div>
+    <div class="kp4" style="margin-top:12px">${['Mapa','Placa','Motorista','Dia'].map(x=>`<div class="card" style="min-width:0"><h3>${D?'EFD':'EFC'} por ${x.toLowerCase()}</h3><div class="tablewrap" style="max-height:340px"><table id="kpT${x}_${k}" data-nosort><thead></thead><tbody></tbody></table></div></div>`).join('')}</div>
+  </div></div>`; }
+function kpEnsure(k){ const el=$('#v-kp-'+k); if(el.dataset.built) return; el.dataset.built=1; el.innerHTML=kpShell(k);
+  $('#kpImp_'+k).onclick=()=>$('#kpFile_'+k).click(); $('#kpFile_'+k).onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) kpImportMpd(f); };
+  $('#kpPr_'+k).onclick=()=>copyNodeImg($('#kpCap_'+k)); ['#kpDe_','#kpAte_','#kpFr_'].forEach(s=>$(s+k).onchange=()=>{ if(s!=='#kpFr_') S.ui['kpPer_'+k]='custom'; renderKpMpd(k); }); $('#kpQ_'+k).oninput=()=>renderKpMpd(k);
+  $('#kpCfgB_'+k).onclick=()=>{ const c=$('#kpCfg_'+k); c.style.display=c.style.display==='none'?'':'none'; };
+  $('#kpCfgS_'+k).onclick=async()=>{ S.kpCfg.meta.efc=+$('#kpMEfc_'+k).value||S.kpCfg.meta.efc; S.kpCfg.meta.efd=+$('#kpMEfd_'+k).value||S.kpCfg.meta.efd; $$('#kpLim_'+k+' tbody tr').forEach(tr=>{ const f=tr.dataset.f; S.kpCfg.lim[f]=[tr.querySelector('[data-i="0"]').value,tr.querySelector('[data-i="1"]').value]; }); await kpSaveCfg(); toast('Metas e horários salvos'); renderKpMpd(k); }; }
+async function renderKpMpd(k){ kpEnsure(k); await kpLoad(); const D=k==='efd', meta=(D?S.kpCfg.meta.efd:S.kpCfg.meta.efc)/100;
+  const all=kpMaps(); const has=all.length>0; $('#kpEmpty_'+k).style.display=has?'none':''; $('#kpBody_'+k).style.display=has?'':'none';
+  $('#kpMEfc_'+k).value=S.kpCfg.meta.efc; $('#kpMEfd_'+k).value=S.kpCfg.meta.efd;
+  $('#kpLim_'+k+' tbody').innerHTML=Object.entries(S.kpCfg.lim).map(([f,v])=>`<tr data-f="${esc(f)}"><td class="l">${esc(f)}</td><td><input type="time" data-i="0" value="${v[0]}"></td><td><input type="time" data-i="1" value="${v[1]}"></td></tr>`).join('');
+  const ms=[...new Set((S.kpEfc||[]).map(d=>d.mes))].sort(); $('#kpInfo_'+k).textContent=has?`Base: ${ms.map(kpMl).join(', ')} · regra: ${D?'entrada no CDD até o horário de descarga da frota':'fase "Carregado" até o horário limite da frota (Fixa/Padronizada 05:15 · Spot/Especial 08:30)'}`:'';
+  if(!has) return;
+  const per=S.ui['kpPer_'+k]||'mes', last=all.reduce((a,o)=>o.em>a?o.em:a,'');
+  $('#kpPer_'+k).innerHTML=[['mes','Mês atual'],['ant','Mês anterior'],['ano','Ano'],['custom','De/até']].map(([v,l])=>`<button data-v="${v}" class="${per===v?'on':''}">${l}</button>`).join(''); $$('#kpPer_'+k+' button').forEach(b=>b.onclick=()=>{ S.ui['kpPer_'+k]=b.dataset.v; renderKpMpd(k); });
+  let de,ate; if(per==='custom'){ de=$('#kpDe_'+k).value||last.slice(0,8)+'01'; ate=$('#kpAte_'+k).value||last; } else if(per==='ant'){ const d=new Date(last.slice(0,7)+'-01T12:00:00'); d.setMonth(d.getMonth()-1); de=d.toISOString().slice(0,8)+'01'; ate=de.slice(0,8)+'31'; } else if(per==='ano'){ de=last.slice(0,4)+'-01-01'; ate=last; } else { de=last.slice(0,8)+'01'; ate=last; }
+  $('#kpDe_'+k).value=de; $('#kpAte_'+k).value=ate>last?last:ate;
+  { const s=$('#kpFr_'+k), c=s.value, fr=[...new Set(all.map(o=>o.frota).filter(Boolean))].sort(); s.innerHTML='<option value="">Frota: todas</option>'+fr.map(f=>`<option>${esc(f)}</option>`).join(''); s.value=fr.includes(c)?c:''; }
+  const fr=$('#kpFr_'+k).value, q=norm($('#kpQ_'+k).value);
+  const okK=D?'okD':'okC', atK=D?'atrD':'atrC', hK=D?'hD':'hC';
+  const base=all.filter(o=>o.rota&&!o.ng&&o.em>=de&&o.em<=ate&&(!fr||o.frota===fr)&&(!q||norm(o.m+' '+o.placa+' '+o.motN).includes(q)));
+  const val=base.filter(o=>o[okK]!=null), ok=val.filter(o=>o[okK]), nok=val.filter(o=>!o[okK]), pend=base.filter(o=>o[okK]==null);
+  const rec=all.filter(o=>o.recarga&&o.em>=de&&o.em<=ate&&(!fr||o.frota===fr)).length; const ef=kpPct(ok.length,val.length);
+  const atrM=nok.length?Math.round(nok.reduce((a,o)=>a+o[atK],0)/nok.length):0;
+  const kp=[['Mapas avaliados',val.length,`${pend.length} sem ${D?'entrada':'carregamento'} registrado`],[D?'EFD':'EFC',kpFmtP(ef),`${ok.length} OK de ${val.length}`,ef!=null&&ef<meta?'alert':'good'],['Meta',kpFmtP(meta),ef!=null?(ef>=meta?'✔ dentro da meta':`faltam ${((meta-ef)*100).toFixed(1).replace('.',',')} p.p.`):''],
+    ['Mapas OK',ok.length,''],['Mapas NOK',nok.length,nok.length?`atraso médio de ${esHM(atrM).replace(/^00:/,'0h')}`:'',nok.length?'alert':''],['Recargas',rec,'mapas de recarga (fora do cálculo)']];
+  $('#kpK_'+k).innerHTML=kp.map(x=>`<div class="card kpi ${x[3]||''}"><div class="lbl">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${esc(x[2])}</div></div>`).join('');
+  const dk=document.documentElement.dataset.theme!=='light', grid=dk?'rgba(143,163,181,.12)':'rgba(0,0,0,.07)', txt=dk?'#f2f2ef':'#1b1b1a';
+  const col=v=>v==null?'#8d8c84':v>=meta?'#199e70':v>=meta-0.05?'#e3a51a':'#d03b3b';
+  const lineMeta={id:'kpMeta',afterDatasetsDraw(c){ const y=c.scales.y.getPixelForValue(meta*100), x=c.ctx; x.save(); x.strokeStyle='#2dd4bf'; x.setLineDash([5,4]); x.lineWidth=1.5; x.beginPath(); x.moveTo(c.chartArea.left,y); x.lineTo(c.chartArea.right,y); x.stroke(); x.restore(); }};
+  const lbl={id:'kpLbl',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.textBaseline='bottom'; x.fillStyle=txt; x.font='700 10.5px Inter,sans-serif'; c.getDatasetMeta(0).data.forEach((b,i)=>{ const v=c.data.datasets[0].data[i]; if(v!=null) x.fillText(Math.round(v)+'%',b.x,b.y-3); }); x.restore(); }};
+  const yOpt={min:0,max:100,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:grid},border:{display:false}};
+  /* por mês */ const allR=all.filter(o=>o.rota&&!o.ng&&(!fr||o.frota===fr)&&o[okK]!=null); const mm=[...new Set(allR.map(o=>o.em.slice(0,7)))].sort().slice(-12);
+  const mv=mm.map(m=>{ const g=allR.filter(o=>o.em.slice(0,7)===m); return g.length?g.filter(o=>o[okK]).length/g.length*100:null; });
+  mkChart('kpChM_'+k,{type:'bar',data:{labels:mm.map(kpMl),datasets:[{data:mv,backgroundColor:mv.map(v=>col(v/100)),borderRadius:5,barPercentage:.6}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false}},y:yOpt}},plugins:[lineMeta,lbl]});
+  /* por dia */ const dd=[...new Set(val.map(o=>o.em))].sort(); const dv=dd.map(d=>{ const g=val.filter(o=>o.em===d); return g.filter(o=>o[okK]).length/g.length*100; });
+  mkChart('kpChD_'+k,{type:'bar',data:{labels:dd.map(d=>d.slice(8)+'/'+d.slice(5,7)),datasets:[{data:dv,backgroundColor:dv.map(v=>col(v/100)),borderRadius:4,barPercentage:.75}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},plugins:{legend:{display:false},tooltip:{callbacks:{label:it=>` ${Math.round(it.raw)}% · ${val.filter(o=>o.em===dd[it.dataIndex]&&o[okK]).length}/${val.filter(o=>o.em===dd[it.dataIndex]).length} mapas`}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:9.5}}},y:yOpt}},plugins:[lineMeta,lbl]});
+  /* horário */ const H0=D?12:0, HN=D?13:13; const bins=[...Array(HN).keys()].map(i=>H0+i); const lab=bins.map((b,i)=>i===bins.length-1?String(b%24).padStart(2,'0')+'h+':String(b%24).padStart(2,'0')+'h');
+  const inB=(o,i)=>{ const m=kpMin(o[hK]); if(m==null) return false; let h=Math.floor(m/60); if(D&&h<H0) h+=24; if(!D&&o.em!==(o.dC||o.em)) h=99; return i===bins.length-1?h>=bins[i]:h===bins[i]; };
+  const hok=bins.map((_,i)=>val.filter(o=>o[okK]&&inB(o,i)).length), hno=bins.map((_,i)=>val.filter(o=>!o[okK]&&inB(o,i)).length); const bgc=getComputedStyle($('#kpChH_'+k).closest('.card')).backgroundColor;
+  mkChart('kpChH_'+k,{type:'bar',data:{labels:lab,datasets:[{label:'OK',data:hok,backgroundColor:'#199e70',borderRadius:3,borderSkipped:false,borderColor:bgc,borderWidth:1.5,stack:'s',barPercentage:.85},{label:'NOK',data:hno,backgroundColor:'#d03b3b',borderRadius:3,borderSkipped:false,borderColor:bgc,borderWidth:1.5,stack:'s',barPercentage:.85}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{title:it=>'Faixa '+it[0].label}}},scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:9.5}}},y:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:grid},border:{display:false}}}}});
+  /* por frota */ const frs=[...new Set(val.map(o=>o.frota))].sort();
+  $('#kpFrT_'+k+' thead').innerHTML=`<tr><th class="l">Frota</th><th>Limite</th><th>Mapas</th><th>OK</th><th>NOK</th><th>${D?'EFD':'EFC'}</th><th>Atraso médio NOK</th></tr>`;
+  $('#kpFrT_'+k+' tbody').innerHTML=frs.map(f=>{ const g=val.filter(o=>o.frota===f), o2=g.filter(o=>o[okK]).length, n2=g.filter(o=>!o[okK]); const e=o2/g.length; return `<tr><td class="l"><b>${esc(f)}</b></td><td class="mono">${(S.kpCfg.lim[f]||[])[D?1:0]||''}</td><td>${g.length}</td><td>${o2}</td><td>${n2.length||'·'}</td><td><b style="color:${col(e)}">${kpFmtP(e)}</b></td><td class="mono">${n2.length?esHM(n2.reduce((a,o)=>a+o[atK],0)/n2.length):'—'}</td></tr>`; }).join('');
+  /* 4 tabelas */ const tb=(id,keyF,lblF,extra)=>{ const g={}; val.forEach(o=>{ const kk=keyF(o); if(!kk) return; const x=g[kk]=g[kk]||{k:kk,n:0,ok:0,o}; x.n++; if(o[okK]) x.ok++; }); const L=Object.values(g).map(x=>Object.assign(x,{e:x.ok/x.n})).sort(id==='Dia'?(a,b)=>b.k.localeCompare(a.k):id==='Mapa'?(a,b)=>(a.e-b.e)||b.k-a.k:(a,b)=>(a.e-b.e)||b.n-a.n);
+    $(`#kpT${id}_${k} thead`).innerHTML=`<tr><th class="l">${id}</th>${extra?`<th>${extra[0]}</th>`:''}<th>Mapas</th><th>%</th></tr>`;
+    $(`#kpT${id}_${k} tbody`).innerHTML=L.map(x=>`<tr><td class="l">${lblF(x)}</td>${extra?`<td class="mono">${extra[1](x)}</td>`:''}<td>${x.n}</td><td><span class="kpP" style="background:${col(x.e)}">${kpFmtP(x.e)}</span></td></tr>`).join('')+`<tr class="kpTot"><td class="l"><b>Total</b></td>${extra?'<td></td>':''}<td><b>${val.length}</b></td><td><b>${kpFmtP(ef)}</b></td></tr>`; };
+  tb('Mapa',o=>String(o.m),x=>`${x.k} <span class="note">${esc(x.o.frota)}</span>`,[D?'Entrada':'Carregado',x=>`${x.o.em===(x.o.dC||x.o.em)?'':'⚠ '}${x.o[hK]||''}`]);
+  tb('Placa',o=>o.placa,x=>esc(x.k)); tb('Motorista',o=>o.motN,x=>esc(x.k)); tb('Dia',o=>o.em,x=>brDate(x.k)); }
+/* --- Erros de montagem --- */
+async function kpImportErr(files){ try{ await kpLoad(); const out={}, pal={};
+  for(const f of files){ const rows=kpCsv(await kpReadText(f)); if(!rows.length) continue; const H=Object.keys(rows[0]); const hk=re=>H.find(h=>re.test(norm(h)));
+    if(hk(/motivo do erro/)){ const cM=hk(/^mapa$/),cP=hk(/^palete$/),cI=hk(/codigo do item$/),cInv=hk(/invertido/),cQ=hk(/quantidade incorreta/),cMo=hk(/motivo do erro/),cC=hk(/ocorrencia/),cU=hk(/finalizou/),cF=hk(/fim palete/),cA=hk(/armazem/);
+      rows.forEach(r=>{ const d=kpD(r[cF]); if(!d) return; const mes=d.slice(0,7); (out[mes]=out[mes]||[]).push([d,r[cF].slice(-8,-3),+r[cM]||r[cM],r[cP],r[cI],r[cInv]||'',+String(r[cQ]).replace(',','.')||0,r[cMo],r[cC],r[cU],r[cA]||'']); }); }
+    else if(hk(/finalizou palete/)&&hk(/inicio palete/)){ const cU=hk(/finalizou/),cI=hk(/inicio palete/),cF=hk(/fim palete/),cE=hk(/esforco/),cR=hk(/regiao/),cS=hk(/status/);
+      rows.forEach(r=>{ const d=kpD(r[cF]||r[cI]); if(!d) return; const mes=d.slice(0,7), key=d+'|'+r[cU]; const o=(pal[mes]=pal[mes]||{})[key]=(pal[mes]||{})[key]||[d,r[cU],0,0,0]; o[2]++; o[3]+=+r[cE]||0; const t0=kpMin((r[cI]||'').slice(-8)), t1=kpMin((r[cF]||'').slice(-8)); if(t0!=null&&t1!=null) o[4]+=((t1-t0)+1440)%1440; }); } }
+  const ms=Object.keys(out).sort(), mp=Object.keys(pal).sort(); if(!ms.length&&!mp.length) throw new Error('esperado "Relatório de Ocorrências Conferências" ou "Tempos de Separação por Palete"');
+  const ok=await confirmBox(`<b>Importar para Erros de Montagem</b>${ms.map(m=>`<br>✔ ${kpMl(m)}: ${out[m].length} ocorrências`).join('')}${mp.map(m=>`<br>✔ ${kpMl(m)}: ${Object.values(pal[m]).reduce((a,x)=>a+x[2],0)} paletes montados`).join('')}<br><br>Os meses importados substituem os que já existem.`);
+  if(!ok) return; for(const m of ms) await Store.set('kpi/erros/'+m,{mes:m,at:new Date().toISOString(),cols:['data','hora','mapa','palete','item','itemInv','qtd','motivo','conferente','login','armazem'],rows:out[m]});
+  for(const m of mp) await Store.set('kpi/paletes/'+m,{mes:m,at:new Date().toISOString(),cols:['data','login','paletes','esforco','minutos'],rows:Object.values(pal[m])});
+  await kpLoad(true); toast('Importado'); renderKpErr(); }catch(e){ toast('Não consegui ler: '+e.message,5000); } }
+function kpErrShell(){ return `<div class="toolbar" style="margin-bottom:8px"><div class="seg" id="keP"></div><label class="pill">De <input type="date" id="keDe" style="background:transparent;color:inherit;border:0;font:inherit"></label><label class="pill">até <input type="date" id="keAte" style="background:transparent;color:inherit;border:0;font:inherit"></label>
+    <select id="keMot"><option value="">Motivo: todos</option></select><input type="search" id="keQ" placeholder="Montador, item ou mapa…" style="min-width:180px"><button id="kePr">📋 Print</button>
+    <button class="adminonly" id="keImp" title="Relatório de Ocorrências Conferências (erros) e Tempos de Separação por Palete (total montado)">⬆ Importar arquivos</button><input type="file" id="keFile" accept=".csv,.txt" multiple style="display:none"><button class="adminonly" id="keLogB">👤 Logins WMS</button><span class="note" id="keInfo"></span></div>
+  <div class="card adminonly" id="keLog" style="display:none;margin-bottom:12px"><h3>Logins do WMS → colaborador <small>o relatório traz o login de quem finalizou o palete; ligue cada login a uma pessoa da escala</small></h3><div class="tablewrap" style="max-height:320px"><table id="tblKeLog" data-nosort><thead><tr><th class="l">Login</th><th>Erros</th><th class="l">Colaborador</th></tr></thead><tbody></tbody></table></div><div class="toolbar" style="margin:10px 0 0"><button class="primary" id="keLogS">Salvar logins</button><label class="pill">Meta de erro <input type="number" id="keMeta" step="0.1" style="width:54px;background:transparent;color:inherit;border:0;font:inherit">%</label></div></div>
+  <div id="keEmpty" class="empty" style="display:none"><b>Nenhum dado importado</b>Suba o <b>Relatório de Ocorrências Conferências</b> do WMS (e, para o %, o <b>Tempos de Separação por Palete</b>).</div>
+  <div id="keBody"><div id="keCap"><div class="grid kpis" id="keK"></div><div class="banner warn" id="keWarn" style="display:none;margin-top:10px"></div>
+    <div class="grid row2b" style="margin-top:12px"><div class="card" style="min-width:0"><h3>Erros por dia <small id="keDSub"></small></h3><div class="chartbox" style="height:240px"><canvas id="keChD"></canvas></div></div>
+      <div class="card" style="min-width:0"><h3>Por motivo</h3><div id="keMotB"></div><h3 style="margin-top:16px">Por turno <small>pelo horário em que o palete foi finalizado</small></h3><div id="keTurB"></div></div></div>
+    <div class="kp3" style="margin-top:12px"><div class="card" style="min-width:0"><h3>Por montador</h3><div class="tablewrap" style="max-height:380px"><table id="tblKeU" data-nosort><thead></thead><tbody></tbody></table></div></div>
+      <div class="card" style="min-width:0"><h3>Por item</h3><div class="tablewrap" style="max-height:380px"><table id="tblKeI" data-nosort><thead></thead><tbody></tbody></table></div></div>
+      <div class="card" style="min-width:0"><h3>Quem encontrou (conferência)</h3><div class="tablewrap" style="max-height:380px"><table id="tblKeC" data-nosort><thead></thead><tbody></tbody></table></div></div></div>
+    <div class="card" style="margin-top:12px"><h3>Ocorrências <small id="keLSub"></small></h3><div class="tablewrap" style="max-height:420px"><table id="tblKeL" data-nosort><thead><tr><th class="l">Data</th><th>Hora</th><th>Mapa</th><th class="l">Palete</th><th class="l">Item</th><th>Qtd</th><th class="l">Motivo</th><th class="l">Montador</th><th class="l">Conferente</th></tr></thead><tbody></tbody></table></div></div></div></div>`; }
+function kpLoginGuess(l){ const L=String(l||'').toUpperCase().replace(/[^A-Z]/g,''); if(L.length<3||!S.esDoc) return null; const STOP=['DE','DA','DO','DOS','DAS','E'];
+  const c=S.esDoc.pessoas.filter(p=>p.st!=='vaga'&&p.st!=='contratar'&&p.nome!=='SUPERVISOR DE CONTROLE').filter(p=>{ const ini=advNU(p.nome).split(' ').filter(t=>t&&!STOP.includes(t)).map(t=>t[0]).join(''); return ini===L||(L.length>=3&&ini.startsWith(L)); }); return c.length===1?c[0]:null; }
+function kpLoginName(l){ const pid=S.kpCfg.login[l]; const p=pid&&S.esDoc&&S.esDoc.pessoas.find(x=>x.id===pid); if(p) return p.nome; const g=kpLoginGuess(l); return g?g.nome:l; }
+async function renderKpErr(){ const el=$('#v-kp-erros'); if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=kpErrShell();
+    $('#keImp').onclick=()=>$('#keFile').click(); $('#keFile').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) kpImportErr(f); }; $('#kePr').onclick=()=>copyNodeImg($('#keCap'));
+    ['#keDe','#keAte'].forEach(s=>$(s).onchange=()=>{ S.ui.keP='custom'; renderKpErr(); }); $('#keMot').onchange=()=>renderKpErr(); $('#keQ').oninput=()=>renderKpErr();
+    $('#keLogB').onclick=()=>{ const c=$('#keLog'); c.style.display=c.style.display==='none'?'':'none'; };
+    $('#keLogS').onclick=async()=>{ $$('#tblKeLog select').forEach(s=>{ if(s.value) S.kpCfg.login[s.dataset.l]=s.value; else delete S.kpCfg.login[s.dataset.l]; }); S.kpCfg.meta.erro=+$('#keMeta').value||S.kpCfg.meta.erro; await kpSaveCfg(); toast('Logins salvos'); renderKpErr(); }; }
+  await esLoad(); await kpLoad(); const R=[]; (S.kpErr||[]).forEach(d=>d.rows.forEach(a=>R.push({d:a[0],h:a[1],mapa:a[2],pal:a[3],item:a[4],inv:a[5],qtd:a[6],mot:a[7],conf:a[8],login:a[9]})));
+  const has=R.length>0; $('#keEmpty').style.display=has?'none':''; $('#keBody').style.display=has?'':'none'; if(!has) return;
+  const meta=S.kpCfg.meta.erro/100, last=R.reduce((a,o)=>o.d>a?o.d:a,''), per=S.ui.keP||'mes';
+  $('#keP').innerHTML=[['mes','Mês atual'],['ant','Mês anterior'],['ano','Ano'],['custom','De/até']].map(([v,l])=>`<button data-v="${v}" class="${per===v?'on':''}">${l}</button>`).join(''); $$('#keP button').forEach(b=>b.onclick=()=>{ S.ui.keP=b.dataset.v; renderKpErr(); });
+  let de,ate; if(per==='custom'){ de=$('#keDe').value||last.slice(0,8)+'01'; ate=$('#keAte').value||last; } else if(per==='ant'){ const d=new Date(last.slice(0,7)+'-01T12:00:00'); d.setMonth(d.getMonth()-1); de=d.toISOString().slice(0,8)+'01'; ate=de.slice(0,8)+'31'; } else if(per==='ano'){ de=last.slice(0,4)+'-01-01'; ate=last; } else { de=last.slice(0,8)+'01'; ate=last; }
+  $('#keDe').value=de; $('#keAte').value=ate>last?last:ate;
+  { const s=$('#keMot'), c=s.value, mo=[...new Set(R.map(o=>o.mot))].sort(); s.innerHTML='<option value="">Motivo: todos</option>'+mo.map(x=>`<option>${esc(x)}</option>`).join(''); s.value=mo.includes(c)?c:''; }
+  const mo=$('#keMot').value, q=norm($('#keQ').value);
+  const rows=R.filter(o=>o.d>=de&&o.d<=ate&&(!mo||o.mot===mo)&&(!q||norm(kpLoginName(o.login)+' '+o.item+' '+(prodName(o.item)||'')+' '+o.mapa).includes(q)));
+  const palErr=new Set(rows.map(o=>o.mapa+'|'+o.pal)).size, itens=rows.length;
+  const P=[]; (S.kpPal||[]).forEach(d=>d.rows.forEach(a=>P.push({d:a[0],login:a[1],n:a[2],esf:a[3],min:a[4]}))); const Pp=P.filter(o=>o.d>=de&&o.d<=ate); const palTot=Pp.reduce((a,o)=>a+o.n,0);
+  const pe=palTot?palErr/palTot:null;
+  const kp=[['Paletes com erro',palErr,`${itens} itens com ocorrência`],['Paletes montados',palTot||'—',palTot?'Tempos de Separação por Palete':'importe o Tempos de Separação'],['% palete errado',kpFmtP(pe),pe==null?'precisa do total montado':pe<=meta?'✔ dentro da meta':'acima da meta',pe!=null&&pe>meta?'alert':pe!=null?'good':''],['Meta de erro',kpFmtP(meta),'máximo'],['Montadores com erro',new Set(rows.map(o=>o.login)).size,''],['Motivo principal',(()=>{ const c={}; rows.forEach(o=>c[o.mot]=(c[o.mot]||0)+1); const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return t?t[0]:'—'; })(),'']];
+  $('#keK').innerHTML=kp.map(x=>`<div class="card kpi ${x[3]||''}"><div class="lbl">${x[0]}</div><div class="val">${esc(String(x[1]))}</div><div class="sub">${esc(x[2])}</div></div>`).join('');
+  const w=$('#keWarn'); w.style.display=palTot?'none':''; w.textContent='Para calcular o % de palete errado (como no BI), importe também o arquivo "Tempos de Separação por Palete" da Temar do mesmo período. Por enquanto a aba mostra a quantidade de erros.';
+  $('#keInfo').textContent=`Base: ${[...new Set((S.kpErr||[]).map(d=>d.mes))].sort().map(kpMl).join(', ')}`;
+  const dk=document.documentElement.dataset.theme!=='light', grid=dk?'rgba(143,163,181,.12)':'rgba(0,0,0,.07)', txt=dk?'#f2f2ef':'#1b1b1a';
+  const dd=[...new Set(rows.map(o=>o.d))].sort(); const MOTC={Falta:'#3987e5',Sobra:'#8a6fe0',Inversão:'#ec835a',Avaria:'#d55181'}; const mots=[...new Set(rows.map(o=>o.mot))];
+  const bg=getComputedStyle($('#keChD').closest('.card')).backgroundColor; const tot=dd.map(d=>new Set(rows.filter(o=>o.d===d).map(o=>o.mapa+'|'+o.pal)).size);
+  $('#keDSub').textContent=palTot?'paletes com erro · % sobre o montado no dia no tooltip':'paletes com erro';
+  mkChart('keChD',{type:'bar',data:{labels:dd.map(d=>d.slice(8)+'/'+d.slice(5,7)),datasets:mots.map(m=>({label:m,data:dd.map(d=>new Set(rows.filter(o=>o.d===d&&o.mot===m).map(o=>o.mapa+'|'+o.pal)).size),backgroundColor:MOTC[m]||'#8d8c84',borderRadius:3,borderSkipped:false,borderColor:bg,borderWidth:1.5,stack:'s',barPercentage:.75}))},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16}},plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},tooltip:{callbacks:{footer:it=>{ const d=dd[it[0].dataIndex], pt=Pp.filter(o=>o.d===d).reduce((a,o)=>a+o.n,0); return 'Paletes com erro: '+tot[it[0].dataIndex]+(pt?` · ${(tot[it[0].dataIndex]/pt*100).toFixed(2).replace('.',',')}% de ${pt}`:''); }}}},scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:9.5}}},y:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:grid},border:{display:false}}}},
+    plugins:[{id:'keL',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.textBaseline='bottom'; x.fillStyle=txt; x.font='700 10.5px Inter,sans-serif'; dd.forEach((_,i)=>{ let top=Infinity,bx=null; c.data.datasets.forEach((d,k)=>{ const e=c.getDatasetMeta(k).data[i]; bx=e.x; if(d.data[i]>0) top=Math.min(top,e.y); }); if(top<Infinity) x.fillText(tot[i],bx,top-2); }); x.restore(); }}]});
+  const bars=(el,pairs,colF)=>{ const mx=Math.max(1,...pairs.map(p=>p[1])); $(el).innerHTML=pairs.map(([l,n])=>`<div style="display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;margin:6px 0"><span style="font-size:12.5px">${esc(l)}</span><div style="height:14px;border-radius:7px;background:${colF(l)};width:${Math.max(4,n/mx*100)}%"></div><b style="text-align:right">${n}</b></div>`).join('')||'<div class="note">—</div>'; };
+  { const c={}; rows.forEach(o=>c[o.mot]=(c[o.mot]||0)+1); bars('#keMotB',Object.entries(c).sort((a,b)=>b[1]-a[1]),l=>MOTC[l]||'#8d8c84'); }
+  { const c={Manhã:0,Tarde:0,Noite:0}; rows.forEach(o=>{ const m=kpMin(o.h); if(m==null) return; const h=m/60; c[h>=6&&h<14?'Manhã':h>=14&&h<20?'Tarde':'Noite']++; }); bars('#keTurB',Object.entries(c),l=>({Manhã:'#e3a51a',Tarde:'#ec835a',Noite:'#8a6fe0'})[l]); }
+  { const g={}; rows.forEach(o=>{ const x=g[o.login]=g[o.login]||{l:o.login,e:new Set(),i:0}; x.e.add(o.mapa+'|'+o.pal); x.i++; }); const pm={}; Pp.forEach(o=>pm[o.login]=(pm[o.login]||0)+o.n);
+    const L=Object.values(g).map(x=>({l:x.l,n:x.e.size,i:x.i,p:pm[x.l]||0})).sort((a,b)=>b.n-a.n);
+    $('#tblKeU thead').innerHTML=`<tr><th class="l">Montador</th>${palTot?'<th>Montados</th>':''}<th>Paletes c/ erro</th><th>Itens</th>${palTot?'<th>%</th>':''}</tr>`;
+    $('#tblKeU tbody').innerHTML=L.map(x=>{ const nm=kpLoginName(x.l), pc=x.p?x.n/x.p:null; return `<tr><td class="l" style="white-space:normal;font-size:12px">${nm===x.l?`<span class="mono">${esc(x.l)}</span> <span class="note">login</span>`:`<b>${esc(nm)}</b>${!S.kpCfg.login[x.l]?' <span class="note" title="Ligado pelas iniciais do login">≈</span>':''}`}</td>${palTot?`<td>${x.p||'—'}</td>`:''}<td><b>${x.n}</b></td><td>${x.i}</td>${palTot?`<td>${pc==null?'—':`<span class="kpP" style="background:${pc<=meta?'#199e70':'#d03b3b'}">${(pc*100).toFixed(1).replace('.',',')}%</span>`}</td>`:''}</tr>`; }).join(''); }
+  { const g={}; rows.forEach(o=>{ const x=g[o.item]=g[o.item]||{c:o.item,n:0,q:0}; x.n++; x.q+=o.qtd; }); const L=Object.values(g).sort((a,b)=>b.n-a.n).slice(0,60);
+    $('#tblKeI thead').innerHTML='<tr><th class="l">Item</th><th>Ocorr.</th><th>Qtd</th></tr>'; $('#tblKeI tbody').innerHTML=L.map(x=>`<tr><td class="l" style="white-space:normal"><span class="mono">${esc(x.c)}</span> ${esc((prodName(x.c)||'').slice(0,34))}</td><td><b>${x.n}</b></td><td>${f0(x.q)}</td></tr>`).join(''); }
+  { const g={}; rows.forEach(o=>{ g[o.conf]=(g[o.conf]||0)+1; }); $('#tblKeC thead').innerHTML='<tr><th class="l">Conferente</th><th>Erros encontrados</th></tr>'; $('#tblKeC tbody').innerHTML=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<tr><td class="l">${esc(c)}</td><td><b>${n}</b></td></tr>`).join(''); }
+  $('#keLSub').textContent=`${rows.length} ocorrências`;
+  $('#tblKeL tbody').innerHTML=rows.slice().sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h)).slice(0,400).map(o=>`<tr><td class="l mono">${brDate(o.d)}</td><td class="mono">${o.h}</td><td>${o.mapa}</td><td class="l mono">${esc(o.pal)}</td><td class="l" style="white-space:normal"><span class="mono">${esc(o.item)}</span> ${esc((prodName(o.item)||'').slice(0,30))}${o.inv?` <span class="note">↔ ${esc(o.inv)}</span>`:''}</td><td>${o.qtd}</td><td class="l"><span class="tag" style="color:${MOTC[o.mot]||'inherit'};border-color:${MOTC[o.mot]||'var(--line)'}">${esc(o.mot)}</span></td><td class="l">${esc(kpLoginName(o.login))}</td><td class="l">${esc(o.conf)}</td></tr>`).join('');
+  /* logins */ const logins=[...new Set(R.map(o=>o.login))].sort(), team=(S.esDoc?S.esDoc.pessoas:[]).filter(p=>p.st!=='vaga'&&p.st!=='contratar').sort((a,b)=>a.nome.localeCompare(b.nome)); $('#keMeta').value=S.kpCfg.meta.erro;
+  $('#tblKeLog tbody').innerHTML=logins.map(l=>`<tr><td class="l mono">${esc(l)}</td><td>${R.filter(o=>o.login===l).length}</td><td class="l"><select data-l="${esc(l)}"><option value="">—</option>${team.map(p=>`<option value="${p.id}" ${(S.kpCfg.login[l]||(kpLoginGuess(l)||{}).id)===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>${!S.kpCfg.login[l]&&kpLoginGuess(l)?' <span class="note" title="Sugerido pelas iniciais do login — confira e salve">≈ sugerido</span>':''}</td></tr>`).join('');
+}
+function kpSheets(v){ if(v==='kp-erros'){ if(!S.kpErr) return null; const C=(h,f,o={})=>Object.assign({h,v:f},o); const R=[]; S.kpErr.forEach(d=>d.rows.forEach(a=>R.push(a))); return [{name:'Erros de montagem',title:'Erros de montagem – ocorrências de conferência',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:R.sort((a,b)=>(b[0]+b[1]).localeCompare(a[0]+a[1])),cols:[C('Data',a=>brDate(a[0]),{w:11}),C('Hora',a=>a[1],{w:7}),C('Mapa',a=>a[2],{w:9}),C('Palete',a=>a[3],{w:16}),C('Item',a=>a[4],{w:8}),C('Descrição',a=>prodName(a[4])||'',{w:36}),C('Item invertido',a=>a[5],{w:10}),C('Qtd',a=>a[6],{f:'int'}),C('Motivo',a=>a[7],{w:10,bold:true}),C('Montador',a=>kpLoginName(a[9]),{w:30}),C('Conferente',a=>a[8],{w:30})]}]; }
+  if(!S.kpEfc) return null; const D=v==='kp-efd', okK=D?'okD':'okC', C=(h,f,o={})=>Object.assign({h,v:f},o); const de=$('#kpDe_'+(D?'efd':'efc')).value, ate=$('#kpAte_'+(D?'efd':'efc')).value;
+  const L=kpMaps().filter(o=>o.rota&&!o.ng&&o.em>=de&&o.em<=ate&&o[okK]!=null).sort((a,b)=>a.em.localeCompare(b.em)||a.m-b.m);
+  return [{name:D?'EFD':'EFC',title:(D?'Eficiência de Descarregamento':'Eficiência de Carregamento')+` – ${brDate(de)} a ${brDate(ate)}`,sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:L,legend:[['g','OK'],['r','NOK']],cols:[C('Emissão',o=>brDate(o.em),{w:11}),C('Mapa',o=>o.m,{w:9}),C('Frota',o=>o.frota,{w:12}),C('Placa',o=>o.placa,{w:10}),C('Motorista',o=>o.motN,{w:28}),C('Limite',o=>D?o.limD:o.limC,{w:8}),C(D?'Entrada CDD':'Carregado',o=>(D?o.ent:o.car)||'',{w:17}),C('Situação',o=>o[okK]?'OK':'NOK',{w:9,bold:true,c:o=>o[okK]?'g':'r'}),C('Atraso (min)',o=>o[okK]?null:o[D?'atrD':'atrC'],{f:'int'})]}]; }
 function esTh(f,k,l,cls){ const c=(S.ui.esSort||{})[f], on=c&&c.k===k; return `<th data-k="${k}" class="${cls||''}" style="cursor:pointer;user-select:none" title="Clique para ordenar (3º clique volta à ordem original)">${l}${on?(c.d>0?' ▲':' ▼'):''}</th>`; }
 function esSortKey(k,w){ if(k==='cad') return p=>p.cad?+p.cad:null; if(k==='nome') return p=>norm(p.nome); if(k==='carga') return p=>p.carga; if(k==='sem') return p=>esWeekTot(p,w); if(k==='al') return p=>esAlerts(p,w).length;
   if(k==='folgas') return p=>{ const d=p.dsr[w]||[]; return d.length?Math.min(...d.map(x=>ES_D.indexOf(x)))*10+Math.max(...d.map(x=>ES_D.indexOf(x))):null; };
@@ -3457,6 +3641,7 @@ function sheetsFor(v){
   if(v==='gp-adv') return advSheets();
   if(v==='gp-fer') return ferSheets();
   if(v==='gp-vag') return vagSheets();
+  if(v==='kp-efc'||v==='kp-efd'||v==='kp-erros') return kpSheets(v);
   if(v==='farol'){ const R=S.fpLast; if(!R) return null; const rows=fpFilter(R.rows).sort((a,b)=>a.dt.localeCompare(b.dt)||b.rs-a.rs); const kf=o=>({r:'r',y:'y',g:'g',b:'b'})[o.far]||null;
     const pcx=(o,v)=>v==null?null:(o.cpp?v/o.cpp:null);
     return [{name:'Pedidos Puxada',title:'Pedidos Puxada – farol de corte',sub:`Saldo de ${brDate(R.ref)} · corte acima de ${fpLim()}% da política · gerado em ${new Date().toLocaleString('pt-BR')}`,rows,legend:[['r','Cortar'],['y','Reduzir'],['g','Dentro'],['b','Abaixo da política']],
@@ -3523,7 +3708,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efm','kp-erros','kp-efo','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-erros','kp-efo','expurgo','palet','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
