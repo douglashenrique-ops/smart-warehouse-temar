@@ -1227,7 +1227,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <span class="note" id="uMsg"></span>
       </form>
     </div>
-    <div class="tablewrap"><table id="tblUsers" data-nosort><thead><tr><th class="l">Nome</th><th class="l">E-mail</th><th class="l">Nível</th><th class="l">Status</th><th class="l">Nova senha</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap"><table id="tblUsers" data-nosort><thead><tr><th class="l">Nome</th><th class="l">E-mail / usuário</th><th class="l">Nível</th><th class="l">Status</th><th class="l">Nova senha</th><th></th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <!-- CARGA -->
@@ -4547,7 +4547,7 @@ async function renderUsers(){ if(Store.ro) return go('geral');
       <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option></select></td>
       <td class="l"><span class="tag ${u.ativo?'st-good':'st-critical'}">${u.ativo?'Ativo':'Bloqueado'}</span></td>
       <td class="l"><input data-a="np" placeholder="nova senha" style="width:130px;padding:4px 8px"> <button data-a="pass" style="padding:4px 9px;font-size:12px">Trocar</button></td>
-      <td class="l">${u.id===ME.id?'':`<button data-a="ativo" style="padding:4px 9px;font-size:12px">${u.ativo?'Bloquear':'Desbloquear'}</button>`}</td></tr>`).join('');
+      <td class="l" style="white-space:nowrap"><button data-a="edit" data-n="${esc(u.nome||'')}" data-e="${esc(String(u.email).replace('@usuario.logtower.app',''))}" style="padding:4px 9px;font-size:12px">✏️ Editar</button> ${u.id===ME.id?'':`<button data-a="ativo" style="padding:4px 9px;font-size:12px">${u.ativo?'Bloquear':'Desbloquear'}</button>`}</td></tr>`).join('');
   }catch(e){ $('#tblUsers tbody').innerHTML=`<tr><td class="l" colspan="6">Erro: ${esc(e.message)}</td></tr>`; } }
 $('#uNew').onsubmit=async e=>{ e.preventDefault(); const b=$('#uBtn'); b.disabled=true; $('#uMsg').textContent='Cadastrando…';
   try{ await ufn('create',{nome:$('#uNome').value.trim(),email:loginMail($('#uEmail').value),password:$('#uPass').value,papel:$('#uPapel').value});
@@ -4556,6 +4556,11 @@ $('#tblUsers').addEventListener('change',async e=>{ const s=e.target.closest('se
   try{ await ufn('update',{id:s.closest('tr').dataset.id,papel:s.value}); toast('Nível atualizado ✓'); }catch(err){ toast(err.message,4000); renderUsers(); } });
 $('#tblUsers').addEventListener('click',async e=>{ const b=e.target.closest('button[data-a]'); if(!b) return; const tr=b.closest('tr'), id=tr.dataset.id;
   try{
+    if(b.dataset.a==='edit'){ const td=tr.children; td[0].innerHTML=`<input data-a="en" value="${b.dataset.n}" placeholder="Nome" style="width:100%;min-width:160px;padding:4px 8px">`; td[1].innerHTML=`<input data-a="ee" value="${b.dataset.e}" placeholder="E-mail ou usuário" autocapitalize="none" style="width:100%;min-width:180px;padding:4px 8px">`;
+      b.closest('td').innerHTML='<button class="primary" data-a="esave" style="padding:4px 9px;font-size:12px">Salvar</button> <button data-a="ecancel" style="padding:4px 9px;font-size:12px">Cancelar</button>'; tr.querySelector('[data-a=en]').focus(); return; }
+    if(b.dataset.a==='ecancel') return renderUsers();
+    if(b.dataset.a==='esave'){ const nome=tr.querySelector('[data-a=en]').value.trim(), ev=tr.querySelector('[data-a=ee]').value.trim(); if(!nome||!ev) return toast('Preencha nome e e-mail/usuário.',3500); b.disabled=true;
+      try{ await ufn('update',{id,nome,email:loginMail(ev)}); toast('Cadastro atualizado ✓'); if(id===ME.id) ME.nome=nome; renderUsers(); }catch(err){ b.disabled=false; toast(err.message,4500); } return; }
     if(b.dataset.a==='pass'){ const p=tr.querySelector('[data-a=np]').value; if(!p||p.length<6) return toast('Digite a nova senha (mínimo 6 caracteres).',3500); await ufn('password',{id,password:p}); tr.querySelector('[data-a=np]').value=''; toast('Senha alterada ✓'); }
     if(b.dataset.a==='ativo'){ const bloq=b.textContent==='Bloquear'; await ufn('update',{id,ativo:!bloq}); toast(bloq?'Usuário bloqueado ✓':'Usuário desbloqueado ✓'); renderUsers(); }
   }catch(err){ toast(err.message,4000); } });
