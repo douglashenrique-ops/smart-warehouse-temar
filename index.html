@@ -439,7 +439,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
     <div class="alogo"><img src="logo.png" alt="" style="height:42px;width:auto"><b>LogTower Warehouse</b></div>
     <p class="asub">Revenda TEMAR</p>
     <form id="fLogin">
-      <label>E-mail</label><input type="email" id="lEmail" autocomplete="username" required>
+      <label>E-mail ou usuário</label><input type="text" id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       <label>Senha</label><input type="password" id="lPass" autocomplete="current-password" required>
       <button class="primary" id="lBtn">Entrar</button>
       <div class="amsg" id="lMsg"></div>
@@ -1217,7 +1217,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <h3>Cadastrar usuário <small>a pessoa entra na hora com o e-mail e a senha · Consulta só visualiza, Administrador tem acesso total</small></h3>
       <form class="toolbar" id="uNew" style="margin:0">
         <input id="uNome" placeholder="Nome" required style="min-width:200px">
-        <input type="email" id="uEmail" placeholder="E-mail" required style="min-width:240px;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px">
+        <input type="text" id="uEmail" placeholder="E-mail ou usuário (ex.: conferente)" autocapitalize="none" required style="min-width:240px;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px">
         <input id="uPass" placeholder="Senha (mín. 6)" minlength="6" required style="width:150px">
         <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="conferente">Conferente (só recontagem)</option><option value="cam_registro">Só câmeras · registra</option><option value="cam_consulta">Só câmeras · consulta</option></select>
         <button class="primary" id="uBtn">Cadastrar</button>
@@ -4515,6 +4515,7 @@ async function appInit(){
 /* ===================== login e acesso ===================== */
 async function ufn(action,payload){ const {data,error}=await SB.functions.invoke('admin-users',{body:Object.assign({action},payload||{})});
   if(error){ let m=error.message; try{ const j=await error.context.json(); m=j.error||m; }catch(e){} throw new Error(m); } if(data&&data.error) throw new Error(data.error); return data; }
+function loginMail(v){ v=String(v||'').trim().toLowerCase().replace(/\s+/g,'.'); return v.includes('@')?v:v+'@usuario.logtower.app'; }
 async function authStart(){
   const {data:{session}}=await SB.auth.getSession();
   if(!session){ $('#auth').style.display='flex'; document.body.classList.remove('booting'); startIntro(); return; }
@@ -4528,7 +4529,7 @@ async function authStart(){
   appInit();
 }
 $('#fLogin').onsubmit=async e=>{ e.preventDefault(); const b=$('#lBtn'); b.disabled=true; $('#lMsg').textContent='';
-  const {error}=await SB.auth.signInWithPassword({email:$('#lEmail').value.trim().toLowerCase(),password:$('#lPass').value});
+  const {error}=await SB.auth.signInWithPassword({email:loginMail($('#lEmail').value),password:$('#lPass').value});
   b.disabled=false; if(error){ $('#lMsg').textContent=/banned/i.test(error.message)?'Usuário bloqueado. Fale com o administrador.':'E-mail ou senha incorretos.'; return; }
   location.reload(); };
 $('#btnOut').onclick=async()=>{ await SB.auth.signOut(); location.hash=''; location.reload(); };
@@ -4537,14 +4538,14 @@ SB.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT'&&ME) location.reload(); });
 async function renderUsers(){ if(Store.ro) return go('geral');
   $('#tblUsers tbody').innerHTML='<tr><td class="l" colspan="6">Carregando…</td></tr>';
   try{ const {users}=await ufn('list');
-    $('#tblUsers tbody').innerHTML=users.map(u=>`<tr data-id="${u.id}"><td class="l"><b>${esc(u.nome||'–')}</b>${u.id===ME.id?' <span class="tag st-info">você</span>':''}</td><td class="l">${esc(u.email)}</td>
+    $('#tblUsers tbody').innerHTML=users.map(u=>`<tr data-id="${u.id}"><td class="l"><b>${esc(u.nome||'–')}</b>${u.id===ME.id?' <span class="tag st-info">você</span>':''}</td><td class="l">${esc(String(u.email).replace('@usuario.logtower.app',' (usuário)'))}</td>
       <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option></select></td>
       <td class="l"><span class="tag ${u.ativo?'st-good':'st-critical'}">${u.ativo?'Ativo':'Bloqueado'}</span></td>
       <td class="l"><input data-a="np" placeholder="nova senha" style="width:130px;padding:4px 8px"> <button data-a="pass" style="padding:4px 9px;font-size:12px">Trocar</button></td>
       <td class="l">${u.id===ME.id?'':`<button data-a="ativo" style="padding:4px 9px;font-size:12px">${u.ativo?'Bloquear':'Desbloquear'}</button>`}</td></tr>`).join('');
   }catch(e){ $('#tblUsers tbody').innerHTML=`<tr><td class="l" colspan="6">Erro: ${esc(e.message)}</td></tr>`; } }
 $('#uNew').onsubmit=async e=>{ e.preventDefault(); const b=$('#uBtn'); b.disabled=true; $('#uMsg').textContent='Cadastrando…';
-  try{ await ufn('create',{nome:$('#uNome').value.trim(),email:$('#uEmail').value,password:$('#uPass').value,papel:$('#uPapel').value});
+  try{ await ufn('create',{nome:$('#uNome').value.trim(),email:loginMail($('#uEmail').value),password:$('#uPass').value,papel:$('#uPapel').value});
     $('#uMsg').textContent='✓ Usuário cadastrado. Já pode entrar com o e-mail e a senha.'; $('#uNew').reset(); renderUsers(); }catch(err){ $('#uMsg').textContent='⚠ '+err.message; } b.disabled=false; };
 $('#tblUsers').addEventListener('change',async e=>{ const s=e.target.closest('select[data-a=papel]'); if(!s) return;
   try{ await ufn('update',{id:s.closest('tr').dataset.id,papel:s.value}); toast('Nível atualizado ✓'); }catch(err){ toast(err.message,4000); renderUsers(); } });
