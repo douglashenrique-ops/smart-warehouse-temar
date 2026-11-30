@@ -375,6 +375,7 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .armT{width:100%;border-collapse:collapse}.armT th{font-size:11px;color:var(--text-muted);text-transform:uppercase;padding:4px 6px;text-align:center}.armT th.l{text-align:left}.armT td{padding:6px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}.armT td.l{text-align:left}
 .armT .armN{width:120px;font-size:17px;font-weight:700;text-align:right;padding:7px 10px;font-family:"JetBrains Mono",monospace}.armT .armNm{width:100%;min-width:200px;padding:6px 10px;margin-top:3px}.armT tr.armBase td{background:rgba(59,130,246,.07)}.armT tr.armOff td{opacity:.5}
 .armTot{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.45)}.armTot span{font-weight:800;font-size:13px;letter-spacing:.5px;flex:1;min-width:150px}.armTot b{font-family:"JetBrains Mono",monospace;font-size:24px}.armTot small{font-size:13px;color:var(--text-secondary);font-weight:500}
+.armT .armN.armF{width:96px}.armT .armN.armAuto{background:rgba(34,197,94,.10);border-color:rgba(34,197,94,.45);color:var(--text-primary)}.armFm{font-style:normal;font-size:12px;color:var(--text-secondary);width:100%}
 
 #auth{position:fixed;inset:0;z-index:200;background:#0a1f2e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none}
 #auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -2173,19 +2174,23 @@ $('#btnPalSave').onclick=async()=>{
 function armDoc(){ const A=S.cfg||{}; const base=A.base||{pal:A.pal||null,hl:A.hl||null}; return {base:{...base},cont:(A.cont||[]).map(c=>({...c})),updatedAt:A.updatedAt}; }
 function armTot(D){ const on=D.cont.filter(c=>c.on!==false); return {pal:(Number(D.base.pal)||0)+on.reduce((a,c)=>a+(Number(c.pal)||0),0),hl:(Number(D.base.hl)||0)+on.reduce((a,c)=>a+(Number(c.hl)||0),0)}; }
 function armDraw(){ const D=S.armEd, ro=Store.ro, T=armTot(D), dis=ro?'disabled':'';
-  const num=(k,i,f,v)=>`<input type="number" min="0" step="${f==='hl'?'0.01':'1'}" class="armN" data-k="${k}" data-i="${i}" data-f="${f}" value="${v??''}" ${dis} placeholder="0">`;
-  $('#armBox').innerHTML=`<table class="armT"><thead><tr><th class="l">Espaço</th><th>Paletes</th><th>Hectolitros</th><th>Ativa</th><th></th></tr></thead><tbody>
-    <tr class="armBase"><td class="l"><b>Capacidade armazém</b><div class="note">capacidade real, fixa</div></td><td>${num('b',0,'pal',D.base.pal)}</td><td>${num('b',0,'hl',D.base.hl)}</td><td></td><td></td></tr>
-    ${D.cont.map((c,i)=>`<tr class="${c.on===false?'armOff':''}"><td class="l"><div class="note">Contingência ${i+1}</div><input class="armNm" data-i="${i}" value="${esc(c.nome||'')}" placeholder="Nome do espaço (ex.: Área do galpão 2)" ${dis}></td><td>${num('c',i,'pal',c.pal)}</td><td>${num('c',i,'hl',c.hl)}</td><td><input type="checkbox" class="armOn" data-i="${i}" ${c.on!==false?'checked':''} ${dis} style="width:18px;height:18px"></td><td>${ro?'':`<button class="danger armDel" data-i="${i}" title="Apagar contingência">✕</button>`}</td></tr>`).join('')}
+  const R=(k,i)=>k==='b'?D.base:D.cont[i]; const auto=(k,i)=>Number(R(k,i).fhl)>0;
+  const num=(k,i,f,v)=>`<input type="number" min="0" step="${f==='pal'?'1':'0.01'}" class="armN${f==='fhl'?' armF':''}${f==='hl'&&auto(k,i)?' armAuto':''}" data-k="${k}" data-i="${i}" data-f="${f}" value="${v??''}" ${dis||(f==='hl'&&auto(k,i)?'readonly title="calculado: paletes × fator HL"':'')} placeholder="${f==='fhl'?'—':'0'}">`;
+  $('#armBox').innerHTML=`<table class="armT"><thead><tr><th class="l">Espaço</th><th>Paletes</th><th>Fator HL</th><th>Hectolitros</th><th>Ativa</th><th></th></tr></thead><tbody>
+    <tr class="armBase"><td class="l"><b>Capacidade armazém</b><div class="note">capacidade real, fixa</div></td><td>${num('b',0,'pal',D.base.pal)}</td><td>${num('b',0,'fhl',D.base.fhl)}</td><td>${num('b',0,'hl',D.base.hl)}</td><td></td><td></td></tr>
+    ${D.cont.map((c,i)=>`<tr class="${c.on===false?'armOff':''}"><td class="l"><div class="note">Contingência ${i+1}</div><input class="armNm" data-i="${i}" value="${esc(c.nome||'')}" placeholder="Nome do espaço (ex.: Área do galpão 2)" ${dis}></td><td>${num('c',i,'pal',c.pal)}</td><td>${num('c',i,'fhl',c.fhl)}</td><td>${num('c',i,'hl',c.hl)}</td><td><input type="checkbox" class="armOn" data-i="${i}" ${c.on!==false?'checked':''} ${dis} style="width:18px;height:18px"></td><td>${ro?'':`<button class="danger armDel" data-i="${i}" title="Apagar contingência">✕</button>`}</td></tr>`).join('')}
     </tbody></table>${ro?'':'<button id="armAdd" style="margin-top:8px">＋ Adicionar contingência</button>'}
-    <div class="armTot"><span>TOTAL CAPACIDADE</span><b>${f0(T.pal)} <small>paletes</small></b><b>${f0(T.hl)} <small>hl</small></b></div>
+    <div class="armTot"><span>TOTAL CAPACIDADE</span><b>${f0(T.pal)} <small>paletes</small></b><b>${f0(T.hl)} <small>hl</small></b><em class="armFm">${T.pal?'fator médio '+(T.hl/T.pal).toLocaleString('pt-BR',{maximumFractionDigits:2})+' hl/palete':''}</em></div>
     ${D.cont.some(c=>c.on===false)?`<div class="note" style="margin-top:4px">Contingências desligadas não entram no total.</div>`:''}`;
-  const upd=()=>{ const T=armTot(S.armEd); const b=$$('#armBox .armTot b'); b[0].innerHTML=`${f0(T.pal)} <small>paletes</small>`; b[1].innerHTML=`${f0(T.hl)} <small>hl</small>`; S.armDirty=true; $('#armNote').textContent='Alterações não salvas'; };
-  $$('#armBox .armN').forEach(x=>x.oninput=()=>{ const v=x.value===''?null:Math.max(0,toNum(x.value)||0); if(x.dataset.k==='b') D.base[x.dataset.f]=v; else D.cont[+x.dataset.i][x.dataset.f]=v; upd(); });
+  const upd=()=>{ const T=armTot(S.armEd); const b=$$('#armBox .armTot b'); b[0].innerHTML=`${f0(T.pal)} <small>paletes</small>`; b[1].innerHTML=`${f0(T.hl)} <small>hl</small>`; const fm=$('#armBox .armFm'); if(fm) fm.textContent=T.pal?'fator médio '+(T.hl/T.pal).toLocaleString('pt-BR',{maximumFractionDigits:2})+' hl/palete':''; S.armDirty=true; $('#armNote').textContent='Alterações não salvas'; };
+  $$('#armBox .armN').forEach(x=>x.oninput=()=>{ if(x.readOnly) return; const v=x.value===''?null:Math.max(0,toNum(x.value)||0); const r=x.dataset.k==='b'?D.base:D.cont[+x.dataset.i]; const wasAuto=Number(r.fhl)>0; r[x.dataset.f]=v;
+    if(Number(r.fhl)>0&&(x.dataset.f==='pal'||x.dataset.f==='fhl')){ r.hl=Math.round((Number(r.pal)||0)*Number(r.fhl)*100)/100; const h=x.closest('tr').querySelector('[data-f=hl]'); h.value=r.hl||''; h.readOnly=true; h.classList.add('armAuto'); }
+    else if(x.dataset.f==='fhl'&&wasAuto){ const h=x.closest('tr').querySelector('[data-f=hl]'); h.readOnly=false; h.classList.remove('armAuto'); }
+    upd(); });
   $$('#armBox .armNm').forEach(x=>x.oninput=()=>{ D.cont[+x.dataset.i].nome=x.value; S.armDirty=true; $('#armNote').textContent='Alterações não salvas'; });
   $$('#armBox .armOn').forEach(x=>x.onchange=()=>{ D.cont[+x.dataset.i].on=x.checked; S.armDirty=true; armDraw(); $('#armNote').textContent='Alterações não salvas'; });
   $$('#armBox .armDel').forEach(x=>x.onclick=()=>{ D.cont.splice(+x.dataset.i,1); S.armDirty=true; armDraw(); $('#armNote').textContent='Alterações não salvas'; });
-  const ad=$('#armAdd'); if(ad) ad.onclick=()=>{ D.cont.push({nome:'',pal:null,hl:null,on:true}); S.armDirty=true; armDraw(); const n=$$('#armBox .armNm'); n[n.length-1].focus(); };
+  const ad=$('#armAdd'); if(ad) ad.onclick=()=>{ D.cont.push({nome:'',pal:null,fhl:null,hl:null,on:true}); S.armDirty=true; armDraw(); const n=$$('#armBox .armNm'); n[n.length-1].focus(); };
 }
 function renderArm(){
   const A=S.cfg||{};
@@ -2201,7 +2206,7 @@ function renderArm(){
 $('#btnArmSave').onclick=async()=>{ const D=S.armEd||armDoc();
   if(D.cont.some(c=>!String(c.nome||'').trim()&&(c.pal||c.hl))){ toast('Dê um nome para cada contingência.'); return; }
   D.cont=D.cont.filter(c=>String(c.nome||'').trim()||c.pal||c.hl); const T=armTot(D);
-  const doc={pal:T.pal||null,hl:T.hl||null,base:{pal:D.base.pal||null,hl:D.base.hl||null},cont:D.cont.map(c=>({nome:String(c.nome||'').trim(),pal:c.pal||null,hl:c.hl||null,on:c.on!==false})),updatedAt:new Date().toISOString()};
+  const doc={pal:T.pal||null,hl:T.hl||null,base:{pal:D.base.pal||null,fhl:D.base.fhl||null,hl:D.base.hl||null},cont:D.cont.map(c=>({nome:String(c.nome||'').trim(),pal:c.pal||null,fhl:c.fhl||null,hl:c.hl||null,on:c.on!==false})),updatedAt:new Date().toISOString()};
   try{ await Store.set('config/armazem',doc); S.cfg=doc; S.armDirty=false; S.armEd=null; if(S.rows.length){ S.tot=totals(S.rows); } renderArm(); toast('Capacidade salva ✓'); }
   catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); }
 };
