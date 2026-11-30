@@ -359,6 +359,15 @@ tr.kpTot td{background:var(--surface-2)}
 :root[data-theme="light"] .banner.warn{color:#8a5d00;background:rgba(250,178,25,.14)}
 :root[data-theme="light"] .modal{background:rgba(0,0,0,.35)}
 :root[data-theme="light"] #agAlert h3{color:#8a5d00!important}
+#confApp{display:none}body.conf>*:not(#confApp):not(.toast){display:none!important}body.conf #confApp{display:block;max-width:640px;margin:0 auto;padding:12px 12px 90px;min-height:100vh}
+.cfTop{display:flex;align-items:center;gap:8px;margin-bottom:12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}.cfTop button{padding:8px 12px;font-size:15px}.cfT{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfCard{display:block;width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;color:var(--text-primary);font:inherit;font-size:15px}
+button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-3);color:var(--text-secondary);white-space:nowrap}.cfPill.ok{background:rgba(34,197,94,.18);color:#22c55e}
+.cfBar{height:6px;border-radius:9px;background:var(--surface-3);overflow:hidden;margin-top:8px}.cfBar i{display:block;height:100%;background:#22c55e}
+.cfSecT{font-weight:800;margin-bottom:6px}.cfRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:16px}
+.cfIn{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-1);color:var(--text-primary)}.cfNum{width:120px;font-size:24px;text-align:center;font-weight:700}
+.cfTotC{display:flex;justify-content:space-between;align-items:center}.cfTot{font-size:28px;font-weight:800}
+.cfBig{display:block;width:100%;padding:16px;font-size:18px;font-weight:800;border-radius:14px;background:#22c55e;color:#04120a;border:0;margin-top:6px}.cfBig:disabled{opacity:.6}
 
 #auth{position:fixed;inset:0;z-index:200;background:#0a1f2e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none}
 #auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -394,7 +403,7 @@ body.booting header,body.booting .shell{visibility:hidden}
 :root:not([data-theme="light"]) nav.tabs{background:#0c2436}
 #whoPill b{font-weight:600;color:var(--text-primary)}
 .rtag{font-size:10.5px;padding:1px 7px;border-radius:999px;font-weight:700;margin-left:4px}
-.rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}
+.rtag.admin{background:rgba(57,135,229,.18);color:var(--pos)}.rtag.consulta{background:var(--surface-3);color:var(--text-secondary)}.rtag.conferente{background:rgba(34,197,94,.18);color:#22c55e}
 body.ro #tabs a[data-v=carga],body.ro #tabs a[data-v=users],body.ro #tabs a[data-v=gp-adv],body.ro .ng[data-g="Remuneração"],body.ro #advModal,body.ro #ferModal,body.ro #vagModal,body.ro [data-crit],body.ro #crAdd,body.ro #crAddBtn,body.ro #pzImp,body.ro #pzCode,body.ro #pzDias,body.ro #pzAdd,body.ro #pzSave,
 body.ro #agFabBtn,body.ro #agCfgBtn,body.ro #agFab,body.ro #agCfg,body.ro #expAdd,body.ro #expCode,body.ro #expMot,body.ro #expName,body.ro #btnPalSave,body.ro #btnArmSave,
 body.ro #tblExp button,body.ro #dz-pux,body.ro #fpSlaForm,body.ro #tblFpSla button,body.ro #fpLimSave,body.ro #fpTrAdd,body.ro #fpTrSave,body.ro #tblFpTr button,body.ro #esModal,body.ro #tblHist [data-del],body.ro #tblFab button,body.ro .adminonly{display:none!important}
@@ -907,7 +916,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view gpv" id="v-pj-obz"></section>
   <section class="view" id="v-ce"></section>
   <section class="view" id="v-ce-rec">
-    <div class="toolbar" style="margin-bottom:8px"><h2 style="margin:0;font-size:20px">Recontagem de estoque</h2><span class="note">app de recontagem aberto aqui dentro · em breve integrado à conciliação</span><span style="flex:1"></span><a class="ckBtn2 btn" href="https://recontagem-estoque.vercel.app/" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:inherit">↗ Abrir em nova aba</a></div>
+    <div class="toolbar" style="margin-bottom:8px"><h2 style="margin:0;font-size:20px">Recontagem de estoque</h2><span class="note">app antigo (por arquivo) · a recontagem nova do LogTower fica em Conciliação estoque → Depósito 1 → Produtos</span><span style="flex:1"></span><a class="ckBtn2 btn" href="https://recontagem-estoque.vercel.app/" target="_blank" rel="noopener" style="text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:inherit">↗ Abrir em nova aba</a></div>
     <iframe id="recFrame" title="Recontagem de estoque" data-src="https://recontagem-estoque.vercel.app/" style="width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>
   </section>
   <section class="view" id="v-rm-var">
@@ -1210,7 +1219,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <input id="uNome" placeholder="Nome" required style="min-width:200px">
         <input type="email" id="uEmail" placeholder="E-mail" required style="min-width:240px;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px">
         <input id="uPass" placeholder="Senha (mín. 6)" minlength="6" required style="width:150px">
-        <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="cam_registro">Só câmeras · registra</option><option value="cam_consulta">Só câmeras · consulta</option></select>
+        <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="conferente">Conferente (só recontagem)</option><option value="cam_registro">Só câmeras · registra</option><option value="cam_consulta">Só câmeras · consulta</option></select>
         <button class="primary" id="uBtn">Cadastrar</button>
         <span class="note" id="uMsg"></span>
       </form>
@@ -1356,12 +1365,12 @@ function parseStock(rows){
 function parsePal(rows){
   let hi=findHeader(rows,['codigo','caixas pallet']);
   let c;
-  if(hi<0){ hi=0; c={cod:0,desc:1,emb:6,cp:21,fh:14}; } // posições A, B, G, V, O
-  else{ const h=rows[hi].map(norm); c={cod:col(h,['codigo']),desc:col(h,['descricao']),emb:col(h,['embalagem']),cp:col(h,['caixas pallet']),fh:col(h,['fator hecto'])}; }
+  if(hi<0){ hi=0; c={cod:0,desc:1,emb:6,cp:21,fh:14,la:23}; } // posições A, B, G, V, O, X
+  else{ const h=rows[hi].map(norm); c={cod:col(h,['codigo']),desc:col(h,['descricao']),emb:col(h,['embalagem']),cp:col(h,['caixas pallet']),fh:col(h,['fator hecto']),la:col(h,['lastro'])}; }
   const out={};
   for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue;
     const k=codeKey(r[c.cod]); if(!k||!/^\d+$/.test(k)) continue;
-    out[k]=[toNum(r[c.cp])||0, embName(c.emb>=0?r[c.emb]:''), String(c.desc>=0?(r[c.desc]??''):'').trim(), c.fh>=0?(toNum(r[c.fh])||0):0];
+    out[k]=[toNum(r[c.cp])||0, embName(c.emb>=0?r[c.emb]:''), String(c.desc>=0?(r[c.desc]??''):'').trim(), c.fh>=0?(toNum(r[c.fh])||0):0, c.la>=0?(toNum(r[c.la])||0):0];
   }
   return out;
 }
@@ -3306,20 +3315,116 @@ async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all
   const M={}; P.forEach(r=>M[r[1]]={c:r[1],d:r[2],u:r[3],f:r[4],disp:r[6],cu:r[8],inv:r[9]==null?null:r[9],cont:null}); const hasInv=temCont&&!!cont&&P.some(r=>r[9]);
   const rx=temCont&&dC?await ceIdx('rec'):[]; const nx=dC?(()=>{ const t=new Date(dC+'T12:00:00'); t.setDate(t.getDate()+1); return t.toISOString().slice(0,10); })():''; const recs=await Promise.all(rx.filter(x=>x===dC||x===nx).map(x=>ceDoc('rec',x))); const REC={}; recs.forEach(r=>r&&Object.assign(REC,r.itens));
   if(temCont&&cont){ Object.entries(cont.itens).forEach(([k,[cx,un]])=>{ const o=M[k]=M[k]||{c:k,d:cont.desc[k]||'',u:'',f:(sal.rows.find(r=>r[1]===k)||[])[4]||1,disp:0,cu:(sal.rows.find(r=>r[1]===k)||[])[8]||0,cont:0}; o.cont=(o.cont||0)+cx*(o.f>1?o.f:1)+un; }); Object.values(M).forEach(o=>{ if(o.cont==null) o.cont=0; const r=REC[o.c]; if(r){ o.c1=o.cont; o.cont=/cx|caixa/i.test(r[1])?r[0]*(o.f>1?o.f:1):r[0]; o.rec=1; } o.en=(cont.en||{})[o.c]||[]; }); }
+  const SS=temCont&&dC?await ceSessFor(dC):[]; const J=temCont&&dC?await ceJust(dC):{itens:{}}; if(temCont&&cont) ceApplySess(M,SS);
   let L=Object.values(M).filter(o=>o.disp||o.cont); const F=S.ui.ceF||(temCont&&cont?'div':'all'), q=norm(S.ui.ceQ||'');
-  L.forEach(o=>{ o.dif=o.cont==null?null:o.cont-o.disp; o.val=o.dif==null?0:o.dif*o.cu; });
+  L.forEach(o=>{ o.dif=o.cont==null?null:o.cont-o.disp; o.val=o.dif==null?0:o.dif*o.cu; ceAj(o,J); });
   const div=L.filter(o=>o.dif); const sob=div.filter(o=>o.dif>0), fal=div.filter(o=>o.dif<0);
   const k=[];
   if(temCont&&cont){ const acc=L.length?(L.length-div.length)/L.length:null; k.push(kpi('Acuracidade',acc==null?'—':Math.round(acc*1000)/10+'%',`${L.length-div.length} de ${L.length} itens sem diferença`,acc!=null&&acc<0.98?'alert':''),kpi('Itens com diferença',div.length,`${sob.length} sobras · ${fal.length} faltas`,div.length?'alert':''),kpi('Sobra',ceBRL(sob.reduce((a,o)=>a+o.val,0)),`${Math.round(sob.reduce((a,o)=>a+o.dif/(o.f>1?o.f:1),0)).toLocaleString('pt-BR')} cx`),kpi('Falta',ceBRL(fal.reduce((a,o)=>a+o.val,0)),`${Math.round(fal.reduce((a,o)=>a+o.dif/(o.f>1?o.f:1),0)).toLocaleString('pt-BR')} cx`,fal.length?'alert':''),kpi('Saldo líquido',ceBRL(div.reduce((a,o)=>a+o.val,0)),'sobra − falta'),(hasInv?(()=>{ const bad=L.filter(o=>o.inv!=null&&o.cont!=null&&Math.round(o.inv)!==Math.round(o.c1!=null?o.c1:o.cont)).length; return kpi('Integração WMS → Promax',bad?bad+' itens':'confere','coluna Inventário da 02.05.02 × contagem WMS',bad?'alert':''); })():''),kpi('Base',`${cont.end} end.`,`contagem ${brDate(dC)} × 02.05.02 ${brDate(dS)}`)); }
   else k.push(kpi('Produtos no depósito',L.length,`02.05.02 de ${brDate(dS)}`),kpi('Caixas disponíveis',Math.round(L.reduce((a,o)=>a+o.disp/(o.f>1?o.f:1),0)).toLocaleString('pt-BR'),'disponível 02.05.02'),kpi('Valor',ceBRL(L.reduce((a,o)=>a+o.disp*o.cu,0)),'pelo custo da 02.05.02'),kpi('Contagem física',dep==='1'?'sem arquivo':'não há','por enquanto só o depósito 1 é contado no WMS'));
-  const vis=L.filter(o=>(F==='all'||(F==='div'&&o.dif)||(F==='s'&&o.dif>0)||(F==='f'&&o.dif<0))&&(!q||norm(o.c+' '+o.d).includes(q))).sort((a,b)=>Math.abs(b.val)-Math.abs(a.val)||b.disp-a.disp);
-  const ch=(v,l)=>`<button class="dpoCh${F===v?' on':''}" data-cf="${v}">${l}</button>`;
+  const isC=!!(temCont&&cont), adm=!Store.ro; const las=isC?await ceLasMap():{}; const cfg=isC?await ceCfg():null;
+  S.ceSel=S.ceSel||{}; S.ceNiv=S.ceNiv||{}; if(S.ceSelD!==dC){ S.ceSel={}; S.ceNiv={}; S.ceSelD=dC; S.ui.ceSend=false; }
+  const inS=new Set(); SS.filter(x=>x.status==='aberta').forEach(x=>x.itens.forEach(i=>{ if(i.cont==null) inS.add(i.c); })); L.forEach(o=>{ o.inSess=inS.has(o.c); if(o.inSess) delete S.ceSel[o.c]; });
+  if(isC){ const aj=L.filter(o=>o.difAj); k.splice(2,0,kpi('Após justificativas',aj.length+' itens',`${L.filter(o=>o.jq).length} justificados · ${ceBRL(aj.reduce((a,o)=>a+o.difAj*o.cu,0))}`,aj.length?'alert':'')); }
+  const vis=L.filter(o=>(F==='all'||(F==='div'&&o.dif)||(F==='aj'&&o.difAj)||(F==='s'&&o.dif>0)||(F==='f'&&o.dif<0))&&(!q||norm(o.c+' '+o.d).includes(q))).sort((a,b)=>Math.abs(b.val)-Math.abs(a.val)||b.disp-a.disp);
+  const ch=(v,l)=>`<button class="dpoCh${F===v?' on':''}" data-cf="${v}">${l}</button>`; const nSel=Object.keys(S.ceSel).length;
+  const ncol=isC?(8+(hasInv?1:0)+(adm?1:0)):4;
+  const recLbl=o=>o.rec===2?' <span class="dpoMand" style="background:rgba(34,197,94,.15);color:#22c55e" title="recontado pelo conferente no LogTower">recontado</span>':o.rec?' <span class="dpoMand" style="background:rgba(59,130,246,.15);color:#3b82f6">recontado</span>':'';
+  const selCell=o=>!adm?'':!o.difAj?'<td></td>':o.inSess?'<td><span class="dpoMand" style="background:rgba(245,158,11,.15);color:#f59e0b">em recontagem</span></td>':`<td><input type="checkbox" data-sel="${o.c}" ${S.ceSel[o.c]?'checked':''} style="width:18px;height:18px"></td>`;
   cap.innerHTML=`<div class="grid kpis">${k.join('')}</div>${dep==='1'&&!cont?'<div class="banner warn" style="margin-top:10px">Importe o Relatório de Contagem do WMS para comparar com o disponível.</div>':''}
-   <div class="card" style="margin-top:12px"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Produtos ${temCont&&cont?'· contagem WMS × disponível 02.05.02':'· disponível 02.05.02'}</h3>${temCont&&cont?ch('div','Com diferença')+ch('s','Sobras')+ch('f','Faltas')+ch('all','Todos'):''}<input type="search" id="ceQ" placeholder="Código ou produto…" value="${esc(S.ui.ceQ||'')}" style="min-width:180px"><span class="note">${vis.length} itens · quantidades em cx/un</span></div>
-   <div class="tablewrap" style="max-height:620px"><table id="ceT"><thead><tr><th>Código</th><th class="l">Produto</th><th>Disponível 02.05.02</th>${temCont&&cont?'<th>Contagem WMS</th>'+(hasInv?'<th>Inventário 02.05.02</th>':'')+'<th>Diferença</th><th>Valor</th>':'<th>Valor</th>'}</tr></thead><tbody>${vis.map(o=>`<tr data-ce="${o.c}" style="cursor:pointer"><td class="mono">${o.c}</td><td class="l">${esc(o.d)}${o.rec?' <span class="dpoMand" style="background:rgba(59,130,246,.15);color:#3b82f6">recontado</span>':''}</td><td>${ceFmt(o.disp,o.f)}</td>${temCont&&cont?`<td>${ceFmt(o.cont,o.f)}${o.rec?`<br><small class="note">1ª: ${ceFmt(o.c1,o.f)}</small>`:''}</td>${hasInv?`<td style="${o.inv!=null&&Math.round(o.inv)!==Math.round(o.c1!=null?o.c1:o.cont)?'color:#f59e0b;font-weight:700':''}">${ceFmt(o.inv,o.f)}</td>`:''}<td style="font-weight:700;color:${o.dif>0?'#22c55e':o.dif<0?'#ef4444':'inherit'}">${o.dif?(o.dif>0?'+':'')+ceFmt(o.dif,o.f):'—'}</td><td style="color:${o.val>0?'#22c55e':o.val<0?'#ef4444':'inherit'}">${o.dif?ceBRL(o.val):'—'}</td>`:`<td>${ceBRL(o.disp*o.cu)}</td>`}</tr>${S.ui.ceOpen===o.c&&o.en&&o.en.length?`<tr><td></td><td colspan="6" class="l"><span class="note">Endereços contados:</span> ${o.en.map(e=>`<span class="mono" style="margin-right:12px">${esc(e[0])}: ${e[1]} cx${e[2]?' + '+e[2]+' un':''}</span>`).join('')}</td></tr>`:''}`).join('')}</tbody></table></div></div>`;
+   ${isC?ceSessCard(SS):''}${isC&&adm&&S.ui.ceSend?ceSendPanel(L,las):''}
+   <div class="card" style="margin-top:12px"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Produtos ${isC?'· contagem WMS × disponível 02.05.02':'· disponível 02.05.02'}</h3>${isC?ch('div','Com diferença')+ch('aj','Após justificativas')+ch('s','Sobras')+ch('f','Faltas')+ch('all','Todos'):''}<input type="search" id="ceQ" placeholder="Código ou produto…" value="${esc(S.ui.ceQ||'')}" style="min-width:180px"><span class="note">${vis.length} itens · quantidades em cx/un${isC?' · clique na linha para justificar':''}</span>${isC?`<span style="flex:1"></span><button id="ceRecRf" title="Buscar o que o conferente já contou">↻</button>${adm?`<button id="ceSelAll">Marcar todos com diferença</button><button id="ceSend" ${nSel?'':'disabled'} style="${nSel?'background:#3b82f6;color:#fff;border-color:#3b82f6':''}">📤 Enviar para recontagem (${nSel})</button>`:''}`:''}</div>
+   <div class="tablewrap" style="max-height:620px"><table id="ceT"><thead><tr><th>Código</th><th class="l">Produto</th><th>Disponível 02.05.02</th>${isC?'<th>Contagem WMS</th>'+(hasInv?'<th>Inventário 02.05.02</th>':'')+'<th>Diferença</th><th>Justificado</th><th>Dif. ajustada</th><th>Valor</th>'+(adm?'<th>Recontar</th>':''):'<th>Valor</th>'}</tr></thead><tbody>${vis.map(o=>`<tr data-ce="${o.c}" style="cursor:pointer"><td class="mono">${o.c}</td><td class="l">${esc(o.d)}${recLbl(o)}</td><td>${ceFmt(o.disp,o.f)}</td>${isC?`<td>${ceFmt(o.cont,o.f)}${o.rec?`<br><small class="note">1ª: ${ceFmt(o.c1,o.f)}</small>`:''}</td>${hasInv?`<td style="${o.inv!=null&&Math.round(o.inv)!==Math.round(o.c1!=null?o.c1:o.cont)?'color:#f59e0b;font-weight:700':''}">${ceFmt(o.inv,o.f)}</td>`:''}<td style="font-weight:700;color:${o.dif>0?'#22c55e':o.dif<0?'#ef4444':'inherit'}">${o.dif?(o.dif>0?'+':'')+ceFmt(o.dif,o.f):'—'}</td><td>${o.jq?ceFmt(o.jq,o.f)+`<br><small class="note">${esc([...new Set(o.js.map(e=>e.m))].join(', '))}</small>`:'—'}</td><td style="font-weight:700;color:${o.difAj>0?'#22c55e':o.difAj<0?'#ef4444':'inherit'}">${o.difAj?(o.difAj>0?'+':'')+ceFmt(o.difAj,o.f):(o.dif?'0':'—')}</td><td style="color:${o.val>0?'#22c55e':o.val<0?'#ef4444':'inherit'}">${o.dif?ceBRL(o.val):'—'}</td>${selCell(o)}`:`<td>${ceBRL(o.disp*o.cu)}</td>`}</tr>${S.ui.ceOpen===o.c&&((o.en&&o.en.length)||isC)?`<tr><td></td><td colspan="${ncol-1}" class="l">${o.en&&o.en.length?`<span class="note">Endereços contados:</span> ${o.en.map(e=>`<span class="mono" style="margin-right:12px">${esc(e[0])}: ${e[1]} cx${e[2]?' + '+e[2]+' un':''}</span>`).join('')}`:''}${isC?ceJustRow(o,cfg):''}</td></tr>`:''}`).join('')}</tbody></table></div></div>`;
   $$('#ceCap [data-cf]').forEach(b=>b.onclick=()=>{ S.ui.ceF=b.dataset.cf; renderCe(); }); $('#ceQ').onchange=e=>{ S.ui.ceQ=e.target.value; renderCe(); }; $$('#ceT tr[data-ce]').forEach(t=>t.onclick=()=>{ S.ui.ceOpen=S.ui.ceOpen===t.dataset.ce?null:t.dataset.ce; renderCe(); });
+  if(isC) ceBindRec(L,las,dC,cfg);
   S.ceLast={dep,D,dC,dS,temCont:!!(temCont&&cont),L:vis};
 }
+/* ===================== Recontagem integrada (justificativas, envio, conferente) ===================== */
+const CE_MOT0=['Produto Avariado','Reposição pendente','Falta no estoque (Grade Errada)','Implantação de NF Puxada Errada','Retira','Entrega com Carreta "Puxada"','Recarga'];
+const CE_NIV={pcl:['Palete + lastro + caixa',{palete:1,lastro:1,caixa:1}],pc:['Palete + caixa',{palete:1,lastro:0,caixa:1}],c:['Só caixas',{palete:0,lastro:0,caixa:1}]};
+const ceMe=()=>{ try{ return ME?(ME.nome||ME.email||''):''; }catch(e){ return ''; } };
+async function ceCfg(){ if(S.ceCfg) return S.ceCfg; let c=null; try{ c=await Store.get('est/cecfg'); }catch(e){} S.ceCfg=Object.assign({motivos:CE_MOT0.slice()},c||{}); return S.ceCfg; }
+async function ceJust(d){ S.ceJ=S.ceJ||{}; if(S.ceJ[d]) return S.ceJ[d]; let x=null; try{ x=await Store.get('est/just/'+d); }catch(e){} S.ceJ[d]=x&&x.itens?x:{d,itens:{}}; return S.ceJ[d]; }
+async function ceLasMap(){ const m=S.masters&&S.masters.pal&&S.masters.pal.data; const out={};
+  if(!S.ceLas0){ let x=null; try{ x=await Store.get('est/lastro'); }catch(e){} S.ceLas0=(x&&x.m)||{}; }
+  Object.assign(out,S.ceLas0); if(m) Object.entries(m).forEach(([k,v])=>{ if(v&&v[4]>0) out[k]=v[4]; }); return out; }
+const cePalOf=k=>{ const m=S.masters&&S.masters.pal&&S.masters.pal.data; return m&&m[k]&&m[k][0]>0?m[k][0]:0; };
+async function ceSessIdx(){ let x=null; try{ x=await Store.get('est/recsess-idx'); }catch(e){} return (x&&x.ids)||[]; }
+async function ceSessFor(dC){ const ids=(await ceSessIdx()).filter(i=>i.startsWith(dC+'-')); const docs=await Promise.all(ids.map(i=>Store.get('est/recsess/'+i).catch(()=>null))); return docs.filter(Boolean); }
+function ceApplySess(M,SS){ SS.filter(s=>s.status!=='cancelada').sort((a,b)=>a.at<b.at?-1:1).forEach(s=>s.itens.forEach(i=>{ if(i.cont==null) return; const o=M[i.c]; if(!o) return; if(o.c1==null) o.c1=o.cont; o.cont=i.cont; o.rec=2; o.recBy=i.by; o.recAt=i.at; })); }
+function ceAj(o,J){ const js=(J.itens[o.c]||[]); const f=o.f>1?o.f:1; o.js=js; o.jq=js.reduce((a,e)=>a+(Number(e.q)||0)*f,0); o.difAj=!o.dif?0:Math.sign(o.dif)*Math.max(0,Math.abs(o.dif)-o.jq); }
+function ceSugNiv(o,las){ const f=o.f>1?o.f:1, cxP=cePalOf(o.c), cxL=las[o.c]||0, est=Math.max(o.disp||0,o.cont||0)/f; if(cxL>0&&est>=cxL) return 'pcl'; if(cxP>0&&est>=cxP*0.5) return 'pc'; return 'c'; }
+function ceRecTotal(it){ const P=it.cxPal||0, L=it.cxLas||0, s=it.sec||{}; const r=s.regulador||{}, a=s.picking1||{}, b=s.picking2||{}; const pk=x=>(Number(x.paletes)||0)*P+(Number(x.lastros)||0)*L+(Number(x.caixas)||0); return (Number(r.paletes)||0)*P+pk(a)+pk(b); }
+
+/* ---- painel de sessões e envio (dentro da conciliação do depósito 1) ---- */
+function ceSessCard(SS){ if(!SS.length) return ''; const adm=!Store.ro;
+  return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Recontagens enviadas para esta contagem</h3>${SS.slice().sort((a,b)=>a.at<b.at?1:-1).map(s=>{ const n=s.itens.length, k=s.itens.filter(i=>i.cont!=null).length; const st={aberta:['em recontagem','#f59e0b'],contada:['contada','#22c55e'],concluida:['encerrada','#3b82f6'],cancelada:['cancelada','#8d8c84']}[s.status]||[s.status,'#8d8c84'];
+    return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)"><span class="dpoMand" style="background:${st[1]}22;color:${st[1]}">${st[0]}</span><b>${new Date(s.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b><span class="note">${esc(s.by||'')} · ${n} itens · ${k} contados</span><span style="flex:1"></span>${adm&&s.status!=='cancelada'&&s.status!=='concluida'?`<button data-sx="${s.id}" data-st="concluida">Encerrar</button><button class="danger" data-sx="${s.id}" data-st="cancelada">Cancelar</button>`:''}</div>`; }).join('')}<div class="note" style="margin-top:6px">O que o conferente contar entra sozinho na coluna Contagem (marcado "recontado"). Cancelar ignora os resultados dessa recontagem.</div></div>`; }
+function ceSendPanel(L,las){ const sel=L.filter(o=>S.ceSel[o.c]); if(!sel.length) return '';
+  return `<div class="card" style="margin-top:12px;border-color:#3b82f6"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Enviar para recontagem · ${sel.length} itens</h3><span class="note">escolha o que o conferente vai contar em cada item</span><span style="flex:1"></span><button id="ceSendCancel">Fechar</button><button class="primary" id="ceSendOk" style="background:#3b82f6;color:#fff;border-color:#3b82f6">📤 Confirmar envio</button></div>
+   <div class="tablewrap" style="max-height:340px"><table><thead><tr><th>Código</th><th class="l">Produto</th><th>Dif. ajustada</th><th>Cx/palete</th><th>Cx/lastro</th><th>Contar</th></tr></thead><tbody>${sel.map(o=>{ const sg=S.ceNiv[o.c]||ceSugNiv(o,las); return `<tr><td class="mono">${o.c}</td><td class="l">${esc(o.d)}</td><td>${ceFmt(o.difAj,o.f)}</td><td>${cePalOf(o.c)||'—'}</td><td>${las[o.c]||'—'}</td><td><select data-niv="${o.c}">${Object.entries(CE_NIV).map(([v,[l]])=>`<option value="${v}" ${v===sg?'selected':''}>${l}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table></div></div>`; }
+async function ceSend(L,las,dC){ const sel=L.filter(o=>S.ceSel[o.c]); if(!sel.length) return; const id=dC+'-'+Date.now().toString(36);
+  const doc={id,at:new Date().toISOString(),by:ceMe(),dC,dep:'1',status:'aberta',itens:sel.map(o=>({c:o.c,d:o.d,f:o.f>1?o.f:1,cxPal:cePalOf(o.c),cxLas:las[o.c]||0,niv:CE_NIV[S.ceNiv[o.c]||ceSugNiv(o,las)][1],sist:o.disp,cont1:o.cont,dif:o.difAj,cont:null,sec:null}))};
+  try{ await Store.set('est/recsess/'+id,doc); const ids=await ceSessIdx(); ids.push(id); await Store.set('est/recsess-idx',{ids:ids.slice(-400)}); S.ceSel={}; S.ceNiv={}; S.ui.ceSend=false; toast(`Enviado para recontagem: ${doc.itens.length} itens ✓ O conferente já pode contar.`,4500); renderCe(); }
+  catch(e){ toast('Não consegui enviar: '+(e.message||e),5000); } }
+async function ceSessStatus(id,st){ try{ const d=await Store.get('est/recsess/'+id); if(!d) return; d.status=st; d['at_'+st]=new Date().toISOString(); await Store.set('est/recsess/'+id,d); toast(st==='cancelada'?'Recontagem cancelada':'Recontagem encerrada ✓'); renderCe(); }catch(e){ toast('Erro: '+(e.message||e),4000); } }
+function ceJustRow(o,cfg){ const adm=!Store.ro, f=o.f>1?o.f:1;
+  const list=(o.js||[]).map((e,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><b>${(Number(e.q)||0).toLocaleString('pt-BR')} cx</b><span>· ${esc(e.m)}</span>${e.o?`<span class="note">· ${esc(e.o)}</span>`:''}<span class="note">· ${esc(e.by||'')} ${e.at?new Date(e.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span>${adm?`<button class="danger" data-jdel="${i}" style="padding:1px 8px">✕</button>`:''}</div>`).join('');
+  const max=Math.abs(o.dif||0)/f;
+  return `<div class="ceJ" data-jc="${o.c}" style="margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px"><div style="font-weight:700;margin-bottom:4px">Justificativas ${o.jq?`· ${ceFmt(o.jq,o.f)} justificadas → diferença ajustada ${o.difAj?(o.difAj>0?'+':'')+ceFmt(o.difAj,o.f):'zerada'}`:''}</div>${list||'<div class="note">Nenhuma justificativa.</div>'}
+   ${adm&&o.dif?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><input type="number" id="cjQ" min="0" step="1" max="${Math.floor(max)}" placeholder="Qtd cx" style="width:100px"><select id="cjM">${cfg.motivos.map(m=>`<option>${esc(m)}</option>`).join('')}<option value="__novo">＋ Novo motivo…</option></select><input id="cjN" placeholder="Nome do novo motivo" style="display:none;min-width:200px"><input id="cjO" placeholder="Observação (opcional)" style="min-width:220px"><button id="cjS">Salvar justificativa</button><span class="note">até ${Math.floor(max).toLocaleString('pt-BR')} cx</span></div>`:''}</div>`; }
+function ceSendBtn(){ const b=$('#ceSend'); if(!b) return; const n=Object.keys(S.ceSel).length; b.disabled=!n; b.textContent=`📤 Enviar para recontagem (${n})`; b.style.cssText=n?'background:#3b82f6;color:#fff;border-color:#3b82f6':''; }
+function ceBindRec(L,las,dC,cfg){ const J=S.ceJ&&S.ceJ[dC];
+  $$('#ceT input[data-sel]').forEach(c=>{ c.onclick=e=>e.stopPropagation(); c.onchange=()=>{ if(c.checked) S.ceSel[c.dataset.sel]=1; else delete S.ceSel[c.dataset.sel]; ceSendBtn(); }; });
+  const sa=$('#ceSelAll'); if(sa) sa.onclick=()=>{ const ok=L.filter(o=>o.difAj&&!o.inSess); const all=ok.every(o=>S.ceSel[o.c]); ok.forEach(o=>{ if(all) delete S.ceSel[o.c]; else S.ceSel[o.c]=1; }); renderCe(); };
+  const sb=$('#ceSend'); if(sb) sb.onclick=()=>{ S.ui.ceSend=true; renderCe(); };
+  const sc=$('#ceSendCancel'); if(sc) sc.onclick=()=>{ S.ui.ceSend=false; renderCe(); };
+  $$('select[data-niv]').forEach(s=>s.onchange=()=>{ S.ceNiv[s.dataset.niv]=s.value; });
+  const ok=$('#ceSendOk'); if(ok) ok.onclick=()=>{ ok.disabled=true; ceSend(L,las,dC); };
+  $$('[data-sx]').forEach(b=>b.onclick=()=>ceSessStatus(b.dataset.sx,b.dataset.st));
+  const rf=$('#ceRecRf'); if(rf) rf.onclick=()=>renderCe();
+  const box=$('.ceJ'); if(!box||!J) return; box.onclick=e=>e.stopPropagation(); const c=box.dataset.jc;
+  const m=$('#cjM'); if(m) m.onchange=()=>{ $('#cjN').style.display=m.value==='__novo'?'':'none'; if(m.value==='__novo') $('#cjN').focus(); };
+  $$('[data-jdel]').forEach(b=>b.onclick=async()=>{ const arr=J.itens[c]||[]; arr.splice(+b.dataset.jdel,1); if(!arr.length) delete J.itens[c]; try{ await Store.set('est/just/'+dC,J); toast('Justificativa removida'); }catch(e){ toast('Erro: '+(e.message||e),4000); } renderCe(); });
+  const sv=$('#cjS'); if(sv) sv.onclick=async()=>{ const q=Number($('#cjQ').value); let mot=$('#cjM').value; const o=L.find(x=>x.c===c);
+    if(!(q>0)) return toast('Informe a quantidade de caixas justificadas'); const f=o&&o.f>1?o.f:1; const rest=o?(Math.abs(o.dif)-o.jq)/f:q; if(q>rest+1e-9) return toast(`Máximo para este item: ${Math.floor(rest)} cx`);
+    if(mot==='__novo'){ mot=$('#cjN').value.trim(); if(!mot) return toast('Digite o nome do novo motivo'); if(!cfg.motivos.some(x=>norm(x)===norm(mot))){ cfg.motivos.push(mot); try{ await Store.set('est/cecfg',cfg); }catch(e){} } }
+    (J.itens[c]=J.itens[c]||[]).push({q,m:mot,o:$('#cjO').value.trim(),by:ceMe(),at:new Date().toISOString()});
+    sv.disabled=true; try{ await Store.set('est/just/'+dC,J); toast('Justificativa salva ✓'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } renderCe(); };
+}
+
+/* ---- tela do conferente (celular) ---- */
+async function renderConf(){ let el=$('#confApp'); if(!el){ el=document.createElement('div'); el.id='confApp'; document.body.appendChild(el); } document.body.classList.add('conf');
+  const U=S.ui; const top=(t,back)=>`<div class="cfTop">${back?`<button class="cfBack" id="cfBack">←</button>`:''}<div style="flex:1;min-width:0"><div class="cfT">${t}</div><div class="note">${esc(ceMe())} · Conferente</div></div><button id="cfRf" title="Atualizar">↻</button><button id="cfOut">Sair</button></div>`;
+  const bindTop=()=>{ const o=$('#cfOut'); if(o) o.onclick=async()=>{ try{ await SB.auth.signOut(); }catch(e){} location.hash=''; location.reload(); }; const r=$('#cfRf'); if(r) r.onclick=()=>renderConf(); };
+  if(!U.cfS){ el.innerHTML=top('Recontagem de estoque')+'<div class="note" style="padding:10px">Carregando…</div>'; bindTop();
+    const ids=(await ceSessIdx()).slice(-40).reverse(); const docs=(await Promise.all(ids.map(i=>Store.get('est/recsess/'+i).catch(()=>null)))).filter(Boolean); const open=docs.filter(d=>d.status==='aberta'||d.status==='contada');
+    el.innerHTML=top('Recontagem de estoque')+(open.length?open.map(d=>{ const n=d.itens.length,k=d.itens.filter(i=>i.cont!=null).length; return `<button class="cfCard" data-cs="${d.id}"><div style="display:flex;justify-content:space-between;gap:8px"><b>Contagem de ${brDate(d.dC)}</b><span class="cfPill ${k===n?'ok':''}">${k}/${n}</span></div><div class="note">enviada às ${new Date(d.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${d.by?' por '+esc(d.by):''}</div><div class="cfBar"><i style="width:${n?k/n*100:0}%"></i></div></button>`; }).join(''):'<div class="cfCard" style="text-align:center"><b>Nada para recontar agora</b><div class="note" style="margin-top:6px">Quando o controle enviar itens para recontagem, eles aparecem aqui. Toque em ↻ para atualizar.</div></div>');
+    bindTop(); $$('#confApp [data-cs]').forEach(b=>b.onclick=()=>{ U.cfS=b.dataset.cs; U.cfI=null; renderConf(); }); return; }
+  let d=null; try{ d=await Store.get('est/recsess/'+U.cfS); }catch(e){} if(!d){ U.cfS=null; return renderConf(); }
+  if(!U.cfI){ const q=norm(U.cfQ||''); const n=d.itens.length,k=d.itens.filter(i=>i.cont!=null).length; const L=d.itens.filter(i=>!q||norm(i.c+' '+i.d).includes(q)).sort((a,b)=>(a.cont!=null)-(b.cont!=null));
+    el.innerHTML=top(`Contagem de ${brDate(d.dC)}`,1)+`<div class="cfBar" style="margin:0 0 10px"><i style="width:${n?k/n*100:0}%"></i></div><input type="search" id="cfQ" placeholder="Buscar código ou produto" value="${esc(U.cfQ||'')}" class="cfIn" style="width:100%;margin-bottom:10px">`+
+      L.map(i=>`<button class="cfCard" data-ci="${i.c}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="mono" style="color:var(--text-muted)">${i.c}</span><div style="font-weight:700">${esc(i.d)}</div></div>${i.cont!=null?`<span class="cfPill ok">✓ ${Math.round(i.cont/(i.f||1)).toLocaleString('pt-BR')} cx</span>`:'<span class="cfPill">pendente</span>'}</div></button>`).join('')+
+      (k===n&&d.status==='aberta'?`<button class="cfBig" id="cfFim">✔ Finalizar recontagem</button>`:d.status==='contada'?'<div class="cfCard" style="text-align:center"><b>Recontagem finalizada ✓</b><div class="note">O controle já recebeu os resultados.</div></div>':'');
+    bindTop(); $('#cfBack').onclick=()=>{ U.cfS=null; renderConf(); }; $('#cfQ').oninput=e=>{ U.cfQ=e.target.value; clearTimeout(U._cfq); U._cfq=setTimeout(()=>{ renderConf().then(()=>{ const x=$('#cfQ'); if(x){ x.focus(); x.setSelectionRange(x.value.length,x.value.length); } }); },350); };
+    $$('#confApp [data-ci]').forEach(b=>b.onclick=()=>{ U.cfI=b.dataset.ci; renderConf(); window.scrollTo(0,0); });
+    const fim=$('#cfFim'); if(fim) fim.onclick=async()=>{ fim.disabled=true; try{ const x=await Store.get('est/recsess/'+d.id); x.status='contada'; x.at_contada=new Date().toISOString(); await Store.set('est/recsess/'+d.id,x); toast('Recontagem finalizada ✓'); }catch(e){ toast('Erro: '+(e.message||e),4000); } renderConf(); };
+    return; }
+  const it=d.itens.find(i=>i.c===U.cfI); if(!it){ U.cfI=null; return renderConf(); }
+  const nv=it.niv||{palete:1,lastro:1,caixa:1}; const sec=JSON.parse(JSON.stringify(it.sec||{})); ['regulador','picking1','picking2'].forEach(s=>sec[s]=sec[s]||{});
+  const fld=(s,k,lbl,on)=>on?`<div class="cfRow"><span>${lbl}</span><input type="number" inputmode="numeric" min="0" step="1" class="cfIn cfNum" data-s="${s}" data-k="${k}" value="${sec[s][k]??''}" placeholder="0"></div>`:'';
+  const SEC=[['regulador','Regulador (pulmão)',[['paletes','Paletes',nv.palete&&it.cxPal>0]]],['picking1','Picking 1',[['paletes','Paletes',nv.palete&&it.cxPal>0],['lastros','Lastros',nv.lastro&&it.cxLas>0],['caixas','Caixas avulsas',1]]],['picking2','Picking 2',[['paletes','Paletes',nv.palete&&it.cxPal>0],['lastros','Lastros',nv.lastro&&it.cxLas>0],['caixas','Caixas avulsas',1]]]];
+  el.innerHTML=top(esc(it.d),1)+`<div class="cfCard"><span class="mono" style="color:var(--text-muted)">${it.c}</span> · <span class="note">${it.cxPal?it.cxPal+' cx/palete':'sem paletização'}${it.cxLas?' · '+it.cxLas+' cx/lastro':''}</span></div>`+
+    SEC.map(([s,t,fs])=>{ const h=fs.map(([k,l,on])=>fld(s,k,l,on)).join(''); return h?`<div class="cfCard"><div class="cfSecT">${t}</div>${h}</div>`:''; }).join('')+
+    `<div class="cfCard cfTotC"><span>Total contado</span><span class="cfTot" id="cfTot">0 cx</span></div><button class="cfBig" id="cfSave">Salvar contagem</button>`;
+  const calc=()=>{ const tmp={...it,sec}; const t=ceRecTotal(tmp); $('#cfTot').textContent=t.toLocaleString('pt-BR')+' cx'; return t; };
+  $$('#confApp .cfNum').forEach(i=>i.oninput=()=>{ const v=i.value===''?null:Math.max(0,Math.floor(Number(i.value)||0)); if(v==null) delete sec[i.dataset.s][i.dataset.k]; else sec[i.dataset.s][i.dataset.k]=v; calc(); }); calc();
+  bindTop(); $('#cfBack').onclick=()=>{ U.cfI=null; renderConf(); };
+  $('#cfSave').onclick=async()=>{ const b=$('#cfSave'); b.disabled=true; b.textContent='Salvando…'; const tot=calc();
+    try{ const x=await Store.get('est/recsess/'+d.id); const ii=x.itens.find(i=>i.c===it.c); ii.sec=sec; ii.totCx=tot; ii.cont=tot*(ii.f||1); ii.by=ceMe(); ii.at=new Date().toISOString(); await Store.set('est/recsess/'+d.id,x); toast(`Salvo: ${tot.toLocaleString('pt-BR')} cx ✓`); U.cfI=null; renderConf(); }
+    catch(e){ b.disabled=false; b.textContent='Salvar contagem'; toast('Não salvou, tente de novo: '+(e.message||e),5000); } };
+}
+
 async function ceRenderAG(el,D){ const dep=D[0]; const si=await ceIdx('saldo'); const dS=S.ui.ceDS&&si.includes(S.ui.ceDS)?S.ui.ceDS:si[si.length-1];
   el.innerHTML=ceBar(D,`<select id="ceDS">${si.slice().reverse().map(x=>`<option value="${x}" ${x===dS?'selected':''}>02.05.02 de ${brDate(x)}</option>`).join('')||'<option>sem 02.05.02</option>'}</select>`)+'<div id="ceCap"><div class="note" style="padding:10px">Carregando…</div></div>'; ceBind();
   $('#ceDS').onchange=e=>{ S.ui.ceDS=e.target.value; renderCe(); };
@@ -4239,7 +4344,7 @@ async function saveFile(filename,buf){
 }
 const LEG_POL=[['r','Estouro / acima'],['y','Atenção'],['g','Dentro / OK'],['b','Abaixo / falta']];
 function ceSheets(){ const X=S.ceLast; if(!X||curView()!=='ce'||S.ui.ceT!=='pa') return null; const C=(h,vf,o={})=>Object.assign({h,v:vf},o); const fx=(u,f)=>{ f=f>1?f:1; const s=u<0?'-':''; u=Math.abs(Math.round(u)); return s+Math.floor(u/f)+(f>1?'/'+String(u%f).padStart(2,'0'):''); };
-  const cols=[C('Código',o=>o.c,{w:9}),C('Produto',o=>o.d,{w:44,wrap:true}),C('Disponível 02.05.02',o=>fx(o.disp,o.f),{w:14})]; if(X.temCont) cols.push(C('Contagem WMS',o=>fx(o.cont,o.f),{w:14}),C('Diferença',o=>o.dif?fx(o.dif,o.f):'',{w:12,bold:true}),C('Valor (R$)',o=>Math.round(o.val),{f:'int'}),C('Recontado',o=>o.rec?'sim':'',{w:9}),C('Endereços contados',o=>(o.en||[]).map(e=>e[0]+': '+e[1]+(e[2]?'+'+e[2]+'un':'')).join(' | '),{w:50,wrap:true}));
+  const cols=[C('Código',o=>o.c,{w:9}),C('Produto',o=>o.d,{w:44,wrap:true}),C('Disponível 02.05.02',o=>fx(o.disp,o.f),{w:14})]; if(X.temCont) cols.push(C('Contagem WMS',o=>fx(o.cont,o.f),{w:14}),C('Diferença',o=>o.dif?fx(o.dif,o.f):'',{w:12,bold:true}),C('Justificado',o=>o.jq?fx(o.jq,o.f):'',{w:12}),C('Motivos',o=>(o.js||[]).map(e=>e.q+' cx '+e.m+(e.o?' ('+e.o+')':'')).join(' | '),{w:36,wrap:true}),C('Dif. ajustada',o=>o.difAj?fx(o.difAj,o.f):'',{w:12,bold:true}),C('Valor (R$)',o=>Math.round(o.val),{f:'int'}),C('Recontado',o=>o.rec===2?'sim (LogTower)':o.rec?'sim (WMS)':'',{w:14}),C('Endereços contados',o=>(o.en||[]).map(e=>e[0]+': '+e[1]+(e[2]?'+'+e[2]+'un':'')).join(' | '),{w:50,wrap:true}));
   return [{name:'Conciliação '+X.D[0],title:`Conciliação de estoque · Depósito ${X.D[0]} ${X.D[1]}`,sub:X.temCont?`Contagem WMS ${brDate(X.dC)} × 02.05.02 ${brDate(X.dS)} · gerado em ${new Date().toLocaleString('pt-BR')}`:`02.05.02 ${brDate(X.dS)}`,rows:X.L,cols}]; }
 function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') return ceSheets();
   const dt=brDate(S.date), sub=`Saldo de ${dt} · gerado em ${new Date().toLocaleString('pt-BR')}`;
@@ -4416,7 +4521,8 @@ async function authStart(){
   const {data:p,error}=await SB.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(error||!p||!p.ativo){ await SB.auth.signOut(); $('#auth').style.display='flex'; document.body.classList.remove('booting'); $('#lMsg').textContent='Seu acesso não está liberado. Fale com o administrador.'; return; }
   if(String(p.papel).startsWith('cam_')){ location.replace('validacao-cameras/'); return; }
-  ME=p; Store.ro=p.papel!=='admin'; document.body.classList.toggle('ro',Store.ro);
+  ME=p; if(p.papel==='conferente'){ Store.ro=false; $('#auth').style.display='none'; document.body.classList.remove('booting'); renderConf(); return; }
+  Store.ro=p.papel!=='admin'; document.body.classList.toggle('ro',Store.ro);
   $('#whoPill').innerHTML=`<span class="wn"><b>${esc((p.nome||p.email).split(' ').slice(0,2).join(' '))}</b></span><span class="rtag ${p.papel}">${p.papel==='admin'?'Administrador':'Consulta'}</span>`;
   $('#auth').style.display='none'; document.body.classList.remove('booting'); setHH();
   appInit();
@@ -4432,7 +4538,7 @@ async function renderUsers(){ if(Store.ro) return go('geral');
   $('#tblUsers tbody').innerHTML='<tr><td class="l" colspan="6">Carregando…</td></tr>';
   try{ const {users}=await ufn('list');
     $('#tblUsers tbody').innerHTML=users.map(u=>`<tr data-id="${u.id}"><td class="l"><b>${esc(u.nome||'–')}</b>${u.id===ME.id?' <span class="tag st-info">você</span>':''}</td><td class="l">${esc(u.email)}</td>
-      <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option></select></td>
+      <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option></select></td>
       <td class="l"><span class="tag ${u.ativo?'st-good':'st-critical'}">${u.ativo?'Ativo':'Bloqueado'}</span></td>
       <td class="l"><input data-a="np" placeholder="nova senha" style="width:130px;padding:4px 8px"> <button data-a="pass" style="padding:4px 9px;font-size:12px">Trocar</button></td>
       <td class="l">${u.id===ME.id?'':`<button data-a="ativo" style="padding:4px 9px;font-size:12px">${u.ativo?'Bloquear':'Desbloquear'}</button>`}</td></tr>`).join('');
