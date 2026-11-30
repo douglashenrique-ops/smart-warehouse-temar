@@ -372,6 +372,9 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .ceKs .kpi{padding:8px 11px;min-height:0;border-radius:10px}.ceKs .kpi .lbl{font-size:10px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ceKs .kpi .val{font-size:17px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ceKs .kpi .sub{font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ceJ{background:rgba(59,130,246,.12)!important;border:1px solid rgba(59,130,246,.55)!important}
+.armT{width:100%;border-collapse:collapse}.armT th{font-size:11px;color:var(--text-muted);text-transform:uppercase;padding:4px 6px;text-align:center}.armT th.l{text-align:left}.armT td{padding:6px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}.armT td.l{text-align:left}
+.armT .armN{width:120px;font-size:17px;font-weight:700;text-align:right;padding:7px 10px;font-family:"JetBrains Mono",monospace}.armT .armNm{width:100%;min-width:200px;padding:6px 10px;margin-top:3px}.armT tr.armBase td{background:rgba(59,130,246,.07)}.armT tr.armOff td{opacity:.5}
+.armTot{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.45)}.armTot span{font-weight:800;font-size:13px;letter-spacing:.5px;flex:1;min-width:150px}.armTot b{font-family:"JetBrains Mono",monospace;font-size:24px}.armTot small{font-size:13px;color:var(--text-secondary);font-weight:500}
 
 #auth{position:fixed;inset:0;z-index:200;background:#0a1f2e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none}
 #auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1203,13 +1206,10 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view" id="v-arm">
     <div class="grid row2b">
       <div class="card">
-        <h3>Capacidade total do armazém</h3>
-        <div class="log" style="margin-bottom:14px">Esses totais são a base da <b>Ocupação do armazém</b> na Visão geral. Sem eles, o painel usa a soma da capacidade do layout por SKU.</div>
-        <div style="display:grid;gap:14px">
-          <label><div class="note" style="margin-bottom:6px">Total de paletes que cabem no armazém</div><input class="big" type="number" min="0" step="1" id="armPal" placeholder="ex.: 3000"> <span class="note">paletes</span></label>
-          <label><div class="note" style="margin-bottom:6px">Total de hectolitros que cabem no armazém</div><input class="big" type="number" min="0" step="0.01" id="armHl" placeholder="ex.: 25000"> <span class="note">hl</span></label>
-          <div><button class="primary" id="btnArmSave">Salvar capacidade</button> <span class="note" id="armNote"></span></div>
-        </div>
+        <h3>Capacidade do armazém</h3>
+        <div class="log" style="margin-bottom:12px">A capacidade real fica fixa. Espaços extras entram como <b>contingência</b>: dá para ligar, desligar ou apagar sem mexer na capacidade real. O <b>total</b> é a base da <b>Ocupação do armazém</b>.</div>
+        <div id="armBox"></div>
+        <div style="margin-top:12px"><button class="primary adminonly" id="btnArmSave">Salvar capacidade</button> <span class="note" id="armNote"></span></div>
       </div>
       <div class="card"><h3>Ocupação com o saldo exibido <small id="armDate"></small></h3><div id="armNow" class="log"></div></div>
     </div>
@@ -2170,22 +2170,39 @@ $('#btnPalSave').onclick=async()=>{
 };
 
 /* ===================== CAPACIDADE ARMAZÉM ===================== */
+function armDoc(){ const A=S.cfg||{}; const base=A.base||{pal:A.pal||null,hl:A.hl||null}; return {base:{...base},cont:(A.cont||[]).map(c=>({...c})),updatedAt:A.updatedAt}; }
+function armTot(D){ const on=D.cont.filter(c=>c.on!==false); return {pal:(Number(D.base.pal)||0)+on.reduce((a,c)=>a+(Number(c.pal)||0),0),hl:(Number(D.base.hl)||0)+on.reduce((a,c)=>a+(Number(c.hl)||0),0)}; }
+function armDraw(){ const D=S.armEd, ro=Store.ro, T=armTot(D), dis=ro?'disabled':'';
+  const num=(k,i,f,v)=>`<input type="number" min="0" step="${f==='hl'?'0.01':'1'}" class="armN" data-k="${k}" data-i="${i}" data-f="${f}" value="${v??''}" ${dis} placeholder="0">`;
+  $('#armBox').innerHTML=`<table class="armT"><thead><tr><th class="l">Espaço</th><th>Paletes</th><th>Hectolitros</th><th>Ativa</th><th></th></tr></thead><tbody>
+    <tr class="armBase"><td class="l"><b>Capacidade armazém</b><div class="note">capacidade real, fixa</div></td><td>${num('b',0,'pal',D.base.pal)}</td><td>${num('b',0,'hl',D.base.hl)}</td><td></td><td></td></tr>
+    ${D.cont.map((c,i)=>`<tr class="${c.on===false?'armOff':''}"><td class="l"><div class="note">Contingência ${i+1}</div><input class="armNm" data-i="${i}" value="${esc(c.nome||'')}" placeholder="Nome do espaço (ex.: Área do galpão 2)" ${dis}></td><td>${num('c',i,'pal',c.pal)}</td><td>${num('c',i,'hl',c.hl)}</td><td><input type="checkbox" class="armOn" data-i="${i}" ${c.on!==false?'checked':''} ${dis} style="width:18px;height:18px"></td><td>${ro?'':`<button class="danger armDel" data-i="${i}" title="Apagar contingência">✕</button>`}</td></tr>`).join('')}
+    </tbody></table>${ro?'':'<button id="armAdd" style="margin-top:8px">＋ Adicionar contingência</button>'}
+    <div class="armTot"><span>TOTAL CAPACIDADE</span><b>${f0(T.pal)} <small>paletes</small></b><b>${f0(T.hl)} <small>hl</small></b></div>
+    ${D.cont.some(c=>c.on===false)?`<div class="note" style="margin-top:4px">Contingências desligadas não entram no total.</div>`:''}`;
+  const upd=()=>{ const T=armTot(S.armEd); const b=$$('#armBox .armTot b'); b[0].innerHTML=`${f0(T.pal)} <small>paletes</small>`; b[1].innerHTML=`${f0(T.hl)} <small>hl</small>`; S.armDirty=true; $('#armNote').textContent='Alterações não salvas'; };
+  $$('#armBox .armN').forEach(x=>x.oninput=()=>{ const v=x.value===''?null:Math.max(0,toNum(x.value)||0); if(x.dataset.k==='b') D.base[x.dataset.f]=v; else D.cont[+x.dataset.i][x.dataset.f]=v; upd(); });
+  $$('#armBox .armNm').forEach(x=>x.oninput=()=>{ D.cont[+x.dataset.i].nome=x.value; S.armDirty=true; $('#armNote').textContent='Alterações não salvas'; });
+  $$('#armBox .armOn').forEach(x=>x.onchange=()=>{ D.cont[+x.dataset.i].on=x.checked; S.armDirty=true; armDraw(); $('#armNote').textContent='Alterações não salvas'; });
+  $$('#armBox .armDel').forEach(x=>x.onclick=()=>{ D.cont.splice(+x.dataset.i,1); S.armDirty=true; armDraw(); $('#armNote').textContent='Alterações não salvas'; });
+  const ad=$('#armAdd'); if(ad) ad.onclick=()=>{ D.cont.push({nome:'',pal:null,hl:null,on:true}); S.armDirty=true; armDraw(); const n=$$('#armBox .armNm'); n[n.length-1].focus(); };
+}
 function renderArm(){
   const A=S.cfg||{};
-  if(document.activeElement!==$('#armPal')) $('#armPal').value=A.pal>0?A.pal:'';
-  if(document.activeElement!==$('#armHl')) $('#armHl').value=A.hl>0?A.hl:'';
-  $('#armNote').textContent=A.updatedAt?'Salvo em '+new Date(A.updatedAt).toLocaleString('pt-BR'):'Ainda não definido';
+  if(!S.armEd||!S.armDirty) S.armEd=armDoc(); armDraw();
+  if(!S.armDirty) $('#armNote').textContent=A.updatedAt?'Salvo em '+new Date(A.updatedAt).toLocaleString('pt-BR'):'Ainda não definido';
   $('#armDate').textContent=S.date?brDate(S.date):'';
   const t=S.tot;
   $('#armNow').innerHTML=!t?'Processe um dia para ver a ocupação.':
-    `<div class="grid kpis">${kpi('Paletes ocupados',f1(t.pr),A.pal>0?`de ${f0(A.pal)} pal`:`base layout: ${f0(t.cap)} pal`)}${kpi('Ocupação em paletes',fP(t.ocup),A.pal>0?'capacidade do armazém':'soma do layout por SKU',t.ocup>1)}${kpi('Hectolitros',f0(t.hl)+' hl',A.hl>0?`de ${f0(A.hl)} hl`:'capacidade em hl não definida')}${kpi('Ocupação em hl',fP(t.ocupHl),'',t.ocupHl>1)}</div>
+    `<div class="grid kpis">${kpi('Paletes ocupados',f1(t.pr),A.pal>0?`de ${f0(A.pal)} pal`:`base layout: ${f0(t.cap)} pal`)}${kpi('Ocupação em paletes',fP(t.ocup),A.pal>0?'capacidade total (com contingências)':'soma do layout por SKU',t.ocup>1)}${kpi('Hectolitros',f0(t.hl)+' hl',A.hl>0?`de ${f0(A.hl)} hl`:'capacidade em hl não definida')}${kpi('Ocupação em hl',fP(t.ocupHl),'',t.ocupHl>1)}</div>
+     ${A.base&&A.base.pal>0&&A.pal>A.base.pal?`<div class="note" style="margin-top:8px">Só com a capacidade real (${f0(A.base.pal)} pal): ocupação de <b>${fP(t.pr/A.base.pal)}</b>.</div>`:''}
      <div class="note" style="margin-top:10px">${t.semPal?`⚠ ${t.semPal} SKU(s) com saldo sem paletização não entram nos paletes. `:''}Hecto = caixas × Fator Hecto da 01.11 (ou ajuste na aba Paletização).</div>`;
 }
-$('#btnArmSave').onclick=async()=>{
-  const pal=toNum($('#armPal').value), hl=toNum($('#armHl').value);
-  if((pal!=null&&pal<0)||(hl!=null&&hl<0)){ toast('Valores inválidos.'); return; }
-  const doc={pal:pal||null,hl:hl||null,updatedAt:new Date().toISOString()};
-  try{ await Store.set('config/armazem',doc); S.cfg=doc; if(S.rows.length){ S.tot=totals(S.rows); } renderArm(); toast('Capacidade salva ✓'); }
+$('#btnArmSave').onclick=async()=>{ const D=S.armEd||armDoc();
+  if(D.cont.some(c=>!String(c.nome||'').trim()&&(c.pal||c.hl))){ toast('Dê um nome para cada contingência.'); return; }
+  D.cont=D.cont.filter(c=>String(c.nome||'').trim()||c.pal||c.hl); const T=armTot(D);
+  const doc={pal:T.pal||null,hl:T.hl||null,base:{pal:D.base.pal||null,hl:D.base.hl||null},cont:D.cont.map(c=>({nome:String(c.nome||'').trim(),pal:c.pal||null,hl:c.hl||null,on:c.on!==false})),updatedAt:new Date().toISOString()};
+  try{ await Store.set('config/armazem',doc); S.cfg=doc; S.armDirty=false; S.armEd=null; if(S.rows.length){ S.tot=totals(S.rows); } renderArm(); toast('Capacidade salva ✓'); }
   catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); }
 };
 
