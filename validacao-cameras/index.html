@@ -15,7 +15,7 @@
    LAYOUT: coluna única calma, seções numeradas por título, resumo da conclusão em destaque */
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0f1715);--card:light-dark(#fff,#16211e);--ink:light-dark(#14211d,#e8efe9);--mut:light-dark(#5b6b65,#9db0a8);--line:light-dark(#d9e1dc,#2a3a35);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#1d7a4f,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}#auth{position:fixed;inset:0;z-index:20;background:var(--g);display:none;place-items:center;padding:20px}#auth form{background:var(--card);color:var(--ink);border-radius:16px;padding:28px;width:min(400px,100%);display:grid;gap:14px;box-shadow:0 20px 60px #0005}#auth h2{font-size:24px}#auth p{margin:0;color:var(--mut);font-size:14px}#lMsg{color:var(--coral);font-weight:600;min-height:1.2em}body.boot main,body.boot header{visibility:hidden}.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#cfe3da;font-size:14px;margin-top:10px}.who b{color:#fff}.who a,.who button{color:var(--lime);background:none;border:0;padding:0;min-height:auto;font:600 14px Inter;cursor:pointer;text-decoration:underline}.rtag{background:#ffffff1f;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}.tabs span:empty{display:none}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body.embed header .top{display:none}body.embed header{padding-top:12px}body.embed .tabs{margin-top:0}#auth{position:fixed;inset:0;z-index:20;background:var(--g);display:none;place-items:center;padding:20px}#auth form{background:var(--card);color:var(--ink);border-radius:16px;padding:28px;width:min(400px,100%);display:grid;gap:14px;box-shadow:0 20px 60px #0005}#auth h2{font-size:24px}#auth p{margin:0;color:var(--mut);font-size:14px}#lMsg{color:var(--coral);font-weight:600;min-height:1.2em}body.boot main,body.boot header{visibility:hidden}.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#cfe3da;font-size:14px;margin-top:10px}.who b{color:#fff}.who a,.who button{color:var(--lime);background:none;border:0;padding:0;min-height:auto;font:600 14px Inter;cursor:pointer;text-decoration:underline}.rtag{background:#ffffff1f;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}.tabs span:empty{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
 header{background:var(--g);color:#fff;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 22px}
@@ -186,6 +186,7 @@ header{padding-bottom:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
+if(new URLSearchParams(location.search).has("embed"))document.body.classList.add("embed");
 const SB=supabase.createClient('https://qakaijyjbrrgmepwghmr.supabase.co','sb_publishable_rzHdLJk_X4WgbOPJOgvw3w_IhPEG2R9');
 const BUCKET="validacoes-cameras",TABLE="validacoes_cameras";
 const ST=[
@@ -491,9 +492,9 @@ async function start(){
  if(!session)return showLogin();
  const {data:p,error}=await SB.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
  if(error||!p||!p.ativo){await SB.auth.signOut();return showLogin("Seu acesso não está liberado. Fale com o administrador.")}
- ME=p;canWrite=p.papel==="admin"||p.papel==="operador";canDel=p.papel==="admin";
- const papel={admin:"Administrador",operador:"Operador",consulta:"Consulta"}[p.papel]||p.papel;
- $("#who").innerHTML=`<span><b>${esc((p.nome||p.email).split(" ").slice(0,2).join(" "))}</b></span><span class="rtag">${esc(papel)}</span><a href="../">Voltar ao LogTower</a><button id="bOut" type="button">Sair</button>`;
+ ME=p;canWrite=["admin","operador","cam_registro"].includes(p.papel);canDel=p.papel==="admin";
+ const papel={admin:"Administrador",operador:"Operador",consulta:"Consulta",cam_registro:"Câmeras · registra",cam_consulta:"Câmeras · consulta"}[p.papel]||p.papel;
+ $("#who").innerHTML=`<span><b>${esc((p.nome||p.email).split(" ").slice(0,2).join(" "))}</b></span><span class="rtag">${esc(papel)}</span>${String(p.papel).startsWith("cam_")?"":`<a href="../">Voltar ao LogTower</a>`}<button id="bOut" type="button">Sair</button>`;
  $("#bOut").onclick=async()=>{await SB.auth.signOut();location.hash="";location.reload()};
  $("#auth").style.display="none";document.body.classList.remove("boot");
  if(!S){S=blank();dirty=false}
