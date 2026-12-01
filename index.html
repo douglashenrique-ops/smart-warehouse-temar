@@ -182,7 +182,7 @@ td.num{font-family:"JetBrains Mono",monospace}
 .dpoCh{padding:4px 11px;border-radius:999px;font-size:12px}.dpoCh.on{background:#2a78d6;color:#fff;border-color:#2a78d6}
 .dpoSec{display:flex;justify-content:space-between;padding:8px 14px;background:var(--surface-1);border-top:1px solid var(--line);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 .dpoQ{border-top:1px solid var(--line)}.dpoQ.open{background:var(--surface-1)}
-.dpoQh{display:grid;grid-template-columns:48px minmax(0,1fr) 54px 40px;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;font-size:13.5px}.dpoQh:hover{background:var(--surface-1)}
+.dpoQh{display:grid;grid-template-columns:44px minmax(0,1fr) 112px 46px 46px 58px 48px;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;font-size:13.5px}.dpoQh:hover{background:var(--surface-1)}
 .dpoNr{color:var(--text-muted);font-weight:600}.dpoPe{font-size:11.5px;color:var(--text-muted);text-align:right}
 .dpoNota{display:inline-flex;justify-content:center;align-items:center;height:26px;border-radius:7px;color:#fff;font-weight:700}
 .dpoMand{font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(239,68,68,.15);color:#ef4444;font-weight:600;margin-left:4px}.dpoTag{font-size:11px;color:var(--text-muted);margin-left:6px}
@@ -389,6 +389,11 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .kjForm{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;border-radius:8px;padding:2px}.kjForm select{font-size:12px;padding:3px 6px;max-width:220px}.kjForm input{font-size:12px;padding:3px 6px}.kjN{width:150px}.kjHi,.kjHf,.kjXl,.kjOk{display:none!important}.kjForm.on .kjHi,.kjForm.on .kjHf,.kjForm.on .kjOk{display:inline-block!important}.kjForm.on .kjXl{display:inline-flex!important;gap:3px;align-items:center;font-size:12px}.kjForm.on{background:rgba(59,130,246,.14);outline:1px solid rgba(59,130,246,.5)}.kjOk{padding:3px 9px!important}
 .kjChip{font-size:11.5px;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.4);border-radius:999px;padding:2px 3px 2px 8px;display:inline-flex;gap:3px;align-items:center;margin:1px 2px 1px 0}.kjChip.x{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.5)}.kjDel,.kjNoAuto{padding:0 5px!important;font-size:11px;border:0!important;background:transparent!important;color:var(--text-muted)}
 .seg button[data-v="s1"]{margin-left:8px;border-left:1px solid var(--line)}.seg button[data-v^="s"][data-v$="1"],.seg button[data-v^="s"]{min-width:38px}
+.dpoLtC{justify-self:start;font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;font-weight:600}.dpoLtC.ok{background:rgba(34,197,94,.16);color:#22c55e}.dpoLtC.pa{background:rgba(245,158,11,.16);color:#f59e0b}.dpoLtC.no{background:rgba(239,68,68,.14);color:#ef4444}.dpoLtC.na{color:var(--text-muted)}
+.dpo3{display:inline-flex;flex-direction:column;align-items:center;min-width:44px;font-size:13px}.dpo3 i{font-style:normal;font-size:10px;color:var(--text-muted)}.dpo3 b{font-size:15px}.dpo3 .dpoNota{min-width:26px}.dpoAmb{font-size:12px;padding:1px 4px;width:48px}
+.dpoK2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0 14px 12px}.dpoK2>div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}.dpoK2 small{font-size:11px;color:var(--text-muted)}.dpoK2 b{font-size:20px}.dpoK2 .dpoLeg{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;background:transparent;border:0}
+.dpoLtV{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;margin-top:3px}.dpoLtV.c2{color:#22c55e}.dpoLtV.c1{color:#f59e0b}.dpoLtV.c0{color:var(--text-muted)}.dpoLtBox{border-radius:10px;padding:8px 12px;margin-bottom:10px;border:1px solid var(--line)}.dpoLtBox.ok{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.07)}.dpoLtBox.pa{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.07)}.dpoLtBox.no{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}
+@media(max-width:760px){.dpoQh{grid-template-columns:34px minmax(0,1fr) 46px 46px 56px}.dpoQh .dpoLtC,.dpoQh .dpoPe{display:none}}
 
 #auth{position:fixed;inset:0;z-index:200;background:#0a1f2e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none}
 #auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -3466,6 +3471,42 @@ function dpoScore(book,av){ let pts=0,tot=0,nq=0,ava=0,mz=0,mt=0; for(const s of
 const dpoCor=n=>n===3?'var(--s-ok,#22c55e)':n===1?'#f59e0b':n===0?'#ef4444':'var(--muted,#8a94a6)';
 function dpoSaveLater(m,sl){ clearTimeout(S._dpoT); S._dpoT=setTimeout(async()=>{ const d=S.dpoAv[m+'/'+sl]; d.at=new Date().toISOString(); try{ await Store.set('dpo/aval/'+m+'/'+sl,d); $('#dpoSv')&&($('#dpoSv').textContent='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } },700); }
 
+/* ===================== Book DPO × LogTower: aderência ===================== */
+/* cobertura por verificação: 2 = o LogTower garante · 1 = ajuda em parte · 0 = fora do sistema */
+const DPO_LT={armazem:{
+ '1.1':[[0],[0],[0],[0],[0],[0],[0]],
+ '1.2':[[1,'Estoque e ocupação · curva ABC por SKU'],[0],[0],[0],[0]],
+ '1.3':[[0],[1,'Estoque e ocupação · excesso e falta × política'],[2,'Cadastro de política de estoque + Pedidos Puxada (farol de corte)'],[2,'Ocupação do armazém + capacidade e contingências'],[1,'Pedidos Puxada'],[0],[2,'Capacidade armazém (real + contingências) e ocupação diária'],[2,'Ocupação pela política (Visão geral)']],
+ '2.1':[[0],[0],[0],[1,'Gestão de Pessoas · Treinamentos']],
+ '2.2':[[0],[0],[0],[0],[0],[1,'Gestão de Pessoas · Treinamentos'],[0]],
+ '2.3':[[0],[1,'Validade · lotes por endereço da contagem'],[0],[0],[2,'Validade (shelf life) e Aging do estoque'],[1,'Pedidos Puxada · filtro risco de validade']],
+ '2.4':[[0],[0],[0],[0],[1,'Conciliação estoque · depósitos 3 e 32 (saldo)'],[1,'Conciliação estoque · depósitos 6 e 32 (saldo, sem contagem)']],
+ '2.5':[[0],[1,'Conciliação estoque · depósito 6 Devolução'],[0],[0]],
+ '3.1':[[1,'Prejuízo · Perdas e quebras'],[0],[0],[1,'Prejuízo · OBZ Armazém'],[1,'Prejuízo · OBZ Armazém'],[0]],
+ '3.2':[[0],[1,'Prejuízo · Perdas e quebras'],[0],[0],[0],[0]],
+ '3.3':[[1,'Contagem diária WMS + recontagem no LogTower (falta o padrão escrito)'],[0],[2,'Conciliação estoque · sobra, falta e saldo em R$ por dia + Histórico'],[1,'Conciliação · Histórico (GOP fica fora)'],[0],[0],[2,'Justificativas, recontagem e Pareto da conciliação'],[2,'Histórico e evolução da conciliação']],
+ '3.4':[[0],[0],[1,'Conciliação de vasilhames · carta de saldo em construção'],[0],[0],[0],[0],[0],[0]],
+ '4.1':[[0],[0],[0],[0]],
+ '4.2':[[0],[0],[0],[1,'Remuneração · lançamentos de Repack'],[0],[0]],
+ '4.3':[[0],[0],[0],[1,'Prejuízo · Perdas e quebras'],[0],[0]],
+ '5.1':[[2,'KPIs · EFC (meta 96%)'],[2,'KPIs · EFD'],[2,'EFC · horário de carregamento + Análises + Justificativas'],[1,'EFD · horário da prestação de contas (falta abrir D1–D4 e longa distância)'],[2,'KPIs · EFC/EFD por mês + Análises (tendência)']],
+ '5.2':[[0],[0],[0],[0],[2,'KPIs · EFM por montador'],[2,'KPIs · Erros de montagem por montador'],[0],[2,'Análises · tendência de EFM e erros']],
+ '5.3':[[1,'KPIs · Caixas/hora (HE fica em Gestão de Pessoas)'],[1,'Caixas/hora por área de separação (só picking)'],[2,'Caixas/hora e EFM por colaborador'],[1,'Cockpit e KPIs no LogTower (sem painel na linha de frente)'],[1,'Gestão de Pessoas · Escala'],[1,'Justificativas dos KPIs']],
+ '5.4':[[0],[0],[1,'Pedidos Puxada · prazos de trânsito e SLA'],[0],[0],[0],[1,'Pedidos Puxada · chegada × capacidade'],[0]]
+},
+planejamento:{'1.1':'Prejuízo · OBZ Armazém','1.2':'Gestão de Pessoas · QLP e escala; Capacidade armazém','1.3':'Prejuízo · OBZ Armazém'},
+gente:{'2.2':'Gestão de Pessoas · Movimentações','2.3':'Gestão de Pessoas · Absenteísmo','3.2':'Gestão de Pessoas · Férias, horas extras e escala'},
+gestao:{'2.3':'KPIs do Armazém + Cockpit','4.1':'Gestão de Pessoas · Treinamentos'},
+seguranca:{'4.1':'KPIs · EFO empilhadeiras (horímetro)','9.2':'Gestão de Pessoas · Treinamentos'}};
+function dpoLt(sl,q){ const P=DPO_LT[sl]; if(!P) return null; const x=P[q.nr]; if(x==null) return null;
+  if(typeof x==='string') return {st:'pa',lbl:'Ajuda em parte',mod:x,cov:null,sug:null};
+  const cov=x.map(a=>a[0]); const n2=cov.filter(c=>c===2).length, n1=cov.filter(c=>c>=1).length;
+  const st=n2===cov.length?'ok':n1?'pa':'no'; const ok=i=>cov[i-1]===2; let sug=0; if(n2===cov.length) sug=3; else if(q.r1&&q.r1.length&&q.r1.every(ok)) sug=1;
+  const mods=[...new Set(x.filter(a=>a[0]>=1&&a[1]).map(a=>a[1].split(' (')[0]))];
+  return {st,lbl:st==='ok'?'Atende 100%':st==='pa'?`Parcial ${n2}/${cov.length}`:'Não atende',mod:mods.join(' · ')||'fora do sistema',cov:x,sug,n2,n:cov.length}; }
+function dpoLtTot(book,sl,av){ let sug=0,amb=0,namb=0,tot=0,c={ok:0,pa:0,no:0}; for(const s of book.s) for(const q of s.q){ tot+=q.pe; const L=dpoLt(sl,q); if(L){ if(L.sug!=null) sug+=L.sug*q.pe/3; c[L.st]++; } const r=av.q[q.nr]; if(r&&(r.amb===0||r.amb===1||r.amb===3)){ amb+=r.amb*q.pe/3; namb++; } } return {sug:Math.round(sug),amb:Math.round(amb),namb,tot,c}; }
+
+const dpoLtV=a=>a[0]===2?`<span class="dpoLtV c2" title="O LogTower garante"><i class="ti ti-circle-check" aria-hidden="true"></i> ${esc(a[1]||'LogTower')}</span>`:a[0]===1?`<span class="dpoLtV c1" title="O LogTower ajuda em parte"><i class="ti ti-circle-half-2" aria-hidden="true"></i> ${esc(a[1]||'em parte')}</span>`:'<span class="dpoLtV c0" title="Fora do sistema: evidência manual"><i class="ti ti-circle-x" aria-hidden="true"></i> fora do LogTower</span>';
 async function renderDpo(){ const el=$('#v-dpo'); await dpoLoadBook(); S.ui.dpoM=S.ui.dpoM||dpoMes0();
   if(S.ui.dpoP) return dpoRenderPilar(el,S.ui.dpoP);
   const ix=S.dpoIdx; const m=S.ui.dpoM;
@@ -3475,7 +3516,7 @@ async function renderDpo(){ const el=$('#v-dpo'); await dpoLoadBook(); S.ui.dpoM
   $('#dpoMes').onchange=e=>{ S.ui.dpoM=e.target.value; renderDpo(); };
   $('#dpoImpBtn').onclick=()=>$('#dpoImpFile').click(); $('#dpoImpFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) dpoImport(f); };
   $$('#dpoGrid .dpoBt').forEach(b=>b.onclick=()=>{ S.ui.dpoP=b.dataset.sl; S.ui.dpoF=''; S.ui.dpoOpen=null; renderDpo(); window.scrollTo(0,0); });
-  if(ix) for(const p of ix.pilares){ Promise.all([dpoPilar(p.slug),dpoAval(m,p.slug)]).then(([b,a])=>{ if(!b) return; const sc=dpoScore(b,a); const e=$(`[data-sc="${p.slug}"]`); if(!e) return; e.innerHTML=sc.ava?`<b>${sc.pct}%</b> · ${sc.ava}/${sc.nq} avaliadas${sc.mz?` · <span style="color:#ef4444">${sc.mz} mandatória${sc.mz>1?'s':''} com 0</span>`:''}`:'não avaliado no mês'; }); }
+  if(ix) for(const p of ix.pilares){ Promise.all([dpoPilar(p.slug),dpoAval(m,p.slug)]).then(([b,a])=>{ if(!b) return; const sc=dpoScore(b,a); const e=$(`[data-sc="${p.slug}"]`); if(!e) return; const T=dpoLtTot(b,p.slug,a); e.innerHTML=(sc.ava?`<b>${sc.pct}%</b> · ${sc.ava}/${sc.nq} avaliadas${sc.mz?` · <span style="color:#ef4444">${sc.mz} mandatória${sc.mz>1?'s':''} com 0</span>`:''}`:'não avaliado no mês')+(T.c.ok+T.c.pa+T.c.no?`<br><span style="color:#38bdf8">LogTower: ${T.c.ok?T.c.ok+' 100% · ':''}${T.c.pa} parcia${T.c.pa===1?'l':'is'}${T.sug?` · sugere ${T.sug}/${T.tot} pts`:''}</span>`:''); }); }
 }
 
 async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=S.ui.dpoM; const ro=!!Store.ro;
@@ -3483,12 +3524,12 @@ async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=
   const [book,av,cfg]=await Promise.all([dpoPilar(sl),dpoAval(m,sl),dpoCfg()]); if(!book){ el.innerHTML='<div class="note">Pilar não encontrado. Importe o Book.</div>'; return; }
   const F=S.ui.dpoF||''; const qy=(S.ui.dpoQ||'').toLowerCase();
   const sc=dpoScore(book,av);
-  const row=q=>{ const r=av.q[q.nr]; const n=dpoNota(q,r); const open=S.ui.dpoOpen===q.nr; const auto=dpoAuto(q,r||{});
+  const row=q=>{ const r=av.q[q.nr]; const n=dpoNota(q,r); const L=dpoLt(sl,q); const open=S.ui.dpoOpen===q.nr; const auto=dpoAuto(q,r||{});
     let body='';
     if(open){ const v=(r&&r.v)||[];
       body=`<div class="dpoQb">
-        <div class="dpoVt">Verificações <small>marque o que está garantido — a nota se calcula pela regra do Book</small></div>
-        ${q.v.map((t,i)=>`<label class="dpoV"><input type="checkbox" data-vi="${i}" ${v[i]?'checked':''} ${ro?'disabled':''}><span><b>V.${i+1}</b> ${esc(t).replace(/\n/g,'<br>')}</span></label>`).join('')||'<div class="note">Sem verificações numeradas — escolha a nota manualmente.</div>'}
+        ${L?`<div class="dpoLtBox ${L.st}"><b>LogTower: ${L.lbl}</b>${L.cov?` · ${L.n2} de ${L.n} verificações garantidas pelo sistema · pontuação sugerida <b>${L.sug}</b>`:''}<div class="note">${esc(L.mod)}</div></div>`:''}<div class="dpoVt">Verificações <small>marque o que está garantido — a nota se calcula pela regra do Book</small></div>
+        ${q.v.map((t,i)=>`<label class="dpoV"><input type="checkbox" data-vi="${i}" ${v[i]?'checked':''} ${ro?'disabled':''}><span><b>V.${i+1}</b> ${esc(t).replace(/\n/g,'<br>')}${L&&L.cov&&L.cov[i]?`<br>${dpoLtV(L.cov[i])}`:''}</span></label>`).join('')||'<div class="note">Sem verificações numeradas — escolha a nota manualmente.</div>'}
         <div class="dpoRow2">
           <div class="dpoBox"><b>Regra de pontos</b><div class="pre">${esc(q.ex)}</div></div>
           <div class="dpoBox"><b>Nota</b><select data-f="n" ${ro?'disabled':''}><option value="">Automática${auto!=null?` (${auto})`:''}</option><option value="3" ${r&&r.n===3?'selected':''}>3 — todas atendidas</option><option value="1" ${r&&r.n===1?'selected':''}>1 — parcial</option><option value="0" ${r&&r.n===0?'selected':''}>0 — não atendida</option></select>
@@ -3498,7 +3539,7 @@ async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=
         <label class="note" style="display:block;margin-top:8px">Evidência / ação / observação<textarea data-f="obs" rows="2" ${ro?'disabled':''} placeholder="Onde está a evidência, o que falta, plano de ação">${esc(r&&r.obs||'')}</textarea></label>
         <details style="margin-top:8px"><summary>How to check</summary><div class="pre">${esc(q.hc)}</div></details>
       </div>`; }
-    return `<div class="dpoQ${open?' open':''}" data-nr="${q.nr}"><div class="dpoQh"><span class="dpoNr">${q.nr}</span><span class="dpoT">${esc(q.t)}${q.m?' <span class="dpoMand">mandatória</span>':''}${r&&(r.resp||r.prazo)?` <span class="dpoTag">${esc(r.resp||'')}${r.prazo?' · '+brDate(r.prazo):''}</span>`:''}</span><span class="dpoPe">${q.pe} pts</span><span class="dpoNota" style="background:${dpoCor(n)}">${n==null?'—':n}</span></div>${body}</div>`; };
+    return `<div class="dpoQ${open?' open':''}" data-nr="${q.nr}"><div class="dpoQh"><span class="dpoNr">${q.nr}</span><span class="dpoT">${esc(q.t)}${q.m?' <span class="dpoMand">mandatória</span>':''}${r&&(r.resp||r.prazo)?` <span class="dpoTag">${esc(r.resp||'')}${r.prazo?' · '+brDate(r.prazo):''}</span>`:''}</span><span class="dpoLtC ${L?L.st:'na'}" title="${esc(L?L.mod:'Item fora do escopo do LogTower')}">${L?L.lbl:'—'}</span><span class="dpo3" title="Pontuação sugerida pelo LogTower (regra do Book)"><i>Sug.</i><b style="color:${dpoCor(L?L.sug:null)}">${L&&L.sug!=null?L.sug:'—'}</b></span><span class="dpo3" title="Crítica · autoavaliação do mês"><i>Crít.</i><span class="dpoNota" style="background:${dpoCor(n)}">${n==null?'—':n}</span></span><span class="dpo3" title="Pontuação salva na Ambev no mês"><i>Ambev</i><select class="dpoAmb" data-nr="${q.nr}" ${ro?'disabled':''}><option value=""></option>${[3,1,0].map(v=>`<option value="${v}" ${r&&r.amb===v?'selected':''}>${v}</option>`).join('')}</select></span><span class="dpoPe">${q.pe} pts</span></div>${body}</div>`; };
   const pass=q=>{ const n=dpoNota(q,av.q[q.nr]); if(F==='m'&&!q.m) return false; if(F==='z'&&n!==0) return false; if(F==='n'&&n!=null) return false; if(F==='p'&&!(n===0||n===1)) return false; if(qy&&!(q.nr+' '+q.t+' '+q.v.join(' ')).toLowerCase().includes(qy)) return false; return true; };
   const secs=book.s.map(s=>{ const qs=s.q.filter(pass); if(!qs.length) return ''; let p=0,t=0; s.q.forEach(q=>{ t+=q.pe; const n=dpoNota(q,av.q[q.nr]); if(n!=null) p+=n*q.pe/3; }); return `<div class="dpoSec"><span>${s.n} ${esc(s.t)}</span><span>${Math.round(p)}/${t}</span></div>${qs.map(row).join('')}`; }).join('');
   const chip=(k,l)=>`<button class="dpoCh${F===k?' on':''}" data-fl="${k}">${l}</button>`;
@@ -3506,8 +3547,11 @@ async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=
   <div class="card" id="dpoCap" style="padding:0;overflow:hidden;border-top:3px solid ${P[3]}">
     <div class="dpoHead"><i class="ti ${P[2]}" style="font-size:30px;color:${P[3]}" aria-hidden="true"></i><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:700">Pilar ${P[0]}</div><div class="note">Dono do pilar: ${ro?`<b>${esc(cfg.donos[sl]||'—')}</b>`:`<input id="dpoDono" value="${esc(cfg.donos[sl]||'')}" placeholder="definir" style="width:170px;padding:2px 6px">`} · ${sc.nq} questões · ${sc.mt} mandatórias</div></div>
       <div class="dpoK" id="dpoK"><div><b>${sc.pts}</b>/${sc.tot}<small>pontos</small></div><div><b>${sc.pct}%</b><small>nota</small></div><div><b>${sc.ava}</b>/${sc.nq}<small>avaliadas</small></div><div style="${sc.mz?'color:#ef4444':''}"><b>${sc.mz}</b><small>mandat. com 0</small></div></div></div>
+    <div class="dpoK2" id="dpoK2"></div>
     <div class="toolbar" style="padding:0 12px 10px;margin:0">${chip('','Todas')}${chip('m','Mandatórias')}${chip('p','Com 0 ou 1')}${chip('z','Nota 0')}${chip('n','Não avaliadas')}<input type="search" id="dpoQs" placeholder="Buscar questão…" value="${esc(S.ui.dpoQ||'')}" style="min-width:180px"></div>
     <div id="dpoList">${secs||'<div class="note" style="padding:14px">Nenhuma questão neste filtro.</div>'}</div></div>`;
+  const k2=()=>{ const T=dpoLtTot(book,sl,av), z=dpoScore(book,av); const e=$('#dpoK2'); if(e) e.innerHTML=`<div><small>Sugerida pelo LogTower</small><span><b>${T.sug}</b> /${T.tot}</span><span class="note">${T.c.ok} itens 100% · ${T.c.pa} parciais · ${T.c.no} não atende</span></div><div><small>Crítica (autoavaliação)</small><span><b>${z.pts}</b> /${z.tot}</span><span class="note">${z.ava} de ${z.nq} avaliados</span></div><div><small>Salva na Ambev · ${dpoMesLbl(m)}</small><span><b>${T.namb?T.amb:'—'}</b> /${T.tot}</span><span class="note">${T.namb} de ${z.nq} lançados</span></div><div class="dpoLeg"><span class="dpoLtC ok">Atende 100%</span><span class="dpoLtC pa">Atende parcial</span><span class="dpoLtC no">Não atende</span></div>`; }; k2();
+  $$('#dpoList .dpoAmb').forEach(x=>{ x.onclick=e=>e.stopPropagation(); x.onchange=()=>{ const r=av.q[x.dataset.nr]=av.q[x.dataset.nr]||{v:[]}; if(x.value==='') delete r.amb; else r.amb=+x.value; dpoSaveLater(m,sl); k2(); }; });
   $('#dpoBack').onclick=()=>{ S.ui.dpoP=null; renderDpo(); };
   $('#dpoPr').onclick=()=>copyNodeImg($('#dpoCap'));
   $$('#v-dpo [data-fl]').forEach(b=>b.onclick=()=>{ S.ui.dpoF=b.dataset.fl; renderDpo(); });
