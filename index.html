@@ -3073,13 +3073,14 @@ const KJ_DEF={efc:['Recarga - Não classificada na roteirização','Recarga - N�
 const KJ_N={efc:'EFC',efd:'EFD',efm:'EFM',erro:'Erros de montagem'};
 async function kjLoad(force){ if(S.kj&&!force) return; let a=null,b=null; try{ a=await Store.get('kpi/just'); }catch(e){} try{ b=await Store.get('kpi/justcfg'); }catch(e){}
   S.kj=Object.assign({efc:{},efd:{},efm:{},erro:{}},a||{}); S.kjc=Object.assign(JSON.parse(JSON.stringify(KJ_DEF)),b||{}); }
-function kjAuto(k,key){ if(k!=='efc') return null; const c=S.kpClas&&S.kpClas.m&&S.kpClas.m[+key]; return c&&/recarga/i.test(c)?{m:'Recarga',x:true,auto:1}:null; }
+const KJ_AUTO={efc:[[/recarga/i,'Recarga'],[/noturn/i,'Rota noturna']],efd:[[/noturn/i,'Rota noturna']]};
+function kjAuto(k,key){ const R=KJ_AUTO[k]; if(!R) return null; const c=S.kpClas&&S.kpClas.m&&S.kpClas.m[+key]; if(!c) return null; const r=R.find(([re])=>re.test(c)); return r?{m:r[1],x:true,auto:1,cl:c}:null; }
 function kjGet(k,key,nok){ const j=S.kj&&S.kj[k]&&S.kj[k][key]; if(j&&j.noAuto) return null; return j||(nok?kjAuto(k,key):null); }
 const kjX=(k,key,nok)=>{ const j=kjGet(k,key,nok); return !!(j&&j.x); };
 const kjErrKey=a=>a[2]+'|'+a[3]+'|'+a[4];
 function kjEfmX(o){ const J=S.kj&&S.kj.efm; if(!J) return false; for(const [k,j] of Object.entries(J)){ if(!j.x||j.d!==o.d) continue; if(!j.hi&&!j.hf) return true; const h=o.h||''; if((!j.hi||h>=j.hi)&&(!j.hf||h<=j.hf)) return true; } return false; }
 function kjCell(k,key,info){ const j=kjGet(k,key,true), adm=!Store.ro;
-  if(j&&j.auto) return `<span class="kjChip x" title="Justificado automaticamente: classificação Recarga na 03.11.49.02">Recarga · <b>expurgado</b> · <i>auto 03.11.49.02</i>${adm?`<button class="kjNoAuto" data-k="${k}" data-key="${esc(key)}" aria-label="Não justificar automaticamente" title="Tirar a justificativa automática deste mapa">✕</button>`:''}</span>`;
+  if(j&&j.auto) return `<span class="kjChip x" title="Justificado automaticamente: classificação ${esc(j.cl||'')} na 03.11.49.02">${esc(j.m)} · <b>expurgado</b> · <i>auto 03.11.49.02</i>${adm?`<button class="kjNoAuto" data-k="${k}" data-key="${esc(key)}" aria-label="Não justificar automaticamente" title="Tirar a justificativa automática deste mapa">✕</button>`:''}</span>`;
   if(j) return `<span class="kjChip${j.x?' x':''}" title="${esc([j.o,j.by,j.at?new Date(j.at).toLocaleString('pt-BR'):''].filter(Boolean).join(' · '))}">${esc(j.m)}${j.x?' · <b>expurgado</b>':''}${k==='efm'&&(j.hi||j.hf)?` · ${esc(j.hi||'00:00')}–${esc(j.hf||'23:59')}`:''}${adm?`<button class="kjDel" data-k="${k}" data-key="${esc(key)}" aria-label="Remover justificativa">✕</button>`:''}</span>`;
   if(!adm) return '<span class="note">—</span>';
   return `<span class="kjForm" data-k="${k}" data-key="${esc(key)}" data-info="${esc(JSON.stringify(info||{}))}"><select class="kjSel" aria-label="Motivo"><option value="">Justificar…</option>${S.kjc[k].map(m=>`<option>${esc(m)}</option>`).join('')}<option value="__novo">＋ Novo motivo…</option></select><input class="kjN" placeholder="Nome do motivo" style="display:none">${k==='efm'?'<input class="kjHi" type="time" title="das (vazio = dia inteiro)"><input class="kjHf" type="time" title="até">':''}<label class="kjXl" title="Tira do cálculo do indicador"><input type="checkbox" class="kjX" checked> expurgar</label><button class="kjOk" title="Salvar">✓</button></span>`; }
@@ -3096,7 +3097,7 @@ function kjBind(root,rerender){ const R=typeof root==='string'?$(root):root; if(
 
 /* --- aba Justificativas --- */
 async function renderKpJust(){ const el=$('#v-kp-just'); await esLoad(); await kpLoad(); await kjLoad(); const adm=!Store.ro;
-  const all=[]; Object.entries(S.kj).forEach(([k,o])=>Object.entries(o).forEach(([key,j])=>{ if(!j.noAuto) all.push({k,key,...j,d:j.d||(j.at||'').slice(0,10)}); })); kpMaps().forEach(o=>{ if(o.rota&&!o.ng&&!S.kj.efc[String(o.m)]&&kjAuto('efc',o.m)&&o.okC===false) all.push({k:'efc',key:String(o.m),m:'Recarga',x:true,auto:1,by:'automático (03.11.49.02)',d:o.em,ref:{frota:o.frota,placa:o.placa,mot:o.mot,motN:o.motN}}); });
+  const all=[]; Object.entries(S.kj).forEach(([k,o])=>Object.entries(o).forEach(([key,j])=>{ if(!j.noAuto) all.push({k,key,...j,d:j.d||(j.at||'').slice(0,10)}); })); kpMaps().forEach(o=>{ if(!o.rota||o.ng) return; [['efc','okC'],['efd','okD']].forEach(([k,ok])=>{ const a=o[ok]===false&&!S.kj[k][String(o.m)]&&kjAuto(k,o.m); if(a) all.push({k,key:String(o.m),m:a.m,x:true,auto:1,by:'automático (03.11.49.02)',d:o.em,ref:{frota:o.frota,placa:o.placa,mot:o.mot,motN:o.motN}}); }); });
   const meses=[...new Set(all.map(x=>x.d.slice(0,7)))].sort().reverse(); const M=S.ui.kjM||meses[0]||todayStr().slice(0,7), K=S.ui.kjK||'';
   const L=all.filter(x=>x.d.slice(0,7)===M&&(!K||x.k===K)).sort((a,b)=>b.d.localeCompare(a.d));
   /* impacto no resultado do mês */
@@ -3817,7 +3818,7 @@ function kpMaps(){ const L=S.kpCfg.lim, out=[]; (S.kpEfc||[]).forEach(d=>d.rows.
   if(lm){ const limC=em+' '+lm[0], limD=em+' '+lm[1]; const cd=car&&kpIso(car), ed=pcf&&kpIso(pcf); /* EFD: hora da prestação de contas física (conferência do retorno de rota) */
     o.limC=lm[0]; o.limD=lm[1]; if(cd){ o.okC=cd<=limC; o.atrC=o.okC?0:Math.round((new Date(cd.replace(' ','T'))-new Date(limC.replace(' ','T')))/6e4); o.hC=cd.slice(11,16); o.dC=cd.slice(0,10); }
     if(ed){ /* EFD: PC física até o horário limite (21:00) do próprio dia; depois da meia-noite (antes das 05:00) conta como atraso do dia anterior */ const hm=ed.slice(11,16); const [h,mi]=hm.split(':').map(Number), [lh,lmi]=lm[1].split(':').map(Number); const t=h*60+mi, lt=lh*60+lmi; const madr=h<5; o.okD=!madr&&t<=lt; o.atrD=o.okD?0:(madr?t+1440-lt:t-lt); o.hD=hm; } }
-  o.xC=kjX('efc',String(m),o.okC===false); o.xD=kjX('efd',String(m)); out.push(o); })); return out; }
+  o.xC=kjX('efc',String(m),o.okC===false); o.xD=kjX('efd',String(m),o.okD===false); out.push(o); })); return out; }
 function kpIso(s){ const m=String(s).match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/); return m?`${m[1]} ${m[2].padStart(2,'0')}:${m[3]}`:null; }
 /* --- tela EFC/EFD (mesma estrutura) --- */
 function kpShell(k){ const D=k==='efd'; return `<div class="toolbar" style="margin-bottom:8px">
