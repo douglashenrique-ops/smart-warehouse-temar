@@ -382,6 +382,9 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .jSel{font-size:12px;padding:3px 6px;max-width:170px}.jQ{width:64px;font-size:12px;padding:3px 6px}.jN{font-size:12px;padding:3px 6px;width:130px}.jOk{padding:3px 9px!important}
 .jForm .jQ,.jForm .jOk{display:none}.jForm.on .jQ,.jForm.on .jOk{display:inline-block}.jForm.on{background:rgba(59,130,246,.14);outline:1px solid rgba(59,130,246,.5)}
 .ceSrcW{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;background:rgba(245,158,11,.18);color:#f59e0b;vertical-align:1px}
+.ceTabs{display:inline-flex;gap:4px;margin-left:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px}.ceTab{border:0!important;background:transparent!important;border-radius:999px!important;padding:5px 12px!important;font-size:13px;color:var(--text-secondary)}.ceTab.on{background:#3b82f6!important;color:#fff}
+.ceAnGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ceSpan2{grid-column:1/-1}@media(max-width:900px){.ceAnGrid{grid-template-columns:1fr}}
+.ceAnT{width:100%}.ceAnT td,.ceAnT th{padding:6px 8px}.ceBarW{position:relative;display:flex;align-items:center;gap:8px;min-width:150px}.ceBar{display:inline-block;height:10px;border-radius:5px;min-width:2px;max-width:60%}.ceBar.pos{background:#22c55e}.ceBar.neg{background:#ef4444}
 
 #auth{position:fixed;inset:0;z-index:200;background:#0a1f2e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none}
 #auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1376,12 +1379,12 @@ function parseStock(rows){
 function parsePal(rows){
   let hi=findHeader(rows,['codigo','caixas pallet']);
   let c;
-  if(hi<0){ hi=0; c={cod:0,desc:1,emb:6,cp:21,fh:14,la:23}; } // posições A, B, G, V, O, X
-  else{ const h=rows[hi].map(norm); c={cod:col(h,['codigo']),desc:col(h,['descricao']),emb:col(h,['embalagem']),cp:col(h,['caixas pallet']),fh:col(h,['fator hecto']),la:col(h,['lastro'])}; }
+  if(hi<0){ hi=0; c={cod:0,desc:1,emb:6,cp:21,fh:14,la:23,tm:4}; } // posições A, B, G, V, O, X
+  else{ const h=rows[hi].map(norm); c={cod:col(h,['codigo']),desc:col(h,['descricao']),emb:col(h,['embalagem']),cp:col(h,['caixas pallet']),fh:col(h,['fator hecto']),la:col(h,['lastro']),tm:col(h,['tipo marca'])}; }
   const out={};
   for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue;
     const k=codeKey(r[c.cod]); if(!k||!/^\d+$/.test(k)) continue;
-    out[k]=[toNum(r[c.cp])||0, embName(c.emb>=0?r[c.emb]:''), String(c.desc>=0?(r[c.desc]??''):'').trim(), c.fh>=0?(toNum(r[c.fh])||0):0, c.la>=0?(toNum(r[c.la])||0):0];
+    out[k]=[toNum(r[c.cp])||0, embName(c.emb>=0?r[c.emb]:''), String(c.desc>=0?(r[c.desc]??''):'').trim(), c.fh>=0?(toNum(r[c.fh])||0):0, c.la>=0?(toNum(r[c.la])||0):0, c.tm>=0?embName(r[c.tm]):''];
   }
   return out;
 }
@@ -3339,9 +3342,9 @@ function ceBind(){ $('#ceBack').onclick=()=>{ S.ui.ceT=null; renderCe(); }; $('#
 function ceNear(dates,d){ if(!dates.length) return null; if(dates.includes(d)) return d; const after=dates.filter(x=>x>d); return after[0]||dates[dates.length-1]; }
 async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all([ceIdx('cont'),ceIdx('saldo')]);
   const temCont=dep==='1'; const cd=temCont?[...new Set([...ci,...si])].sort():[]; const dC=temCont?(S.ui.ceDC&&cd.includes(S.ui.ceDC)?S.ui.ceDC:cd[cd.length-1]):null; const dS=temCont&&dC?ceNear(si,dC):(S.ui.ceDS&&si.includes(S.ui.ceDS)?S.ui.ceDS:si[si.length-1]);
-  const sel=temCont?`<select id="ceDC" title="Data da contagem">${cd.slice().reverse().map(x=>`<option value="${x}" ${x===dC?'selected':''}>Contagem ${brDate(x)}</option>`).join('')||'<option>sem contagem</option>'}</select>`:`<select id="ceDS">${si.slice().reverse().map(x=>`<option value="${x}" ${x===dS?'selected':''}>02.05.02 de ${brDate(x)}</option>`).join('')||'<option>sem 02.05.02</option>'}</select>`;
+  const sel=temCont?`<select id="ceDC" title="Data da contagem">${cd.slice().reverse().map(x=>`<option value="${x}" ${x===dC?'selected':''}>Contagem ${brDate(x)}</option>`).join('')||'<option>sem contagem</option>'}</select><span class="ceTabs">${[['conf','📋 Conferência'],['an','📊 Análises'],['hi','🗂 Histórico']].map(([v,l])=>`<button class="ceTab${(S.ui.ceV||'conf')===v?' on':''}" data-v="${v}">${l}</button>`).join('')}</span>`:`<select id="ceDS">${si.slice().reverse().map(x=>`<option value="${x}" ${x===dS?'selected':''}>02.05.02 de ${brDate(x)}</option>`).join('')||'<option>sem 02.05.02</option>'}</select>`;
   const soft=S.ceSoft&&$('#ceCap')&&$('#ceDC'); S.ceSoft=false; const keep=soft?{w:window.scrollY,t:($('#ceCap .tablewrap')||{}).scrollTop||0}:null;
-  if(!soft){ el.innerHTML=ceBar(D,sel)+'<div id="ceCap"><div class="note" style="padding:10px">Carregando…</div></div>'; ceBind(); }
+  if(!soft){ el.innerHTML=ceBar(D,sel)+'<div id="ceCap"><div class="note" style="padding:10px">Carregando…</div></div>'; ceBind(); $$('#v-ce .ceTab').forEach(b=>b.onclick=()=>{ S.ui.ceV=b.dataset.v; renderCe(); }); }
   const s=$('#ceDC')||$('#ceDS'); s.onchange=()=>{ if(s.id==='ceDC') S.ui.ceDC=s.value; else S.ui.ceDS=s.value; renderCe(); };
   const [contW,sal]=await Promise.all([dC&&ci.includes(dC)?ceDoc('cont',dC):null,dS?ceDoc('saldo',dS):null]);
   /* regra: a contagem vem da coluna Inventário da 02.05.02 do mesmo dia; item sem saldo nessa coluna usa o Relatório de Contagem do WMS */
@@ -3370,6 +3373,9 @@ async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all
   const ncol=isC?(8+(hasInv?1:0)+(adm?1:0)):4;
   const recLbl=o=>o.rec===2?' <span class="dpoMand" style="background:rgba(34,197,94,.15);color:#22c55e" title="recontado pelo conferente no LogTower">recontado</span>':o.rec?' <span class="dpoMand" style="background:rgba(59,130,246,.15);color:#3b82f6">recontado</span>':'';
   const selCell=o=>!adm?'':!o.difAj?'<td></td>':o.inSess?'<td><span class="dpoMand" style="background:rgba(245,158,11,.15);color:#f59e0b">em recontagem</span></td>':`<td><input type="checkbox" data-sel="${o.c}" ${S.ceSel[o.c]?'checked':''} style="width:18px;height:18px"></td>`;
+  const V=temCont?(S.ui.ceV||'conf'):'conf'; if(isC) ceHistSave(L,dC,src);
+  if(V!=='conf'){ cap.innerHTML=`<div class="ceKs">${k.join('')}</div><div id="ceAn" style="margin-top:12px"><div class="note" style="padding:10px">Carregando…</div></div>`; $$('#ceCap .ceKs .kpi').forEach(c=>c.title=c.innerText.replace(/\s*\n+\s*/g,' · ')); S.ceLast={dep,D,dC,dS,temCont:isC,L:vis};
+    if(V==='hi') await ceRenderHi(); else if(isC) await ceRenderAn(L,dC); else $('#ceAn').innerHTML='<div class="empty"><b>Sem contagem para este dia</b>As análises precisam da contagem do dia.</div>'; return; }
   const detRow=o=>(o.en&&o.en.length)?`<tr class="ceDet"><td></td><td colspan="${ncol-1}" class="l">${o.en&&o.en.length?`<span class="note">Endereços contados:</span> ${o.en.map(e=>`<span class="mono" style="margin-right:12px">${esc(e[0])}: ${e[1]} cx${e[2]?' + '+e[2]+' un':''}</span>`).join('')}`:''}</td></tr>`:'';
   cap.innerHTML=`<div class="ceKs">${k.join('')}</div>${dep==='1'&&!cont?'<div class="banner warn" style="margin-top:10px">Sem contagem para este dia: a 02.05.02 veio sem saldo na coluna Inventário e não há Relatório de Contagem do WMS. Importe um dos dois.</div>':''}
    ${isC?ceSessCard(SS):''}${isC&&adm&&S.ui.ceSend?ceSendPanel(L,las):''}
@@ -3486,6 +3492,50 @@ function ceBindJc(L,dC,cfg){ const J=S.ceJ&&S.ceJ[dC]; if(!J) return; const byC=
     if(mot==='__novo'){ mot=fm.querySelector('.jN').value.trim(); if(!mot) return toast('Digite o nome do novo motivo'); if(!cfg.motivos.some(x=>norm(x)===norm(mot))){ cfg.motivos.push(mot); try{ await Store.set('est/cecfg',cfg); }catch(e){} } }
     (J.itens[c]=J.itens[c]||[]).push({q,m:mot,o:'',by:ceMe(),at:new Date().toISOString()}); b.disabled=true;
     try{ await Store.set('est/just/'+dC,J); toast('Justificativa salva ✓'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); }); }
+/* ===================== Conciliação: análises e histórico ===================== */
+const CE_MARCAS=['GUARANA ANTARCTICA','ANTARCTICA','STELLA ARTOIS','BRAHMA','SKOL','BUDWEISER','CORONA','SPATEN','ORIGINAL','BOHEMIA','BECKS','MICHELOB','COLORADO','PATAGONIA','GOOSE ISLAND','LEFFE','HOEGAARDEN','SERRAMALTE','QUILMES','NORTENA','MAGNIFICA','BEATS','NOVECENTO','PEPSI','H2OH','SUKITA','SODA','TONICA','GATORADE','RED BULL','FUSION','LIPTON','DO BEM','AMBEV','MIKE','CAPTAIN','SMIRNOFF','JOHNNIE','ABSOLUT','TANQUERAY','YPIOCA','PITU','51','CHOPP','KAS','TEEM','PEPITA','SEVEN','MIRINDA'];
+function ceMarca(d){ const n=norm(d||'').toUpperCase(); for(const m of CE_MARCAS){ if(n.includes(m)) return m==='CHOPP'?(n.includes('BRAHMA')?'BRAHMA':'CHOPP'):m==='GUARANA ANTARCTICA'?'GUARANÁ ANTARCTICA':m; } const w=n.split(/\s+/)[0]||'—'; return w; }
+async function ceFamMap(){ if(S.ceFam) return S.ceFam; let x=null; try{ x=await Store.get('est/prodfam'); }catch(e){} const m={}; if(x&&x.p) Object.entries(x.p).forEach(([k,i])=>m[k]=x.f[i]); const pd=S.masters&&S.masters.pal&&S.masters.pal.data; if(pd) Object.entries(pd).forEach(([k,v])=>{ if(v&&v[5]) m[k]=v[5]; }); S.ceFam=m; return m; }
+const ceEmb=c=>{ const pd=S.masters&&S.masters.pal&&S.masters.pal.data; return (pd&&pd[c]&&pd[c][1])||'Sem cadastro'; };
+async function ceHistDoc(){ if(S.ceHist) return S.ceHist; let x=null; try{ x=await Store.get('est/cehist'); }catch(e){} S.ceHist=x&&x.dias?x:{dias:{}}; return S.ceHist; }
+function ceSumm(L,dC,src){ const div=L.filter(o=>o.dif), aj=L.filter(o=>o.difAj), f=o=>o.f>1?o.f:1;
+  const r=v=>Math.round(v); return {d:dC,src:src==='inv'?'02.05.02':'WMS',itens:L.length,dif:div.length,acc:L.length?Math.round((L.length-div.length)/L.length*10000)/10000:null,
+    sobra:r(div.filter(o=>o.dif>0).reduce((a,o)=>a+o.val,0)),falta:r(div.filter(o=>o.dif<0).reduce((a,o)=>a+o.val,0)),sobraCx:r(div.filter(o=>o.dif>0).reduce((a,o)=>a+o.dif/f(o),0)),faltaCx:r(div.filter(o=>o.dif<0).reduce((a,o)=>a+o.dif/f(o),0)),
+    difAj:aj.length,liqAj:r(aj.reduce((a,o)=>a+o.difAj*o.cu,0)),just:L.filter(o=>o.jq).length,origem:'LogTower'}; }
+async function ceHistSave(L,dC,src){ if(Store.ro||!dC||!L.length) return; const H=await ceHistDoc(); const s=ceSumm(L,dC,src); const old=H.dias[dC];
+  if(old&&old.origem==='Excel') return; const same=old&&JSON.stringify({...old,at:0})===JSON.stringify({...s,at:0}); if(same) return; s.at=new Date().toISOString(); H.dias[dC]=s; try{ await Store.set('est/cehist',H); }catch(e){} }
+function ceGroup(L,key){ const G={}; L.forEach(o=>{ const k=key(o)||'—'; const g=G[k]=G[k]||{k,n:0,dif:0,sobra:0,falta:0,liqAj:0,cx:0}; g.n++; if(o.dif){ g.dif++; if(o.val>0) g.sobra+=o.val; else g.falta+=o.val; } g.liqAj+=(o.difAj||0)*o.cu; g.cx+=(o.dif||0)/(o.f>1?o.f:1); });
+  return Object.values(G).map(g=>({...g,liq:g.sobra+g.falta,acc:g.n?(g.n-g.dif)/g.n:null})).sort((a,b)=>Math.abs(b.liq)-Math.abs(a.liq)); }
+function ceGroupTable(t,rows){ const mx=Math.max(1,...rows.map(g=>Math.abs(g.liq)));
+  return `<div class="card ceAnC"><h3 style="margin:0 0 8px">${t}</h3><div class="tablewrap" style="max-height:420px"><table class="ceAnT"><thead><tr><th class="l">Grupo</th><th>Itens</th><th>Com dif.</th><th>Acuracidade</th><th>Sobra</th><th>Falta</th><th class="l">Saldo líquido</th></tr></thead><tbody>${rows.map(g=>`<tr><td class="l"><b>${esc(g.k)}</b></td><td>${g.n}</td><td>${g.dif}</td><td style="color:${g.acc!=null&&g.acc<0.98?'#ef4444':'inherit'}">${g.acc==null?'—':(g.acc*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'}</td><td style="color:#22c55e">${g.sobra?ceBRLc(g.sobra):'—'}</td><td style="color:#ef4444">${g.falta?ceBRLc(g.falta):'—'}</td><td class="l"><div class="ceBarW"><span class="ceBar ${g.liq<0?'neg':'pos'}" style="width:${Math.abs(g.liq)/mx*40}%"></span><b style="color:${g.liq<0?'#ef4444':g.liq>0?'#22c55e':'inherit'}">${g.liq?ceBRLc(g.liq):'—'}</b></div></td></tr>`).join('')}</tbody></table></div></div>`; }
+async function ceRenderAn(L,dC){ const box=$('#ceAn'); const [fam,H]=await Promise.all([ceFamMap(),ceHistDoc()]);
+  const div=L.filter(o=>o.dif).map(o=>({...o,av:Math.abs((o.difAj||0)*o.cu)})).filter(o=>o.av>0).sort((a,b)=>b.av-a.av); const tot=div.reduce((a,o)=>a+o.av,0); let acc=0; div.forEach(o=>{ acc+=o.av; o.cum=tot?acc/tot:0; }); const n80=div.findIndex(o=>o.cum>=0.8)+1;
+  const top=div.slice(0,20);
+  const motG={}; L.forEach(o=>(o.js||[]).forEach(e=>{ const g=motG[e.m]=motG[e.m]||{m:e.m,n:0,cx:0,rs:0}; g.n++; g.cx+=Number(e.q)||0; g.rs+=(Number(e.q)||0)*(o.f>1?o.f:1)*o.cu; })); const mot=Object.values(motG).sort((a,b)=>b.rs-a.rs);
+  const dias=Object.values(H.dias).sort((a,b)=>a.d<b.d?-1:1).slice(-30);
+  box.innerHTML=`<div class="ceAnGrid">
+   <div class="card ceAnC ceSpan2"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Evolução diária · sobra × falta (R$)</h3><span class="note">${dias.length} dias no histórico · barras = sobra e falta · linha = saldo líquido</span></div>${dias.length?'<div style="height:260px"><canvas id="ceChEv"></canvas></div>':'<div class="note">O histórico ainda está vazio. Ele vai se formando a cada dia conciliado aqui (e com o Excel das últimas conciliações).</div>'}</div>
+   <div class="card ceAnC ceSpan2"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Pareto de valor divergente</h3><span class="note">${div.length?`<b>${n80}</b> de ${div.length} itens (${Math.round(n80/div.length*100)}%) concentram 80% do valor divergente (${ceBRLc(tot)}) · após justificativas`:'sem divergência após justificativas'}</span></div>${top.length?'<div style="height:280px"><canvas id="ceChPa"></canvas></div>':''}</div>
+   <div class="card ceAnC"><h3 style="margin:0 0 8px">Maiores faltas</h3>${ceTopT(div.filter(o=>o.difAj<0).slice(0,10))}</div>
+   <div class="card ceAnC"><h3 style="margin:0 0 8px">Maiores sobras</h3>${ceTopT(div.filter(o=>o.difAj>0).slice(0,10))}</div>
+   ${ceGroupTable('Abertura por embalagem',ceGroup(L,o=>ceEmb(o.c)))}
+   ${ceGroupTable('Abertura por família',ceGroup(L,o=>fam[o.c]||'Sem cadastro'))}
+   ${ceGroupTable('Abertura por marca',ceGroup(L,o=>ceMarca(o.d)))}
+   <div class="card ceAnC"><h3 style="margin:0 0 8px">Justificativas por motivo</h3>${mot.length?`<table class="ceAnT"><thead><tr><th class="l">Motivo</th><th>Lançamentos</th><th>Caixas</th><th>Valor</th></tr></thead><tbody>${mot.map(g=>`<tr><td class="l"><b>${esc(g.m)}</b></td><td>${g.n}</td><td>${Math.round(g.cx).toLocaleString('pt-BR')}</td><td>${ceBRLc(g.rs)}</td></tr>`).join('')}</tbody></table>`:'<div class="note">Nenhuma justificativa lançada nesta contagem.</div>'}</div>
+  </div>`;
+  if(dias.length){ const lb=dias.map(x=>brDate(x.d).slice(0,5)); mkChart('ceChEv',{type:'bar',data:{labels:lb,datasets:[{label:'Sobra',data:dias.map(x=>x.sobra),backgroundColor:'#22c55e',borderRadius:4,stack:'s',maxBarThickness:48},{label:'Falta',data:dias.map(x=>x.falta),backgroundColor:'#ef4444',borderRadius:4,stack:'s',maxBarThickness:48},{type:'line',label:'Saldo líquido',data:dias.map(x=>x.sobra+x.falta),borderColor:'#38bdf8',backgroundColor:'#38bdf8',borderWidth:2,pointRadius:3,tension:.25}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom'},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${ceBRL(c.raw)}`}}},scales:{x:{grid:{display:false},stacked:true},y:{stacked:true,ticks:{callback:v=>ceBRLc(v)}}}}}); }
+  if(top.length) mkChart('ceChPa',{type:'bar',data:{labels:top.map(o=>o.c),datasets:[{label:'Valor divergente',data:top.map(o=>o.av),backgroundColor:top.map(o=>o.difAj<0?'#ef4444':'#22c55e'),borderRadius:4,yAxisID:'y'},{type:'line',label:'% acumulado',data:top.map(o=>Math.round(o.cum*1000)/10),borderColor:'#f59e0b',backgroundColor:'#f59e0b',pointRadius:2,borderWidth:2,yAxisID:'y2'}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom'},tooltip:{callbacks:{title:c=>{ const o=top[c[0].dataIndex]; return o.c+' · '+o.d; },label:c=>c.dataset.yAxisID==='y2'?` acumulado: ${c.raw}%`:` ${top[c.dataIndex].difAj<0?'falta':'sobra'}: ${ceBRL(c.raw)}`}}},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>ceBRLc(v)}},y2:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:v=>v+'%'}}}}});
+}
+function ceTopT(a){ return a.length?`<table class="ceAnT"><tbody>${a.map(o=>`<tr><td class="mono">${o.c}</td><td class="l ceProd" title="${esc(o.d)}">${esc(o.d)}</td><td style="color:${o.difAj<0?'#ef4444':'#22c55e'};font-weight:700">${(o.difAj>0?'+':'')}${ceFmt(o.difAj,o.f)}</td><td>${ceBRLc(o.difAj*o.cu)}</td></tr>`).join('')}</tbody></table>`:'<div class="note">Nada.</div>'; }
+async function ceRenderHi(){ const box=$('#ceAn'); const H=await ceHistDoc(); const dias=Object.values(H.dias).sort((a,b)=>a.d<b.d?1:-1);
+  const pct=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+  const accs=dias.filter(x=>x.acc!=null).map(x=>x.acc); const med=accs.length?accs.reduce((a,b)=>a+b,0)/accs.length:null;
+  box.innerHTML=`<div class="card ceAnC"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Histórico de conciliações</h3><span class="note">${dias.length} dias${med!=null?` · acuracidade média ${pct(med)}`:''} · o dia aberto aqui é gravado sozinho; dias vindos do Excel ficam marcados</span></div>
+   ${dias.length?`<div class="tablewrap" style="max-height:640px"><table class="ceAnT"><thead><tr><th class="l">Data</th><th>Fonte</th><th>Itens</th><th>Com dif.</th><th>Acuracidade</th><th>Sobra</th><th>Falta</th><th>Saldo líquido</th><th>Sobra cx</th><th>Falta cx</th><th>Após justif.</th><th class="l">Origem</th></tr></thead><tbody>${dias.map(x=>`<tr data-hd="${x.d}" style="cursor:pointer"><td class="l"><b>${brDate(x.d)}</b></td><td>${esc(x.src||'—')}</td><td>${x.itens??'—'}</td><td>${x.dif??'—'}</td><td style="font-weight:700;color:${x.acc!=null&&x.acc<0.98?'#ef4444':'#22c55e'}">${pct(x.acc)}</td><td style="color:#22c55e">${x.sobra!=null?ceBRLc(x.sobra):'—'}</td><td style="color:#ef4444">${x.falta!=null?ceBRLc(x.falta):'—'}</td><td style="font-weight:700">${x.sobra!=null&&x.falta!=null?ceBRLc(x.sobra+x.falta):'—'}</td><td>${x.sobraCx!=null?x.sobraCx.toLocaleString('pt-BR'):'—'}</td><td>${x.faltaCx!=null?x.faltaCx.toLocaleString('pt-BR'):'—'}</td><td>${x.liqAj!=null?ceBRLc(x.liqAj)+` <small class="note">${x.difAj??''} itens</small>`:'—'}</td><td class="l"><span class="dpoMand" style="background:${x.origem==='Excel'?'rgba(245,158,11,.15);color:#f59e0b':'rgba(59,130,246,.15);color:#3b82f6'}">${esc(x.origem||'LogTower')}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="note">Ainda não há dias no histórico.</div>'}</div>`;
+  $$('#ceAn tr[data-hd]').forEach(t=>t.onclick=()=>{ S.ui.ceDC=t.dataset.hd; S.ui.ceV='conf'; renderCe(); });
+}
 async function ceRenderAG(el,D){ const dep=D[0]; const si=await ceIdx('saldo'); const dS=S.ui.ceDS&&si.includes(S.ui.ceDS)?S.ui.ceDS:si[si.length-1];
   el.innerHTML=ceBar(D,`<select id="ceDS">${si.slice().reverse().map(x=>`<option value="${x}" ${x===dS?'selected':''}>02.05.02 de ${brDate(x)}</option>`).join('')||'<option>sem 02.05.02</option>'}</select>`)+'<div id="ceCap"><div class="note" style="padding:10px">Carregando…</div></div>'; ceBind();
   $('#ceDS').onchange=e=>{ S.ui.ceDS=e.target.value; renderCe(); };
