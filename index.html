@@ -3036,8 +3036,9 @@ const kpMl=m=>KP_MES[+m.slice(5,7)-1]+'/'+m.slice(2,4);
 const kpPct=(a,b)=>b?a/b:null; const kpFmtP=v=>v==null?'—':(v*100).toFixed(v>=0.995&&v<1?1:0).replace('.',',')+'%';
 /* --- importação 03.11.20 (+ 01.20.01.47 + Armazém) --- */
 async function kpImportMpd(files){ try{ await kpLoad(); const out={}; let nMot=0, lim=false; const clas={};
-  for(const f of files){ { let T=null; if(/\.xlsx?$/i.test(f.name)) T=await readTable(f); else { const t=await kpReadText(f); if(/nro do mapa/i.test(norm(t.slice(0,4000)))) T=t.split(/\r?\n/).map(l=>l.split(';')); }
-      if(T){ const hi=T.findIndex(r=>r&&r.some(c=>/nro do mapa/.test(norm(c)))&&r.some(c=>/classifica/.test(norm(c)))); if(hi>=0){ const h=T[hi].map(c=>norm(c)); const cM=h.findIndex(c=>/nro do mapa/.test(c)), cC=h.findIndex(c=>/classifica/.test(c)); for(let i=hi+1;i<T.length;i++){ const r=T[i]; if(!r) continue; const m=String(r[cM]??'').replace(/\D/g,''); const c=String(r[cC]??'').trim(); if(m&&c) clas[+m]=c; } continue; } if(/\.xlsx?$/i.test(f.name)) continue; } }
+  for(const f of files){ { let T=null; if(/\.xlsx?$/i.test(f.name)) T=await readTable(f); else { const t=await kpReadText(f); const l0=norm(t.slice(0,3000).split(/\r?\n/).slice(0,6).join(' ')); if(/classifica/.test(l0)&&/mapa/.test(l0)) T=t.split(/\r?\n/).map(l=>l.split(';').map(c=>c.replace(/^"|"$/g,''))); }
+      const isM=c=>/^(nro|numero|num|n)\.?\s*(do\s*)?mapa$|^mapa$/.test(norm(c).trim());
+      if(T){ const hi=T.findIndex(r=>r&&r.some(isM)&&r.some(c=>/classifica/.test(norm(c)))); if(hi>=0){ const h=T[hi].map(c=>norm(c)); const cM=h.findIndex(isM), cC=h.findIndex(c=>/classifica/.test(c)); for(let i=hi+1;i<T.length;i++){ const r=T[i]; if(!r) continue; const m=String(r[cM]??'').replace(/\D/g,''); const c=String(r[cC]??'').trim(); if(m&&c) clas[+m]=c; } continue; } if(/\.xlsx?$/i.test(f.name)) continue; } }
     const rows=kpCsv(await kpReadText(f)); if(!rows.length) continue; const H=Object.keys(rows[0]);
     if(H.includes('Fase')&&H.includes('Mapa')){ /* 03.11.20 */
       const M={}; rows.forEach(r=>{ const k=r['Mapa']; if(!k) return; const m=M[k]=M[k]||{m:+k,em:kpD(r['Emissao']),t:'',fr:'',fc:'',pl:r['Placa'],mo:'',f:{}};
