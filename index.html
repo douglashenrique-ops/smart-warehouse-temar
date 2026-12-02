@@ -556,6 +556,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="gp-abs" data-g="Gestão de Pessoas" title="Absenteísmo"><span class="ic">🤒</span><span class="lb">Absenteísmo</span></a>
   <a data-v="gp-mov" data-g="Gestão de Pessoas" title="Admissões, experiência e desligamentos"><span class="ic">🔁</span><span class="lb">Admissões e saídas</span></a>
   <a data-v="gp-trein" data-g="Gestão de Pessoas" title="Treinamentos e habilitações"><span class="ic">🎓</span><span class="lb">Treinamentos</span></a>
+  <a data-v="gp-fm" data-g="Gestão de Pessoas" title="Formando Motorista"><span class="ic">🚛</span><span class="lb">Formando Motorista</span></a>
   <a data-v="gp-feed" data-g="Gestão de Pessoas" title="Feedback e desempenho"><span class="ic">💬</span><span class="lb">Feedback e desempenho</span></a>
   </div>
   </div>
@@ -965,6 +966,9 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view" id="v-pj-cam">
     <iframe id="camFrame" title="Validação de câmeras" data-src="validacao-cameras/?embed=1" style="width:100%;height:calc(100vh - 120px);min-height:620px;border:1px solid var(--line);border-radius:14px;background:#f4f6f4"></iframe>
   </section>
+  <section class="view" id="v-gp-fm">
+    <iframe id="fmFrame" title="Formando Motorista" data-src="formando/?embed=1" style="width:100%;height:calc(100vh - 120px);min-height:620px;border:1px solid var(--line);border-radius:14px;background:#0b2235"></iframe>
+  </section>
   <section class="view" id="v-escala">
     <div class="toolbar" style="margin-bottom:8px">
       <div class="seg" id="esSem"></div>
@@ -1251,7 +1255,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <input id="uNome" placeholder="Nome" required style="min-width:200px">
         <input type="text" id="uEmail" placeholder="E-mail ou usuário (ex.: conferente)" autocapitalize="none" required style="min-width:240px;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px">
         <input id="uPass" placeholder="Senha (mín. 6)" minlength="6" required style="width:150px">
-        <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="conferente">Conferente (só recontagem)</option><option value="cam_registro">Só câmeras · registra</option><option value="cam_consulta">Só câmeras · consulta</option></select>
+        <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="conferente">Conferente (só recontagem)</option><option value="cam_registro">Só câmeras · registra</option><option value="formando">Formando Motorista (só o app do formando)</option><option value="cam_consulta">Só câmeras · consulta</option></select>
         <button class="primary" id="uBtn">Cadastrar</button>
         <span class="note" id="uMsg"></span>
       </form>
@@ -1600,7 +1604,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -5040,6 +5044,7 @@ async function authStart(){
   const {data:p,error}=await SB.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(error||!p||!p.ativo){ await SB.auth.signOut(); $('#auth').style.display='flex'; document.body.classList.remove('booting'); $('#lMsg').textContent='Seu acesso não está liberado. Fale com o administrador.'; return; }
   if(String(p.papel).startsWith('cam_')){ location.replace('validacao-cameras/'); return; }
+  if(p.papel==='formando'){ location.replace('formando/'); return; }
   ME=p; if(p.papel==='conferente'){ Store.ro=false; $('#auth').style.display='none'; document.body.classList.remove('booting'); renderConf(); return; }
   Store.ro=p.papel!=='admin'; document.body.classList.toggle('ro',Store.ro);
   $('#whoPill').innerHTML=`<span class="wn"><b>${esc((p.nome||p.email).split(' ').slice(0,2).join(' '))}</b></span><span class="rtag ${p.papel}">${p.papel==='admin'?'Administrador':'Consulta'}</span>`;
@@ -5057,7 +5062,7 @@ async function renderUsers(){ if(Store.ro) return go('geral');
   $('#tblUsers tbody').innerHTML='<tr><td class="l" colspan="6">Carregando…</td></tr>';
   try{ const {users}=await ufn('list');
     $('#tblUsers tbody').innerHTML=users.map(u=>`<tr data-id="${u.id}"><td class="l"><b>${esc(u.nome||'–')}</b>${u.id===ME.id?' <span class="tag st-info">você</span>':''}</td><td class="l">${esc(String(u.email).replace('@usuario.logtower.app',' (usuário)'))}</td>
-      <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option></select></td>
+      <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option><option value="formando" ${u.papel==='formando'?'selected':''}>Formando Motorista</option></select></td>
       <td class="l"><span class="tag ${u.ativo?'st-good':'st-critical'}">${u.ativo?'Ativo':'Bloqueado'}</span></td>
       <td class="l"><input data-a="np" placeholder="nova senha" style="width:130px;padding:4px 8px"> <button data-a="pass" style="padding:4px 9px;font-size:12px">Trocar</button></td>
       <td class="l" style="white-space:nowrap"><button data-a="edit" data-n="${esc(u.nome||'')}" data-e="${esc(String(u.email).replace('@usuario.logtower.app',''))}" style="padding:4px 9px;font-size:12px">✏️ Editar</button> ${u.id===ME.id?'':`<button data-a="ativo" style="padding:4px 9px;font-size:12px">${u.ativo?'Bloquear':'Desbloquear'}</button>`}</td></tr>`).join('');

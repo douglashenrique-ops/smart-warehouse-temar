@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2235">
+<title>Formando Motorista · LogTower</title>
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Formando Motorista — app de campo do formando (celular) + gestão do LogTower.
+   Mesmo login do LogTower. Dados: fm_formandos, fm_instrutores, fm_treinos; fotos no bucket privado formando-fotos. */
+:root{color-scheme:dark;--bg:#0b2235;--bg2:#0f2a40;--card:#12324a;--card2:#173c58;--ink:#f0efec;--mut:#9fb3c4;--line:#22506f;--pri:#38bdf8;--yel:#facc15;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--org:#fb923c}
+:root[data-theme=light]{color-scheme:light;--bg:#eef2f6;--bg2:#e3e9ef;--card:#fff;--card2:#f4f7fa;--ink:#0d1b28;--mut:#52606d;--line:#d4dde6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.15}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+button.pri{background:var(--pri);border-color:var(--pri);color:#04263a}
+button.ok{background:var(--ok);border-color:var(--ok);color:#052e13}
+button.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+button.sm{min-height:34px;padding:0 11px;font-size:13px;border-radius:9px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #38bdf866;outline-offset:1px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.note{color:var(--mut);font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.t-ok{background:#22c55e22;color:var(--ok)}.t-warn{background:#f59e0b22;color:var(--warn)}.t-bad{background:#ef444422;color:var(--bad)}.t-pri{background:#38bdf822;color:var(--pri)}.t-mut{background:#9fb3c422;color:var(--mut)}
+/* ---------- login ---------- */
+#auth{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 20% -10%,#1d4f73 0,transparent 60%),var(--bg)}
+#auth form{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:14px}
+#auth .brand{display:flex;align-items:center;gap:12px}
+#auth .brand img{width:46px;height:46px;border-radius:12px}
+#auth h1{font-size:24px}
+#lMsg{color:var(--bad);font-size:14px;min-height:20px}
+/* ---------- topo ---------- */
+.top{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg) 70%,transparent);padding:14px max(16px,env(safe-area-inset-left)) 8px;display:flex;align-items:center;gap:10px}
+.top .ttl{flex:1}
+.top small{color:var(--yel);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.top h1{font-size:18px}
+body.embed .top .out{display:none}
+#gBody{display:grid;gap:14px}
+main{max-width:980px;margin:auto;padding:4px 16px 96px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:18px;margin-bottom:4px}
+/* ---------- placar ---------- */
+.hero{background:radial-gradient(500px 260px at 85% -20%,#38bdf833,transparent 70%),linear-gradient(160deg,#173c58,#102c43);border-color:#2a6189;color:#f0efec}
+:root[data-theme=light] .hero{color:#f0efec}
+.hero .who{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hero .who b{font-size:19px;font-family:"Inter Tight";display:block}
+.hero .tipo{color:#bfe6fb;font-size:13px}
+.ringwrap{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:12px}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font:800 34px "Inter Tight";line-height:1}
+.ring .c span{font-size:12px;color:#bfe6fb}
+.kv{display:grid;gap:8px}
+.kv div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #ffffff22;padding-bottom:6px}
+.kv div:last-child{border:0}
+.kv span{color:#bfe6fb;font-size:13px}
+.kv b{font-size:15px}
+.lvl{margin-top:14px;background:#00000026;border-radius:14px;padding:12px}
+.lvl .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lvl .name{font:700 17px "Inter Tight"}
+.bar{height:10px;border-radius:10px;background:#ffffff1f;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--pri),var(--yel))}
+.msg{margin-top:12px;font-size:14px;color:#e2f3fd}
+.big{width:100%;min-height:64px;font-size:19px;border-radius:16px;margin-top:4px}
+.live{border:2px solid var(--ok);background:linear-gradient(160deg,#0f3a2a,#0d2a20);color:#f0efec}
+.live .clock{font:800 40px "Inter Tight";letter-spacing:.02em}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.medal{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:var(--card2)}
+.medal .e{font-size:30px;line-height:1.1}
+.medal b{display:block;font-size:12.5px;margin-top:4px}
+.medal small{color:var(--mut);font-size:11px}
+.medal.off{opacity:.38;filter:grayscale(1)}
+.streak{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.streak i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.streak i.on{background:#22c55e33;color:var(--ok);border-color:#22c55e66}
+.pend{border:1px solid #f59e0b66;background:#f59e0b14;color:var(--warn);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:600}
+/* ---------- histórico ---------- */
+.hist{display:grid;gap:10px}
+.hi{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card2);display:grid;gap:6px;cursor:pointer}
+.hi .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hi .r1 b{font-family:"Inter Tight";font-size:16px}
+.hi .r2{color:var(--mut);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px}
+/* ---------- abas inferiores ---------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:transparent;display:grid;gap:2px;place-items:center;font-size:11.5px;color:var(--mut);min-height:52px;padding:4px}
+nav.tabs button .i{font-size:21px}
+nav.tabs button.on{color:var(--pri)}
+/* gestão: abas no topo */
+.gtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.gtabs button{white-space:nowrap}
+.gtabs button.on{background:var(--pri);border-color:var(--pri);color:#04263a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.fc{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card);display:grid;gap:8px}
+.fc .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.fc .h b{font-family:"Inter Tight";font-size:16px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:9px 10px;background:var(--card2);position:sticky;top:0;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:var(--bg2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi span{color:var(--mut);font-size:12px}
+.kpi b{display:block;font:800 26px "Inter Tight";margin-top:2px}
+/* ---------- modal ---------- */
+.ov{position:fixed;inset:0;z-index:40;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet h2{font-size:20px}
+.step{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card2)}
+.step .st{display:flex;align-items:center;gap:8px;font-weight:700}
+.step .st .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#04263a;font-size:13px}
+.step.done .st .n{background:var(--ok)}
+.shot{position:relative;border:2px dashed var(--line);border-radius:14px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);overflow:hidden;cursor:pointer;background:var(--bg2)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot.has{border-style:solid;border-color:var(--ok)}
+.gps{display:flex;align-items:center;gap:8px;font-size:14px}
+.map{width:100%;height:190px;border:0;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:#0d1b28;color:#fff;border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-size:14px;max-width:92vw;box-shadow:0 10px 30px #0008}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:70}
+.zoom{position:fixed;inset:0;z-index:80;background:#000e;display:grid;place-items:center;padding:16px}
+.zoom img{max-width:100%;max-height:92vh;border-radius:10px}
+.prem h3{font-size:16px;margin:12px 0 6px}
+.prem ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.prem .box{border-radius:12px;padding:10px 12px;margin-top:6px}
+.prem .yes{background:#22c55e14;border:1px solid #22c55e44}
+.prem .no{background:#ef444414;border:1px solid #ef444444}
+.cert{display:none}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{display:block!important;position:fixed;inset:0;background:#fff;color:#000;padding:60px;text-align:center;font-family:Georgia,serif}}
+</style>
+</head>
+<body>
+<div id="auth">
+  <form id="fLogin" autocomplete="on">
+    <div class="brand"><img src="../logo.png" alt=""><div><small style="color:var(--yel);font-weight:700;font-size:11px;letter-spacing:.05em">LOGTOWER · REVENDA TEMAR</small><h1>Formando Motorista</h1></div></div>
+    <p class="note" style="margin:0">Entre com o usuário e a senha que o seu gestor cadastrou.</p>
+    <label>Usuário<input id="lUser" autocapitalize="none" autocomplete="username" required></label>
+    <label>Senha<input id="lPass" type="password" autocomplete="current-password" required></label>
+    <button class="pri" id="lBtn">Entrar</button>
+    <div id="lMsg" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="top"><div class="ttl"><small id="topSm">Formando Motorista</small><h1 id="topH">Olá</h1></div><button class="sm out" id="btnOut">Sair</button></div>
+  <main id="main"></main>
+  <nav class="tabs" id="ftabs" hidden>
+    <button data-t="inicio" class="on"><span class="i">🏁</span>Início</button>
+    <button data-t="hist"><span class="i">📅</span>Meus treinos</button>
+    <button data-t="prem"><span class="i">📋</span>Premissas</button>
+  </nav>
+</div>
+<div class="cert" id="cert"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+try{ if(localStorage.getItem('ocup:theme')==='light') document.documentElement.dataset.theme='light'; }catch(e){}
+const SB=supabase.createClient('https://qakaijyjbrrgmepwghmr.supabase.co','sb_publishable_rzHdLJk_X4WgbOPJOgvw3w_IhPEG2R9');
+const BUCKET='formando-fotos', TZ='America/Araguaina', LIMITE_ABERTO_H=12;
+const loginMail=v=>{ v=String(v||'').trim().toLowerCase().replace(/\s+/g,'.'); return v.includes('@')?v:v+'@usuario.logtower.app'; };
+const TIPOS={empilhadeira:{n:'Operador de empilhadeira',ic:'🏗️',med:'Horímetro',un:'h',veic:'Empilhadeira (nº ou frota)'},entrega:{n:'Motorista entregador',ic:'🚚',med:'KM',un:'km',veic:'Caminhão (placa)'},carreta:{n:'Motorista carreteiro',ic:'🚛',med:'KM',un:'km',veic:'Carreta (placa)'}};
+let ME=null, F=null, INST=[], TREINOS=[], TAB='inicio', TIMER=null;
+
+function toast(m,ms=3200){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
+const fmtDT=d=>d?new Date(d).toLocaleString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const fmtD=d=>d?new Date(d).toLocaleDateString('pt-BR',{timeZone:TZ,weekday:'short',day:'2-digit',month:'2-digit'}):'—';
+const fmtH=d=>d?new Date(d).toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}):'—';
+const dayKey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
+const hFmt=h=>{ if(h==null||!isFinite(h)) return '—'; const m=Math.round(h*60); return `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`; };
+const num=v=>v==null||v===''?null:Number(String(v).replace(/\./g,'').replace(',','.'));
+const nf=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function horas(t){ if(t.horas_ajuste!=null) return Number(t.horas_ajuste); if(t.status!=='fechado'||!t.sai_em) return 0; return Math.max(0,(new Date(t.sai_em)-new Date(t.ent_em))/36e5); }
+const abertoDemais=t=>t.status==='aberto'&&(Date.now()-new Date(t.ent_em))/36e5>LIMITE_ABERTO_H;
+const mapsUrl=(la,ln)=>`https://www.google.com/maps?q=${la},${ln}`;
+
+/* ---------- fotos ---------- */
+const urlCache={};
+async function signed(paths){ const need=[...new Set(paths.filter(p=>p&&!urlCache[p]))]; if(need.length){ const {data}=await SB.storage.from(BUCKET).createSignedUrls(need,3600*6); (data||[]).forEach(o=>{ if(o.signedUrl) urlCache[o.path]=o.signedUrl; }); } }
+function compress(file){ return new Promise((res,rej)=>{ const img=new Image(); const u=URL.createObjectURL(file); img.onload=()=>{ const M=1280; let w=img.naturalWidth,h=img.naturalHeight; const k=Math.min(1,M/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k); const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.drawImage(img,0,0,w,h);
+  x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,h-34,w,34); x.fillStyle='#fff'; x.font='600 18px Inter, sans-serif'; x.fillText(new Date().toLocaleString('pt-BR',{timeZone:TZ})+' · Formando Motorista',12,h-11);
+  c.toBlob(b=>{ URL.revokeObjectURL(u); b?res(b):rej(new Error('Não consegui ler a foto.')); },'image/jpeg',.72); }; img.onerror=()=>rej(new Error('Arquivo de foto inválido.')); img.src=u; }); }
+function zoom(src){ const z=document.createElement('div'); z.className='zoom'; z.innerHTML=`<img src="${src}" alt="Foto do painel">`; z.onclick=()=>z.remove(); document.body.appendChild(z); }
+document.addEventListener('click',e=>{ const i=e.target.closest('img[data-zoom]'); if(i){ e.stopPropagation(); zoom(i.src); } });
+
+/* ---------- GPS ---------- */
+function gps(){ return new Promise((res,rej)=>{ if(!navigator.geolocation) return rej(new Error('Este aparelho não tem localização.'));
+  navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,prec:Math.round(p.coords.accuracy)}),err=>rej(new Error(err.code===1?'Localização bloqueada. Libere a localização do navegador para este site e tente de novo.':'Não consegui pegar a localização. Vá para um lugar aberto e tente de novo.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }); }
+
+/* ---------- login ---------- */
+async function start(){
+  const {data:{session}}=await SB.auth.getSession();
+  if(!session){ $('#auth').style.display='grid'; return; }
+  const {data:p}=await SB.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  if(!p||!p.ativo){ await SB.auth.signOut(); $('#auth').style.display='grid'; $('#lMsg').textContent='Seu acesso não está liberado. Fale com o gestor.'; return; }
+  ME=p; $('#auth').style.display='none'; $('#app').hidden=false;
+  if(p.papel==='formando') return startFormando();
+  if(p.papel==='admin'||p.papel==='consulta') return startGestao();
+  $('#main').innerHTML='<div class="card"><h2>Sem acesso</h2><p class="note">O seu usuário não tem acesso ao Formando Motorista.</p></div>';
+}
+$('#fLogin').onsubmit=async e=>{ e.preventDefault(); $('#lBtn').disabled=true; $('#lMsg').textContent='';
+  const {error}=await SB.auth.signInWithPassword({email:loginMail($('#lUser').value),password:$('#lPass').value});
+  $('#lBtn').disabled=false; if(error){ $('#lMsg').textContent=/banned/i.test(error.message)?'Usuário bloqueado. Fale com o gestor.':'Usuário ou senha incorretos.'; return; } location.reload(); };
+$('#btnOut').onclick=async()=>{ await SB.auth.signOut(); location.reload(); };
+
+/* =====================================================================
+   PLACAR (comum ao formando e à gestão)
+   ===================================================================== */
+const NIVEIS=[[0,'Iniciante','🌱','Todo motorista profissional começou no primeiro treino.'],[10,'Aprendiz','🔧','Você já está pegando o jeito. Continue firme!'],[35,'Confiante','🚀','Mais de um terço do caminho. A segurança está vindo com a prática.'],[60,'Quase lá','🏁','Falta pouco! Cada treino agora é polimento.'],[90,'Reta final','🔥','Reta final: mais alguns treinos e a função é sua.'],[100,'Pronto para a função','🏆','Parabéns! Você completou as horas práticas.']];
+function placar(f,ts){
+  const meta=Number(f.meta_horas)||80; const fech=ts.filter(t=>t.status==='fechado'); const tot=fech.reduce((a,t)=>a+horas(t),0);
+  const pct=Math.min(100,tot/meta*100); const falta=Math.max(0,meta-tot);
+  const dias=[...new Set(fech.map(t=>dayKey(t.ent_em)))].sort();
+  const lvI=NIVEIS.reduce((a,n,i)=>pct>=n[0]?i:a,0); const lv=NIVEIS[lvI], nx=NIVEIS[lvI+1];
+  const lvPct=nx?((pct-lv[0])/(nx[0]-lv[0]))*100:100;
+  /* sequência: dias seguidos (pula domingo) até hoje/ontem */
+  const set=new Set(dias); let seq=0; { let d=new Date(); const k=()=>d.toLocaleDateString('en-CA',{timeZone:TZ}); if(!set.has(k())) d=new Date(d-864e5); if(new Date(d).getDay()===0&&!set.has(k())) d=new Date(d-864e5);
+    for(let i=0;i<400;i++){ if(set.has(k())){ seq++; d=new Date(d-864e5); } else if(d.getDay()===0){ d=new Date(d-864e5); } else break; } }
+  /* ritmo e previsão (últimos 21 dias) */
+  const corte=Date.now()-21*864e5; const rec=fech.filter(t=>new Date(t.ent_em)>=corte).reduce((a,t)=>a+horas(t),0); const porDia=rec/21;
+  let prev=null; if(falta>0&&porDia>0){ prev=new Date(Date.now()+falta/porDia*864e5); }
+  const rod=fech.reduce((a,t)=>a+(t.sai_valor!=null&&t.ent_valor!=null?Math.max(0,t.sai_valor-t.ent_valor):0),0);
+  const pend=fech.filter(t=>!t.validado).length;
+  return {meta,tot,pct,falta,dias,lv,nx,lvPct,seq,porDia,prev,rod,pend,n:fech.length,maior:Math.max(0,...fech.map(horas))};
+}
+function medalhas(f,P){ const T=TIPOS[f.tipo]; const emp=f.tipo==='empilhadeira';
+  return [['🎯','Primeiro treino','1º lançamento',P.n>=1],['⏱️','10 horas','10h treinadas',P.tot>=10],['🥈','Metade do caminho','40h treinadas',P.tot>=40],['🥇','60 horas','60h treinadas',P.tot>=60],['🏆','Formado','meta concluída',P.tot>=P.meta],
+    ['🔥','Em sequência','3 dias seguidos',P.seq>=3],['📅','Dedicação','10 dias de treino',P.dias.length>=10],['💪','Treino longo','4h num só dia',P.maior>=4],
+    [emp?'⚙️':'🛣️',emp?'Máquina rodada':'Estrada',emp?'25h de horímetro':'500 km rodados',P.rod>=(emp?25:500)]]; }
+function ringSVG(pct,size=150,stroke=14){ const r=(size-stroke)/2, c=2*Math.PI*r; return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#ffffff1f" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"/></svg>`; }
+function heroHTML(f,P){ const T=TIPOS[f.tipo];
+  return `<div class="card hero">
+    <div class="who"><div><b>${esc(f.nome)}</b><span class="tipo">${T.ic} Formação: ${esc(T.n)}</span></div><span class="tag t-pri">${P.lv[2]} ${esc(P.lv[1])}</span></div>
+    <div class="ringwrap"><div class="ring">${ringSVG(P.pct)}<div class="c"><b>${Math.floor(P.pct)}%</b><span>${hFmt(P.tot)} de ${P.meta}h</span></div></div>
+      <div class="kv"><div><span>Horas treinadas</span><b>${hFmt(P.tot)}</b></div><div><span>Faltam</span><b>${P.falta>0?hFmt(P.falta):'🎉 nada!'}</b></div><div><span>Dias treinados</span><b>${P.dias.length}</b></div><div><span>Sequência</span><b>${P.seq?`🔥 ${P.seq} dia${P.seq>1?'s':''}`:'—'}</b></div></div></div>
+    <div class="lvl"><div class="row"><span class="name">${P.lv[2]} ${esc(P.lv[1])}</span><span class="note" style="color:#bfe6fb">${P.nx?`próximo: ${P.nx[2]} ${esc(P.nx[1])} (${Math.round(P.nx[0]/100*P.meta)}h)`:'nível máximo'}</span></div><div class="bar"><i style="width:${P.lvPct.toFixed(1)}%"></i></div></div>
+    <div class="msg">${esc(P.lv[3])}${P.prev?` Nesse ritmo você conclui por volta de <b>${P.prev.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})}</b>.`:''}</div>
+  </div>`; }
+
+/* =====================================================================
+   APP DO FORMANDO
+   ===================================================================== */
+async function startFormando(){
+  const {data:f}=await SB.from('fm_formandos').select('*').eq('user_id',ME.id).eq('ativo',true).maybeSingle();
+  if(!f){ $('#main').innerHTML='<div class="card"><h2>Cadastro não encontrado</h2><p class="note">Seu usuário ainda não está ligado a uma formação. Fale com o gestor.</p></div>'; return; }
+  F=f; $('#topSm').textContent='Formando Motorista · '+TIPOS[f.tipo].n; $('#topH').textContent='Olá, '+f.nome.split(' ')[0]+'!';
+  $('#ftabs').hidden=false; $$('#ftabs button').forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; $$('#ftabs button').forEach(x=>x.classList.toggle('on',x===b)); renderF(); window.scrollTo(0,0); });
+  const {data:ins}=await SB.from('fm_instrutores').select('*').eq('ativo',true).order('nome'); INST=ins||[];
+  await loadT(); renderF();
+}
+async function loadT(){ const {data,error}=await SB.from('fm_treinos').select('*').eq('formando_id',F.id).order('ent_em',{ascending:false}); if(error) toast('Erro ao carregar: '+error.message); TREINOS=data||[]; }
+function renderF(){ clearInterval(TIMER); const P=placar(F,TREINOS); const ab=TREINOS.find(t=>t.status==='aberto');
+  if(TAB==='hist') return renderHistF(P);
+  if(TAB==='prem'){ $('#main').innerHTML=premHTML(F.tipo,true); return; }
+  let h=heroHTML(F,P);
+  if(ab){ h+=`<div class="card live"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🟢 Treino em andamento</b><span class="note" style="color:#bbf7d0">desde ${fmtH(ab.ent_em)}</span></div>
+      <div class="clock" id="clock">--:--:--</div><div class="note" style="color:#bbf7d0">Instrutor: <b>${esc(ab.instrutor_nome||'—')}</b> · ${esc(ab.veiculo||'')} · ${TIPOS[F.tipo].med} inicial ${nf(ab.ent_valor)}</div>
+      ${abertoDemais(ab)?'<div class="pend" style="margin-top:8px">Este treino está aberto há mais de 12h. Encerre agora; o gestor vai revisar o horário.</div>':''}
+      <button class="big bad" id="bEnc" style="background:#ef4444;color:#fff;border-color:#ef4444;margin-top:10px">⏹ Encerrar treino</button></div>`; }
+  else h+=`<button class="big pri" id="bIni">▶ Iniciar treino</button>`;
+  if(P.pend) h+=`<div class="pend">⏳ ${P.pend} treino${P.pend>1?'s':''} com horas já contadas, mas <b>falta aprovação e validação do gestor</b>.</div>`;
+  if(P.tot>=P.meta) h+=`<div class="card" style="border-color:var(--yel);text-align:center"><div style="font-size:44px">🏆</div><h2>Formação prática concluída!</h2><p class="note">Você completou ${P.meta}h de prática. O gestor vai validar e liberar a nova função.</p><button class="pri" id="bCert">🎓 Ver meu certificado</button></div>`;
+  h+=`<div class="card"><h2>Minhas conquistas</h2><p class="note" style="margin:0 0 10px">${medalhas(F,P).filter(m=>m[3]).length} de ${medalhas(F,P).length} medalhas</p><div class="medals">${medalhas(F,P).map(m=>`<div class="medal ${m[3]?'':'off'}"><div class="e">${m[0]}</div><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>`).join('')}</div></div>`;
+  h+=`<div class="card"><h2>Últimos 14 dias</h2><div class="streak">${(()=>{ const s=new Set(P.dias); let o=''; for(let i=13;i>=0;i--){ const d=new Date(Date.now()-i*864e5); const k=d.toLocaleDateString('en-CA',{timeZone:TZ}); o+=`<i class="${s.has(k)?'on':''}" title="${k}">${d.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit'})}</i>`; } return o; })()}</div><p class="note" style="margin:8px 0 0">Verde = dia com treino registrado.</p></div>`;
+  $('#main').innerHTML=h;
+  if(ab){ const tick=()=>{ const s=Math.max(0,Math.floor((Date.now()-new Date(ab.ent_em))/1000)); const el=$('#clock'); if(el) el.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':'); }; tick(); TIMER=setInterval(tick,1000); $('#bEnc').onclick=()=>sheetTreino(ab); }
+  else { const b=$('#bIni'); if(b) b.onclick=()=>sheetTreino(null); }
+  const bc=$('#bCert'); if(bc) bc.onclick=()=>certificado(F,P);
+}
+function renderHistF(P){
+  const ts=TREINOS; let h=`<div class="kpis"><div class="kpi"><span>Horas</span><b>${hFmt(P.tot)}</b></div><div class="kpi"><span>Dias treinados</span><b>${P.dias.length}</b></div><div class="kpi"><span>${TIPOS[F.tipo].med} rodado</span><b>${nf(P.rod)} ${TIPOS[F.tipo].un}</b></div><div class="kpi"><span>Aguardando validação</span><b>${P.pend}</b></div></div>`;
+  h+=`<div class="card"><h2>Meus treinos</h2><p class="note" style="margin:0 0 10px">Toque num treino para ver as fotos e o local.</p><div class="hist">${ts.length?ts.map(t=>histItem(t)).join(''):'<p class="note">Nenhum treino ainda. Bora começar!</p>'}</div></div>`;
+  $('#main').innerHTML=h; $$('.hi').forEach(el=>el.onclick=()=>detalhe(TREINOS.find(t=>t.id===el.dataset.id),F));
+}
+function valTag(t){ if(t.status==='aberto') return abertoDemais(t)?'<span class="tag t-bad">⚠ aberto há +12h</span>':'<span class="tag t-ok">🟢 em andamento</span>'; return t.validado?'<span class="tag t-ok">✓ Validado pelo gestor</span>':'<span class="tag t-warn">⏳ Falta aprovação e validação do gestor</span>'; }
+function histItem(t,f){ const T=TIPOS[(f||F).tipo]; return `<div class="hi" data-id="${t.id}"><div class="r1"><b>${fmtD(t.ent_em)}</b><b>${t.status==='fechado'?hFmt(horas(t)):'…'}</b></div><div class="r2"><span>🕐 ${fmtH(t.ent_em)} – ${t.sai_em?fmtH(t.sai_em):'aberto'}</span><span>👤 ${esc(t.instrutor_nome||'—')}</span><span>${T.ic} ${esc(t.veiculo||'—')}</span>${t.sai_valor!=null?`<span>${T.med}: ${nf(t.ent_valor)} → ${nf(t.sai_valor)}</span>`:''}</div><div>${valTag(t)}${t.horas_ajuste!=null?' <span class="tag t-pri">horas ajustadas pelo gestor</span>':''}</div></div>`; }
+
+/* ---------- iniciar / encerrar ---------- */
+function sheetTreino(ab){ const T=TIPOS[F.tipo]; const ini=!ab; const st={foto:null,blob:null,g:null};
+  const ov=document.createElement('div'); ov.className='ov'; ov.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">
+    <div class="hd"><h2>${ini?'▶ Iniciar treino':'⏹ Encerrar treino'}</h2><button class="sm" data-x>Fechar</button></div>
+    ${ini?`<div class="step" id="s1"><div class="st"><span class="n">1</span>Instrutor e veículo</div>
+      <label>Instrutor que está acompanhando<select id="tIns" required><option value="">Escolha…</option>${INST.map(i=>`<option value="${i.id}">${esc(i.nome)}${i.funcao?' · '+esc(i.funcao):''}</option>`).join('')}</select></label>
+      ${INST.length?'':'<p class="note" style="color:var(--warn)">Nenhum instrutor cadastrado. Peça ao gestor para cadastrar.</p>'}
+      <label>${esc(T.veic)}<input id="tVei" placeholder="${F.tipo==='empilhadeira'?'Ex.: EMP 03':'Ex.: ABC1D23'}" autocapitalize="characters" required></label></div>`
+      :`<div class="note">Treino iniciado às <b>${fmtH(ab.ent_em)}</b> com ${esc(ab.instrutor_nome||'—')} · ${esc(ab.veiculo||'')} · ${T.med} inicial <b>${nf(ab.ent_valor)}</b></div>`}
+    <div class="step" id="s2"><div class="st"><span class="n">${ini?2:1}</span>Foto do ${T.med==='KM'?'painel (KM)':'horímetro'}</div>
+      <label class="shot" id="shot"><input type="file" accept="image/*" capture="environment" id="tFoto" hidden><span>📷<br>Toque para tirar a foto do ${T.med==='KM'?'hodômetro':'horímetro'}<br><small>use a câmera, na hora</small></span></label></div>
+    <div class="step" id="s3"><div class="st"><span class="n">${ini?3:2}</span>${T.med} ${ini?'de entrada':'de saída'}</div>
+      <label>Digite o ${T.med} que aparece na foto<input id="tVal" inputmode="decimal" placeholder="${F.tipo==='empilhadeira'?'Ex.: 1532,5':'Ex.: 128450'}" required></label></div>
+    <div class="step" id="s4"><div class="st"><span class="n">${ini?4:3}</span>Localização</div><div class="gps" id="gpsT">📍 Pegando a sua localização…</div></div>
+    <div class="note">A hora ${ini?'de entrada':'de saída'} é registrada automaticamente pelo sistema no momento em que você confirmar.</div>
+    <button class="big ${ini?'pri':'ok'}" id="tGo">${ini?'Confirmar entrada':'Confirmar saída'}</button>
+  </div>`; document.body.appendChild(ov);
+  const close=()=>ov.remove(); ov.querySelector('[data-x]').onclick=close; ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
+  const pegaGps=async()=>{ $('#gpsT').innerHTML='📍 Pegando a sua localização…'; try{ st.g=await gps(); $('#gpsT').innerHTML=`✅ Localização capturada <span class="note">(precisão ~${st.g.prec} m)</span>`; ov.querySelector('#s4').classList.add('done'); }catch(e){ st.g=null; $('#gpsT').innerHTML=`<span style="color:var(--bad)">⚠ ${esc(e.message)}</span> <button class="sm" id="gpsR">Tentar de novo</button>`; $('#gpsR').onclick=pegaGps; } };
+  pegaGps();
+  $('#tFoto').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; if(f.lastModified&&Date.now()-f.lastModified>15*60e3){ toast('Essa foto é antiga. Tire uma foto nova, na hora, do painel.',4500); e.target.value=''; return; }
+    try{ st.blob=await compress(f); const sh=$('#shot'); sh.classList.add('has'); sh.querySelector('span').innerHTML=''; let im=sh.querySelector('img'); if(!im){ im=document.createElement('img'); sh.appendChild(im); } im.src=URL.createObjectURL(st.blob); ov.querySelector('#s2').classList.add('done'); }catch(err){ toast(err.message); } };
+  $('#tGo').onclick=async()=>{ const b=$('#tGo'); const val=num($('#tVal').value);
+    if(ini){ if(!$('#tIns').value) return toast('Escolha o instrutor.'); if(!$('#tVei').value.trim()) return toast('Informe o veículo.'); }
+    if(!st.blob) return toast('Tire a foto do '+T.med+'.'); if(val==null||!isFinite(val)) return toast('Digite o '+T.med+'.');
+    if(!ini&&ab.ent_valor!=null&&val<ab.ent_valor) return toast(`O ${T.med} de saída não pode ser menor que o de entrada (${nf(ab.ent_valor)}).`,4500);
+    if(!ini&&ab.ent_valor!=null&&T.med==='KM'&&val-ab.ent_valor>1500&&!confirm(`Foram ${nf(val-ab.ent_valor)} km neste treino. Está certo?`)) return;
+    if(!st.g){ toast('Sem localização não dá para registrar. Libere o GPS.',4000); return pegaGps(); }
+    b.disabled=true; b.textContent='Salvando…';
+    try{ const path=`${F.id}/${Date.now()}-${ini?'ent':'sai'}.jpg`; const up=await SB.storage.from(BUCKET).upload(path,st.blob,{contentType:'image/jpeg',upsert:false}); if(up.error) throw up.error;
+      if(ini){ const ins=INST.find(i=>i.id===$('#tIns').value); const {error}=await SB.from('fm_treinos').insert({formando_id:F.id,instrutor_id:ins.id,instrutor_nome:ins.nome,veiculo:$('#tVei').value.trim().toUpperCase(),ent_valor:val,ent_foto:path,ent_lat:st.g.lat,ent_lng:st.g.lng,ent_prec:st.g.prec}); if(error) throw error; toast('▶ Treino iniciado. Bom treino e atenção na segurança!'); }
+      else { const {error}=await SB.from('fm_treinos').update({status:'fechado',sai_valor:val,sai_foto:path,sai_lat:st.g.lat,sai_lng:st.g.lng,sai_prec:st.g.prec}).eq('id',ab.id); if(error) throw error; }
+      const antes=placar(F,TREINOS); close(); await loadT(); const dep=placar(F,TREINOS);
+      if(!ini){ const ganho=dep.tot-antes.tot; celebra(); toast(`✅ +${hFmt(ganho)} no placar! Total ${hFmt(dep.tot)} de ${dep.meta}h.`,4500); if(dep.lv[1]!==antes.lv[1]) setTimeout(()=>toast(`${dep.lv[2]} Você subiu para o nível ${dep.lv[1]}!`,4500),1800); }
+      TAB='inicio'; $$('#ftabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='inicio')); renderF();
+    }catch(err){ b.disabled=false; b.textContent=ini?'Confirmar entrada':'Confirmar saída'; toast('Não salvou: '+(err.message||err),5000); } };
+}
+function celebra(){ const c=document.createElement('canvas'); c.className='conf'; c.width=innerWidth; c.height=innerHeight; document.body.appendChild(c); const x=c.getContext('2d'); const cols=['#38bdf8','#facc15','#22c55e','#fb923c','#f0efec']; const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*5,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
+  let n=0; (function f(){ x.clearRect(0,0,c.width,c.height); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=.1; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); x.restore(); }); if(++n<140) requestAnimationFrame(f); else c.remove(); })(); }
+
+/* ---------- detalhe do treino ---------- */
+async function detalhe(t,f,gestao){ if(!t) return; const T=TIPOS[f.tipo]; await signed([t.ent_foto,t.sai_foto]);
+  const ponto=(la,ln,pr,lbl)=>la==null?`<p class="note">${lbl}: sem localização</p>`:`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14px">${lbl}</b><a href="${mapsUrl(la,ln)}" target="_blank" rel="noopener" style="color:var(--pri);font-size:13px">abrir no mapa ↗</a></div><iframe class="map" loading="lazy" title="${lbl}" src="https://www.openstreetmap.org/export/embed.html?bbox=${ln-.004},${la-.003},${ln+.004},${la+.003}&layer=mapnik&marker=${la},${ln}"></iframe><span class="note">precisão ~${pr??'?'} m</span></div>`;
+  const ov=document.createElement('div'); ov.className='ov'; ov.innerHTML=`<div class="sheet"><div class="hd"><h2>${fmtD(t.ent_em)}</h2><button class="sm" data-x>Fechar</button></div>
+    <div>${valTag(t)}</div>
+    <div class="kpis"><div class="kpi"><span>Entrada</span><b>${fmtH(t.ent_em)}</b></div><div class="kpi"><span>Saída</span><b>${t.sai_em?fmtH(t.sai_em):'—'}</b></div><div class="kpi"><span>Horas</span><b>${t.status==='fechado'?hFmt(horas(t)):'…'}</b></div><div class="kpi"><span>${T.med} rodado</span><b>${t.sai_valor!=null&&t.ent_valor!=null?nf(t.sai_valor-t.ent_valor):'—'}</b></div></div>
+    <div class="note">👤 Instrutor: <b>${esc(t.instrutor_nome||'—')}</b> · ${T.ic} ${esc(t.veiculo||'—')}${gestao?` · Formando: <b>${esc(f.nome)}</b>`:''}</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><div><b style="font-size:14px">Foto entrada · ${nf(t.ent_valor)}</b>${t.ent_foto&&urlCache[t.ent_foto]?`<img data-zoom src="${urlCache[t.ent_foto]}" alt="Foto de entrada" style="width:100%;border-radius:12px;margin-top:6px;cursor:zoom-in">`:'<p class="note">—</p>'}</div><div><b style="font-size:14px">Foto saída · ${nf(t.sai_valor)}</b>${t.sai_foto&&urlCache[t.sai_foto]?`<img data-zoom src="${urlCache[t.sai_foto]}" alt="Foto de saída" style="width:100%;border-radius:12px;margin-top:6px;cursor:zoom-in">`:'<p class="note">—</p>'}</div></div>
+    ${ponto(t.ent_lat,t.ent_lng,t.ent_prec,'📍 Local da entrada')}${ponto(t.sai_lat,t.sai_lng,t.sai_prec,'📍 Local da saída')}
+    ${t.obs_gestor?`<div class="pend" style="color:var(--ink);border-color:var(--line);background:var(--card2)">💬 Gestor: ${esc(t.obs_gestor)}</div>`:''}
+    <div id="gAct"></div></div>`; document.body.appendChild(ov);
+  ov.querySelector('[data-x]').onclick=()=>ov.remove(); ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+  if(gestao&&ME.papel==='admin') gAcoes(ov.querySelector('#gAct'),t,ov);
+}
+
+/* ---------- premissas ---------- */
+function premHTML(tipo,soMeu){ const emp=`<div class="card prem"><h2>🏗️ Operador de empilhadeira</h2><p class="note" style="margin:2px 0 0">Público-alvo: ajudantes de armazém, conferentes, repositores e ajudantes de entrega.</p>
+    <h3>O que o colaborador deve ter</h3><div class="box yes"><ul><li>Ser habilitado na categoria <b>"B"</b>;</li><li><b>06 meses</b> de tempo de casa;</li><li>Classificação no ciclo de gente <b>NOVO / MUITO BOM ou PREPARAR</b>;</li><li>Cumprir <b>80 (oitenta) horas</b> de aulas práticas de operação de empilhadeira com o operador educador na Temar.</li></ul></div>
+    <h3>O que o colaborador não deve ter</h3><div class="box no"><ul><li>Suspensão no último ano.</li></ul></div>
+    <h3>Custeio</h3><p style="margin:0">A empresa contribui com <b>60%</b> do valor do curso e o colaborador arca com <b>40%</b>. Esses 40% podem ser divididos em até <b>8x</b>, debitados direto no contracheque.</p>
+    <p class="note">A campanha vigente está sujeita às normas e especificidades do curso de operador de empilhadeira, determinadas pela NR-11 do Ministério do Trabalho e Emprego (MTE) e pela legislação vigente.</p></div>`;
+  const mot=`<div class="card prem"><h2>🚚🚛 Motorista (entregador e carreteiro)</h2><p class="note" style="margin:2px 0 0">Público-alvo: ajudantes de entrega, armazém e motoristas · time de distribuição/armazém.</p>
+    <h3>O que o colaborador deve ter</h3><div class="box yes"><ul><li>Ser habilitado na categoria <b>"B"</b>;</li><li><b>01 ano</b> de tempo de casa;</li><li>Classificação no ciclo de gente <b>MUITO BOM</b>;</li><li>Cumprir <b>80 (oitenta) horas</b> de treinamento prático com veículo e instrutor da revenda, após tirar a habilitação.</li></ul></div>
+    <h3>O que o colaborador não deve ter</h3><div class="box no"><ul><li>Suspensão no último ano;</li><li>Permanência mínima de 02 anos na função.</li></ul></div>
+    <h3>Custeio</h3><p style="margin:0">Para todas as mudanças de categoria a empresa contribui com <b>60%</b> do valor do processo e o colaborador arca com <b>40%</b>. Esses 40% podem ser divididos em até <b>8x</b>, debitados direto no contracheque.</p>
+    <p class="note">A campanha vigente está sujeita às normas e especificidades de cada categoria de habilitação, determinadas pelas autoridades competentes e sua legislação (CONTRAN, DETRAN).</p></div>`;
+  const regra=`<div class="card prem" style="border-color:var(--yel)"><h2>⏱️ Regra das 80 horas práticas</h2><p style="margin:6px 0 0">Depois de tirar a habilitação, o formando cumpre no mínimo <b>80 horas de treino prático</b>. A revenda fornece o veículo e um instrutor que acompanha cada treino. O objetivo é garantir que, ao concluir as 80h, a pessoa esteja apta a assumir a nova função com segurança.</p>
+    <ul style="margin-top:8px"><li>Cada treino registra foto e ${'KM/horímetro'} de entrada e saída, hora e localização.</li><li>As horas entram no placar na hora; o gestor depois aprova e valida cada lançamento.</li></ul></div>`;
+  if(soMeu) return regra+(tipo==='empilhadeira'?emp:mot);
+  return regra+emp+mot; }
+
+/* ---------- certificado ---------- */
+function certificado(f,P){ const T=TIPOS[f.tipo]; $('#cert').innerHTML=`<img src="../logo.png" style="width:90px"><h1 style="font-size:40px;margin:30px 0 10px">Certificado</h1><p style="font-size:20px">Certificamos que</p><h2 style="font-size:34px;margin:10px 0">${esc(f.nome)}</h2>
+  <p style="font-size:19px;line-height:1.6;max-width:720px;margin:auto">concluiu <b>${hFmt(P.tot)}</b> de treinamento prático supervisionado na formação de <b>${esc(T.n)}</b>, em ${P.dias.length} dias de treino, no programa Formando Motorista da Revenda TEMAR.</p>
+  <p style="margin-top:40px">${new Date().toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'long',year:'numeric'})}</p><div style="display:flex;justify-content:space-around;margin-top:80px"><div style="border-top:1px solid #000;width:260px;padding-top:6px">Gestor</div><div style="border-top:1px solid #000;width:260px;padding-top:6px">Colaborador</div></div>`; setTimeout(()=>window.print(),150); }
+
+/* =====================================================================
+   GESTÃO (Administrador / Consulta)
+   ===================================================================== */
+let FORMS=[], ALLT=[], GT='painel', GFILT='';
+const isAdm=()=>ME&&ME.papel==='admin';
+async function startGestao(){ $('#topSm').textContent='LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
+async function loadG(){ const [a,b,c]=await Promise.all([SB.from('fm_formandos').select('*').order('nome'),SB.from('fm_instrutores').select('*').order('nome'),SB.from('fm_treinos').select('*').order('ent_em',{ascending:false}).limit(5000)]);
+  if(a.error) toast('Erro: '+a.error.message); FORMS=a.data||[]; INST=b.data||[]; ALLT=c.data||[]; }
+function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];
+  const pend=ALLT.filter(t=>t.status==='fechado'&&!t.validado).length;
+  let h=`<div class="gtabs">${tabs.map(([k,n])=>`<button class="${GT===k?'on':''}" data-g="${k}">${n}${k==='lanc'&&pend?` <span class="tag t-warn" style="padding:1px 7px">${pend}</span>`:''}</button>`).join('')}<button class="sm" id="gRef" title="Atualizar">↻</button></div>`;
+  h+=`<div id="gBody"></div>`; $('#main').innerHTML=h;
+  $$('[data-g]').forEach(b=>b.onclick=()=>{ GT=b.dataset.g; renderG(); }); $('#gRef').onclick=async()=>{ await loadG(); renderG(); toast('Atualizado'); };
+  ({painel:gPainel,lanc:gLanc,form:gForm,inst:gInst,prem:()=>$('#gBody').innerHTML=premHTML(null,false)})[GT](); }
+const tsDe=id=>ALLT.filter(t=>t.formando_id===id);
+function gPainel(){ const at=FORMS.filter(f=>f.ativo); const Ps=at.map(f=>({f,P:placar(f,tsDe(f.id)),ab:tsDe(f.id).find(t=>t.status==='aberto'),ult:tsDe(f.id)[0]}));
+  const sem=new Date(Date.now()-7*864e5); const hSem=ALLT.filter(t=>t.status==='fechado'&&new Date(t.ent_em)>=sem).reduce((a,t)=>a+horas(t),0);
+  let h=`<div class="kpis"><div class="kpi"><span>Formandos ativos</span><b>${at.length}</b></div><div class="kpi"><span>Treinando agora</span><b>${Ps.filter(x=>x.ab).length}</b></div><div class="kpi"><span>Horas nos últimos 7 dias</span><b>${hFmt(hSem)}</b></div><div class="kpi"><span>Concluídos (80h)</span><b>${Ps.filter(x=>x.P.tot>=x.P.meta).length}</b></div><div class="kpi"><span>Aguardando validação</span><b style="color:var(--warn)">${ALLT.filter(t=>t.status==='fechado'&&!t.validado).length}</b></div></div>`;
+  h+=`<div class="fcards">${Ps.length?Ps.sort((a,b)=>b.P.pct-a.P.pct).map(({f,P,ab,ult})=>{ const T=TIPOS[f.tipo]; const parado=ult?Math.floor((Date.now()-new Date(ult.ent_em))/864e5):null;
+    return `<div class="fc"><div class="h"><div><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(T.n)}</div></div>${ab?'<span class="tag t-ok">🟢 treinando</span>':parado!=null&&parado>=7?`<span class="tag t-bad">parado há ${parado}d</span>`:`<span class="tag t-pri">${P.lv[2]} ${esc(P.lv[1])}</span>`}</div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span><b>${hFmt(P.tot)}</b> de ${P.meta}h</span><b>${Math.floor(P.pct)}%</b></div><div class="bar" style="margin:0;background:var(--bg2)"><i style="width:${P.pct}%"></i></div>
+      <div class="note">${P.dias.length} dias · falta ${hFmt(P.falta)}${P.prev?` · previsão ${P.prev.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})}`:''}${ult?` · último ${fmtD(ult.ent_em)}`:''}</div>
+      ${P.pend?`<span class="tag t-warn">⏳ ${P.pend} aguardando validação</span>`:''}<button class="sm" data-ver="${f.id}">Ver lançamentos</button></div>`; }).join(''):'<div class="card"><p class="note">Nenhum formando cadastrado. Vá em 👷 Formandos.</p></div>'}</div>`;
+  $('#gBody').innerHTML=h; $$('[data-ver]').forEach(b=>b.onclick=()=>{ GFILT=b.dataset.ver; GT='lanc'; renderG(); }); }
+async function gLanc(){ const fm=Object.fromEntries(FORMS.map(f=>[f.id,f])); let L=ALLT.filter(t=>!GFILT||t.formando_id===GFILT); const so=$('#gBody').dataset.so||'';
+  const sel=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="gF" style="max-width:320px"><option value="">Todos os formandos</option>${FORMS.map(f=>`<option value="${f.id}" ${GFILT===f.id?'selected':''}>${esc(f.nome)}</option>`).join('')}</select><label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" id="gPend" style="width:20px;min-height:20px" ${so?'checked':''}> só aguardando validação</label><span style="flex:1"></span><button class="sm" id="gCsv">⬇ Excel (CSV)</button></div>`;
+  if(so) L=L.filter(t=>t.status==='fechado'&&!t.validado);
+  await signed(L.slice(0,150).flatMap(t=>[t.ent_foto,t.sai_foto]));
+  const img=p=>p&&urlCache[p]?`<img class="thumb" data-zoom src="${urlCache[p]}" alt="">`:'<span class="note">—</span>';
+  const rows=L.map(t=>{ const f=fm[t.formando_id]||{tipo:'entrega',nome:'?'}; const T=TIPOS[f.tipo]; return `<tr data-id="${t.id}"><td>${fmtD(t.ent_em)}<div class="note">${fmtH(t.ent_em)}–${t.sai_em?fmtH(t.sai_em):'aberto'}</div></td><td><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(t.veiculo||'')}</div></td><td>${esc(t.instrutor_nome||'—')}</td>
+    <td class="n">${t.status==='fechado'?hFmt(horas(t)):'…'}${t.horas_ajuste!=null?'<div class="note">ajustado</div>':''}</td><td class="n">${nf(t.ent_valor)}<div class="note">→ ${nf(t.sai_valor)}</div></td><td>${img(t.ent_foto)} ${img(t.sai_foto)}</td>
+    <td>${t.ent_lat!=null?`<a href="${mapsUrl(t.ent_lat,t.ent_lng)}" target="_blank" rel="noopener" style="color:var(--pri)">entrada</a>`:'—'}${t.sai_lat!=null?` · <a href="${mapsUrl(t.sai_lat,t.sai_lng)}" target="_blank" rel="noopener" style="color:var(--pri)">saída</a>`:''}</td>
+    <td>${valTag(t)}</td><td><button class="sm" data-det="${t.id}">Abrir</button>${isAdm()&&t.status==='fechado'&&!t.validado?` <button class="sm ok" data-val="${t.id}">✓ Validar</button>`:''}</td></tr>`; }).join('');
+  $('#gBody').innerHTML=`<div class="card" style="display:grid;gap:10px">${sel}<div class="tw" style="max-height:70vh"><table><thead><tr><th>Data</th><th>Formando</th><th>Instrutor</th><th>Horas</th><th>KM / horím.</th><th>Fotos</th><th>Local</th><th>Validação</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="note">Nenhum lançamento.</td></tr>'}</tbody></table></div></div>`;
+  $('#gF').onchange=e=>{ GFILT=e.target.value; gLanc(); }; $('#gPend').onchange=e=>{ $('#gBody').dataset.so=e.target.checked?'1':''; gLanc(); };
+  $('#gCsv').onclick=()=>csv(L,fm);
+  $$('[data-det]').forEach(b=>b.onclick=()=>{ const t=ALLT.find(x=>x.id===b.dataset.det); detalhe(t,fm[t.formando_id],true); });
+  $$('[data-val]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await SB.from('fm_treinos').update({validado:true}).eq('id',b.dataset.val); if(error) return toast(error.message); await loadG(); gLanc(); toast('✓ Validado'); }); }
+function gAcoes(box,t,ov){ if(t.status==='aberto'){ box.innerHTML=`<div class="step"><b>Treino aberto${abertoDemais(t)?' há mais de 12h':''}</b><p class="note" style="margin:0">O formando encerra pelo celular. Se ele esqueceu, informe as horas reais do treino e encerre aqui.</p><label>Horas reais do treino<input id="aH" inputmode="decimal" placeholder="Ex.: 3,5"></label><button class="ok" id="aFec">Encerrar com essas horas</button><button class="bad" id="aDel">Excluir lançamento</button></div>`;
+    box.querySelector('#aFec').onclick=async()=>{ const h=num(box.querySelector('#aH').value); if(h==null||h<0) return toast('Informe as horas.'); const {error}=await SB.from('fm_treinos').update({status:'fechado',horas_ajuste:h,sai_em:new Date().toISOString(),obs_gestor:'Encerrado pelo gestor (formando não encerrou).'}).eq('id',t.id); if(error) return toast(error.message); ov.remove(); await loadG(); renderG(); toast('Encerrado'); };
+    box.querySelector('#aDel').onclick=()=>del(t,ov); return; }
+  box.innerHTML=`<div class="step"><b>Gestor</b><label>Comentário para o formando<textarea id="aObs" placeholder="Opcional">${esc(t.obs_gestor||'')}</textarea></label><label>Ajustar horas (deixe vazio para usar entrada/saída)<input id="aH" inputmode="decimal" value="${t.horas_ajuste!=null?String(t.horas_ajuste).replace('.',','):''}" placeholder="calculado: ${hFmt((new Date(t.sai_em)-new Date(t.ent_em))/36e5)}"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ok" id="aVal">${t.validado?'Salvar':'✓ Aprovar e validar'}</button>${t.validado?'<button id="aDes">Desfazer validação</button>':''}<button class="bad" id="aDel">Excluir</button></div></div>`;
+  const salvar=async(validado)=>{ const hv=box.querySelector('#aH').value.trim(); const {error}=await SB.from('fm_treinos').update({validado,obs_gestor:box.querySelector('#aObs').value.trim()||null,horas_ajuste:hv===''?null:num(hv)}).eq('id',t.id); if(error) return toast(error.message); ov.remove(); await loadG(); renderG(); toast(validado?'✓ Validado':'Validação desfeita'); };
+  box.querySelector('#aVal').onclick=()=>salvar(true); const d=box.querySelector('#aDes'); if(d) d.onclick=()=>salvar(false); box.querySelector('#aDel').onclick=()=>del(t,ov); }
+async function del(t,ov){ if(!confirm('Excluir este lançamento? Não dá para desfazer.')) return; const {error}=await SB.from('fm_treinos').delete().eq('id',t.id); if(error) return toast(error.message); const ps=[t.ent_foto,t.sai_foto].filter(Boolean); if(ps.length) await SB.storage.from(BUCKET).remove(ps); ov.remove(); await loadG(); renderG(); toast('Excluído'); }
+function csv(L,fm){ const H=['Data','Formando','Formação','Instrutor','Veículo','Entrada','Saída','Horas','Valor entrada','Valor saída','Rodado','Lat entrada','Lng entrada','Lat saída','Lng saída','Validado','Comentário gestor'];
+  const R=L.map(t=>{ const f=fm[t.formando_id]||{}; return [dayKey(t.ent_em),f.nome,TIPOS[f.tipo]?.n,t.instrutor_nome,t.veiculo,fmtH(t.ent_em),t.sai_em?fmtH(t.sai_em):'',t.status==='fechado'?horas(t).toFixed(2).replace('.',','):'',t.ent_valor,t.sai_valor,t.sai_valor!=null&&t.ent_valor!=null?t.sai_valor-t.ent_valor:'',t.ent_lat,t.ent_lng,t.sai_lat,t.sai_lng,t.validado?'sim':'não',t.obs_gestor]; });
+  const txt='﻿'+[H,...R].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})); a.download='formando-motorista-lancamentos.csv'; a.click(); }
+function gForm(){ const ad=isAdm();
+  let h=ad?`<div class="card"><h2>Cadastrar formando</h2><p class="note" style="margin:0 0 12px">Cria o acesso (usuário e senha) e a formação. O formando entra pelo celular neste mesmo endereço.</p>
+    <form id="nf" class="grid"><label>Nome completo<input id="nNome" required></label><label>Usuário de acesso<input id="nUser" autocapitalize="none" placeholder="ex.: joao.silva" required></label><label>Senha (mín. 6)<input id="nPass" minlength="6" required></label>
+    <label>Formação<select id="nTipo" required><option value="empilhadeira">🏗️ Operador de empilhadeira</option><option value="entrega">🚚 Motorista entregador</option><option value="carreta">🚛 Motorista carreteiro</option></select></label>
+    <label>Área<input id="nArea" placeholder="Armazém, Distribuição…"></label><label>Função atual<input id="nFunc" placeholder="Ajudante de armazém…"></label><label>Admissão<input id="nAdm" type="date"></label><label>Início do treino<input id="nIni" type="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:TZ})}"></label>
+    <label>Meta de horas<input id="nMeta" type="number" min="1" value="80"></label><label>WhatsApp<input id="nWpp" inputmode="tel"></label>
+    <div style="display:flex;align-items:end"><button class="pri" id="nBtn" style="width:100%">Cadastrar</button></div></form><div id="nMsg" class="note" style="margin-top:8px"></div></div>`:'';
+  h+=`<div class="card"><h2>Formandos</h2><div class="tw"><table><thead><tr><th>Nome</th><th>Formação</th><th>Usuário</th><th>Início</th><th>Horas</th><th>Situação</th>${ad?'<th></th>':''}</tr></thead><tbody>${FORMS.map(f=>{ const P=placar(f,tsDe(f.id)); return `<tr data-id="${f.id}"><td><b>${esc(f.nome)}</b><div class="note">${esc([f.funcao,f.area].filter(Boolean).join(' · '))}</div></td><td>${TIPOS[f.tipo].ic} ${esc(TIPOS[f.tipo].n)}</td><td>${esc(f.usuario||'—')}</td><td>${f.inicio?new Date(f.inicio+'T12:00').toLocaleDateString('pt-BR'):'—'}</td><td class="n">${hFmt(P.tot)} / ${P.meta}h</td><td>${f.ativo?(P.tot>=P.meta?'<span class="tag t-ok">concluído</span>':'<span class="tag t-pri">em formação</span>'):'<span class="tag t-mut">inativo</span>'}</td>
+    ${ad?`<td style="white-space:nowrap"><button class="sm" data-pw="${f.id}">Nova senha</button> <button class="sm" data-at="${f.id}">${f.ativo?'Inativar':'Reativar'}</button></td>`:''}</tr>`; }).join('')||'<tr><td colspan="7" class="note">Nenhum formando ainda.</td></tr>'}</tbody></table></div></div>`;
+  $('#gBody').innerHTML=h; if(!ad) return;
+  $('#nf').onsubmit=async e=>{ e.preventDefault(); const b=$('#nBtn'); b.disabled=true; $('#nMsg').textContent='Cadastrando…';
+    try{ const user=$('#nUser').value.trim().toLowerCase().replace(/\s+/g,'.'); const r=await ufn('create',{nome:$('#nNome').value.trim(),email:loginMail(user),password:$('#nPass').value,papel:'formando'});
+      const {error}=await SB.from('fm_formandos').insert({user_id:r.id||null,usuario:user,nome:$('#nNome').value.trim(),tipo:$('#nTipo').value,area:$('#nArea').value.trim()||null,funcao:$('#nFunc').value.trim()||null,admissao:$('#nAdm').value||null,inicio:$('#nIni').value||null,meta_horas:Number($('#nMeta').value)||80,whatsapp:$('#nWpp').value.trim()||null}); if(error) throw error;
+      $('#nMsg').innerHTML=`✓ Cadastrado. Passe para o formando: endereço <b>${location.origin}/formando/</b> · usuário <b>${esc(user)}</b> · a senha que você digitou.`; await loadG(); gForm(); }catch(err){ $('#nMsg').textContent='⚠ '+err.message; b.disabled=false; } };
+  $$('[data-pw]').forEach(b=>b.onclick=async()=>{ const f=FORMS.find(x=>x.id===b.dataset.pw); const p=prompt(`Nova senha para ${f.nome} (mín. 6):`); if(!p) return; try{ await ufn('password',{id:f.user_id,password:p}); toast('Senha trocada ✓'); }catch(e){ toast(e.message); } });
+  $$('[data-at]').forEach(b=>b.onclick=async()=>{ const f=FORMS.find(x=>x.id===b.dataset.at); const {error}=await SB.from('fm_formandos').update({ativo:!f.ativo}).eq('id',f.id); if(error) return toast(error.message); if(f.user_id){ try{ await ufn('update',{id:f.user_id,ativo:!f.ativo}); }catch(e){} } await loadG(); gForm(); }); }
+async function ufn(action,payload){ const {data,error}=await SB.functions.invoke('admin-users',{body:Object.assign({action},payload||{})}); if(error){ let m=error.message; try{ const j=await error.context.json(); m=j.error||m; }catch(e){} throw new Error(m); } if(data&&data.error) throw new Error(data.error); return data; }
+function gInst(){ const ad=isAdm(); const n=id=>ALLT.filter(t=>t.instrutor_id===id&&t.status==='fechado');
+  let h=ad?`<div class="card"><h2>Cadastrar instrutor</h2><form id="ni" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px"><label>Nome<input id="iNome" required></label><label>Função<input id="iFunc" placeholder="Motorista educador, operador…"></label><div style="display:flex;align-items:end"><button class="pri" style="width:100%">Adicionar</button></div></form></div>`:'';
+  h+=`<div class="card"><h2>Instrutores</h2><p class="note" style="margin:0 0 10px">Os ativos aparecem para o formando escolher em cada treino.</p><div class="tw"><table><thead><tr><th>Nome</th><th>Função</th><th>Treinos</th><th>Horas acompanhadas</th><th>Situação</th>${ad?'<th></th>':''}</tr></thead><tbody>${INST.map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${esc(i.funcao||'—')}</td><td class="n">${n(i.id).length}</td><td class="n">${hFmt(n(i.id).reduce((a,t)=>a+horas(t),0))}</td><td>${i.ativo?'<span class="tag t-ok">ativo</span>':'<span class="tag t-mut">inativo</span>'}</td>${ad?`<td><button class="sm" data-ia="${i.id}">${i.ativo?'Inativar':'Reativar'}</button></td>`:''}</tr>`).join('')||'<tr><td colspan="6" class="note">Nenhum instrutor.</td></tr>'}</tbody></table></div></div>`;
+  $('#gBody').innerHTML=h; if(!ad) return;
+  $('#ni').onsubmit=async e=>{ e.preventDefault(); const {error}=await SB.from('fm_instrutores').insert({nome:$('#iNome').value.trim(),funcao:$('#iFunc').value.trim()||null}); if(error) return toast(error.message); await loadG(); gInst(); toast('Instrutor cadastrado ✓'); };
+  $$('[data-ia]').forEach(b=>b.onclick=async()=>{ const i=INST.find(x=>x.id===b.dataset.ia); const {error}=await SB.from('fm_instrutores').update({ativo:!i.ativo}).eq('id',i.id); if(error) return toast(error.message); await loadG(); gInst(); }); }
+
+start();
+</script>
+</body>
+</html>
