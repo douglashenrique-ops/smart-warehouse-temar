@@ -146,6 +146,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .prem .yes{background:#22c55e14;border:1px solid #22c55e44}
 .prem .no{background:#ef444414;border:1px solid #ef444444}
 .cert{display:none}
+/* ===== evolução ===== */
+.evo2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px}
+.chbox{position:relative;height:300px}
+.chbox.sm{height:240px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:2px 0 8px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.card h3{font-size:16px;margin:0 0 2px}
+.card .cap{color:var(--mut);font-size:12.5px;margin:0 0 8px}
+.dlist{display:grid;gap:8px;max-height:420px;overflow:auto}
+.dlist .it{background:var(--card2);border-radius:12px;padding:10px 12px}
+.dlist .it b{font-size:13px}
 /* ===== gestão no computador ===== */
 body.gest main{max-width:1280px;padding:6px 28px 48px;gap:16px}
 body.gest .top{padding-left:max(20px,calc((100% - 1280px)/2 + 28px));padding-right:max(20px,calc((100% - 1280px)/2 + 28px))}
@@ -257,6 +269,7 @@ body.fm .card{border-radius:20px}
 <div class="cert" id="cert"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -513,12 +526,12 @@ const isAdm=()=>ME&&(ME.papel==='admin'||ME.papel==='fm_gestor');
 async function startGestao(){ document.body.classList.add('gest'); $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
 async function loadG(){ const [a,b,c]=await Promise.all([SB.from('fm_formandos').select('*').order('nome'),SB.from('fm_instrutores').select('*').order('nome'),SB.from('fm_treinos').select('*').order('ent_em',{ascending:false}).limit(5000)]);
   if(a.error) toast('Erro: '+a.error.message); FORMS=a.data||[]; INST=b.data||[]; ALLT=c.data||[]; }
-function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];
+function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['evo','📈 Evolução'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];
   const pend=ALLT.filter(t=>t.status==='fechado'&&!t.validado).length;
   let h=`<div class="gtabs">${tabs.map(([k,n])=>`<button class="${GT===k?'on':''}" data-g="${k}">${n}${k==='lanc'&&pend?` <span class="tag t-warn" style="padding:1px 7px">${pend}</span>`:''}</button>`).join('')}<button class="sm" id="gRef" title="Atualizar">↻</button></div>`;
   h+=`<div id="gBody"></div>`; $('#main').innerHTML=h;
   $$('[data-g]').forEach(b=>b.onclick=()=>{ GT=b.dataset.g; renderG(); }); $('#gRef').onclick=async()=>{ await loadG(); renderG(); toast('Atualizado'); };
-  ({painel:gPainel,lanc:gLanc,form:gForm,inst:gInst,prem:()=>$('#gBody').innerHTML=premHTML(null,false)})[GT](); }
+  ({painel:gPainel,lanc:gLanc,evo:gEvo,form:gForm,inst:gInst,prem:()=>$('#gBody').innerHTML=premHTML(null,false)})[GT](); }
 const tsDe=id=>ALLT.filter(t=>t.formando_id===id);
 async function gPainel(){ const at=FORMS.filter(f=>f.ativo); await signed(at.map(f=>f.foto)); const Ps=at.map(f=>({f,P:placar(f,tsDe(f.id)),ab:tsDe(f.id).find(t=>t.status==='aberto'),ult:tsDe(f.id)[0]}));
   const sem=new Date(Date.now()-7*864e5); const hSem=ALLT.filter(t=>t.status==='fechado'&&new Date(t.ent_em)>=sem).reduce((a,t)=>a+horas(t),0);
@@ -530,8 +543,8 @@ async function gPainel(){ const at=FORMS.filter(f=>f.ativo); await signed(at.map
       <div class="fp"><span><b>${hFmt(P.tot)}</b> <small>de ${P.meta}h</small></span><span class="pc">${Math.floor(P.pct)}%</span></div><div class="bar"><i style="width:${P.pct}%"></i></div>
       <div class="fs"><div><span>Dias treinados</span><b>${P.dias.length}</b></div><div><span>Faltam</span><b>${hFmt(P.falta)}</b></div><div><span>Previsão</span><b>${P.prev?dd(P.prev):'—'}</b></div></div>
       <div class="ff"><span class="note">${ult?`Último treino: ${fmtD(ult.ent_em)}`:'Ainda não treinou'}</span>${P.pend?`<span class="tag t-warn">⏳ ${P.pend} aguardando validação</span>`:''}</div>
-      <button class="sm" data-ver="${f.id}" style="width:100%">Ver lançamentos</button></div>`; }).join(''):'<div class="card"><p class="note">Nenhum formando cadastrado. Vá em 👷 Formandos.</p></div>'}</div>`;
-  $('#gBody').innerHTML=h; $$('[data-ver]').forEach(b=>b.onclick=()=>{ GFILT=b.dataset.ver; GT='lanc'; renderG(); }); }
+      <div style="display:flex;gap:8px"><button class="sm" data-ver="${f.id}" style="flex:1">Ver lançamentos</button><button class="sm" data-evo="${f.id}" style="flex:1">📈 Evolução</button></div></div>`; }).join(''):'<div class="card"><p class="note">Nenhum formando cadastrado. Vá em 👷 Formandos.</p></div>'}</div>`;
+  $('#gBody').innerHTML=h; $$('[data-ver]').forEach(b=>b.onclick=()=>{ GFILT=b.dataset.ver; GT='lanc'; renderG(); }); $$('[data-evo]').forEach(b=>b.onclick=()=>{ EVO_F=b.dataset.evo; GT='evo'; renderG(); }); }
 async function gLanc(){ const fm=Object.fromEntries(FORMS.map(f=>[f.id,f])); let L=ALLT.filter(t=>!GFILT||t.formando_id===GFILT); const so=$('#gBody').dataset.so||'';
   const sel=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="gF" style="max-width:320px"><option value="">Todos os formandos</option>${FORMS.map(f=>`<option value="${f.id}" ${GFILT===f.id?'selected':''}>${esc(f.nome)}</option>`).join('')}</select><label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" id="gPend" style="width:20px;min-height:20px" ${so?'checked':''}> só aguardando validação</label><span style="flex:1"></span><button class="sm" id="gCsv">⬇ Excel (CSV)</button></div>`;
   if(so) L=L.filter(t=>t.status==='fechado'&&!t.validado);
@@ -546,6 +559,64 @@ async function gLanc(){ const fm=Object.fromEntries(FORMS.map(f=>[f.id,f])); let
   $('#gCsv').onclick=()=>csv(L,fm);
   $$('[data-det]').forEach(b=>b.onclick=()=>{ const t=ALLT.find(x=>x.id===b.dataset.det); detalhe(t,fm[t.formando_id],true); });
   $$('[data-val]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await SB.from('fm_treinos').update({validado:true}).eq('id',b.dataset.val); if(error) return toast(error.message); await loadG(); gLanc(); toast('✓ Validado'); }); }
+/* ---------- Evolução ---------- */
+const SERIES=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263']; /* paleta categórica validada (modo escuro), cor fixa por formando */
+const CH={}; function mkCh(id,cfg){ if(CH[id]) CH[id].destroy(); const el=document.getElementById(id); if(!el||!window.Chart) return; CH[id]=new Chart(el,cfg); }
+let EVO_F='';
+function corDe(f){ const ord=[...FORMS].sort((a,b)=>String(a.criado_em).localeCompare(String(b.criado_em))); const i=ord.findIndex(x=>x.id===f.id); return i>=0&&i<SERIES.length?SERIES[i]:'#8a99a8'; }
+const dLbl=k=>k.slice(8,10)+'/'+k.slice(5,7);
+function serieDias(ini,fim){ const out=[]; let d=new Date(ini+'T12:00:00'); const e=new Date(fim+'T12:00:00'); while(d<=e&&out.length<400){ out.push(d.toLocaleDateString('en-CA')); d=new Date(+d+864e5); } return out; }
+function stats(f){ const ts=tsDe(f.id).filter(t=>t.status==='fechado'); const P=placar(f,tsDe(f.id)); const n=ts.length;
+  const c21=Date.now()-21*864e5; const h21=ts.filter(t=>new Date(t.ent_em)>=c21).reduce((a,t)=>a+horas(t),0);
+  const val=n?ts.filter(t=>t.validado).length/n:null; return {P,n,ritmo:h21/3,media:n?P.tot/n:0,val,ult:ts[0]?ts[0].ent_em:null}; }
+function chartBase(){ if(!window.Chart) return; Chart.defaults.color='#9fb3c4'; Chart.defaults.font.family='Inter, system-ui, sans-serif'; Chart.defaults.font.size=11.5; Chart.defaults.borderColor='#22506f66';
+  Chart.defaults.plugins.tooltip.backgroundColor='#0b2235'; Chart.defaults.plugins.tooltip.borderColor='#22506f'; Chart.defaults.plugins.tooltip.borderWidth=1; Chart.defaults.plugins.tooltip.padding=10; Chart.defaults.plugins.legend.display=false; Chart.defaults.animation.duration=400; Chart.defaults.resizeDelay=150; }
+const metaLine=meta=>({id:'meta',afterDatasetsDraw(c){ const y=c.scales.y.getPixelForValue(meta), x=c.ctx; if(y<c.chartArea.top) return; x.save(); x.strokeStyle='#facc15aa'; x.setLineDash([6,5]); x.lineWidth=1.5; x.beginPath(); x.moveTo(c.chartArea.left,y); x.lineTo(c.chartArea.right,y); x.stroke(); x.setLineDash([]); x.fillStyle='#facc15'; x.font='600 11px Inter'; x.textAlign='right'; x.fillText('meta '+meta+'h',c.chartArea.right-4,y-6); x.restore(); }});
+const endLabels={id:'endl',afterDatasetsDraw(c){ const ds=c.data.datasets.filter(d=>!d.noLabel); if(ds.length>4) return; const x=c.ctx; x.save(); x.font='600 11.5px Inter'; x.fillStyle='#e6edf3'; x.textAlign='right';
+  c.data.datasets.forEach((d,i)=>{ if(d.noLabel) return; const m=c.getDatasetMeta(i); let k=d.data.length-1; while(k>=0&&d.data[k]==null) k--; const pt=m.data[k]; if(!pt) return; x.fillText(d.lblEnd||'',pt.x-6,pt.y-8); }); x.restore(); }};
+function gEvo(){ chartBase(); const at=FORMS.filter(f=>f.ativo); const sel=EVO_F&&FORMS.find(f=>f.id===EVO_F);
+  let h=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="eF" style="max-width:340px"><option value="">Todos os formandos (comparar)</option>${at.map(f=>`<option value="${f.id}" ${EVO_F===f.id?'selected':''}>${esc(f.nome)}</option>`).join('')}</select><span class="note">${window.Chart?'passe o mouse nos gráficos para ver os valores':'⚠ não consegui carregar os gráficos (sem internet?)'}</span></div>`;
+  if(!at.length){ $('#gBody').innerHTML=h+'<div class="card"><p class="note">Nenhum formando ativo.</p></div>'; return; }
+  const hoje=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  if(!sel){ /* ===== comparação ===== */
+    const comT=at.map(f=>({f,ts:tsDe(f.id).filter(t=>t.status==='fechado')})); const prim=comT.flatMap(x=>x.ts.map(t=>dayKey(t.ent_em))).sort()[0]||hoje; const dias=serieDias(prim,hoje);
+    const Ss=at.map(f=>({f,s:stats(f)}));
+    h+=`<div class="card"><h3>Horas acumuladas de cada formando</h3><p class="cap">soma das horas treinadas dia a dia · linha amarela tracejada = meta de 80h</p><div class="leg">${at.map(f=>`<span><i style="background:${corDe(f)}"></i>${esc(f.nome.split(' ').slice(0,2).join(' '))}</span>`).join('')}</div><div class="chbox"><canvas id="eAcum" role="img" aria-label="Horas acumuladas por formando"></canvas></div></div>`;
+    h+=`<div class="evo2"><div class="card"><h3>Horas por semana</h3><p class="cap">quanto cada formando treinou em cada semana (segunda a domingo)</p><div class="leg">${at.map(f=>`<span><i style="background:${corDe(f)}"></i>${esc(f.nome.split(' ')[0])}</span>`).join('')}</div><div class="chbox sm"><canvas id="eSem" role="img" aria-label="Horas por semana"></canvas></div></div>
+      <div class="card"><h3>Progresso até a meta</h3><p class="cap">percentual das horas práticas já cumpridas</p><div class="chbox sm"><canvas id="ePct" role="img" aria-label="Percentual da meta por formando"></canvas></div></div></div>`;
+    h+=`<div class="card"><h3>Comparativo</h3><p class="cap">ritmo = média de horas por semana nas últimas 3 semanas</p><div class="tw"><table><thead><tr><th>Formando</th><th>Horas</th><th>% da meta</th><th>Ritmo (h/semana)</th><th>Previsão de conclusão</th><th>Dias treinados</th><th>Média por treino</th><th>% validado</th><th>Último treino</th></tr></thead><tbody>${Ss.sort((a,b)=>b.s.P.pct-a.s.P.pct).map(({f,s})=>`<tr><td><div style="display:flex;gap:8px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:${corDe(f)};flex:none"></i>${avHTML(f,'xs')}<b>${esc(f.nome)}</b></div></td><td class="n">${hFmt(s.P.tot)}</td><td class="n">${Math.floor(s.P.pct)}%</td><td class="n">${hFmt(s.ritmo)}</td><td class="n">${s.P.tot>=s.P.meta?'concluído':s.P.prev?s.P.prev.toLocaleDateString('pt-BR',{timeZone:TZ}):'—'}</td><td class="n">${s.P.dias.length}</td><td class="n">${s.n?hFmt(s.media):'—'}</td><td class="n">${s.val==null?'—':Math.round(s.val*100)+'%'}</td><td class="n">${s.ult?fmtD(s.ult):'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    $('#gBody').innerHTML=h; $('#eF').onchange=e=>{ EVO_F=e.target.value; gEvo(); };
+    const meta=Math.max(...at.map(f=>Number(f.meta_horas)||80));
+    mkCh('eAcum',{type:'line',data:{labels:dias.map(dLbl),datasets:comT.map(({f,ts})=>{ let acc=0; const por={}; ts.forEach(t=>{ const k=dayKey(t.ent_em); por[k]=(por[k]||0)+horas(t); }); const ini=f.inicio&&f.inicio>prim?f.inicio:prim; const data=dias.map(d=>{ acc+=por[d]||0; return d<ini&&!acc?null:+acc.toFixed(2); }); return {label:f.nome,data,borderColor:corDe(f),backgroundColor:corDe(f),borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:.15,lblEnd:hFmt(acc)}; })},
+      options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},layout:{padding:{top:8}},plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label.split(' ').slice(0,2).join(' ')}: ${hFmt(c.raw)}`}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10,maxRotation:0}},y:{beginAtZero:true,suggestedMax:meta*1.05,ticks:{callback:v=>v+'h'}}}},plugins:[metaLine(meta),endLabels]});
+    const semK=d=>{ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x.toLocaleDateString('en-CA'); }; const sems=[...new Set(dias.map(semK))].slice(-10);
+    mkCh('eSem',{type:'bar',data:{labels:sems.map(k=>'sem '+dLbl(k)),datasets:comT.map(({f,ts})=>({label:f.nome,data:sems.map(k=>+ts.filter(t=>semK(dayKey(t.ent_em))===k).reduce((a,t)=>a+horas(t),0).toFixed(2)),backgroundColor:corDe(f),borderRadius:4,borderSkipped:'start',borderWidth:{top:0,right:2,bottom:0,left:0},borderColor:'#12324a',maxBarThickness:28}))},
+      options:{maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label.split(' ')[0]}: ${hFmt(c.raw)}`}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{callback:v=>v+'h'}}}}});
+    const ord=Ss.slice().sort((a,b)=>b.s.P.pct-a.s.P.pct);
+    mkCh('ePct',{type:'bar',data:{labels:ord.map(x=>x.f.nome.split(' ').slice(0,2).join(' ')),datasets:[{data:ord.map(x=>+x.s.P.pct.toFixed(1)),backgroundColor:ord.map(x=>corDe(x.f)),borderRadius:4,borderSkipped:'start',maxBarThickness:26}]},
+      options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:46}},plugins:{tooltip:{callbacks:{label:c=>` ${c.raw}% · ${hFmt(ord[c.dataIndex].s.P.tot)} de ${ord[c.dataIndex].s.P.meta}h`}}},scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}},
+      plugins:[{id:'vl',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.font='600 11.5px Inter'; x.fillStyle='#e6edf3'; x.textBaseline='middle'; c.getDatasetMeta(0).data.forEach((b,i)=>x.fillText(Math.floor(ord[i].s.P.pct)+'%',b.x+6,b.y)); x.restore(); }}]});
+    return; }
+  /* ===== um formando ===== */
+  const f=sel, s=stats(f), P=s.P, ts=tsDe(f.id).filter(t=>t.status==='fechado').slice().reverse(); const cor=corDe(f);
+  const ini=[f.inicio,ts[0]&&dayKey(ts[0].ent_em)].filter(Boolean).sort()[0]||hoje; const fimProj=P.prev&&P.tot<P.meta?P.prev.toLocaleDateString('en-CA'):hoje; const dias=serieDias(ini,fimProj>hoje?fimProj:hoje);
+  const inst={}; ts.forEach(t=>{ const k=t.instrutor_nome||'—'; inst[k]=(inst[k]||0)+horas(t); }); const instA=Object.entries(inst).sort((a,b)=>b[1]-a[1]);
+  h+=`<div class="kpis"><div class="kpi"><span>Horas treinadas</span><b>${hFmt(P.tot)}</b></div><div class="kpi"><span>% da meta</span><b>${Math.floor(P.pct)}%</b></div><div class="kpi"><span>Ritmo (h/semana)</span><b>${hFmt(s.ritmo)}</b></div><div class="kpi"><span>Previsão de conclusão</span><b>${P.tot>=P.meta?'concluído':P.prev?P.prev.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'}):'—'}</b></div><div class="kpi"><span>Média por treino</span><b>${s.n?hFmt(s.media):'—'}</b></div><div class="kpi"><span>Validado pelo gestor</span><b>${s.val==null?'—':Math.round(s.val*100)+'%'}</b></div></div>`;
+  h+=`<div class="card"><h3>Evolução de ${esc(f.nome.split(' ')[0])} até a meta</h3><p class="cap">linha cheia = horas acumuladas · tracejado = projeção no ritmo atual · amarelo = meta de ${P.meta}h</p><div class="chbox"><canvas id="eUm" role="img" aria-label="Horas acumuladas e projeção"></canvas></div></div>`;
+  h+=`<div class="evo2"><div class="card"><h3>Horas por dia de treino</h3><p class="cap">cada barra é um dia com treino registrado</p><div class="chbox sm"><canvas id="eDia" role="img" aria-label="Horas por dia"></canvas></div></div>
+    <div class="card"><h3>Horas por instrutor</h3><p class="cap">com quem ${esc(f.nome.split(' ')[0])} mais treinou</p><div class="chbox sm"><canvas id="eIns" role="img" aria-label="Horas por instrutor"></canvas></div></div></div>`;
+  const rel=tsDe(f.id).filter(t=>(t.relato||'').trim());
+  h+=`<div class="card"><h3>Diário de ${esc(f.nome.split(' ')[0])}</h3><p class="cap">o que o formando escreveu ao encerrar cada treino</p><div class="dlist">${rel.length?rel.map(t=>`<div class="it"><b>${fmtD(t.ent_em)} · ${hFmt(horas(t))} · ${esc(t.instrutor_nome||'')}</b><div class="diario" style="background:transparent;padding:4px 0 0">${esc(t.relato)}</div></div>`).join(''):'<p class="note">Nenhum relato ainda.</p>'}</div></div>`;
+  $('#gBody').innerHTML=h; $('#eF').onchange=e=>{ EVO_F=e.target.value; gEvo(); };
+  const por={}; ts.forEach(t=>{ const k=dayKey(t.ent_em); por[k]=(por[k]||0)+horas(t); }); let acc=0; const real=dias.map(d=>{ if(d>hoje) return null; acc+=por[d]||0; return +acc.toFixed(2); });
+  const porDia=P.porDia||0; const proj=dias.map(d=>{ if(d<hoje) return null; const n=(new Date(d+'T12:00:00')-new Date(hoje+'T12:00:00'))/864e5; return Math.min(P.meta,+(P.tot+porDia*n).toFixed(2)); });
+  mkCh('eUm',{type:'line',data:{labels:dias.map(dLbl),datasets:[{label:'Horas acumuladas',data:real,borderColor:cor,backgroundColor:cor+'22',fill:true,borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:.15,lblEnd:hFmt(P.tot)},{label:'Projeção',data:proj,borderColor:cor,borderDash:[6,5],borderWidth:2,pointRadius:0,pointHoverRadius:4,noLabel:true}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},layout:{padding:{top:8}},plugins:{tooltip:{filter:i=>i.raw!=null,callbacks:{label:c=>` ${c.dataset.label}: ${hFmt(c.raw)}`}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10,maxRotation:0}},y:{beginAtZero:true,suggestedMax:P.meta*1.05,ticks:{callback:v=>v+'h'}}}},plugins:[metaLine(P.meta),endLabels]});
+  const dk=Object.keys(por).sort();
+  mkCh('eDia',{type:'bar',data:{labels:dk.map(dLbl),datasets:[{data:dk.map(k=>+por[k].toFixed(2)),backgroundColor:cor,borderRadius:4,borderSkipped:'start',maxBarThickness:26}]},options:{maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>' '+hFmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}},y:{beginAtZero:true,ticks:{callback:v=>v+'h'}}}}});
+  mkCh('eIns',{type:'bar',data:{labels:instA.map(x=>x[0]),datasets:[{data:instA.map(x=>+x[1].toFixed(2)),backgroundColor:cor,borderRadius:4,borderSkipped:'start',maxBarThickness:26}]},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:50}},plugins:{tooltip:{callbacks:{label:c=>' '+hFmt(c.raw)}}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v+'h'}},y:{grid:{display:false}}}},
+    plugins:[{id:'vl',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.font='600 11.5px Inter'; x.fillStyle='#e6edf3'; x.textBaseline='middle'; c.getDatasetMeta(0).data.forEach((b,i)=>x.fillText(hFmt(instA[i][1]),b.x+6,b.y)); x.restore(); }}]});
+}
 function gAcoes(box,t,ov){ if(t.status==='aberto'){ box.innerHTML=`<div class="step"><b>Treino aberto${abertoDemais(t)?' há mais de 12h':''}</b><p class="note" style="margin:0">O formando encerra pelo celular. Se ele esqueceu, informe as horas reais do treino e encerre aqui.</p><label>Horas reais do treino<input id="aH" inputmode="decimal" placeholder="Ex.: 3,5"></label><button class="ok" id="aFec">Encerrar com essas horas</button><button class="bad" id="aDel">Excluir lançamento</button></div>`;
     box.querySelector('#aFec').onclick=async()=>{ const h=num(box.querySelector('#aH').value); if(h==null||h<0) return toast('Informe as horas.'); const {error}=await SB.from('fm_treinos').update({status:'fechado',horas_ajuste:h,sai_em:new Date().toISOString(),obs_gestor:'Encerrado pelo gestor (formando não encerrou).'}).eq('id',t.id); if(error) return toast(error.message); ov.remove(); await loadG(); renderG(); toast('Encerrado'); };
     box.querySelector('#aDel').onclick=()=>del(t,ov); return; }
