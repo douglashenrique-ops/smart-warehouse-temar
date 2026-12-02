@@ -425,7 +425,13 @@ function gForm(){ const ad=isAdm();
     ${ad?`<td style="white-space:nowrap"><button class="sm" data-pw="${f.id}">Nova senha</button> <button class="sm" data-at="${f.id}">${f.ativo?'Inativar':'Reativar'}</button></td>`:''}</tr>`; }).join('')||'<tr><td colspan="7" class="note">Nenhum formando ainda.</td></tr>'}</tbody></table></div></div>`;
   $('#gBody').innerHTML=h; if(!ad) return;
   $('#nf').onsubmit=async e=>{ e.preventDefault(); const b=$('#nBtn'); b.disabled=true; $('#nMsg').textContent='Cadastrando…';
-    try{ const user=$('#nUser').value.trim().toLowerCase().replace(/\s+/g,'.'); const r=await ufn('create',{nome:$('#nNome').value.trim(),email:loginMail(user),password:$('#nPass').value,papel:'formando'});
+    try{ const user=$('#nUser').value.trim().toLowerCase().replace(/\s+/g,'.'); let r;
+      try{ r=await ufn('create',{nome:$('#nNome').value.trim(),email:loginMail(user),password:$('#nPass').value,papel:'formando'}); }
+      catch(err){ /* usuário já existe: se é um formando sem formação ligada (cadastro anterior que parou no meio), completa */
+        if(!/cadastrad/i.test(err.message)) throw err;
+        const {data:pr}=await SB.from('profiles').select('id,papel').eq('email',loginMail(user)).maybeSingle();
+        if(!pr||pr.papel!=='formando'||FORMS.some(f=>f.user_id===pr.id)) throw new Error('Esse usuário já existe no LogTower. Escolha outro nome de usuário.');
+        await ufn('password',{id:pr.id,password:$('#nPass').value}); r={id:pr.id}; }
       const {error}=await SB.from('fm_formandos').insert({user_id:r.id||null,usuario:user,nome:$('#nNome').value.trim(),tipo:$('#nTipo').value,area:$('#nArea').value.trim()||null,funcao:$('#nFunc').value.trim()||null,admissao:$('#nAdm').value||null,inicio:$('#nIni').value||null,meta_horas:Number($('#nMeta').value)||80,whatsapp:$('#nWpp').value.trim()||null}); if(error) throw error;
       $('#nMsg').innerHTML=`✓ Cadastrado. Passe para o formando: endereço <b>${location.origin}/formando/</b> · usuário <b>${esc(user)}</b> · a senha que você digitou.`; await loadG(); gForm(); }catch(err){ $('#nMsg').textContent='⚠ '+err.message; b.disabled=false; } };
   $$('[data-pw]').forEach(b=>b.onclick=async()=>{ const f=FORMS.find(x=>x.id===b.dataset.pw); const p=prompt(`Nova senha para ${f.nome} (mín. 6):`); if(!p) return; try{ await ufn('password',{id:f.user_id,password:p}); toast('Senha trocada ✓'); }catch(e){ toast(e.message); } });
