@@ -146,6 +146,33 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .prem .yes{background:#22c55e14;border:1px solid #22c55e44}
 .prem .no{background:#ef444414;border:1px solid #ef444444}
 .cert{display:none}
+/* ===== gestão no computador ===== */
+body.gest main{max-width:1280px;padding:6px 28px 48px;gap:16px}
+body.gest .top{padding-left:max(20px,calc((100% - 1280px)/2 + 28px));padding-right:max(20px,calc((100% - 1280px)/2 + 28px))}
+body.gest .gtabs{gap:8px;flex-wrap:wrap;align-items:center}
+body.gest .gtabs button{min-height:40px;font-size:14px;padding:0 14px;border-radius:10px}
+body.gest .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+body.gest .kpi{padding:14px 16px;border-radius:14px}
+body.gest .kpi b{font-size:28px}
+body.gest .fcards{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.fc2{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:12px}
+.fc2 .fh{display:flex;gap:12px;align-items:center}
+.fc2 .fh .av{width:56px;height:56px}
+.fc2 .fn{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.fc2 .fn b{font:700 16px "Inter Tight";line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc2 .fn .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc2 .fn .tag{align-self:flex-start;margin-top:2px}
+.fc2 .fp{display:flex;justify-content:space-between;align-items:baseline}
+.fc2 .fp b{font:800 26px "Inter Tight"}
+.fc2 .fp small{font-size:14px;color:var(--mut);font-weight:500}
+.fc2 .fp .pc{font:700 18px "Inter Tight";color:var(--pri)}
+.fc2 .bar{margin:0;background:var(--bg2);height:8px}
+.fc2 .fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fc2 .fs div{background:var(--card2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.fc2 .fs span{font-size:11.5px;color:var(--mut)}
+.fc2 .fs b{font-size:15px}
+.fc2 .ff{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:auto}
+.fc2 .ff .note{font-size:12.5px}
 /* ===== tema "Jogo de níveis" (app do formando) ===== */
 body.fm{--bg:#120f24;--bg2:#17132d;--card:#1d1838;--card2:#2a2250;--line:#332b5e;--mut:#a49fc8;--ink:#ece9ff;--pri:#a3e635;--ind:#818cf8;color-scheme:dark}
 body.fm h1,body.fm h2,body.fm h3{font-family:"Space Grotesk","Inter Tight",Inter,sans-serif}
@@ -483,7 +510,7 @@ function certificado(f,P){ const T=TIPOS[f.tipo]; $('#cert').innerHTML=`<img src
    ===================================================================== */
 let FORMS=[], ALLT=[], GT='painel', GFILT='';
 const isAdm=()=>ME&&(ME.papel==='admin'||ME.papel==='fm_gestor');
-async function startGestao(){ $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
+async function startGestao(){ document.body.classList.add('gest'); $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
 async function loadG(){ const [a,b,c]=await Promise.all([SB.from('fm_formandos').select('*').order('nome'),SB.from('fm_instrutores').select('*').order('nome'),SB.from('fm_treinos').select('*').order('ent_em',{ascending:false}).limit(5000)]);
   if(a.error) toast('Erro: '+a.error.message); FORMS=a.data||[]; INST=b.data||[]; ALLT=c.data||[]; }
 function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];
@@ -496,21 +523,24 @@ const tsDe=id=>ALLT.filter(t=>t.formando_id===id);
 async function gPainel(){ const at=FORMS.filter(f=>f.ativo); await signed(at.map(f=>f.foto)); const Ps=at.map(f=>({f,P:placar(f,tsDe(f.id)),ab:tsDe(f.id).find(t=>t.status==='aberto'),ult:tsDe(f.id)[0]}));
   const sem=new Date(Date.now()-7*864e5); const hSem=ALLT.filter(t=>t.status==='fechado'&&new Date(t.ent_em)>=sem).reduce((a,t)=>a+horas(t),0);
   let h=`<div class="kpis"><div class="kpi"><span>Formandos ativos</span><b>${at.length}</b></div><div class="kpi"><span>Treinando agora</span><b>${Ps.filter(x=>x.ab).length}</b></div><div class="kpi"><span>Horas nos últimos 7 dias</span><b>${hFmt(hSem)}</b></div><div class="kpi"><span>Concluídos (80h)</span><b>${Ps.filter(x=>x.P.tot>=x.P.meta).length}</b></div><div class="kpi"><span>Aguardando validação</span><b style="color:var(--warn)">${ALLT.filter(t=>t.status==='fechado'&&!t.validado).length}</b></div></div>`;
+  const dd=d=>d?d.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'}):'—';
   h+=`<div class="fcards">${Ps.length?Ps.sort((a,b)=>b.P.pct-a.P.pct).map(({f,P,ab,ult})=>{ const T=TIPOS[f.tipo]; const parado=ult?Math.floor((Date.now()-new Date(ult.ent_em))/864e5):null;
-    return `<div class="fc"><div class="h"><div style="display:flex;gap:10px;align-items:center">${avHTML(f,'sm')}<div><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(T.n)}</div></div></div>${ab?'<span class="tag t-ok">🟢 treinando</span>':parado!=null&&parado>=7?`<span class="tag t-bad">parado há ${parado}d</span>`:`<span class="tag t-pri">${P.lv[2]} ${esc(P.lv[1])}</span>`}</div>
-      <div style="display:flex;justify-content:space-between;font-size:14px"><span><b>${hFmt(P.tot)}</b> de ${P.meta}h</span><b>${Math.floor(P.pct)}%</b></div><div class="bar" style="margin:0;background:var(--bg2)"><i style="width:${P.pct}%"></i></div>
-      <div class="note">${P.dias.length} dias · falta ${hFmt(P.falta)}${P.prev?` · previsão ${P.prev.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})}`:''}${ult?` · último ${fmtD(ult.ent_em)}`:''}</div>
-      ${P.pend?`<span class="tag t-warn">⏳ ${P.pend} aguardando validação</span>`:''}<button class="sm" data-ver="${f.id}">Ver lançamentos</button></div>`; }).join(''):'<div class="card"><p class="note">Nenhum formando cadastrado. Vá em 👷 Formandos.</p></div>'}</div>`;
+    const st=ab?'<span class="tag t-ok">🟢 treinando agora</span>':parado!=null&&parado>=7?`<span class="tag t-bad">parado há ${parado} dias</span>`:`<span class="tag t-pri">${P.lv[2]} ${esc(P.lv[1])}</span>`;
+    return `<div class="fc2"><div class="fh">${avHTML(f)}<div class="fn"><b title="${esc(f.nome)}">${esc(f.nome)}</b><span class="note">${T.ic} ${esc(T.n)}</span>${st}</div></div>
+      <div class="fp"><span><b>${hFmt(P.tot)}</b> <small>de ${P.meta}h</small></span><span class="pc">${Math.floor(P.pct)}%</span></div><div class="bar"><i style="width:${P.pct}%"></i></div>
+      <div class="fs"><div><span>Dias treinados</span><b>${P.dias.length}</b></div><div><span>Faltam</span><b>${hFmt(P.falta)}</b></div><div><span>Previsão</span><b>${P.prev?dd(P.prev):'—'}</b></div></div>
+      <div class="ff"><span class="note">${ult?`Último treino: ${fmtD(ult.ent_em)}`:'Ainda não treinou'}</span>${P.pend?`<span class="tag t-warn">⏳ ${P.pend} aguardando validação</span>`:''}</div>
+      <button class="sm" data-ver="${f.id}" style="width:100%">Ver lançamentos</button></div>`; }).join(''):'<div class="card"><p class="note">Nenhum formando cadastrado. Vá em 👷 Formandos.</p></div>'}</div>`;
   $('#gBody').innerHTML=h; $$('[data-ver]').forEach(b=>b.onclick=()=>{ GFILT=b.dataset.ver; GT='lanc'; renderG(); }); }
 async function gLanc(){ const fm=Object.fromEntries(FORMS.map(f=>[f.id,f])); let L=ALLT.filter(t=>!GFILT||t.formando_id===GFILT); const so=$('#gBody').dataset.so||'';
   const sel=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="gF" style="max-width:320px"><option value="">Todos os formandos</option>${FORMS.map(f=>`<option value="${f.id}" ${GFILT===f.id?'selected':''}>${esc(f.nome)}</option>`).join('')}</select><label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" id="gPend" style="width:20px;min-height:20px" ${so?'checked':''}> só aguardando validação</label><span style="flex:1"></span><button class="sm" id="gCsv">⬇ Excel (CSV)</button></div>`;
   if(so) L=L.filter(t=>t.status==='fechado'&&!t.validado);
   await signed(L.slice(0,150).flatMap(t=>[t.ent_foto,t.sai_foto]).concat(FORMS.map(f=>f.foto)));
   const img=p=>p&&urlCache[p]?`<img class="thumb" data-zoom src="${urlCache[p]}" alt="">`:'<span class="note">—</span>';
-  const rows=L.map(t=>{ const f=fm[t.formando_id]||{tipo:'entrega',nome:'?'}; const T=TIPOS[f.tipo]; return `<tr data-id="${t.id}"><td>${fmtD(t.ent_em)}<div class="note">${fmtH(t.ent_em)}–${t.sai_em?fmtH(t.sai_em):'aberto'}</div></td><td><div style="display:flex;gap:8px;align-items:center">${avHTML(f,'xs')}<div><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(t.veiculo||'')}</div></div></div></td><td>${esc(t.instrutor_nome||'—')}${(t.relato||'').trim()?`<div class="note" title="${esc(t.relato)}" style="max-width:220px">💬 ${esc(t.relato.length>70?t.relato.slice(0,70)+'…':t.relato)}</div>`:''}</td>
-    <td class="n">${t.status==='fechado'?hFmt(horas(t)):'…'}${t.horas_ajuste!=null?'<div class="note">ajustado</div>':''}</td><td class="n">${nf(t.ent_valor)}<div class="note">→ ${nf(t.sai_valor)}</div></td><td>${img(t.ent_foto)} ${img(t.sai_foto)}</td>
+  const rows=L.map(t=>{ const f=fm[t.formando_id]||{tipo:'entrega',nome:'?'}; const T=TIPOS[f.tipo]; return `<tr data-id="${t.id}"><td style="white-space:nowrap">${fmtD(t.ent_em)}<div class="note">${fmtH(t.ent_em)}–${t.sai_em?fmtH(t.sai_em):'aberto'}</div></td><td><div style="display:flex;gap:8px;align-items:center">${avHTML(f,'xs')}<div><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(t.veiculo||'')}</div></div></div></td><td>${esc(t.instrutor_nome||'—')}${(t.relato||'').trim()?`<div class="note" title="${esc(t.relato)}" style="max-width:220px">💬 ${esc(t.relato.length>70?t.relato.slice(0,70)+'…':t.relato)}</div>`:''}</td>
+    <td class="n">${t.status==='fechado'?hFmt(horas(t)):'…'}${t.horas_ajuste!=null?'<div class="note">ajustado</div>':''}</td><td class="n">${nf(t.ent_valor)}<div class="note">→ ${nf(t.sai_valor)}</div></td><td><div style="display:flex;gap:6px">${img(t.ent_foto)}${img(t.sai_foto)}</div></td>
     <td>${t.ent_lat!=null?`<a href="${mapsUrl(t.ent_lat,t.ent_lng)}" target="_blank" rel="noopener" style="color:var(--pri)">entrada</a>`:'—'}${t.sai_lat!=null?` · <a href="${mapsUrl(t.sai_lat,t.sai_lng)}" target="_blank" rel="noopener" style="color:var(--pri)">saída</a>`:''}</td>
-    <td>${valTag(t)}</td><td><button class="sm" data-det="${t.id}">Abrir</button>${isAdm()&&t.status==='fechado'&&!t.validado?` <button class="sm ok" data-val="${t.id}">✓ Validar</button>`:''}</td></tr>`; }).join('');
+    <td>${valTag(t)}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm" data-det="${t.id}">Abrir</button>${isAdm()&&t.status==='fechado'&&!t.validado?`<button class="sm ok" data-val="${t.id}">✓ Validar</button>`:''}</div></td></tr>`; }).join('');
   $('#gBody').innerHTML=`<div class="card" style="display:grid;gap:10px">${sel}<div class="tw" style="max-height:70vh"><table><thead><tr><th>Data</th><th>Formando</th><th>Instrutor</th><th>Horas</th><th>KM / horím.</th><th>Fotos</th><th>Local</th><th>Validação</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="note">Nenhum lançamento.</td></tr>'}</tbody></table></div></div>`;
   $('#gF').onchange=e=>{ GFILT=e.target.value; gLanc(); }; $('#gPend').onchange=e=>{ $('#gBody').dataset.so=e.target.checked?'1':''; gLanc(); };
   $('#gCsv').onclick=()=>csv(L,fm);
