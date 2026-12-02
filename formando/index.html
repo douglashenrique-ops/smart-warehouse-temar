@@ -38,10 +38,13 @@ label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
 #auth h1{font-size:24px}
 #lMsg{color:var(--bad);font-size:14px;min-height:20px}
 /* ---------- topo ---------- */
-.top{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg) 70%,transparent);padding:14px max(16px,env(safe-area-inset-left)) 8px;display:flex;align-items:center;gap:10px}
-.top .ttl{flex:1}
-.top small{color:var(--yel);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
-.top h1{font-size:18px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 10px;display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.top .mark{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,#38bdf8,#0369a1);box-shadow:0 4px 14px #38bdf833}
+.top .ttl{flex:1;display:grid;gap:1px}
+.top small{color:var(--mut);font-weight:600;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .out{width:40px;min-height:40px;padding:0;border-radius:50%;font-size:17px;display:grid;place-items:center;background:transparent}
+.top #topAv:empty{display:none}
 body.embed .top .out{display:none}
 #gBody{display:grid;gap:14px}
 main{max-width:980px;margin:auto;padding:4px 16px 96px;display:grid;gap:14px}
@@ -159,7 +162,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </div>
 
 <div id="app" hidden>
-  <div class="top"><div class="ttl"><small id="topSm">Formando Motorista</small><h1 id="topH">Olá</h1></div><button class="sm out" id="btnOut">Sair</button></div>
+  <div class="top"><span class="mark" id="topMk" aria-hidden="true">🚛</span><div class="ttl"><small id="topSm">Formando Motorista</small><h1 id="topH">Olá</h1></div><span id="topAv"></span><button class="out" id="btnOut" title="Sair" aria-label="Sair">⏻</button></div>
   <main id="main"></main>
   <nav class="tabs" id="ftabs" hidden>
     <button data-t="inicio" class="on"><span class="i">🏁</span>Início</button>
@@ -270,7 +273,7 @@ function heroHTML(f,P){ const T=TIPOS[f.tipo];
 async function startFormando(){
   const {data:f}=await SB.from('fm_formandos').select('*').eq('user_id',ME.id).eq('ativo',true).maybeSingle();
   if(!f){ $('#main').innerHTML='<div class="card"><h2>Cadastro não encontrado</h2><p class="note">Seu usuário ainda não está ligado a uma formação. Fale com o gestor.</p></div>'; return; }
-  F=f; await signed([f.foto]); $('#topSm').textContent='Formando Motorista · '+TIPOS[f.tipo].n; $('#topH').textContent='Olá, '+f.nome.split(' ')[0]+'!';
+  F=f; await signed([f.foto]); $('#topSm').textContent='Formando Motorista'; $('#topH').textContent='Olá, '+f.nome.split(' ')[0]+' 👋'; $('#topMk').textContent=TIPOS[f.tipo].ic;
   $('#ftabs').hidden=false; $$('#ftabs button').forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; $$('#ftabs button').forEach(x=>x.classList.toggle('on',x===b)); renderF(); window.scrollTo(0,0); });
   const {data:ins}=await SB.from('fm_instrutores').select('*').eq('ativo',true).order('nome'); INST=ins||[];
   await loadT(); renderF();
