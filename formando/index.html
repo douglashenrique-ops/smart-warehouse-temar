@@ -7,7 +7,7 @@
 <title>Formando Motorista · LogTower</title>
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Formando Motorista — app de campo do formando (celular) + gestão do LogTower.
    Mesmo login do LogTower. Dados: fm_formandos, fm_instrutores, fm_treinos; fotos no bucket privado formando-fotos. */
@@ -146,6 +146,63 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .prem .yes{background:#22c55e14;border:1px solid #22c55e44}
 .prem .no{background:#ef444414;border:1px solid #ef444444}
 .cert{display:none}
+/* ===== tema "Jogo de níveis" (app do formando) ===== */
+body.fm{--bg:#120f24;--bg2:#17132d;--card:#1d1838;--card2:#2a2250;--line:#332b5e;--mut:#a49fc8;--ink:#ece9ff;--pri:#a3e635;--ind:#818cf8;color-scheme:dark}
+body.fm h1,body.fm h2,body.fm h3{font-family:"Space Grotesk","Inter Tight",Inter,sans-serif}
+body.fm .top .mark{background:linear-gradient(135deg,#a3e635,#4d7c0f);box-shadow:0 4px 14px #a3e63533}
+body.fm button.pri{background:var(--pri);border-color:var(--pri);color:#120f24}
+body.fm nav.tabs button.on{color:var(--pri)}
+body.fm .card{border-radius:20px}
+.lvc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:14px}
+.lvc .row{display:flex;gap:16px;align-items:center}
+.hex{position:relative;width:92px;height:104px;flex:none}
+.hex .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hex .in small{font-size:10px;color:var(--mut);font-weight:700;letter-spacing:.1em}
+.hex .in b{font:700 38px "Space Grotesk";line-height:1}
+.lvc .nm{font:700 22px "Space Grotesk";display:block}
+.lvc .sub{font-size:13px;color:var(--mut)}
+.xp{height:10px;border-radius:10px;background:var(--card2);overflow:hidden;margin:6px 0 4px}
+.xp i{display:block;height:100%;border-radius:10px;background:var(--pri);transition:width .8s}
+.mini3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini3 div{background:var(--card2);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.mini3 b{font:700 20px "Space Grotesk"}
+.mini3 span{font-size:11px;color:var(--mut)}
+.lvc .who{display:flex;gap:10px;align-items:center}
+.lvc .who b{font:700 16px "Space Grotesk";display:block}
+.lvc .who span{font-size:12.5px;color:var(--mut)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 2px -4px}
+.sec h2{font-size:18px}
+.mis{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.mis .r{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.mis .r b{color:#a5b4fc}
+.mis .bb{height:8px;border-radius:8px;background:var(--card2);overflow:hidden}
+.mis .bb i{display:block;height:100%;background:var(--ind);border-radius:8px}
+.mis.ok{background:#17301f;border-color:#22553a}
+.mis.ok .r b{color:#4ade80}
+.bdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bd{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.bd .c{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:#3b2f7a;border:3px solid #facc15}
+.bd b{font-size:12px}
+.bd small{font-size:10.5px;color:var(--mut);line-height:1.2}
+.bd.off{background:#17142b;border-style:dashed;opacity:.75}
+.bd.off .c{background:transparent;border-color:#3a335f;filter:grayscale(1);opacity:.5}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--card2);color:var(--mut)}
+.days i.on{background:var(--pri);color:#120f24}
+.diario{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;color:var(--ink);white-space:pre-line}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:20px;font-weight:600}
+/* ===== comemoração ===== */
+.party{position:fixed;inset:0;z-index:90;background:radial-gradient(600px 400px at 50% 20%,#3b2f7acc,#0b0918f2);display:grid;place-items:center;padding:20px;animation:pfade .35s ease}
+.party .box{width:min(420px,100%);text-align:center;display:grid;gap:14px;justify-items:center}
+.party .tro{width:120px;height:120px;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.party h2{font-size:34px;margin:0}
+.party .gain{font:700 46px "Space Grotesk";color:var(--pri);line-height:1}
+.party .quote{font-size:17px;line-height:1.5;color:#e7e3ff;max-width:34ch;font-style:italic}
+.party .lvup{background:#facc15;color:#1b1400;font-weight:800;padding:8px 14px;border-radius:30px;animation:pop .7s .5s both cubic-bezier(.2,1.6,.4,1)}
+.party .xp{width:100%;max-width:320px}
+@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pfade{from{opacity:0}to{opacity:1}}
 @media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{display:block!important;position:fixed;inset:0;background:#fff;color:#000;padding:60px;text-align:center;font-family:Georgia,serif}}
 </style>
 </head>
@@ -258,14 +315,18 @@ function medalhas(f,P){ const T=TIPOS[f.tipo]; const emp=f.tipo==='empilhadeira'
     ['🔥','Em sequência','3 dias seguidos',P.seq>=3],['📅','Dedicação','10 dias de treino',P.dias.length>=10],['💪','Treino longo','4h num só dia',P.maior>=4],
     [emp?'⚙️':'🛣️',emp?'Máquina rodada':'Estrada',emp?'25h de horímetro':'500 km rodados',P.rod>=(emp?25:500)]]; }
 function ringSVG(pct,size=150,stroke=14){ const r=(size-stroke)/2, c=2*Math.PI*r; return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#ffffff1f" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"/></svg>`; }
-function heroHTML(f,P){ const T=TIPOS[f.tipo];
-  return `<div class="card hero">
-    <div class="who"><div style="display:flex;gap:12px;align-items:center">${avHTML(f)}<div><b>${esc(f.nome)}</b><span class="tipo">${T.ic} Formação: ${esc(T.n)}</span></div></div><span class="tag t-pri">${P.lv[2]} ${esc(P.lv[1])}</span></div>
-    <div class="ringwrap"><div class="ring">${ringSVG(P.pct)}<div class="c"><b>${Math.floor(P.pct)}%</b><span>${hFmt(P.tot)} de ${P.meta}h</span></div></div>
-      <div class="kv"><div><span>Horas treinadas</span><b>${hFmt(P.tot)}</b></div><div><span>Faltam</span><b>${P.falta>0?hFmt(P.falta):'🎉 nada!'}</b></div><div><span>Dias treinados</span><b>${P.dias.length}</b></div><div><span>Sequência</span><b>${P.seq?`🔥 ${P.seq} dia${P.seq>1?'s':''}`:'—'}</b></div></div></div>
-    <div class="lvl"><div class="row"><span class="name">${P.lv[2]} ${esc(P.lv[1])}</span><span class="note" style="color:#bfe6fb">${P.nx?`próximo: ${P.nx[2]} ${esc(P.nx[1])} (${Math.round(P.nx[0]/100*P.meta)}h)`:'nível máximo'}</span></div><div class="bar"><i style="width:${P.lvPct.toFixed(1)}%"></i></div></div>
-    <div class="msg">${esc(P.lv[3])}${P.prev?` Nesse ritmo você conclui por volta de <b>${P.prev.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})}</b>.`:''}</div>
+function heroHTML(f,P){ const T=TIPOS[f.tipo]; const nI=NIVEIS.indexOf(P.lv)+1; const hNx=P.nx?Math.max(0,P.nx[0]/100*P.meta-P.tot):0; const md=medalhas(f,P);
+  return `<div class="lvc">
+    <div class="who">${avHTML(f,'sm')}<div><b>${esc(f.nome)}</b><span>${T.ic} ${esc(T.n)} em formação</span></div></div>
+    <div class="row"><div class="hex"><svg width="92" height="104" viewBox="0 0 92 104" aria-hidden="true"><path d="M46 2l42 24v52L46 102 4 78V26z" fill="#2a2250" stroke="#a3e635" stroke-width="3"/></svg><div class="in"><small>NÍVEL</small><b>${nI}</b></div></div>
+      <div style="flex:1"><span class="nm">${esc(P.lv[1])}</span><span class="sub">${hFmt(P.tot)} de ${P.meta}h · ${Math.floor(P.pct)}% da formação</span><div class="xp"><i style="width:${P.lvPct.toFixed(1)}%"></i></div><span class="sub">${P.nx?`mais ${hFmt(hNx)} para o nível ${nI+1} · ${esc(P.nx[1])}`:'nível máximo alcançado'}</span></div></div>
+    <div class="mini3"><div><b>${P.seq}</b><span>dia${P.seq===1?'':'s'} seguido${P.seq===1?'':'s'}</span></div><div><b>${md.filter(m=>m[3]).length}/${md.length}</b><span>medalhas</span></div><div><b>${P.falta>0?hFmt(P.falta):'0h'}</b><span>para formar</span></div></div>
+    <div class="sub" style="color:#d9d4ff">${esc(P.lv[3])}${P.prev?` Nesse ritmo você conclui por volta de <b>${P.prev.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit'})}</b>.`:''}</div>
   </div>`; }
+/* missões da semana (segunda a domingo) */
+function missoes(ts){ const hoje=new Date(new Date().toLocaleString('en-US',{timeZone:TZ})); const dow=(hoje.getDay()+6)%7; const ini=new Date(hoje); ini.setHours(0,0,0,0); ini.setDate(ini.getDate()-dow); const kIni=ini.toLocaleDateString('en-CA');
+  const sem=ts.filter(t=>t.status==='fechado'&&dayKey(t.ent_em)>=kIni); const dias=new Set(sem.map(t=>dayKey(t.ent_em))).size; const h=sem.reduce((a,t)=>a+horas(t),0); const longo=sem.some(t=>horas(t)>=4); const rel=sem.filter(t=>(t.relato||'').trim().length>=10).length;
+  return [{t:'Treinar em 3 dias diferentes',cur:Math.min(dias,3),meta:3,lbl:`${Math.min(dias,3)}/3`},{t:'Somar 8 horas na semana',cur:Math.min(h,8),meta:8,lbl:`${hFmt(Math.min(h,8))}/8h`},{t:'Um treino de 4 horas',cur:longo?1:0,meta:1,lbl:longo?'feita':'0/1'},{t:'Contar como foram 2 treinos',cur:Math.min(rel,2),meta:2,lbl:`${Math.min(rel,2)}/2`}]; }
 
 /* =====================================================================
    APP DO FORMANDO
@@ -273,7 +334,7 @@ function heroHTML(f,P){ const T=TIPOS[f.tipo];
 async function startFormando(){
   const {data:f}=await SB.from('fm_formandos').select('*').eq('user_id',ME.id).eq('ativo',true).maybeSingle();
   if(!f){ $('#main').innerHTML='<div class="card"><h2>Cadastro não encontrado</h2><p class="note">Seu usuário ainda não está ligado a uma formação. Fale com o gestor.</p></div>'; return; }
-  F=f; await signed([f.foto]); $('#topSm').textContent='Formando Motorista'; $('#topH').textContent='Olá, '+f.nome.split(' ')[0]+' 👋'; $('#topMk').textContent=TIPOS[f.tipo].ic;
+  F=f; document.body.classList.add('fm'); document.querySelector('meta[name=theme-color]').content='#120f24'; await signed([f.foto]); $('#topSm').textContent='Formando Motorista'; $('#topH').textContent='Olá, '+f.nome.split(' ')[0]+' 👋'; $('#topMk').textContent=TIPOS[f.tipo].ic;
   $('#ftabs').hidden=false; $$('#ftabs button').forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; $$('#ftabs button').forEach(x=>x.classList.toggle('on',x===b)); renderF(); window.scrollTo(0,0); });
   const {data:ins}=await SB.from('fm_instrutores').select('*').eq('ativo',true).order('nome'); INST=ins||[];
   await loadT(); renderF();
@@ -289,9 +350,11 @@ function renderF(){ clearInterval(TIMER); const P=placar(F,TREINOS); const ab=TR
       <button class="big bad" id="bEnc" style="background:#ef4444;color:#fff;border-color:#ef4444;margin-top:10px">⏹ Encerrar treino</button></div>`; }
   else h+=`<button class="big pri" id="bIni">▶ Iniciar treino</button>`;
   if(P.pend) h+=`<div class="pend">⏳ ${P.pend} treino${P.pend>1?'s':''} com horas já contadas, mas <b>falta aprovação e validação do gestor</b>.</div>`;
-  if(P.tot>=P.meta) h+=`<div class="card" style="border-color:var(--yel);text-align:center"><div style="font-size:44px">🏆</div><h2>Formação prática concluída!</h2><p class="note">Você completou ${P.meta}h de prática. O gestor vai validar e liberar a nova função.</p><button class="pri" id="bCert">🎓 Ver meu certificado</button></div>`;
-  h+=`<div class="card"><h2>Minhas conquistas</h2><p class="note" style="margin:0 0 10px">${medalhas(F,P).filter(m=>m[3]).length} de ${medalhas(F,P).length} medalhas</p><div class="medals">${medalhas(F,P).map(m=>`<div class="medal ${m[3]?'':'off'}"><div class="e">${m[0]}</div><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>`).join('')}</div></div>`;
-  h+=`<div class="card"><h2>Últimos 14 dias</h2><div class="streak">${(()=>{ const s=new Set(P.dias); let o=''; for(let i=13;i>=0;i--){ const d=new Date(Date.now()-i*864e5); const k=d.toLocaleDateString('en-CA',{timeZone:TZ}); o+=`<i class="${s.has(k)?'on':''}" title="${k}">${d.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit'})}</i>`; } return o; })()}</div><p class="note" style="margin:8px 0 0">Verde = dia com treino registrado.</p></div>`;
+  if(P.tot>=P.meta) h+=`<div class="card" style="border-color:#facc15;text-align:center"><div style="font-size:44px">🏆</div><h2>Formação prática concluída!</h2><p class="note">Você completou ${P.meta}h de prática. O gestor vai validar e liberar a nova função.</p><button class="pri" id="bCert">🎓 Ver meu certificado</button></div>`;
+  h+=`<div class="sec"><h2>Missões da semana</h2><span class="note">renova na segunda</span></div>`+missoes(TREINOS).map(m=>{ const ok=m.cur>=m.meta; return ok?`<div class="mis ok"><div class="r"><span>${esc(m.t)}</span><b>✓ feita</b></div></div>`:`<div class="mis"><div class="r"><span>${esc(m.t)}</span><b>${m.lbl}</b></div><div class="bb"><i style="width:${(m.cur/m.meta*100).toFixed(0)}%"></i></div></div>`; }).join('');
+  const md=medalhas(F,P); h+=`<div class="sec"><h2>Medalhas</h2><span class="note">${md.filter(m=>m[3]).length} de ${md.length}</span></div><div class="bdg">${md.map(m=>`<div class="bd ${m[3]?'':'off'}"><div class="c">${m[0]}</div><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>`).join('')}</div>`;
+  h+=`<div class="sec"><h2>Últimos 14 dias</h2><span class="note">${P.dias.length} dias no total</span></div><div class="card"><div class="days">${(()=>{ const s=new Set(P.dias); let o=''; for(let i=13;i>=0;i--){ const d=new Date(Date.now()-i*864e5); const k=d.toLocaleDateString('en-CA',{timeZone:TZ}); o+=`<i class="${s.has(k)?'on':''}" title="${k}">${d.toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit'})}</i>`; } return o; })()}</div></div>`;
+  const ult=TREINOS.find(t=>(t.relato||'').trim()); if(ult) h+=`<div class="sec"><h2>Meu diário</h2><span class="note">${fmtD(ult.ent_em)}</span></div><div class="card"><div class="diario">“${esc(ult.relato)}”</div></div>`;
   $('#main').innerHTML=h;
   if(ab){ const tick=()=>{ const s=Math.max(0,Math.floor((Date.now()-new Date(ab.ent_em))/1000)); const el=$('#clock'); if(el) el.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':'); }; tick(); TIMER=setInterval(tick,1000); $('#bEnc').onclick=()=>sheetTreino(ab); }
   else { const b=$('#bIni'); if(b) b.onclick=()=>sheetTreino(null); }
@@ -303,7 +366,7 @@ function renderHistF(P){
   $('#main').innerHTML=h; $$('.hi').forEach(el=>el.onclick=()=>detalhe(TREINOS.find(t=>t.id===el.dataset.id),F));
 }
 function valTag(t){ if(t.status==='aberto') return abertoDemais(t)?'<span class="tag t-bad">⚠ aberto há +12h</span>':'<span class="tag t-ok">🟢 em andamento</span>'; return t.validado?'<span class="tag t-ok">✓ Validado pelo gestor</span>':'<span class="tag t-warn">⏳ Falta aprovação e validação do gestor</span>'; }
-function histItem(t,f){ const T=TIPOS[(f||F).tipo]; return `<div class="hi" data-id="${t.id}"><div class="r1"><b>${fmtD(t.ent_em)}</b><b>${t.status==='fechado'?hFmt(horas(t)):'…'}</b></div><div class="r2"><span>🕐 ${fmtH(t.ent_em)} – ${t.sai_em?fmtH(t.sai_em):'aberto'}</span><span>👤 ${esc(t.instrutor_nome||'—')}</span><span>${T.ic} ${esc(t.veiculo||'—')}</span>${t.sai_valor!=null?`<span>${T.med}: ${nf(t.ent_valor)} → ${nf(t.sai_valor)}</span>`:''}</div><div>${valTag(t)}${t.horas_ajuste!=null?' <span class="tag t-pri">horas ajustadas pelo gestor</span>':''}</div></div>`; }
+function histItem(t,f){ const T=TIPOS[(f||F).tipo]; return `<div class="hi" data-id="${t.id}"><div class="r1"><b>${fmtD(t.ent_em)}</b><b>${t.status==='fechado'?hFmt(horas(t)):'…'}</b></div><div class="r2"><span>🕐 ${fmtH(t.ent_em)} – ${t.sai_em?fmtH(t.sai_em):'aberto'}</span><span>👤 ${esc(t.instrutor_nome||'—')}</span><span>${T.ic} ${esc(t.veiculo||'—')}</span>${t.sai_valor!=null?`<span>${T.med}: ${nf(t.ent_valor)} → ${nf(t.sai_valor)}</span>`:''}</div>${(t.relato||'').trim()?`<div class="diario" style="font-size:13px">💬 ${esc(t.relato.length>160?t.relato.slice(0,160)+'…':t.relato)}</div>`:''}<div>${valTag(t)}${t.horas_ajuste!=null?' <span class="tag t-pri">horas ajustadas pelo gestor</span>':''}</div></div>`; }
 
 /* ---------- iniciar / encerrar ---------- */
 function sheetTreino(ab){ const T=TIPOS[F.tipo]; const ini=!ab; const st={foto:null,blob:null,g:null};
@@ -319,30 +382,63 @@ function sheetTreino(ab){ const T=TIPOS[F.tipo]; const ini=!ab; const st={foto:n
     <div class="step" id="s3"><div class="st"><span class="n">${ini?3:2}</span>${T.med} ${ini?'de entrada':'de saída'}</div>
       <label>Digite o ${T.med} que aparece na foto<input id="tVal" inputmode="decimal" placeholder="${F.tipo==='empilhadeira'?'Ex.: 1532,5':'Ex.: 128450'}" required></label></div>
     <div class="step" id="s4"><div class="st"><span class="n">${ini?4:3}</span>Localização</div><div class="gps" id="gpsT">📍 Pegando a sua localização…</div></div>
+    ${ini?'':`<div class="step" id="s5"><div class="st"><span class="n">4</span>Como foi o seu treino hoje?</div>
+      <p class="note" style="margin:0">Conte com as suas palavras: o que aprendeu, o que foi difícil, como se sentiu. O seu gestor e o instrutor leem.</p>
+      <div class="chips"><button type="button" data-ch="Hoje eu aprendi ">💡 Aprendi…</button><button type="button" data-ch="Minha maior dificuldade foi ">🧗 Dificuldade…</button><button type="button" data-ch="Me senti ">🙂 Me senti…</button><button type="button" data-ch="Para o próximo treino quero melhorar ">🎯 Quero melhorar…</button></div>
+      <textarea id="tRel" maxlength="1500" placeholder="Ex.: Hoje treinei manobra de ré na doca. No começo foi difícil, mas no final já estava mais seguro." style="min-height:110px"></textarea></div>`}
     <div class="note">A hora ${ini?'de entrada':'de saída'} é registrada automaticamente pelo sistema no momento em que você confirmar.</div>
     <button class="big ${ini?'pri':'ok'}" id="tGo">${ini?'Confirmar entrada':'Confirmar saída'}</button>
   </div>`; document.body.appendChild(ov);
   const close=()=>ov.remove(); ov.querySelector('[data-x]').onclick=close; ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
   const pegaGps=async()=>{ $('#gpsT').innerHTML='📍 Pegando a sua localização…'; try{ st.g=await gps(); $('#gpsT').innerHTML=`✅ Localização capturada <span class="note">(precisão ~${st.g.prec} m)</span>`; ov.querySelector('#s4').classList.add('done'); }catch(e){ st.g=null; $('#gpsT').innerHTML=`<span style="color:var(--bad)">⚠ ${esc(e.message)}</span> <button class="sm" id="gpsR">Tentar de novo</button>`; $('#gpsR').onclick=pegaGps; } };
   pegaGps();
+  ov.querySelectorAll('[data-ch]').forEach(c=>c.onclick=()=>{ const ta=$('#tRel'); ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+c.dataset.ch; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); });
   $('#tFoto').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; if(f.lastModified&&Date.now()-f.lastModified>15*60e3){ toast('Essa foto é antiga. Tire uma foto nova, na hora, do painel.',4500); e.target.value=''; return; }
     try{ st.blob=await compress(f); const sh=$('#shot'); sh.classList.add('has'); sh.querySelector('span').innerHTML=''; let im=sh.querySelector('img'); if(!im){ im=document.createElement('img'); sh.appendChild(im); } im.src=URL.createObjectURL(st.blob); ov.querySelector('#s2').classList.add('done'); }catch(err){ toast(err.message); } };
-  $('#tGo').onclick=async()=>{ const b=$('#tGo'); const val=num($('#tVal').value);
+  $('#tGo').onclick=async()=>{ const b=$('#tGo'); const val=num($('#tVal').value); const rel=ini?'':($('#tRel').value||'').trim();
     if(ini){ if(!$('#tIns').value) return toast('Escolha o instrutor.'); if(!$('#tVei').value.trim()) return toast('Informe o veículo.'); }
     if(!st.blob) return toast('Tire a foto do '+T.med+'.'); if(val==null||!isFinite(val)) return toast('Digite o '+T.med+'.');
     if(!ini&&ab.ent_valor!=null&&val<ab.ent_valor) return toast(`O ${T.med} de saída não pode ser menor que o de entrada (${nf(ab.ent_valor)}).`,4500);
     if(!ini&&ab.ent_valor!=null&&T.med==='KM'&&val-ab.ent_valor>1500&&!confirm(`Foram ${nf(val-ab.ent_valor)} km neste treino. Está certo?`)) return;
     if(!st.g){ toast('Sem localização não dá para registrar. Libere o GPS.',4000); return pegaGps(); }
+    if(!ini&&rel.length<10){ toast('Conte em poucas palavras como foi o seu treino de hoje. 🙂',4000); $('#tRel').focus(); return; }
+    if(!ini) somAudio(); /* libera o som no toque do botão (o celular só toca som depois de um toque) */
     b.disabled=true; b.textContent='Salvando…';
     try{ const path=`${F.id}/${Date.now()}-${ini?'ent':'sai'}.jpg`; const up=await SB.storage.from(BUCKET).upload(path,st.blob,{contentType:'image/jpeg',upsert:false}); if(up.error) throw up.error;
       if(ini){ const ins=INST.find(i=>i.id===$('#tIns').value); const {error}=await SB.from('fm_treinos').insert({formando_id:F.id,instrutor_id:ins.id,instrutor_nome:ins.nome,veiculo:$('#tVei').value.trim().toUpperCase(),ent_valor:val,ent_foto:path,ent_lat:st.g.lat,ent_lng:st.g.lng,ent_prec:st.g.prec}); if(error) throw error; toast('▶ Treino iniciado. Bom treino e atenção na segurança!'); }
-      else { const {error}=await SB.from('fm_treinos').update({status:'fechado',sai_valor:val,sai_foto:path,sai_lat:st.g.lat,sai_lng:st.g.lng,sai_prec:st.g.prec}).eq('id',ab.id); if(error) throw error; }
+      else { const {error}=await SB.from('fm_treinos').update({status:'fechado',sai_valor:val,sai_foto:path,sai_lat:st.g.lat,sai_lng:st.g.lng,sai_prec:st.g.prec,relato:rel}).eq('id',ab.id); if(error) throw error; }
       const antes=placar(F,TREINOS); close(); await loadT(); const dep=placar(F,TREINOS);
-      if(!ini){ const ganho=dep.tot-antes.tot; celebra(); toast(`✅ +${hFmt(ganho)} no placar! Total ${hFmt(dep.tot)} de ${dep.meta}h.`,4500); if(dep.lv[1]!==antes.lv[1]) setTimeout(()=>toast(`${dep.lv[2]} Você subiu para o nível ${dep.lv[1]}!`,4500),1800); }
+      if(!ini) festa(antes,dep);
       TAB='inicio'; $$('#ftabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='inicio')); renderF();
     }catch(err){ b.disabled=false; b.textContent=ini?'Confirmar entrada':'Confirmar saída'; toast('Não salvou: '+(err.message||err),5000); } };
 }
-function celebra(){ const c=document.createElement('canvas'); c.className='conf'; c.width=innerWidth; c.height=innerHeight; document.body.appendChild(c); const x=c.getContext('2d'); const cols=['#38bdf8','#facc15','#22c55e','#fb923c','#f0efec']; const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*5,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
+/* ---------- comemoração: fanfarra (Web Audio, sem arquivo) + tela de parabéns ---------- */
+let AC=null; function somAudio(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null; } return AC; }
+function fanfarra(grande){ const ac=somAudio(); if(!ac) return; const t0=ac.currentTime+.05; const master=ac.createGain(); master.gain.value=.22; master.connect(ac.destination);
+  const nota=(f,ini,dur,tipo='square',vol=1)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type=tipo; o.frequency.value=f; g.gain.setValueAtTime(0,t0+ini); g.gain.linearRampToValueAtTime(.9*vol,t0+ini+.02); g.gain.setValueAtTime(.9*vol,t0+ini+dur*.7); g.gain.exponentialRampToValueAtTime(.001,t0+ini+dur); o.connect(g); g.connect(master); o.start(t0+ini); o.stop(t0+ini+dur+.05); };
+  const C5=523.25,E5=659.25,G5=783.99,C6=1046.5,A4=440,F5=698.46,D5=587.33,B4=493.88;
+  /* "ta-ta-ta-taaam" de campeão */
+  [[G5,0,.12],[G5,.14,.12],[G5,.28,.12],[C6,.42,.9]].forEach(([f,i,d])=>{ nota(f,i,d); nota(f/2,i,d,'triangle',.7); });
+  [C5,E5,G5].forEach(f=>nota(f,.42,1.1,'triangle',.5));
+  if(grande){ [[A4,1.5,.14],[C5,1.66,.14],[F5,1.82,.14],[E5,1.98,.5],[D5,2.5,.14],[E5,2.66,.14],[G5,2.82,.14],[C6,2.98,1.4]].forEach(([f,i,d])=>{ nota(f,i,d); nota(f/2,i,d,'triangle',.6); }); [C5,E5,G5,C6].forEach(f=>nota(f,2.98,1.6,'triangle',.45)); }
+  try{ navigator.vibrate&&navigator.vibrate(grande?[120,60,120,60,400]:[100,50,250]); }catch(e){} }
+const FRASES=['Cada hora de treino é um passo a mais rumo à sua nova função. Orgulho de você!','Disciplina hoje, profissão amanhã. Você está construindo o seu futuro.','Motorista bom não nasce pronto: se faz treino após treino. E você está fazendo!','Segurança se aprende com prática e atenção. Hoje você ficou mais preparado.','Quem treina com dedicação dirige com confiança. Continue assim!','Você não está só acumulando horas, está ganhando experiência de verdade.','Grandes conquistas são feitas de pequenos treinos. Mais um na conta!','O caminho é longo, mas cada treino encurta a distância até o seu objetivo.','A estrada recompensa quem se prepara. Bom trabalho hoje!','Seu esforço de hoje é a sua segurança de amanhã. Parabéns pela dedicação!','Treino feito, evolução garantida. A nova função está cada vez mais perto.','Você escolheu crescer. E hoje deu mais um passo firme nessa direção.'];
+function festa(antes,dep){ const ganho=Math.max(0,dep.tot-antes.tot); const lvUp=dep.lv[1]!==antes.lv[1]; const formou=dep.tot>=dep.meta&&antes.tot<antes.meta; const grande=lvUp||formou;
+  const frase=formou?'Você completou todas as horas práticas! Agora é com você: segurança, atenção e orgulho na nova função.':FRASES[Math.floor(Math.random()*FRASES.length)];
+  const nI=NIVEIS.indexOf(dep.lv)+1; const ov=document.createElement('div'); ov.className='party'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Parabéns');
+  ov.innerHTML=`<div class="box">
+    <svg class="tro" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#2a2250" stroke="#facc15" stroke-width="4"/><path d="M40 30h40v14a20 20 0 0 1-40 0z" fill="#facc15"/><path d="M40 34H28a12 12 0 0 0 14 16M80 34h12a12 12 0 0 1-14 16" fill="none" stroke="#facc15" stroke-width="5"/><rect x="54" y="62" width="12" height="14" fill="#facc15"/><rect x="42" y="76" width="36" height="10" rx="3" fill="#facc15"/><path d="M60 38l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#2a2250"/></svg>
+    <h2>${formou?'Você se formou!':'Parabéns, '+esc(F.nome.split(' ')[0])+'!'}</h2>
+    <div class="gain">+${hFmt(ganho)}</div><div class="note" style="color:#c9c3f0">no seu placar · total ${hFmt(dep.tot)} de ${dep.meta}h</div>
+    <div class="xp"><i style="width:${(antes.pct).toFixed(1)}%"></i></div>
+    ${lvUp?`<div class="lvup">⬆ Subiu para o nível ${nI} · ${esc(dep.lv[1])}</div>`:''}
+    <p class="quote">“${esc(frase)}”</p>
+    <button class="pri big" style="max-width:320px">${formou?'🎓 Ver meu certificado':'Bora pro próximo! 💪'}</button>
+  </div>`; document.body.appendChild(ov);
+  setTimeout(()=>{ const i=ov.querySelector('.xp i'); if(i) i.style.width=dep.pct.toFixed(1)+'%'; },300);
+  fanfarra(grande); celebra(); if(grande) setTimeout(celebra,1500);
+  ov.querySelector('button').onclick=()=>{ ov.remove(); if(formou) certificado(F,dep); }; }
+function celebra(){ const c=document.createElement('canvas'); c.className='conf'; c.style.zIndex='95'; c.width=innerWidth; c.height=innerHeight; document.body.appendChild(c); const x=c.getContext('2d'); const cols=['#a3e635','#facc15','#818cf8','#f472b6','#ffffff']; const P=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*5,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
   let n=0; (function f(){ x.clearRect(0,0,c.width,c.height); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=.1; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); x.restore(); }); if(++n<140) requestAnimationFrame(f); else c.remove(); })(); }
 
 /* ---------- detalhe do treino ---------- */
@@ -354,6 +450,7 @@ async function detalhe(t,f,gestao){ if(!t) return; const T=TIPOS[f.tipo]; await 
     <div class="note">👤 Instrutor: <b>${esc(t.instrutor_nome||'—')}</b> · ${T.ic} ${esc(t.veiculo||'—')}${gestao?` · Formando: <b>${esc(f.nome)}</b>`:''}</div>
     <div class="grid" style="grid-template-columns:1fr 1fr"><div><b style="font-size:14px">Foto entrada · ${nf(t.ent_valor)}</b>${t.ent_foto&&urlCache[t.ent_foto]?`<img data-zoom src="${urlCache[t.ent_foto]}" alt="Foto de entrada" style="width:100%;border-radius:12px;margin-top:6px;cursor:zoom-in">`:'<p class="note">—</p>'}</div><div><b style="font-size:14px">Foto saída · ${nf(t.sai_valor)}</b>${t.sai_foto&&urlCache[t.sai_foto]?`<img data-zoom src="${urlCache[t.sai_foto]}" alt="Foto de saída" style="width:100%;border-radius:12px;margin-top:6px;cursor:zoom-in">`:'<p class="note">—</p>'}</div></div>
     ${ponto(t.ent_lat,t.ent_lng,t.ent_prec,'📍 Local da entrada')}${ponto(t.sai_lat,t.sai_lng,t.sai_prec,'📍 Local da saída')}
+ ${(t.relato||'').trim()?`<div><b style="font-size:14px">💬 Como foi o treino (relato do formando)</b><div class="diario" style="margin-top:6px">${esc(t.relato)}</div></div>`:''}
     ${t.obs_gestor?`<div class="pend" style="color:var(--ink);border-color:var(--line);background:var(--card2)">💬 Gestor: ${esc(t.obs_gestor)}</div>`:''}
     <div id="gAct"></div></div>`; document.body.appendChild(ov);
   ov.querySelector('[data-x]').onclick=()=>ov.remove(); ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
@@ -410,7 +507,7 @@ async function gLanc(){ const fm=Object.fromEntries(FORMS.map(f=>[f.id,f])); let
   if(so) L=L.filter(t=>t.status==='fechado'&&!t.validado);
   await signed(L.slice(0,150).flatMap(t=>[t.ent_foto,t.sai_foto]).concat(FORMS.map(f=>f.foto)));
   const img=p=>p&&urlCache[p]?`<img class="thumb" data-zoom src="${urlCache[p]}" alt="">`:'<span class="note">—</span>';
-  const rows=L.map(t=>{ const f=fm[t.formando_id]||{tipo:'entrega',nome:'?'}; const T=TIPOS[f.tipo]; return `<tr data-id="${t.id}"><td>${fmtD(t.ent_em)}<div class="note">${fmtH(t.ent_em)}–${t.sai_em?fmtH(t.sai_em):'aberto'}</div></td><td><div style="display:flex;gap:8px;align-items:center">${avHTML(f,'xs')}<div><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(t.veiculo||'')}</div></div></div></td><td>${esc(t.instrutor_nome||'—')}</td>
+  const rows=L.map(t=>{ const f=fm[t.formando_id]||{tipo:'entrega',nome:'?'}; const T=TIPOS[f.tipo]; return `<tr data-id="${t.id}"><td>${fmtD(t.ent_em)}<div class="note">${fmtH(t.ent_em)}–${t.sai_em?fmtH(t.sai_em):'aberto'}</div></td><td><div style="display:flex;gap:8px;align-items:center">${avHTML(f,'xs')}<div><b>${esc(f.nome)}</b><div class="note">${T.ic} ${esc(t.veiculo||'')}</div></div></div></td><td>${esc(t.instrutor_nome||'—')}${(t.relato||'').trim()?`<div class="note" title="${esc(t.relato)}" style="max-width:220px">💬 ${esc(t.relato.length>70?t.relato.slice(0,70)+'…':t.relato)}</div>`:''}</td>
     <td class="n">${t.status==='fechado'?hFmt(horas(t)):'…'}${t.horas_ajuste!=null?'<div class="note">ajustado</div>':''}</td><td class="n">${nf(t.ent_valor)}<div class="note">→ ${nf(t.sai_valor)}</div></td><td>${img(t.ent_foto)} ${img(t.sai_foto)}</td>
     <td>${t.ent_lat!=null?`<a href="${mapsUrl(t.ent_lat,t.ent_lng)}" target="_blank" rel="noopener" style="color:var(--pri)">entrada</a>`:'—'}${t.sai_lat!=null?` · <a href="${mapsUrl(t.sai_lat,t.sai_lng)}" target="_blank" rel="noopener" style="color:var(--pri)">saída</a>`:''}</td>
     <td>${valTag(t)}</td><td><button class="sm" data-det="${t.id}">Abrir</button>${isAdm()&&t.status==='fechado'&&!t.validado?` <button class="sm ok" data-val="${t.id}">✓ Validar</button>`:''}</td></tr>`; }).join('');
@@ -427,8 +524,8 @@ function gAcoes(box,t,ov){ if(t.status==='aberto'){ box.innerHTML=`<div class="s
   const salvar=async(validado)=>{ const hv=box.querySelector('#aH').value.trim(); const {error}=await SB.from('fm_treinos').update({validado,obs_gestor:box.querySelector('#aObs').value.trim()||null,horas_ajuste:hv===''?null:num(hv)}).eq('id',t.id); if(error) return toast(error.message); ov.remove(); await loadG(); renderG(); toast(validado?'✓ Validado':'Validação desfeita'); };
   box.querySelector('#aVal').onclick=()=>salvar(true); const d=box.querySelector('#aDes'); if(d) d.onclick=()=>salvar(false); box.querySelector('#aDel').onclick=()=>del(t,ov); }
 async function del(t,ov){ if(!confirm('Excluir este lançamento? Não dá para desfazer.')) return; const {error}=await SB.from('fm_treinos').delete().eq('id',t.id); if(error) return toast(error.message); const ps=[t.ent_foto,t.sai_foto].filter(Boolean); if(ps.length) await SB.storage.from(BUCKET).remove(ps); ov.remove(); await loadG(); renderG(); toast('Excluído'); }
-function csv(L,fm){ const H=['Data','Formando','Formação','Instrutor','Veículo','Entrada','Saída','Horas','Valor entrada','Valor saída','Rodado','Lat entrada','Lng entrada','Lat saída','Lng saída','Validado','Comentário gestor'];
-  const R=L.map(t=>{ const f=fm[t.formando_id]||{}; return [dayKey(t.ent_em),f.nome,TIPOS[f.tipo]?.n,t.instrutor_nome,t.veiculo,fmtH(t.ent_em),t.sai_em?fmtH(t.sai_em):'',t.status==='fechado'?horas(t).toFixed(2).replace('.',','):'',t.ent_valor,t.sai_valor,t.sai_valor!=null&&t.ent_valor!=null?t.sai_valor-t.ent_valor:'',t.ent_lat,t.ent_lng,t.sai_lat,t.sai_lng,t.validado?'sim':'não',t.obs_gestor]; });
+function csv(L,fm){ const H=['Data','Formando','Formação','Instrutor','Veículo','Entrada','Saída','Horas','Valor entrada','Valor saída','Rodado','Lat entrada','Lng entrada','Lat saída','Lng saída','Validado','Comentário gestor','Relato do formando'];
+  const R=L.map(t=>{ const f=fm[t.formando_id]||{}; return [dayKey(t.ent_em),f.nome,TIPOS[f.tipo]?.n,t.instrutor_nome,t.veiculo,fmtH(t.ent_em),t.sai_em?fmtH(t.sai_em):'',t.status==='fechado'?horas(t).toFixed(2).replace('.',','):'',t.ent_valor,t.sai_valor,t.sai_valor!=null&&t.ent_valor!=null?t.sai_valor-t.ent_valor:'',t.ent_lat,t.ent_lng,t.sai_lat,t.sai_lng,t.validado?'sim':'não',t.obs_gestor,t.relato]; });
   const txt='﻿'+[H,...R].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})); a.download='formando-motorista-lancamentos.csv'; a.click(); }
 async function gForm(){ const ad=isAdm(); await signed(FORMS.map(f=>f.foto));
   let h=ad?`<div class="card"><h2>Cadastrar formando</h2><p class="note" style="margin:0 0 12px">Cria o acesso (usuário e senha) e a formação. O formando entra pelo celular neste mesmo endereço.</p>
