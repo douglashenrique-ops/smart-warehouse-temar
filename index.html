@@ -753,12 +753,17 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
           <span style="flex:1"></span>
           <span class="note" id="crInfo"></span>
         </div>
+        <div class="toolbar" style="margin:8px 0 0">
+          <span class="note">Mostrar</span>
+          <div class="seg" id="crShow"><button data-k="cards" class="on">Cards</button><button data-k="tab" class="on">Tabela dia a dia</button><button data-k="cob" class="on">Dias para vender</button><button data-k="graf" class="on">Gráficos por SKU</button></div>
+          <span class="note">clique para ocultar ou mostrar · bom para tirar print só do que interessa</span>
+        </div>
       </div>
       <div id="crEmpty" class="empty" style="display:none"><b>Nenhum SKU na lista</b>Adicione os produtos que você quer acompanhar de perto no campo acima.</div>
       <div id="crMain">
         <div class="grid" id="crCards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-bottom:12px"></div>
-        <div class="card" style="margin-bottom:12px"><h3>Saldo e saída dia a dia</h3><div class="tablewrap" style="max-height:none"><table id="tblCr"><thead></thead><tbody></tbody></table></div></div>
-        <div class="card" style="margin-bottom:12px"><h3>Dias para vender todo o saldo <small>saldo ÷ média de saída · linha tracejada = 7 e 90 dias</small></h3><div class="chartbox" id="crCobBox"><canvas id="chCrCob"></canvas></div></div>
+        <div class="card" id="crTabCard" style="margin-bottom:12px"><h3>Saldo e saída dia a dia</h3><div class="tablewrap" style="max-height:none"><table id="tblCr"><thead></thead><tbody></tbody></table></div></div>
+        <div class="card" id="crCobCard" style="margin-bottom:12px"><h3>Dias para vender todo o saldo <small>saldo ÷ média de saída · linha tracejada = 7 e 90 dias</small></h3><div class="chartbox" id="crCobBox"><canvas id="chCrCob"></canvas></div></div>
         <div class="grid" id="crCharts" style="grid-template-columns:repeat(auto-fill,minmax(520px,1fr))"></div>
       </div>
     </div>
@@ -2272,7 +2277,11 @@ function critCalc(){
 }
 const crF=(v,pal)=>v==null||!isFinite(v)?'–':pal?nf1.format(v):f0(v);
 function crUnit(it){ return S.ui.crMed==='pal'?'pal':(it.un||'cx'); }
-async function renderCrit(){
+const CR_SECS={cards:'#crCards',tab:'#crTabCard',cob:'#crCobCard',graf:'#crCharts'};
+function crHideGet(){ try{ return JSON.parse(localStorage.getItem('ocup:crHide')||'{}'); }catch(e){ return {}; } }
+function crHideApply(){ const h=crHideGet(); for(const k in CR_SECS){ const el=$(CR_SECS[k]); if(el) el.style.display=h[k]?'none':''; const b=$(`#crShow [data-k="${k}"]`); if(b) b.classList.toggle('on',!h[k]); } }
+document.addEventListener('click',e=>{ const b=e.target.closest('#crShow [data-k]'); if(!b) return; const h=crHideGet(); h[b.dataset.k]=!h[b.dataset.k]; try{ localStorage.setItem('ocup:crHide',JSON.stringify(h)); }catch(err){} crHideApply(); if(!h[b.dataset.k]) window.dispatchEvent(new Event('resize')); });
+async function renderCrit(){ crHideApply();
   const has=!!S.agMeta; $('#crEmpty0').style.display=has?'none':''; $('#crBody').style.display=has?'':'none'; if(!has) return;
   if(!S.agData){ $('#crInfo').textContent='Carregando movimentações…'; try{ await loadAgData(); }catch(e){ $('#crInfo').textContent='Erro ao carregar.'; return; } }
   // lista para adicionar
