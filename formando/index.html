@@ -282,7 +282,7 @@ async function start(){
   if(!p||!p.ativo){ await SB.auth.signOut(); $('#auth').style.display='grid'; $('#lMsg').textContent='Seu acesso não está liberado. Fale com o gestor.'; return; }
   ME=p; $('#auth').style.display='none'; $('#app').hidden=false;
   if(p.papel==='formando') return startFormando();
-  if(p.papel==='admin'||p.papel==='consulta') return startGestao();
+  if(p.papel==='admin'||p.papel==='consulta'||p.papel==='fm_gestor') return startGestao();
   $('#main').innerHTML='<div class="card"><h2>Sem acesso</h2><p class="note">O seu usuário não tem acesso ao Formando Motorista.</p></div>';
 }
 $('#fLogin').onsubmit=async e=>{ e.preventDefault(); $('#lBtn').disabled=true; $('#lMsg').textContent='';
@@ -482,8 +482,8 @@ function certificado(f,P){ const T=TIPOS[f.tipo]; $('#cert').innerHTML=`<img src
    GESTÃO (Administrador / Consulta)
    ===================================================================== */
 let FORMS=[], ALLT=[], GT='painel', GFILT='';
-const isAdm=()=>ME&&ME.papel==='admin';
-async function startGestao(){ $('#topSm').textContent='LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
+const isAdm=()=>ME&&(ME.papel==='admin'||ME.papel==='fm_gestor');
+async function startGestao(){ $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
 async function loadG(){ const [a,b,c]=await Promise.all([SB.from('fm_formandos').select('*').order('nome'),SB.from('fm_instrutores').select('*').order('nome'),SB.from('fm_treinos').select('*').order('ent_em',{ascending:false}).limit(5000)]);
   if(a.error) toast('Erro: '+a.error.message); FORMS=a.data||[]; INST=b.data||[]; ALLT=c.data||[]; }
 function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];

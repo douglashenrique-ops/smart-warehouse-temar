@@ -1255,7 +1255,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <input id="uNome" placeholder="Nome" required style="min-width:200px">
         <input type="text" id="uEmail" placeholder="E-mail ou usuário (ex.: conferente)" autocapitalize="none" required style="min-width:240px;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px">
         <input id="uPass" placeholder="Senha (mín. 6)" minlength="6" required style="width:150px">
-        <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="conferente">Conferente (só recontagem)</option><option value="cam_registro">Só câmeras · registra</option><option value="formando">Formando Motorista (só o app do formando)</option><option value="cam_consulta">Só câmeras · consulta</option></select>
+        <select id="uPapel"><option value="consulta">Consulta</option><option value="admin">Administrador</option><option value="conferente">Conferente (só recontagem)</option><option value="cam_registro">Só câmeras · registra</option><option value="formando">Formando Motorista (só o app do formando)</option><option value="fm_gestor">Gestor do Formando Motorista (só esse módulo, acesso total)</option><option value="cam_consulta">Só câmeras · consulta</option></select>
         <button class="primary" id="uBtn">Cadastrar</button>
         <span class="note" id="uMsg"></span>
       </form>
@@ -5044,7 +5044,7 @@ async function authStart(){
   const {data:p,error}=await SB.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(error||!p||!p.ativo){ await SB.auth.signOut(); $('#auth').style.display='flex'; document.body.classList.remove('booting'); $('#lMsg').textContent='Seu acesso não está liberado. Fale com o administrador.'; return; }
   if(String(p.papel).startsWith('cam_')){ location.replace('validacao-cameras/'); return; }
-  if(p.papel==='formando'){ location.replace('formando/'); return; }
+  if(p.papel==='formando'||p.papel==='fm_gestor'){ location.replace('formando/'); return; }
   ME=p; if(p.papel==='conferente'){ Store.ro=false; $('#auth').style.display='none'; document.body.classList.remove('booting'); renderConf(); return; }
   Store.ro=p.papel!=='admin'; document.body.classList.toggle('ro',Store.ro);
   $('#whoPill').innerHTML=`<span class="wn"><b>${esc((p.nome||p.email).split(' ').slice(0,2).join(' '))}</b></span><span class="rtag ${p.papel}">${p.papel==='admin'?'Administrador':'Consulta'}</span>`;
@@ -5062,7 +5062,7 @@ async function renderUsers(){ if(Store.ro) return go('geral');
   $('#tblUsers tbody').innerHTML='<tr><td class="l" colspan="6">Carregando…</td></tr>';
   try{ const {users}=await ufn('list');
     $('#tblUsers tbody').innerHTML=users.map(u=>`<tr data-id="${u.id}"><td class="l"><b>${esc(u.nome||'–')}</b>${u.id===ME.id?' <span class="tag st-info">você</span>':''}</td><td class="l">${esc(String(u.email).replace('@usuario.logtower.app',' (usuário)'))}</td>
-      <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option><option value="formando" ${u.papel==='formando'?'selected':''}>Formando Motorista</option></select></td>
+      <td class="l"><select data-a="papel" ${u.id===ME.id?'disabled':''} style="padding:4px 8px"><option value="consulta" ${u.papel==='consulta'?'selected':''}>Consulta</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option><option value="conferente" ${u.papel==='conferente'?'selected':''}>Conferente</option><option value="cam_registro" ${u.papel==='cam_registro'?'selected':''}>Só câmeras · registra</option><option value="cam_consulta" ${u.papel==='cam_consulta'?'selected':''}>Só câmeras · consulta</option><option value="formando" ${u.papel==='formando'?'selected':''}>Formando Motorista</option><option value="fm_gestor" ${u.papel==='fm_gestor'?'selected':''}>Gestor do Formando Motorista</option></select></td>
       <td class="l"><span class="tag ${u.ativo?'st-good':'st-critical'}">${u.ativo?'Ativo':'Bloqueado'}</span></td>
       <td class="l"><input data-a="np" placeholder="nova senha" style="width:130px;padding:4px 8px"> <button data-a="pass" style="padding:4px 9px;font-size:12px">Trocar</button></td>
       <td class="l" style="white-space:nowrap"><button data-a="edit" data-n="${esc(u.nome||'')}" data-e="${esc(String(u.email).replace('@usuario.logtower.app',''))}" style="padding:4px 9px;font-size:12px">✏️ Editar</button> ${u.id===ME.id?'':`<button data-a="ativo" style="padding:4px 9px;font-size:12px">${u.ativo?'Bloquear':'Desbloquear'}</button>`}</td></tr>`).join('');
