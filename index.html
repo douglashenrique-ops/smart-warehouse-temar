@@ -368,6 +368,21 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .cfIn{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-1);color:var(--text-primary)}.cfNum{width:120px;font-size:24px;text-align:center;font-weight:700}
 .cfTotC{display:flex;justify-content:space-between;align-items:center}.cfTot{font-size:28px;font-weight:800}
 .cfBig{display:block;width:100%;padding:16px;font-size:18px;font-weight:800;border-radius:14px;background:#22c55e;color:#04120a;border:0;margin-top:6px}.cfBig:disabled{opacity:.6}
+.vhG{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.vhG thead th{position:sticky;top:0;z-index:2;background:var(--surface-1);border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--text-muted);font-weight:600;cursor:default}
+.vhG thead th small{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:11px;color:var(--text-muted);margin-top:2px}
+.vhG tbody td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.vhG tbody tr{cursor:pointer;transition:background .12s}.vhG tbody tr:hover{background:var(--surface-2)}
+.vhp{min-width:250px;max-width:340px}.vhpn{font-weight:600;color:var(--text-primary);line-height:1.25}.vhpm{font-size:11.5px;color:var(--text-muted);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vhpm .cod{font-family:'JetBrains Mono',monospace;background:var(--surface-3);border-radius:5px;padding:0 5px;color:var(--text-secondary)}
+.vhf{display:inline-flex;align-items:center;gap:3px;background:rgba(57,135,229,.14);color:#7fb3f0;border-radius:999px;padding:0 7px;font-size:11px;cursor:pointer}.vhf b{font-weight:700}
+.vhc{position:relative;min-width:96px;border-radius:10px;padding:6px 9px 7px;background:var(--surface-2);border:1px solid var(--line)}
+.vhcv{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:13px;color:var(--text-primary)}.vhcs{font-size:11px;color:var(--text-muted);margin-top:1px}
+.vhcb{height:3px;border-radius:2px;background:var(--surface-3);margin-top:5px;overflow:hidden}.vhcb i{display:block;height:100%;border-radius:2px;background:var(--okc)}
+.vhc-warn .vhcb i{background:var(--warning)}.vhc-bad .vhcb i,.vhc-q .vhcb i{background:var(--critical)}.vhc-bad .vhcs{color:var(--neg)}
+.vhc-q{border-color:rgba(208,59,59,.75);box-shadow:0 0 0 1px rgba(208,59,59,.35) inset;background:linear-gradient(180deg,rgba(208,59,59,.14),var(--surface-2))}
+.vhc0{min-width:96px;text-align:center;color:var(--text-muted);font-size:12px;padding:10px 0;border:1px dashed var(--line);border-radius:10px;background:transparent}
+.vhd{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 6px}.vhd.up{color:var(--okc);background:rgba(95,211,95,.12)}.vhd.dn{color:#fff;background:var(--critical)}.vhd.eq{color:var(--text-muted);background:var(--surface-3)}
+.vht{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;white-space:nowrap}.vht.q{background:rgba(208,59,59,.16);color:var(--neg)}.vht.p{background:rgba(250,178,25,.14);color:var(--warning)}.vht.v{background:rgba(236,131,90,.14);color:var(--serious)}.vht.ok{background:rgba(95,211,95,.1);color:var(--okc)}
 .vhT{border-collapse:collapse;font-size:12.5px}.vhT th,.vhT td{border:1px dashed var(--border,rgba(148,163,184,.35));padding:4px 7px;text-align:center;white-space:nowrap}.vhT td.l,.vhT th.l{text-align:left}
 .vhT thead tr.vhM th{background:#4a4f57;color:#fff;font-weight:500;letter-spacing:.5px;border-color:#6b7280}.vhT thead tr.vhS th{font-weight:600}.vhT th.vhNo{color:var(--text-muted);font-weight:400}
 .vhT td.vhQ{background:rgba(239,68,68,.2);color:#fecaca;font-weight:700;outline:1px solid rgba(239,68,68,.7);outline-offset:-1px}.vhQl{font-size:9.5px;font-weight:700;color:#f87171;letter-spacing:.3px;text-transform:uppercase}
@@ -2441,25 +2456,43 @@ function vhPopBind(root,F){ root.querySelectorAll('.vhFab').forEach(e=>e.onclick
 function vhCell(p,c){ const x=p.w[c.k]; if(!x) return '<td></td>'; const dl=x.v?dayDiff(x.d,x.v):null; const cls=x.q?'vhQ':dl!=null&&dl<=0?'vhV':dl!=null&&dl<=30?'vhA':'';
   const tip=`Coleta: ${brDate(x.d)}`+(x.v?` · ${dl} dias de validade na coleta`:'')+(x.q?`\n⚠ QUEBRA DE FEFO FÁBRICA: na coleta de ${brDate(x.q.de)} a validade mais curta era ${brDate(x.q.antes)}; agora é ${brDate(x.v)} (${dayDiff(x.v,x.q.antes)} dias pior)`:'')+'\nLotes contados:\n'+x.lots.map(l=>`• ${l[0]?brDate(l[0]):'sem validade'} — ${l[1]} cx${l[2]?' + '+l[2]+' un':''}`).join('\n');
   return `<td class="mono ${cls}" title="${esc(tip)}">${x.v?vhD(x.v):'—'}${x.q?'<div class="vhQl">Quebra FEFO</div>':''}</td>`; }
+function vhSpark(vals){ const n=vals.length, v=vals.filter(x=>x!=null); if(!v.length) return ''; const W=96,H=28; const mx=Math.max(...v), mn=Math.min(...v), r=(mx-mn)||1;
+  const pts=vals.map((x,i)=>x==null?null:[n>1?4+i*((W-8)/(n-1)):W/2,H-4-((x-mn)/r)*(H-8)]).filter(Boolean); const col=v.length>1&&v[v.length-1]<v[0]?'var(--neg)':'var(--okc)';
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${pts.length>1?`<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ')}"/>`:''}<circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="3" fill="${col}"/></svg>`; }
+function vhChip(p,w,prev){ const x=p.w[w.k]; if(!x) return '<td><div class="vhc0">sem contagem</div></td>'; const dl=x.v?dayDiff(x.d,x.v):null;
+  const st=x.q?'q':dl==null?'n':dl<=30?'bad':dl<=60?'warn':'ok'; let delta='';
+  if(prev&&prev.v&&x.v){ const dd=dayDiff(prev.v,x.v); delta=dd<0?`<span class="vhd dn">▼ ${dd} d · quebra FEFO</span>`:dd>0?`<span class="vhd up">▲ +${dd} d</span>`:'<span class="vhd eq">= mesmo lote</span>'; }
+  const tip=`Coleta ${brDate(x.d)}`+(x.q?`\n⚠ Quebra de FEFO Fábrica: antes ${brDate(x.q.antes)} → agora ${brDate(x.v)}`:'')+'\nLotes contados:\n'+x.lots.map(l=>`• ${l[0]?brDate(l[0]):'sem validade'} — ${l[1]} cx${l[2]?' + '+l[2]+' un':''}`).join('\n');
+  const pct=dl==null?0:Math.max(4,Math.min(100,dl/365*100));
+  return `<td><div class="vhc vhc-${st}" title="${esc(tip)}"><div class="vhcv">${x.v?vhD(x.v):'—'}</div><div class="vhcs">${dl==null?'sem validade':dl<=0?'vencido':dl+' dias de vida'}</div><div class="vhcb"><i style="width:${pct}%"></i></div>${delta}</div></td>`; }
 async function renderVlh(){ const el=$('#v-vlh'); if(!(S.vlDates&&S.vlDates.length)){ el.innerHTML='<div class="empty"><b>Nenhuma contagem de validade carregada</b>Envie o relatório de contagens do WMS em <a class="lnk" data-go="carga">⬆ Carregar dados</a> (campo 6).</div>'; return; }
   if(!el.innerHTML) el.innerHTML='<div class="note" style="padding:10px">Carregando histórico…</div>';
-  await cadLoad(); const M=S.ui.vhM||3; const [H,F]=await Promise.all([vhLoad(M),vhFab()]); const q=norm(S.ui.vhQ||''), ff=S.ui.vhF||'', sq=!!S.ui.vhSq;
-  let L=Object.values(H.P).filter(p=>H.cols.some(c=>p.w[c.k])); const fabs=[...new Set(L.map(p=>(F[p.c]||{}).p).filter(Boolean))].sort();
-  const nqT=L.reduce((a,p)=>a+p.nq,0), nqP=L.filter(p=>p.nq).length;
-  L=L.filter(p=>(!q||norm(p.c+' '+p.d).includes(q))&&(!ff||(F[p.c]||{}).p===ff)&&(!sq||p.nq)).sort((a,b)=>b.nq-a.nq||a.d.localeCompare(b.d));
-  const months=[...new Set(H.cols.map(c=>c.ym))]; const multiY=new Set(months.map(m=>m.slice(0,4))).size>1;
-  const mh=months.map(m=>`<th colspan="${H.cols.filter(c=>c.ym===m).length}">${VH_MES[+m.slice(5,7)-1].toUpperCase()}${multiY?'/'+m.slice(2,4):''}</th>`).join('');
-  const sh=H.cols.map(c=>`<th class="${c.d?'':'vhNo'}" title="${c.d?'Validade coletada em '+brDate(c.d):'Sem coleta nesta semana'}">S${c.s}</th>`).join('');
-  el.innerHTML=`<div class="card"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Histórico de validade <small>${L.length} produtos · ${nqT} quebras de FEFO em ${nqP} produtos · últimos ${M} meses</small></h3><span style="flex:1"></span>
-    <input type="search" id="vhQ" placeholder="Código ou produto…" value="${esc(S.ui.vhQ||'')}" style="width:190px"><select id="vhF"><option value="">Fábrica: todas</option>${fabs.map(f=>`<option ${f===ff?'selected':''}>${esc(f)}</option>`).join('')}</select>
-    <button class="dpoCh${sq?' on':''}" id="vhSq">⚠ Só com quebra de FEFO</button>${M>3?'<button id="vhMenos" title="Voltar para os últimos 3 meses">− meses</button>':''}<button id="vhMais" title="Mostrar mais 3 meses para trás">＋ 3 meses</button></div>
-    <div class="note" style="margin:0 0 8px">Cada semana mostra a validade do lote que vence primeiro na contagem daquela semana (S1 = dias 1–7, S2 = 8–14, S3 = 15–21, S4 = 22–28, S5 = 29 em diante). Passe o mouse na semana para ver a data da coleta e na célula para ver todos os lotes. <b style="color:#f87171">Quebra FEFO</b> = a validade ficou pior que a da semana anterior (entrou lote mais velho). Laranja = vence em até 30 dias da coleta · vermelho = vencido. Clique na fábrica para ver todas.</div>
-    <div class="tablewrap" style="max-height:640px"><table class="vhT"><thead><tr class="vhM"><th colspan="4" style="background:transparent;border-color:transparent"></th>${mh}</tr><tr class="vhS"><th>Cód.</th><th>Un</th><th class="l">Descrição</th><th class="l">Fábrica</th>${sh}</tr></thead><tbody>
-    ${L.map(p=>{ const f=F[p.c]; const fc=f?`<span class="vhFab" data-c="${esc(p.c)}" title="${esc(f.all.map(([n,v,pc])=>n+' · '+Math.round(pc*100)+'%').join('\n'))}">${esc(f.p)}${f.all.length>1?`<b>+${f.all.length-1}</b>`:''}</span>`:'<span class="note">—</span>';
-      return `<tr><td class="mono">${esc(p.c)}</td><td>${esc(cadGet(p.c,'un')||'')}</td><td class="l">${esc(cadGet(p.c,'d')||p.d)}</td><td class="l">${fc}</td>${H.cols.map(c=>vhCell(p,c)).join('')}</tr>`; }).join('')||`<tr><td colspan="${4+H.cols.length}" class="note">Nenhum produto no filtro.</td></tr>`}
-    </tbody></table></div></div>`;
-  $('#vhQ').onchange=e=>{ S.ui.vhQ=e.target.value; renderVlh(); }; $('#vhF').onchange=e=>{ S.ui.vhF=e.target.value; renderVlh(); }; $('#vhSq').onclick=()=>{ S.ui.vhSq=!sq; renderVlh(); };
-  $('#vhMais').onclick=()=>{ S.ui.vhM=M+3; renderVlh(); }; const mn=$('#vhMenos'); if(mn) mn.onclick=()=>{ S.ui.vhM=3; renderVlh(); }; vhPopBind(el,F); }
+  await cadLoad(); const M=S.ui.vhM||3; const [H,F]=await Promise.all([vhLoad(M),vhFab()]); const W=H.weeks; const q=norm(S.ui.vhQ||''), ff=S.ui.vhF||'', FL=S.ui.vhFl||'';
+  if(!W.length){ el.innerHTML='<div class="empty"><b>Sem coletas no período</b>Use ＋ 3 meses ou envie a contagem do WMS.</div>'; return; }
+  const lastW=W[W.length-1], nm=p=>cadGet(p.c,'d')||p.d;
+  let L=Object.values(H.P).filter(p=>W.some(w=>p.w[w.k])).map(p=>{ const xs=W.map(w=>p.w[w.k]); const lx=p.w[lastW.k]; const vs=xs.filter(x=>x&&x.v).map(x=>x.v);
+    let run=1,mxRun=1; for(let i=1;i<vs.length;i++){ run=vs[i]===vs[i-1]?run+1:1; mxRun=Math.max(mxRun,run); }
+    const dl=lx&&lx.v?dayDiff(lx.d,lx.v):null; return Object.assign(p,{xs,qLast:!!(lx&&lx.q),par:mxRun>=3,dlL:dl,v30:dl!=null&&dl<=30,vals:xs.map(x=>x&&x.v?dayDiff(x.d,x.v):null)}); });
+  const fabs=[...new Set(L.map(p=>(F[p.c]||{}).p).filter(Boolean))].sort();
+  const n={all:L.length,q:L.filter(p=>p.nq).length,ql:L.filter(p=>p.qLast).length,par:L.filter(p=>p.par).length,v30:L.filter(p=>p.v30).length};
+  L=L.filter(p=>(!q||norm(p.c+' '+nm(p)).includes(q))&&(!ff||(F[p.c]||{}).p===ff)&&(!FL||(FL==='q'&&p.nq)||(FL==='par'&&p.par)||(FL==='v30'&&p.v30)))
+     .sort((a,b)=>(b.qLast-a.qLast)||(b.nq-a.nq)||((a.dlL??1e9)-(b.dlL??1e9))||nm(a).localeCompare(nm(b)));
+  const chip=(k,l,c)=>`<button class="dpoCh${FL===k?' on':''}" data-vhfl="${k}">${l} <b style="opacity:.75">${c}</b></button>`;
+  const k=[kpi('Produtos acompanhados',n.all,`${W.length} coletas · ${brDate(W[0].d)} a ${brDate(lastW.d)}`),kpi('Quebras de FEFO na última coleta',n.ql,`coleta de ${brDate(lastW.d)}`,n.ql?'alert':''),kpi('Produtos com quebra no período',n.q,`${L.reduce((a,p)=>a+p.nq,0)} quebras nos filtros`,n.q?'alert':''),kpi('Lote parado',n.par,'mesma validade em 3+ coletas seguidas',n.par?'alert':''),kpi('Vence em até 30 dias',n.v30,'na última coleta',n.v30?'alert':'')];
+  el.innerHTML=`<div class="toolbar" style="margin:0 0 10px"><h3 style="margin:0">Histórico de validade <small>uma coleta por semana · últimos ${M} meses</small></h3><span style="flex:1"></span>${M>3?'<button id="vhMenos">− meses</button>':''}<button id="vhMais">＋ 3 meses</button></div>
+   <div class="ceKs" style="margin-bottom:12px">${k.join('')}</div>
+   <div class="card"><div class="toolbar" style="margin:0 0 10px">${chip('','Todos',n.all)}${chip('q','⚠ Quebra de FEFO',n.q)}${chip('par','⏸ Lote parado',n.par)}${chip('v30','⏳ Vence em até 30 dias',n.v30)}<span style="flex:1"></span>
+     <input type="search" id="vhQ" placeholder="Código ou produto…" value="${esc(S.ui.vhQ||'')}" style="width:200px"><select id="vhF"><option value="">Fábrica: todas</option>${fabs.map(f=>`<option ${f===ff?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+    <div class="tablewrap" style="max-height:66vh;border:0"><table class="vhG"><thead><tr><th>Produto</th>${W.map(w=>`<th title="Contagem de validade coletada em ${brDate(w.d)}">${vhWl(w)}<small>coleta ${brDate(w.d).slice(0,5)}</small></th>`).join('')}<th>Tendência<small>dias de vida do lote mais antigo</small></th></tr></thead><tbody>
+    ${L.map(p=>{ const f=F[p.c]; const fc=f?`<span class="vhf vhFab" data-c="${esc(p.c)}" title="${esc(f.all.map(([a,v,pc])=>a+' · '+Math.round(pc*100)+'%').join('\n'))}">🏭 ${esc(f.p)}${f.all.length>1?`<b>+${f.all.length-1}</b>`:''}</span>`:'';
+      const tags=(p.qLast?'<span class="vht q">⚠ Quebra FEFO</span>':p.nq?`<span class="vht q">${p.nq} quebra${p.nq>1?'s':''} no período</span>`:'')+(p.par?'<span class="vht p">⏸ Lote parado</span>':'')+(p.v30?'<span class="vht v">⏳ ≤30 dias</span>':'')||'<span class="vht ok">✓ Em ordem</span>';
+      return `<tr data-vhp="${esc(p.c)}" title="Clique para abrir as análises deste produto"><td><div class="vhp"><div class="vhpn">${esc(nm(p))}</div><div class="vhpm"><span class="cod">${esc(p.c)}</span>${cadGet(p.c,'un')?`<span>${esc(cadGet(p.c,'un'))}</span>`:''}${fc}</div></div></td>${W.map((w,i)=>{ let pv=null; for(let j=i-1;j>=0;j--){ if(p.xs[j]&&p.xs[j].v){ pv=p.xs[j]; break; } } return vhChip(p,w,pv); }).join('')}<td><div>${vhSpark(p.vals)}</div><div>${tags}</div></td></tr>`; }).join('')||`<tr><td colspan="${W.length+2}" class="note" style="padding:16px">Nenhum produto neste filtro.</td></tr>`}
+    </tbody></table></div>
+    <div class="note" style="margin-top:8px">Cada cartão é a validade do lote que vence primeiro na contagem da semana, com os dias de vida que ainda tinha na coleta. ▲ = entrou lote mais novo · = mesmo lote · <b style="color:var(--neg)">▼ quebra FEFO</b> = a validade ficou pior que a coleta anterior. Passe o mouse no cartão para ver todos os lotes; clique na linha para abrir as análises do produto.</div></div>`;
+  $('#vhQ').onchange=e=>{ S.ui.vhQ=e.target.value; renderVlh(); }; $('#vhF').onchange=e=>{ S.ui.vhF=e.target.value; renderVlh(); };
+  el.querySelectorAll('[data-vhfl]').forEach(b=>b.onclick=()=>{ S.ui.vhFl=b.dataset.vhfl; renderVlh(); });
+  $('#vhMais').onclick=()=>{ S.ui.vhM=M+3; renderVlh(); }; const mn=$('#vhMenos'); if(mn) mn.onclick=()=>{ S.ui.vhM=3; renderVlh(); };
+  el.querySelectorAll('tr[data-vhp]').forEach(r=>r.onclick=e=>{ if(e.target.closest('.vhFab')) return; S.ui.vaP=r.dataset.vhp; go('vla'); }); vhPopBind(el,F); }
 async function renderVla(){ const el=$('#v-vla'); if(!(S.vlDates&&S.vlDates.length)){ el.innerHTML='<div class="empty"><b>Nenhuma contagem de validade carregada</b>Envie o relatório de contagens do WMS em <a class="lnk" data-go="carga">⬆ Carregar dados</a> (campo 6).</div>'; return; }
   if(!el.innerHTML) el.innerHTML='<div class="note" style="padding:10px">Carregando análises…</div>';
   await cadLoad(); const M=S.ui.vaM||3; const [H,F]=await Promise.all([vhLoad(M),vhFab()]); const W=H.weeks, PP=Object.values(H.P); const nm=p=>cadGet(p.c,'d')||p.d, fb=c=>(F[c]||{}).p||'Sem fábrica';
