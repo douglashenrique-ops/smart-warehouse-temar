@@ -2482,8 +2482,8 @@ function vgParseSheet(rows,name){ const n=s=>norm(s);
   hi=findHeader(rows,['mapa','material','inf dif','diferenca']);
   if(hi>=0){ const h=rows[hi].map(n), c=k=>h.indexOf(k); const P=h.map((x,i)=>/^p (vazia|v comodato|devol|troca|consignacao|rec consignacao)$/.test(x)||x==='pa'?i:-1).filter(i=>i>=0), R=h.map((x,i)=>/^r (vazio|v comodato|recolha|devol|troca|consignacao|rec consignacao)$/.test(x)?i:-1).filter(i=>i>=0); const out={}; let nr=0;
     for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const dif=toNum(r[c('diferenca')])||0; if(!dif) continue; const m=codeKey(r[c('mapa')]); if(!m) continue; const sg=String(r[c('inf dif')]??'').trim();
-      const sum=ix=>ix.reduce((a,j)=>a+(toNum(r[j])||0),0); (out[m]=out[m]||[]).push([codeKey(r[c('material')]),String(r[c('descricao')]??'').trim(),sum(P),sum(R),sg==='-'?-dif:dif,isoDate(r[c('data')]),String(r[c('usuario pcf')]??'').trim()]); nr++; }
-    return {kind:'pcf',n:nr,data:out}; }
+      const sum=ix=>ix.reduce((a,j)=>a+(toNum(r[j])||0),0); const mt=codeKey(r[c('material')]); /* a mesma linha pode vir repetida (blocos colados): fica uma por item no mapa */ (out[m]=out[m]||{})[mt]=[mt,String(r[c('descricao')]??'').trim(),sum(P),sum(R),sg==='-'?-dif:dif,isoDate(r[c('data')]),String(r[c('usuario pcf')]??'').trim()]; }
+    for(const m in out){ out[m]=Object.values(out[m]); nr+=out[m].length; } return {kind:'pcf',n:nr,data:out}; }
   hi=findHeader(rows,['titulo','valorpendente']);
   if(hi>=0){ const h=rows[hi].map(n), c=k=>h.indexOf(k); const out={};
     for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const t=codeKey(r[c('titulo')]); if(!t||t==='0') continue; if(c('especie')>=0&&codeKey(r[c('especie')])!=='31') continue;
