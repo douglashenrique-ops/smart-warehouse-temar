@@ -839,6 +839,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
           <span style="flex:1"></span>
           <span class="note" id="vsInfo"></span>
         </div>
+        <div class="toolbar" id="vsFx" style="margin:8px 0 0"></div>
       </div>
       <div id="vsNone" class="empty" style="display:none"><b>Nenhum produto na lista</b>Adicione os produtos que quer acompanhar no campo acima, ou clique em “⚠ Adicionar os em risco”.</div>
       <div class="card" id="vsCard"><h3>Validade, saldo e saída dia a dia <small>validade = lote que vence primeiro (contagem WMS) · dias para vencer contados de hoje</small></h3>
@@ -2585,11 +2586,16 @@ async function renderVls(){
   if(S.agMeta&&!S.agData){ $('#vsInfo').textContent='Carregando movimentações…'; try{ await loadAgData(); }catch(e){} }
   if(!S.ui.vlDate||!ds.includes(S.ui.vlDate)) S.ui.vlDate=ds[0];
   $('#vsDate').innerHTML=ds.map(d=>`<option value="${d}">${brDate(d)}</option>`).join(''); $('#vsDate').value=S.ui.vlDate;
-  const cont=await getCont(S.ui.vlDate); const by=vsSkus(cont); const sel=(await vsSelGet()).filter(c=>by[c]);
+  const cont=await getCont(S.ui.vlDate); const by=vsSkus(cont); const mine=(await vsSelGet()).filter(c=>by[c]);
+  /* botões de faixa: mostram todos os produtos da contagem naquela faixa (mesmas regras da Validade críticos); "Minha lista" volta para a lista montada */
+  const FX=VC_FX.filter(f=>f[0]!=='fv'), inFx=(f,x)=>f[0]==='fa'?x.rk.k==='antes':(x.dv>=f[3]&&x.dv<=f[4]); const fxK=FX.some(f=>f[0]===S.ui.vsFx)?S.ui.vsFx:''; const fxF=FX.find(f=>f[0]===fxK);
+  $('#vsFx').innerHTML=`<span class="note">Mostrar:</span><button class="dpoCh${fxK?'':' on'}" data-vsfx="">Minha lista (${mine.length})</button>`+FX.map(f=>`<button class="dpoCh${fxK===f[0]?' on':''}" data-vsfx="${f[0]}" title="Mostra todos os produtos da contagem nesta faixa (pelo lote que vence primeiro)">${f[1]} (${Object.values(by).filter(x=>inFx(f,x)).length})</button>`).join('');
+  $$('#vsFx [data-vsfx]').forEach(b=>b.onclick=()=>{ S.ui.vsFx=b.dataset.vsfx; renderVls(); });
+  const sel=fxF?Object.values(by).filter(x=>inFx(fxF,x)).map(x=>x.c):mine; const mineS=new Set(mine);
   $('#vsList').innerHTML=Object.values(by).sort((a,b)=>a.dv-b.dv).map(x=>`<option value="${x.c} · ${esc(x.d||'')}">`).join('');
   $('#vsNone').style.display=sel.length?'none':''; $('#vsCard').style.display=sel.length?'':'none';
   const M=S.agMeta||{}; const per=Number(S.ui.vsPer)||30; const end=M.max||todayStr(); const days=[]; for(let i=per-1;i>=0;i--){ const d=addDays(end,-i); if(!M.min||d>=M.min) days.push(d); }
-  $('#vsInfo').textContent=`${sel.length} produtos · saídas de ${brDate(days[0])} a ${brDate(end)} · validade da contagem de ${brDate(cont.date)}`;
+  $('#vsInfo').textContent=`${sel.length} produtos${fxF?' · '+fxF[1]:''} · saídas de ${brDate(days[0])} a ${brDate(end)} · validade da contagem de ${brDate(cont.date)}`;
   if(!sel.length) return;
   const ops=new Set(((S.ui.hsOps&&S.ui.hsOps.length)?S.ui.hsOps:agCfg().opsSaida).map(String)); const D=S.agData||{saidas:{}};
   const saved=new Set(S.hist.map(h=>h.date)); const need=days.filter(d=>saved.has(d)&&!S.snapCache[d]);
@@ -2607,9 +2613,10 @@ async function renderVls(){
       <td class="l" rowspan="2" style="vertical-align:middle"><b>${brDate(x.v)}</b><div class="note">${f0(x.q)} ${u} neste lote</div></td><td class="num" rowspan="2" style="vertical-align:middle">${dvTxt(x)}</td>
       <td class="num" rowspan="2" style="vertical-align:middle"><b>${f0(x.hoje)}</b> ${u}</td><td class="num" rowspan="2" style="vertical-align:middle">${nf1.format(x.med)}</td>
       <td class="num" rowspan="2" style="vertical-align:middle">${x.hoje<=0?'–':isFinite(x.dvend)?f0(x.dvend):'sem saída'}</td><td class="l" rowspan="2" style="vertical-align:middle"><span class="tag ${x.rk.c}">${x.rk.t}</span></td>
-      <td class="l note">Saldo do dia</td>`+days.map(d=>{ const v=salOf(x.c,d); return `<td class="num note">${v===undefined?'s/ saldo':f0(v)}</td>`; }).join('')+`<td></td><td rowspan="2" style="vertical-align:middle"><button data-vsdel="${x.c}" title="Tirar da lista" style="padding:2px 8px">✕</button></td></tr>
+      <td class="l note">Saldo do dia</td>`+days.map(d=>{ const v=salOf(x.c,d); return `<td class="num note">${v===undefined?'s/ saldo':f0(v)}</td>`; }).join('')+`<td></td><td rowspan="2" style="vertical-align:middle">${!fxF||mineS.has(x.c)?`<button data-vsdel="${x.c}" title="Tirar da minha lista" style="padding:2px 8px">✕</button>`:`<button data-vsadd="${x.c}" title="Adicionar à minha lista" style="padding:2px 8px">➕</button>`}</td></tr>
       <tr><td class="l">Saída</td>`+days.map(d=>{ const v=x.perD[d]||0; return `<td class="num" style="${v?`background:rgba(27,175,122,${(0.1+0.7*v/(mx||1)).toFixed(2)})`:''}">${v?f0(v):'–'}</td>`; }).join('')+`<td class="num"><b>${f0(x.tot)}</b></td></tr>`; }).join('');
   $$('#tblVs [data-vsdel]').forEach(b=>b.onclick=async()=>{ await vsSelSet(S.vsSel.filter(c=>c!==b.dataset.vsdel)); renderVls(); });
+  $$('#tblVs [data-vsadd]').forEach(b=>b.onclick=async()=>{ await vsSelSet([...(await vsSelGet()),b.dataset.vsadd]); toast('Adicionado à minha lista ✓'); renderVls(); });
 }
 $('#vsAddBtn').onclick=async()=>{ const c=codeKey(($('#vsAdd').value||'').split('·')[0]); if(!c) return toast('Digite o código ou escolha da lista.'); const cont=await getCont(S.ui.vlDate); if(!vsSkus(cont)[c]) return toast('Esse produto não está na contagem de validade.',3500); await vsSelSet([...(await vsSelGet()),c]); $('#vsAdd').value=''; renderVls(); };
 $('#vsAdd').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#vsAddBtn').click(); });
