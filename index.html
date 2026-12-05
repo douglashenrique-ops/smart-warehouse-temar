@@ -2591,8 +2591,8 @@ function csParse(rows){ const n=norm;
   let hi=findHeader(rows,['nota','status','produto','qtde']);
   if(hi>=0){ const h=rows[hi].map(n), c=(...k)=>{ for(const x of k){ const i=h.findIndex(y=>y===x||y.startsWith(x)); if(i>=0) return i; } return -1; };
     const iD=c('dt. operacao','dt operacao'), iN=c('nota'), iSe=c('serie'), iSt=c('status'), iC=c('cliente'), iNo=c('nome'), iP=c('produto'), iDe=c('descricao'), iQ=c('qtde'), iV=c('total','valor'), iM=c('mapa'), iO=c('operacao');
-    const out={}; let mn=null,mx=null; const seen=new Set(); /* linha repetida idêntica (período colado 2x) conta uma vez só */
-    for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const sig=r.map(x=>String(x??'').trim()).join('|'); if(seen.has(sig)) continue; seen.add(sig); const nota=csDg(r[iN]), pr=csDg(r[iP]); const dt=isoDate(r[iD]); if(!nota||!pr||!dt) continue; if(iO>=0&&csDg(r[iO])&&csDg(r[iO])!=='9') continue;
+    const out={}; let mn=null,mx=null; const seen=new Set(); /* mesma linha de nota repetida (período colado 2x, mesmo com o nome do cliente diferente) conta uma vez só */
+    for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const nota=csDg(r[iN]), pr=csDg(r[iP]); const sig=[nota,r[iSe],pr,r[iQ],r[iV],r[iD]].map(x=>String(x??'').trim()).join('|'); if(seen.has(sig)) continue; seen.add(sig); const dt=isoDate(r[iD]); if(!nota||!pr||!dt) continue; if(iO>=0&&csDg(r[iO])&&csDg(r[iO])!=='9') continue;
       const k=nota+'|'+pr, q=csQ(r[iQ]); const o=out[k]; if(o){ o[8]+=q; o[9]+=toNum(r[iV])||0; continue; }
       out[k]=[dt,nota,String(r[iSe]??'').trim(),String(r[iSt]??'').trim().toUpperCase(),csDg(r[iC]),String(r[iNo]??'').trim(),pr,String(r[iDe]??'').trim(),q,toNum(r[iV])||0,csDg(r[iM])]; if(!mn||dt<mn) mn=dt; if(!mx||dt>mx) mx=dt; }
     return {kind:'sai',data:out,n:Object.keys(out).length,mn,mx}; }
