@@ -4527,7 +4527,7 @@ async function iccMap(d){ let x=null; try{ x=await Store.get('est/recsessicc-map
 async function iccConfs(d){ let l=[]; try{ l=await Store.list('est/recsessicc-conf/'+d); }catch(e){} const o={}; (l||[]).forEach(x=>{ if(x&&x.mapa) o[x.mapa]=x; }); return o; }
 const iccK=(pal,i,c)=>pal+'|'+i+'|'+c;
 /* destaque no nome: Multpack, Diet, Zero, Six-pack… (o que mais confunde na hora de conferir) */
-const iccNmHl=n=>esc(n).replace(/\b(MULTI?PACK|MULT PACK|DIET|ZERO|SIX[\s-]?PACK|SIXPACK|LIGHT|PURE GOLD|0,0%|SEM ALCOOL|S\/ALCOOL|TRANSP)\b/gi,m=>`<span class="iccHl">${m}</span>`);
+const iccNmHl=n=>esc(n).replace(/\b(MULTI?PACK|MULT PACK|DIET|ZERO|SIX[\s-]?PACK|SIXPACK)\b/gi,m=>`<span class="iccHl">${m}</span>`);
 const iccLas=(q,un,cl)=>{ if(!cl||un!=='Caixa'||!(q>0)) return ''; const l=Math.floor(q/cl), r=Math.round(q-l*cl); return `<div class="iccLas">${l?`= ${l} lastro${l>1?'s':''}${r?` + ${r} cx`:''}`:`= ${r} cx avulsas`}</div>`; };
 async function iccAddLas(MP){ try{ const lm=await ceLasMap(); const las={}; Object.values(MP.m).forEach(M=>Object.values(M.pal).forEach(L=>L.forEach(x=>{ if(lm[x[0]]>0) las[x[0]]=lm[x[0]]; }))); MP.las=las; }catch(e){} return MP; }
 function iccParse(rows){ const hi=findHeader(rows,['mapas','palete','codigo do item','qtd']); if(hi<0) return null; const h=rows[hi].map(norm), c=k=>h.findIndex(y=>y===k||y.startsWith(k));
