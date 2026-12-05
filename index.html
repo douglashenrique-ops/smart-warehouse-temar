@@ -2620,7 +2620,11 @@ function csCalc(C,ini){ const inv={}; Object.entries(CS_DEPARA).forEach(([rv,[fs
   const L=[], used=new Set();
   Object.entries(notas).forEach(([nf,its])=>{ const ex=(byNf[nf]||[]); const rem={}; ex.forEach(x=>{ rem[x[7]]=(rem[x[7]]||0)+x[9]-x[10]; }); if(ex.length) used.add(nf);
     const dl=ex.reduce((m,x)=>x[4]>m?x[4]:m,''), ce=ex[0]&&ex[0][6];
-    its.slice().sort((a,b)=>((CS_DEPARA[a[6]]||[[]])[0].length)-((CS_DEPARA[b[6]]||[[]])[0].length)).forEach(r=>{ const dp=CS_DEPARA[r[6]]; const fs=dp?dp[0]:[]; let lan=0; const mats=[]; fs.forEach(f=>{ if(rem[f]){ lan+=rem[f]; mats.push(f); rem[f]=0; } });
+    /* 1ª passada: cada item da NF pega dos códigos da fábrica dele só até a quantidade da nota (itens com menos códigos primeiro); 2ª: sobra vai para o 1º item que aceita aquele código */
+    const ord=its.slice().sort((a,b)=>((CS_DEPARA[a[6]]||[[]])[0].length)-((CS_DEPARA[b[6]]||[[]])[0].length)); const got=new Map();
+    ord.forEach(r=>{ const fs=(CS_DEPARA[r[6]]||[[]])[0]; let need=r[3]==='C'||r[3]==='D'?0:r[8]; const g={lan:0,mats:[]}; fs.forEach(f=>{ if(rem[f]>0&&need>0){ const t=Math.min(rem[f],need); g.lan+=t; rem[f]-=t; need-=t; if(!g.mats.includes(f)) g.mats.push(f); } }); got.set(r,g); });
+    ord.forEach(r=>{ const fs=(CS_DEPARA[r[6]]||[[]])[0]; const g=got.get(r); fs.forEach(f=>{ if(rem[f]){ g.lan+=rem[f]; rem[f]=0; if(!g.mats.includes(f)) g.mats.push(f); } }); });
+    ord.forEach(r=>{ const dp=CS_DEPARA[r[6]]; const g=got.get(r); let lan=g.lan; const mats=g.mats;
       const st=r[3], cancel=st==='C'||st==='D'; const dif=lan-r[8]; const up=dp?dp[1]:0;
       const sit=cancel?(lan?'estorno':'cancelada'):!dp?'sem de-para':!ex.length?'nao lancada':Math.abs(dif)<1e-6?'ok':lan===0?'nao lancada':'divergente';
       L.push({dt:r[0],nf,serie:r[2],st,cli:r[4],nome:r[5],pr:r[6],d:r[7],q:r[8],v:r[9],mapa:r[10],lan,dif:cancel?(lan?lan:0):dif,up,difP:up?((cancel?lan:dif)/up):null,mats,dl,ce,sit,dias:dayDiff(r[0],todayStr())}); });
