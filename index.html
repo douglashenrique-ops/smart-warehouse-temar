@@ -2589,7 +2589,7 @@ async function renderVga(){ const el=$('#vgaBody'); const V=await vgLoad(); awai
   const byD={}; B.forEach(v=>{ const o=byD[v.em]=byD[v.em]||{n:0,val:0,cob:0,dev:0,ab:0}; o.n++; o.val+=v.valor; o.cob+=vCob(v); o.dev+=vDev(v); if(v.cob==null) o.ab+=v.valor; });
   // anomalias
   const A=[]; const fm=v=>esc(v.motNome||v.motN||v.mot);
-  GM.filter(o=>o.n>=3).forEach(o=>A.push(['alto',`Motorista reincidente: <b>${esc(o.lab)}</b>`,`${o.n} vales · ${vgBRL(o.val)} · ${o.mapas.size} mapas`]));
+  GM.filter(o=>o.n>=3).slice(0,10).forEach(o=>A.push(['alto',`Motorista reincidente: <b>${esc(o.lab)}</b>`,`${o.n} vales · ${vgBRL(o.val)} · ${o.mapas.size} mapas`]));
   B.filter(v=>v.er.length&&v.cob>0).forEach(v=>A.push(['alto',`Cobrança com erro de montagem no WMS: vale ${esc(v.tit||v.vale)} · ${fm(v)}`,`mapa ${esc(v.mapa)} · cobrar ${vgBRL(v.cob)} — a falta pode ser do armazém`]));
   B.filter(v=>v.valor>=5000).forEach(v=>A.push(['medio',`Vale de valor alto: ${vgBRL(v.valor)} · ${fm(v)}`,`${brDate(v.em)} · mapa ${esc(v.mapa)} · ${esc(v.placa)}${v.falt[0]?' · '+esc(v.falt.slice(0,2).map(x=>Math.abs(x[4])+' '+x[1]).join(' · ')):''}`]));
   const mp={}; B.forEach(v=>(mp[v.mapa]=mp[v.mapa]||[]).push(v)); Object.entries(mp).filter(([m,a])=>a.length>1).forEach(([m,a])=>A.push(['medio',`Mapa ${esc(m)} com ${a.length} vales`,`${esc(a[0].placa)} · ${fm(a[0])} · ${vgBRL(sum(a))}`]));
@@ -2626,7 +2626,7 @@ async function renderVga(){ const el=$('#vgaBody'); const V=await vgLoad(); awai
       {type:'bar',label:'Cobrado',data:days.map(d=>(byD[d]||{}).cob||0),backgroundColor:'#ef4444',stack:'v',borderRadius:3,maxBarThickness:38,yAxisID:'y'},
       {type:'bar',label:'Devolvido',data:days.map(d=>(byD[d]||{}).dev||0),backgroundColor:'#22c55e',stack:'v',borderRadius:3,maxBarThickness:38,yAxisID:'y'},
       {type:'bar',label:'Em aberto',data:days.map(d=>(byD[d]||{}).ab||0),backgroundColor:'#64748b',stack:'v',borderRadius:3,maxBarThickness:38,yAxisID:'y'},
-      {type:'line',label:'Qtde de vales',data:days.map(d=>(byD[d]||{}).n||0),borderColor:'#38bdf8',backgroundColor:'#38bdf8',pointRadius:3,tension:.25,yAxisID:'y1'}]},
+      {type:'line',label:'Qtde de vales',data:days.map(d=>(byD[d]||{}).n||0),borderColor:'#38bdf8',backgroundColor:'#38bdf8',pointRadius:3,tension:.1,yAxisID:'y1'}]},
     options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom'},tooltip:{callbacks:{title:it=>brDate(days[it[0].dataIndex]),label:it=>it.dataset.yAxisID==='y1'?` ${it.raw} vales`:` ${it.dataset.label}: ${brl(it.raw)}`,footer:it=>{ const o=byD[days[it[0].dataIndex]]; return o?'Total: '+brl(o.val):''; }}}},
       scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:G},ticks:{callback:v=>sh(v)},title:{display:true,text:'R$'}},y1:{position:'right',beginAtZero:true,grid:{display:false},ticks:{precision:0},title:{display:true,text:'vales'}}}}});
   const hb=(id,arr,lab,sets)=>mkChart(id,{type:'bar',data:{labels:arr.map(lab),datasets:sets},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:sets.length>1,position:'bottom'},tooltip:{callbacks:{label:it=>` ${it.dataset.label}: ${it.dataset.fmt?it.dataset.fmt(it.raw,it.dataIndex):brl(it.raw)}`}}},scales:{x:{stacked:true,beginAtZero:true,grid:{color:G},ticks:{callback:v=>sets[0].fmt?v:sh(v)}},y:{stacked:true,grid:{display:false}}}}});
