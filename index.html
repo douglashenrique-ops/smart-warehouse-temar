@@ -2599,8 +2599,8 @@ function csParse(rows){ const n=norm;
   hi=findHeader(rows,['tipo de movimento','material']);
   if(hi>=0){ const h=rows[hi].map(n), c=(...k)=>{ for(const x of k){ const i=h.findIndex(y=>y===x); if(i>=0) return i; } for(const x of k){ const i=h.findIndex(y=>y.startsWith(x)); if(i>=0) return i; } return -1; };
     const iDoc=c('numero do documento de material','documento de material'), iT=c('tipo de movimento'), iTd=c('descricao do movimento'), iNf=c('numero da nf-e','nota'), iD=c('data de lancamento'), iCe=c('centro','cod unidade'), iCn=c('nome','unidade'), iM=c('material','cod material'), iMd=c('descricao do material'), iTp=c('tipo de material'), iCr=c('quantidade de credito','qtd credito'), iDb=c('quantidade de debito','qtd debito');
-    const out=[]; let mn=null,mx=null; const seen=new Set();
-    for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const sig=r.map(x=>String(x??'').trim()).join('|'); if(seen.has(sig)) continue; seen.add(sig); const dt=isoDate(r[iD]); const mat=csDg(r[iM]); if(!dt||!mat) continue; const tp=iTp>=0?String(r[iTp]??'').trim():'AG'; if(tp&&tp!=='AG') continue;
+    const iPn=c('nome do parceiro','cliente'); const out=[]; let mn=null,mx=null; /* o extrato do Atlas traz linhas idênticas legítimas (uma por posição do documento): não deduplicar */
+    for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; if(iPn>=0&&r[iPn]&&!/temar/i.test(String(r[iPn]))) continue; const dt=isoDate(r[iD]); const mat=csDg(r[iM]); if(!dt||!mat) continue; const tp=iTp>=0?String(r[iTp]??'').trim():'AG'; if(tp&&tp!=='AG') continue;
       out.push([String(r[iDoc]??'').trim(),String(r[iT]??'').trim(),String(r[iTd]??'').trim(),csDg(r[iNf]),dt,String(r[iCe]??'').trim(),String(r[iCn]??'').trim(),mat,String(iMd>=0?r[iMd]??'':'').trim(),csQ(r[iCr]),csQ(r[iDb])]); if(!mn||dt<mn) mn=dt; if(!mx||dt>mx) mx=dt; }
     return {kind:'ext',data:out,n:out.length,mn,mx}; }
   return null; }
