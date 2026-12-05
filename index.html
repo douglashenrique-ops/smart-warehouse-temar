@@ -582,7 +582,6 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Abastecimento (Puxada)"><span class="ngi" style="background:linear-gradient(135deg,#ffc53d,#d98a00)"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="lb ngn">Abastecimento (Puxada)</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="farol" data-g="Abastecimento" title="Pedidos Puxada"><span class="ic">🚚</span><span class="lb">Pedidos Puxada</span></a>
-    <a data-v="cs" data-g="Abastecimento" title="Carta de Saldo · ativo de giro"><span class="ic">🍾</span><span class="lb">Carta de Saldo</span></a>
   </div>
   </div>
   <div class="ng" data-g="Validade">
@@ -636,6 +635,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Conciliação estoque"><span class="ngi" style="background:linear-gradient(135deg,#34d399,#047857)"><i class="ti ti-scale" aria-hidden="true"></i></span><span class="lb ngn">Conciliação estoque</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="ce" data-g="Conciliação estoque" title="Depósitos"><span class="ic">🏷️</span><span class="lb">Depósitos</span></a>
+  <a data-v="cs" data-g="Conciliação estoque" title="Carta de Saldo"><span class="ic">🍾</span><span class="lb">Carta de Saldo</span></a>
   <a data-v="ce-rec" data-g="Conciliação estoque" title="Recontagem"><span class="ic">🔁</span><span class="lb">Recontagem</span></a>
   <a data-v="cad" data-g="Conciliação estoque" title="Cadastro de produtos"><span class="ic">📇</span><span class="lb">Cadastro de produtos</span></a>
   </div>
@@ -4129,7 +4129,7 @@ const DPO_LT={armazem:{
  '3.1':[[1,'Prejuízo · Perdas e quebras'],[0],[0],[1,'Prejuízo · OBZ Armazém'],[1,'Prejuízo · OBZ Armazém'],[0]],
  '3.2':[[0],[1,'Prejuízo · Perdas e quebras'],[0],[0],[0],[0]],
  '3.3':[[1,'Contagem diária WMS + recontagem no LogTower (falta o padrão escrito)'],[0],[2,'Conciliação estoque · sobra, falta e saldo em R$ por dia + Histórico'],[1,'Conciliação · Histórico (GOP fica fora)'],[0],[0],[2,'Justificativas, recontagem e Pareto da conciliação'],[2,'Histórico e evolução da conciliação']],
- '3.4':[[0],[0],[1,'Conciliação de vasilhames · carta de saldo em construção'],[0],[0],[0],[0],[0],[0]],
+ '3.4':[[0],[0],[1,'Conciliação de vasilhames · carta de saldo (NF × extrato CC)'],[0],[0],[0],[0],[0],[0]],
  '4.1':[[0],[0],[0],[0]],
  '4.2':[[0],[0],[0],[1,'Remuneração · lançamentos de Repack'],[0],[0]],
  '4.3':[[0],[0],[0],[1,'Prejuízo · Perdas e quebras'],[0],[0]],
@@ -4235,8 +4235,9 @@ function renderCe(){ const el=$('#v-ce'); const d=S.ui.ceD, t=S.ui.ceT; const D=
   const back=(lbl,fn)=>`<button id="ceBack">← ${lbl}</button>`;
   if(!D){ el.innerHTML=`<div class="toolbar" style="margin-bottom:14px"><h2 style="margin:0;font-size:20px">Conciliação de estoque</h2><span class="note">escolha o depósito</span></div>
     <div class="dpoGrid">${CE_DEP.map(([n,l,ic])=>`<button class="dpoBt ceBt" data-d="${n}" style="--pc:${n==='0'?'#f59e0b':'#10b981'}"><i class="ti ${ic}" aria-hidden="true"></i><span class="ceNum">${n==='0'?'':'Depósito '+n}</span><span class="dpoN">${l}</span><span class="dpoS">${n==='0'?'NFs de vasilhame × extrato conta corrente':'Produtos e vasilhames'}</span></button>`).join('')}</div>`;
-    $$('#v-ce .ceBt').forEach(b=>b.onclick=()=>{ S.ui.ceD=b.dataset.d; S.ui.ceT=null; renderCe(); window.scrollTo(0,0); }); return; }
-  if(D[0]==='0'){ el.innerHTML=`<div class="toolbar" style="margin-bottom:12px">${back('Depósitos')}</div>${ceShell('Carta de saldo','ti-file-certificate','Conferir o saldo de vasilhames com a fábrica antes de assinar a carta de saldo.',['NFs de vasilhame enviadas para a fábrica (Promax)','Entradas no extrato de conta corrente de vasilhame (Ambev)','Cruzamento NF a NF e por material: o que bate, o que falta e o que sobra','Diferença final pronta para validar e assinar a carta'],'Rotina do Promax das NFs de remessa, extrato de conta corrente e modelo da carta de saldo.')}`;
+    $$('#v-ce .ceBt').forEach(b=>b.onclick=()=>{ if(b.dataset.d==='0'){ go('cs'); window.scrollTo(0,0); return; } S.ui.ceD=b.dataset.d; S.ui.ceT=null; renderCe(); window.scrollTo(0,0); }); return; }
+  if(D[0]==='0'){ S.ui.ceD=null; go('cs'); return; }
+  if(D[0]==='0-old'){ el.innerHTML=`<div class="toolbar" style="margin-bottom:12px">${back('Depósitos')}</div>${ceShell('Carta de saldo','ti-file-certificate','Conferir o saldo de vasilhames com a fábrica antes de assinar a carta de saldo.',['NFs de vasilhame enviadas para a fábrica (Promax)','Entradas no extrato de conta corrente de vasilhame (Ambev)','Cruzamento NF a NF e por material: o que bate, o que falta e o que sobra','Diferença final pronta para validar e assinar a carta'],'Rotina do Promax das NFs de remessa, extrato de conta corrente e modelo da carta de saldo.')}`;
     $('#ceBack').onclick=()=>{ S.ui.ceD=null; renderCe(); }; return; }
   if(!t){ el.innerHTML=`<div class="toolbar" style="margin-bottom:14px">${back('Depósitos')}<h2 style="margin:0;font-size:20px">Depósito ${D[0]} · ${D[1]}</h2></div>
     <div class="dpoGrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
