@@ -2583,6 +2583,7 @@ const CS_DEPARA={ /* código A.G da revenda → códigos da fábrica (SAP) · un
  '287241':[['39640','38790','38784','39433'],2070],'198214':[['39640','38790','38784','39433'],2070],'27983':[['39355','38719'],1008],'785196':[['80884','38910'],1008],'786238':[['81010','38911'],1008],'893605':[['84572'],1008],'857678':[['21791'],600],
  '104195':[['36773','38753','38632'],1],'42069':[['39373','38737'],1],'188005':[['39430','38781'],50],'857679':[[],50],'296156':[['95097','39891','43054','38796'],90],'103332':[['39407','38769'],24]};
 const CS_ST={A:'Aprovada',E:'Emitida',C:'Cancelada',D:'Devolvida'};
+const CS_FAB={'26214':'F. Cebrasa','27580':'C. Uberlândia','37049':'F. Minas','26311':'F. Jaguariúna','38763':'F. Nova Minas','10671':'F. Guarulhos','33320':'F. Nova Rio','37510':'F. Piraí','32228':'CDR Sete Lagoas','38979':'F. Cachoeiras de Macacu'};
 const csDg=x=>String(x??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
 const csQ=v=>{ if(typeof v==='number') return v; let t=String(v??'').trim(); if(!t) return 0; if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,''); return toNum(t)||0; };
 async function csLoad(force){ if(S.cs&&!force) return S.cs; let sa=null,ex=[]; try{ sa=await Store.get('cs/sai'); }catch(e){} try{ ex=await Store.list('cs/ext'); }catch(e){}
@@ -2616,7 +2617,7 @@ async function csImport(files){ const msgs=[]; const C=await csLoad(true); const
 function csCalc(C,ini){ const inv={}; Object.entries(CS_DEPARA).forEach(([rv,[fs]])=>fs.forEach(f=>{ if(!inv[f]||CS_DEPARA[inv[f]][0].length>fs.length) inv[f]=rv; }));
   const fabCli=c=>/^(26214|27580|37049|26311|38763|10671|26214|33320|37510|32228|38979)$/.test(c);
   const byNf={}; C.ext.forEach(x=>{ if(!x[3]) return; (byNf[x[3]]=byNf[x[3]]||[]).push(x); });
-  const notas={}; Object.values(C.sai).forEach(r=>{ if(r[0]<ini) return; if(!fabCli(r[4])&&!/^(filial|f\.|c\.)/i.test(r[5])) return; (notas[r[1]]=notas[r[1]]||[]).push(r); });
+  const notas={}; Object.values(C.sai).forEach(r=>{ if(r[0]<ini) return; if(!fabCli(r[4])&&!/^(filial|f\.|c\.)/i.test(r[5])) return; (notas[r[1]]=notas[r[1]]||[]).push(CS_FAB[r[4]]?Object.assign(r.slice(),{5:CS_FAB[r[4]]}):r); });
   const L=[], used=new Set();
   Object.entries(notas).forEach(([nf,its])=>{ const ex=(byNf[nf]||[]); const rem={}; ex.forEach(x=>{ rem[x[7]]=(rem[x[7]]||0)+x[9]-x[10]; }); if(ex.length) used.add(nf);
     const dl=ex.reduce((m,x)=>x[4]>m?x[4]:m,''), ce=ex[0]&&ex[0][6];
