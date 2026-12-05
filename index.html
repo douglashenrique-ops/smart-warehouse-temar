@@ -511,6 +511,9 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 #vsShot{margin-top:14px;padding:4px 0 0;background:var(--bg)}
 .vsTit{font-size:30px;font-weight:800;letter-spacing:-.3px;margin:6px 2px 14px;color:var(--text-primary);line-height:1.15}
 #vsShot #vsCard{margin-top:0}
+.vgaAn{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto}
+.vgaA{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border-left:4px solid #64748b;background:rgba(148,163,184,.08)}
+.vgaA.alto{border-left-color:#ef4444}.vgaA.medio{border-left-color:#f59e0b}.vgaA.baixo{border-left-color:#38bdf8}
 </style>
 </head>
 <body class="booting">
@@ -649,6 +652,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="pj-perdas" data-g="Prejuízo" title="Controle de perdas e quebras"><span class="ic">💥</span><span class="lb">Perdas e quebras</span></a>
   <a data-v="pj-cam" data-g="Prejuízo" title="Validação de câmeras"><span class="ic">📹</span><span class="lb">Validação de câmeras</span></a>
   <a data-v="vales" data-g="Prejuízo" title="Gestão de Vales"><span class="ic">🧾</span><span class="lb">Gestão de Vales</span></a>
+  <a data-v="vga" data-g="Prejuízo" title="Análise de vales"><span class="ic">📊</span><span class="lb">Análise de vales</span></a>
   </div>
   </div>
   <div class="ng" data-g="Cadastros e config.">
@@ -1056,6 +1060,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
     <div class="note" style="margin-top:12px;max-width:900px">O app de remuneração usa login próprio, que o navegador não deixa funcionar dentro de outra página — por isso ele abre numa aba nova. Na integração completa ele passa a fazer parte do LogTower.</div>
   </section>
   <section class="view gpv" id="v-pj-perdas"></section>
+  <section class="view" id="v-vga"><div id="vgaBody"><div class="note" style="padding:10px">Carregando…</div></div></section>
   <section class="view" id="v-vales"><div id="vgBody"><div class="note" style="padding:10px">Carregando…</div></div><input type="file" id="vgFile" accept=".csv,.txt,.xlsx,.xls" multiple style="display:none"></section>
   <section class="view" id="v-pj-cam">
     <iframe id="camFrame" title="Validação de câmeras" data-src="validacao-cameras/?embed=1" style="width:100%;height:calc(100vh - 120px);min-height:620px;border:1px solid var(--line);border-radius:14px;background:#f4f6f4"></iframe>
@@ -1699,7 +1704,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='vales') return renderVales(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2480,7 +2485,18 @@ const VG_JUST=['Motorista enviou o comprovante','Dinheiro entregue na tesouraria
 const vgBRL=v=>(v<0?'-':'')+'R$ '+Math.abs(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const vgMe=()=>{ try{ const n=(ME&&(ME.nome||ME.email))||''; return n.split(/[\s@.]/)[0]; }catch(e){ return ''; } };
 async function vgLoad(force){ if(S.vg&&!force) return S.vg; let b=null,p=null,t=null,fl=[]; try{ b=await Store.get('vales/base'); }catch(e){} try{ p=await Store.get('vales/pcf'); }catch(e){} try{ t=await Store.get('vales/titulos'); }catch(e){} try{ fl=await Store.list('vales/fluxo'); }catch(e){}
-  const F={}; (fl||[]).forEach(d=>{ if(d&&d.k) F[d.k]=d; }); S.vg={base:(b&&b.rows)||{},pcf:(p&&p.m)||{},tit:(t&&t.t)||{},F,atB:b&&b.at,atP:p&&p.at,atT:t&&t.at}; return S.vg; }
+  const F={}; (fl||[]).forEach(d=>{ if(d&&d.k) F[d.k]=d; }); const base=(b&&b.rows)||{};
+  /* o mesmo vale pode ter entrado 2x: antes de ter título (chave V+nº do vale) e depois, ou com o nº formatado (48.258 x 48258) — fica um só, de preferência o que tem título; a validação já feita vai junto */
+  const dg=x=>String(x||'').replace(/\D/g,''), by={}, drop=[], mig=[];
+  for(const k of Object.keys(base)){ const v=base[k], vk=dg(v.vale)||k, cur=by[vk]; if(cur==null){ by[vk]=k; continue; } const a=base[cur];
+    const keep=(v.tit&&!a.tit)?k:(a.tit&&!v.tit)?cur:(F[k]&&!F[cur])?k:cur, lose=keep===k?cur:k; by[vk]=keep; drop.push(lose); if(F[lose]&&!F[keep]) mig.push([lose,keep]); }
+  mig.forEach(([l,k])=>{ F[k]=Object.assign({},F[l],{k}); }); drop.forEach(k=>delete base[k]);
+  if(drop.length&&!Store.ro){ try{ await Store.set('vales/base',{at:(b&&b.at)||new Date().toISOString(),rows:base}); for(const [l,k] of mig) await Store.set('vales/fluxo/'+k,F[k]); }catch(e){} }
+  S.vg={base,pcf:(p&&p.m)||{},tit:(t&&t.t)||{},F,atB:b&&b.at,atP:p&&p.at,atT:t&&t.at}; return S.vg; }
+function vgRows(V){ const MOT=(S.kpCfg&&S.kpCfg.mot)||{}; const ERR={}; (S.kpErr||[]).forEach(d=>(d.rows||[]).forEach(a=>{ if(!/falta/i.test(a[7]||'')) return; (ERR[codeKey(a[2])]=ERR[codeKey(a[2])]||[]).push(a); }));
+  return Object.values(V.base).map(v=>{ const f=V.F[v.k]||{}; const st=vgStage(f); const itens=(V.pcf[v.mapa]||[]); const falt=itens.filter(x=>x[4]<0); const t=V.tit[v.tit]; const er=ERR[v.mapa]||[];
+    let cob=f.ctrl?(f.ctrl.dec==='devolver'?0:f.ctrl.dec==='parcial'?(+f.ctrl.vCob||0):v.valor):null; if(f.fin&&f.fin.res==='devolvido') cob=0;
+    const mk=String(v.mot||'').replace(/\D/g,''); return Object.assign({},v,{f,st,itens,falt,t,er,cob,motK:mk||v.mot,motNome:MOT[String(+mk)]||v.motN}); }); }
 function vgStage(f){ if(!f||!f.dist) return 'dist'; if(!f.ctrl) return 'ctrl'; if(!f.fin) return 'fin'; return 'ok'; }
 function vgParseSheet(rows,name){ const n=s=>norm(s);
   let hi=findHeader(rows,['emissao','vale','nr titulo 1']);
@@ -2519,11 +2535,8 @@ async function vgImport(files){ const msgs=[]; const add={vales:{},pcf:{},titulo
   if(nv) msgs.push(nv+' validações da planilha antigas trazidas para a etapa Distribuição');
   S.vg=null; return msgs; }
 async function vgSave(k,stage,obj){ const V=S.vg; const cur=Object.assign({k},V.F[k]||{}); cur[stage]=Object.assign(obj,{by:vgMe(),at:new Date().toISOString()}); await Store.set('vales/fluxo/'+k,cur); V.F[k]=cur; }
-async function renderVales(){ const el=$('#vgBody'); const V=await vgLoad(); await kpLoad(); const MOT=(S.kpCfg&&S.kpCfg.mot)||{};
-  const ERR={}; (S.kpErr||[]).forEach(d=>(d.rows||[]).forEach(a=>{ if(!/falta/i.test(a[7]||'')) return; (ERR[codeKey(a[2])]=ERR[codeKey(a[2])]||[]).push(a); }));
-  const all=Object.values(V.base).map(v=>{ const f=V.F[v.k]||{}; const st=vgStage(f); const itens=(V.pcf[v.mapa]||[]); const falt=itens.filter(x=>x[4]<0); const t=V.tit[v.tit]; const er=ERR[v.mapa]||[];
-    const cob=f.ctrl?(f.ctrl.dec==='devolver'?0:f.ctrl.dec==='parcial'?(+f.ctrl.vCob||0):v.valor):null;
-    return Object.assign({},v,{f,st,itens,falt,t,er,cob,motNome:MOT[String(+v.mot)]||v.motN}); });
+async function renderVales(){ const el=$('#vgBody'); const V=await vgLoad(); await kpLoad();
+  const all=vgRows(V);
   if(!all.length){ el.innerHTML=`<div class="empty"><b>Nenhum vale carregado ainda</b>Importe a rotina <b>03.05.26</b> (Relatório de Vales) e, se quiser o detalhe, a <b>03.07.13</b> (Prestação de contas física) e a <b>12.06.01</b> (títulos espécie 31). Pode mandar os CSV ou a planilha de controle em Excel com essas abas.<div style="margin-top:12px"><button class="primary" id="vgImpB">⬆ Importar arquivos</button></div></div>`; $('#vgImpB').onclick=()=>$('#vgFile').click(); vgBindFile(); return; }
   const meses=[...new Set(all.map(v=>(v.em||'').slice(0,7)).filter(Boolean))].sort().reverse(); const M=S.ui.vgM==null?(meses[0]||''):S.ui.vgM; const q=norm(S.ui.vgQ||''), F=S.ui.vgF||'todos';
   const base=all.filter(v=>(!M||(v.em||'').startsWith(M))&&(!q||norm([v.k,v.vale,v.mapa,v.placa,v.motNome,v.mot].join(' ')).includes(q)));
@@ -2557,6 +2570,71 @@ async function renderVales(){ const el=$('#vgBody'); const V=await vgLoad(); awa
       'Distribuição · ação':v.f.dist?v.f.dist.acao:'','Motorista ciente':v.f.dist?(v.f.dist.ciente?'sim':'não'):'','Distribuição · por':v.f.dist?v.f.dist.by:'','Armazém · decisão':v.f.ctrl?v.f.ctrl.dec:'','Valor a cobrar':v.cob??'','Armazém · justificativa':v.f.ctrl?v.f.ctrl.just:'','Armazém · por':v.f.ctrl?v.f.ctrl.by:'','Financeiro':v.f.fin?v.f.fin.res:'','Financeiro · por':v.f.fin?v.f.fin.by:'','Erro de montagem (WMS)':v.er.length?'sim':''}));
     const ws=XLSX.utils.json_to_sheet(rows), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Vales'); XLSX.writeFile(wb,'Gestao_de_Vales'+(M?'_'+M:'')+'.xlsx'); };
   vgBindDet(el); }
+/* ===================== Análise de vales ===================== */
+async function renderVga(){ const el=$('#vgaBody'); const V=await vgLoad(); await kpLoad(); const all=vgRows(V);
+  if(!all.length){ el.innerHTML='<div class="empty"><b>Nenhum vale carregado ainda</b>Importe os vales em <a class="lnk" data-go="vales">Gestão de Vales</a>.</div>'; return; }
+  const meses=[...new Set(all.map(v=>(v.em||'').slice(0,7)).filter(Boolean))].sort().reverse(); const M=S.ui.vgaM||''; const F=S.ui.vgaF||'todos';
+  const out=v=>v.cob==null?'aberto':v.cob>0?'cob':'dev';
+  const P=all.filter(v=>!M||(v.em||'').startsWith(M)); const B=P.filter(v=>F==='todos'||out(v)===F);
+  const sum=(a,f)=>a.reduce((t,v)=>t+(f?f(v):v.valor),0), vCob=v=>v.cob||0, vDev=v=>v.cob==null?0:v.valor-v.cob;
+  const cobs=P.filter(v=>out(v)==='cob'), devs=P.filter(v=>v.cob!=null&&v.valor-v.cob>0), abts=P.filter(v=>out(v)==='aberto'), decid=P.filter(v=>v.cob!=null);
+  const causa=v=>(v.f.ctrl&&v.f.ctrl.just)||(v.f.dist&&v.f.dist.acao)||(v.er.length?'Erro de montagem (WMS)':'Sem validação');
+  // agrupamentos
+  const grp=(arr,key,lab)=>{ const g={}; arr.forEach(v=>{ const k=key(v); if(k==null||k==='') return; const o=g[k]=g[k]||{k,lab:lab?lab(v):k,n:0,val:0,cob:0,dev:0,ab:0,mapas:new Set(),mots:new Set(),pl:new Set(),prod:{},last:''}; o.n++; o.val+=v.valor; o.cob+=vCob(v); o.dev+=vDev(v); if(v.cob==null) o.ab+=v.valor; o.mapas.add(v.mapa); o.mots.add(v.motK); o.pl.add(v.placa); if((v.em||'')>o.last) o.last=v.em; v.falt.forEach(x=>{ o.prod[x[1]]=(o.prod[x[1]]||0)+Math.abs(x[4]); }); }); return Object.values(g).sort((a,b)=>b.val-a.val||b.n-a.n); };
+  const GM=grp(B,v=>v.motK,v=>v.motNome||v.motN||v.mot), GP=grp(B,v=>v.placa), GC=grp(B,causa);
+  const pr={}; B.forEach(v=>{ const seen=new Set(); v.falt.forEach(x=>{ const k=x[0]; const o=pr[k]=pr[k]||{k,d:x[1],q:0,n:0,val:0,mots:new Set(),pl:new Set()}; o.q+=Math.abs(x[4]); if(!seen.has(k)){ o.n++; o.val+=v.valor; seen.add(k); } o.mots.add(v.motK); o.pl.add(v.placa); }); }); const GPr=Object.values(pr).sort((a,b)=>b.n-a.n||b.q-a.q);
+  const semDet=B.filter(v=>!v.itens.length).length;
+  // histórico diário
+  const ds=[...new Set(B.map(v=>v.em).filter(Boolean))].sort(); const days=[]; if(ds.length){ for(let d=ds[0];d<=ds[ds.length-1];d=addDays(d,1)) days.push(d); }
+  const byD={}; B.forEach(v=>{ const o=byD[v.em]=byD[v.em]||{n:0,val:0,cob:0,dev:0,ab:0}; o.n++; o.val+=v.valor; o.cob+=vCob(v); o.dev+=vDev(v); if(v.cob==null) o.ab+=v.valor; });
+  // anomalias
+  const A=[]; const fm=v=>esc(v.motNome||v.motN||v.mot);
+  GM.filter(o=>o.n>=3).forEach(o=>A.push(['alto',`Motorista reincidente: <b>${esc(o.lab)}</b>`,`${o.n} vales · ${vgBRL(o.val)} · ${o.mapas.size} mapas`]));
+  B.filter(v=>v.er.length&&v.cob>0).forEach(v=>A.push(['alto',`Cobrança com erro de montagem no WMS: vale ${esc(v.tit||v.vale)} · ${fm(v)}`,`mapa ${esc(v.mapa)} · cobrar ${vgBRL(v.cob)} — a falta pode ser do armazém`]));
+  B.filter(v=>v.valor>=5000).forEach(v=>A.push(['medio',`Vale de valor alto: ${vgBRL(v.valor)} · ${fm(v)}`,`${brDate(v.em)} · mapa ${esc(v.mapa)} · ${esc(v.placa)}${v.falt[0]?' · '+esc(v.falt.slice(0,2).map(x=>Math.abs(x[4])+' '+x[1]).join(' · ')):''}`]));
+  const mp={}; B.forEach(v=>(mp[v.mapa]=mp[v.mapa]||[]).push(v)); Object.entries(mp).filter(([m,a])=>a.length>1).forEach(([m,a])=>A.push(['medio',`Mapa ${esc(m)} com ${a.length} vales`,`${esc(a[0].placa)} · ${fm(a[0])} · ${vgBRL(sum(a))}`]));
+  GPr.filter(o=>o.mots.size>=3).slice(0,8).forEach(o=>A.push(['medio',`Produto que falta com vários motoristas: <b>${esc(o.d)}</b>`,`${o.n} vales · ${o.mots.size} motoristas · ${o.q.toLocaleString('pt-BR')} un — verifique carregamento/cadastro`]));
+  const errDev=B.filter(v=>v.cob!=null&&v.valor-v.cob>0&&/montagem|carregamento/i.test((v.f.ctrl&&v.f.ctrl.just)||'')); if(errDev.length) A.push(['alto',`Devolvidos por erro de carregamento (montagem): ${errDev.length}`,`${vgBRL(sum(errDev,vDev))} — falha do armazém, trate na montagem`]);
+  const par=B.filter(v=>v.st==='dist'&&v.em&&dayDiff(v.em,todayStr())>3); if(par.length) A.push(['baixo',`${par.length} vales parados na Distribuição há mais de 3 dias`,vgBRL(sum(par))]);
+  const ord={alto:0,medio:1,baixo:2}; A.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+  // render
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const k=[kpi('Total em vales',vgBRL(sum(P)),`${P.length} vales · ${new Set(P.map(v=>v.motK)).size} motoristas`),kpi('Cobrados',vgBRL(sum(P,vCob)),`${cobs.length} vales`),kpi('Devolvidos',vgBRL(sum(P,vDev)),`${devs.length} vales · ${pct(sum(P,vDev),sum(decid))} do decidido`),kpi('Em aberto',vgBRL(sum(abts)),`${abts.length} vales sem decisão`,abts.length?'alert':''),kpi('Valor médio',vgBRL(P.length?sum(P)/P.length:0),'por vale'),kpi('Motoristas reincidentes',grp(P,v=>v.motK).filter(o=>o.n>=3).length,'3 ou mais vales'),kpi('Com erro de montagem',P.filter(v=>v.er.length).length,'mapa com falta na conferência WMS',P.some(v=>v.er.length)?'alert':'')];
+  const ch=(kk,l,c)=>`<button class="dpoCh${F===kk?' on':''}" data-vgaf="${kk}">${l} <b style="opacity:.75">${c}</b></button>`;
+  const card=(t,body,span)=>`<div class="card"${span?' style="grid-column:1/-1"':''}><h3 style="margin:0 0 8px">${t}</h3>${body}</div>`, cv=(id,h)=>`<div style="height:${h}px"><canvas id="${id}"></canvas></div>`;
+  const tb=(cols,rows)=>`<div class="tablewrap" style="max-height:380px"><table class="ceAnT"><thead><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length}" class="note">Nada neste filtro.</td></tr>`}</tbody></table></div>`;
+  const topP=o=>{ const e=Object.entries(o.prod).sort((a,b)=>b[1]-a[1])[0]; return e?esc(e[0]).slice(0,34)+' <span class="note">('+e[1].toLocaleString('pt-BR')+')</span>':'<span class="note">—</span>'; };
+  const rowG=(o,extra)=>`<td class="mono">${o.n}</td><td class="mono" style="font-weight:700">${vgBRL(o.val)}</td><td class="mono" style="color:#f87171">${o.cob?vgBRL(o.cob):'—'}</td><td class="mono" style="color:#4ade80">${o.dev?vgBRL(o.dev):'—'}</td><td class="mono">${o.ab?vgBRL(o.ab):'—'}</td>${extra}<td class="l">${topP(o)}</td><td class="mono">${brDate(o.last)}</td>`;
+  const hG=[['Vales'],['Valor'],['Cobrado'],['Devolvido'],['Em aberto']];
+  el.innerHTML=`<div class="toolbar" style="margin:0 0 10px"><h3 style="margin:0">Análise de vales <small>causas, reincidência e anomalias para tratar e reduzir os vales</small></h3><span style="flex:1"></span>
+     <select id="vgaM"><option value="">Todos os meses</option>${meses.map(m=>`<option value="${m}" ${m===M?'selected':''}>${kpMl(m)}</option>`).join('')}</select></div>
+   <div class="ceKs">${k.join('')}</div>
+   <div class="toolbar" style="margin:12px 0 0">${ch('todos','Todos',P.length)}${ch('cob','Cobrados',cobs.length)}${ch('dev','Devolvidos',P.filter(v=>out(v)==='dev').length)}${ch('aberto','Em aberto',abts.length)}<span class="note">${F==='cob'?'cobrado = decisão do Armazém de cobrar o vale inteiro ou parte':F==='dev'?'devolvido = decisão do Armazém de devolver o vale inteiro':''}${semDet?` · ${semDet} vales sem detalhe da 03.07.13`:''}</span></div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:12px;margin-top:12px">
+    ${card('Histórico diário · quantidade de vales e valor gerado (por data de emissão)',days.length?cv('chVgD',260):'<div class="note">Sem vales no filtro.</div>',true)}
+    ${card('Principais causas · valor (justificativa do Armazém → ação da Distribuição)',GC.length?cv('chVgC',Math.max(200,Math.min(GC.length,12)*30+60)):'<div class="note">Sem vales no filtro.</div>')}
+    ${card(`Anomalias para tratar · ${A.length}`,A.length?`<div class="vgaAn">${A.slice(0,40).map(a=>`<div class="vgaA ${a[0]}"><b>${a[1]}</b><span class="note">${a[2]}</span></div>`).join('')}</div>`:'<div class="note">Nenhuma anomalia no filtro ✓</div>')}
+    ${card('Top 10 motoristas · valor em vales',GM.length?cv('chVgM',Math.max(200,Math.min(GM.length,10)*28+60)):'<div class="note">—</div>')}
+    ${card('Top 10 produtos · em quantos vales o produto faltou',GPr.length?cv('chVgP',Math.max(200,Math.min(GPr.length,10)*28+60)):'<div class="note">Sem o detalhe da 03.07.13 para os vales do filtro.</div>')}
+    ${card(`Por motorista · ${GM.length}`,tb([['Motorista','l'],...hG,['Mapas'],['Placas'],['Produto que mais falta','l'],['Último']],GM.map(o=>`<tr><td class="l">${esc(o.lab)}${o.n>=3?' <span class="vgAl">reincidente</span>':''}</td>${rowG(o,`<td class="mono">${o.mapas.size}</td><td class="mono">${o.pl.size}</td>`)}</tr>`).join('')),true)}
+    ${card(`Por placa · ${GP.length}`,tb([['Placa','l'],...hG,['Motoristas'],['Produto que mais falta','l'],['Último']],GP.map(o=>`<tr><td class="l mono">${esc(o.lab)}</td>${rowG(o,`<td class="mono">${o.mots.size}</td>`)}</tr>`).join('')))}
+    ${card(`Por produto · ${GPr.length}`,tb([['Cód.'],['Produto','l'],['Vales'],['Qtde faltante'],['Motoristas'],['Placas'],['Valor dos vales']],GPr.map(o=>`<tr><td class="mono">${esc(o.k)}</td><td class="l">${esc(o.d)}</td><td class="mono" style="font-weight:700">${o.n}</td><td class="mono">${o.q.toLocaleString('pt-BR')}</td><td class="mono">${o.mots.size}</td><td class="mono">${o.pl.size}</td><td class="mono">${vgBRL(o.val)}</td></tr>`).join('')))}
+    ${card('Por causa',tb([['Causa','l'],...hG,['Motoristas']],GC.map(o=>`<tr><td class="l">${esc(o.lab)}</td><td class="mono">${o.n}</td><td class="mono" style="font-weight:700">${vgBRL(o.val)}</td><td class="mono" style="color:#f87171">${o.cob?vgBRL(o.cob):'—'}</td><td class="mono" style="color:#4ade80">${o.dev?vgBRL(o.dev):'—'}</td><td class="mono">${o.ab?vgBRL(o.ab):'—'}</td><td class="mono">${o.mots.size}</td></tr>`).join('')),true)}
+   </div>`;
+  const G='rgba(148,163,184,.15)', brl=x=>vgBRL(x), sh=x=>x>=1000?(x/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':Math.round(x).toLocaleString('pt-BR');
+  if(days.length) mkChart('chVgD',{data:{labels:days.map(d=>brDate(d).slice(0,5)),datasets:[
+      {type:'bar',label:'Cobrado',data:days.map(d=>(byD[d]||{}).cob||0),backgroundColor:'#ef4444',stack:'v',borderRadius:3,maxBarThickness:38,yAxisID:'y'},
+      {type:'bar',label:'Devolvido',data:days.map(d=>(byD[d]||{}).dev||0),backgroundColor:'#22c55e',stack:'v',borderRadius:3,maxBarThickness:38,yAxisID:'y'},
+      {type:'bar',label:'Em aberto',data:days.map(d=>(byD[d]||{}).ab||0),backgroundColor:'#64748b',stack:'v',borderRadius:3,maxBarThickness:38,yAxisID:'y'},
+      {type:'line',label:'Qtde de vales',data:days.map(d=>(byD[d]||{}).n||0),borderColor:'#38bdf8',backgroundColor:'#38bdf8',pointRadius:3,tension:.25,yAxisID:'y1'}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom'},tooltip:{callbacks:{title:it=>brDate(days[it[0].dataIndex]),label:it=>it.dataset.yAxisID==='y1'?` ${it.raw} vales`:` ${it.dataset.label}: ${brl(it.raw)}`,footer:it=>{ const o=byD[days[it[0].dataIndex]]; return o?'Total: '+brl(o.val):''; }}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:G},ticks:{callback:v=>sh(v)},title:{display:true,text:'R$'}},y1:{position:'right',beginAtZero:true,grid:{display:false},ticks:{precision:0},title:{display:true,text:'vales'}}}}});
+  const hb=(id,arr,lab,sets)=>mkChart(id,{type:'bar',data:{labels:arr.map(lab),datasets:sets},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:sets.length>1,position:'bottom'},tooltip:{callbacks:{label:it=>` ${it.dataset.label}: ${it.dataset.fmt?it.dataset.fmt(it.raw,it.dataIndex):brl(it.raw)}`}}},scales:{x:{stacked:true,beginAtZero:true,grid:{color:G},ticks:{callback:v=>sets[0].fmt?v:sh(v)}},y:{stacked:true,grid:{display:false}}}}});
+  const st3=a=>[['Cobrado','cob','#ef4444'],['Devolvido','dev','#22c55e'],['Em aberto','ab','#64748b']].map(([l,f,c])=>({label:l,data:a.map(o=>o[f]),backgroundColor:c,borderRadius:3,maxBarThickness:24}));
+  if(GC.length){ const a=GC.slice(0,12); hb('chVgC',a,o=>String(o.lab).slice(0,38),st3(a)); }
+  if(GM.length){ const a=GM.slice(0,10); hb('chVgM',a,o=>String(o.lab).slice(0,28)+' ('+o.n+')',st3(a)); }
+  if(GPr.length){ const a=GPr.slice(0,10); hb('chVgP',a,o=>String(o.d).slice(0,34),[{label:'Vales',data:a.map(o=>o.n),backgroundColor:'#f59e0b',borderRadius:3,maxBarThickness:24,fmt:(x,i)=>`${x} vales · ${a[i].q.toLocaleString('pt-BR')} un · ${a[i].mots.size} motoristas`}]); }
+  $('#vgaM').onchange=e=>{ S.ui.vgaM=e.target.value; renderVga(); }; el.querySelectorAll('[data-vgaf]').forEach(b=>b.onclick=()=>{ S.ui.vgaF=b.dataset.vgaf; renderVga(); }); }
 function vgDet(v){ const f=v.f, st=v.st;
   const itens=v.itens.length?`<table class="ceAnT" style="width:100%"><thead><tr><th class="l">Item</th><th class="l">Descrição</th><th>Deveria voltar</th><th>Voltou</th><th>Diferença</th></tr></thead><tbody>${v.itens.slice().sort((a,b)=>a[4]-b[4]).map(x=>`<tr><td class="l mono">${esc(x[0])}</td><td class="l">${esc(x[1])}</td><td class="mono">${x[2].toLocaleString('pt-BR')}</td><td class="mono">${x[3].toLocaleString('pt-BR')}</td><td class="mono" style="font-weight:700;color:${x[4]<0?'#f87171':'#4ade80'}">${x[4]>0?'+':''}${x[4].toLocaleString('pt-BR')}</td></tr>`).join('')}</tbody></table>`:'<div class="note">Sem o detalhe da prestação física deste mapa. Importe a 03.07.13 do período.</div>';
   const er=v.er.length?`<div class="vgWarn">⚠ O WMS registrou <b>falta na conferência do carregamento</b> deste mapa: ${v.er.slice(0,4).map(a=>`${a[6]} ${esc(String(a[4]))} (palete ${esc(String(a[3]))}, ${esc(String(a[8]||''))})`).join(' · ')}. Se for o mesmo item, a falta pode ser do armazém e não do motorista.</div>`:'';
@@ -5452,7 +5530,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','vales','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios','rm-var'].includes(h))) go(h);
+  const h=(location.hash||'').slice(1); if(['cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users'].includes(h)&&!(Store.ro&&['carga','users','gp-adv','rm-ppr','rm-premios','rm-var'].includes(h))) go(h);
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
