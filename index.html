@@ -760,6 +760,13 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <!-- VISÃO GERAL -->
   <section class="view on" id="v-cockpit"></section>
   <section class="view" id="v-geral">
+    <div class="toolbar" id="eoBar" style="margin-bottom:12px">
+      <span class="note">Filtrar estoque</span>
+      <select id="eoMarca" title="Marca do produto"><option value="">Marca: todas</option></select>
+      <select id="eoVol" title="Embalagem (volume)"><option value="">Embalagem: todas</option></select>
+      <button id="eoClear" style="display:none">Limpar</button>
+      <span class="note" id="eoNote"></span>
+    </div>
     <div class="card" id="updBar" style="display:none;margin-bottom:12px;padding:10px 14px"></div>
     <div id="geralEmpty" class="empty"><b>Nenhum dia salvo ainda</b>Vá em <a class="lnk" data-go="carga">⬆ Carregar dados</a>, envie os 4 arquivos e clique em “Processar e salvar dia”.</div>
     <div id="geralBody" style="display:none">
@@ -1782,7 +1789,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ eoMount(v); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -1825,7 +1832,7 @@ async function updRender(){ const el=$('#updBar'); if(!el||Store.mode==='init') 
   const q=encodeURIComponent('Rode agora a tarefa agendada "Atualização diária LogTower" (atualização sob demanda do LogTower Warehouse).'); el.innerHTML=`<div class="uh"><b>🔄 Atualização automática</b><a class="adminonly" href="https://claude.ai/new?q=${q}" target="_blank" rel="noopener" style="margin-left:auto;order:9;padding:5px 12px;border-radius:999px;background:#2a78d6;color:#fff;font-weight:600;font-size:12.5px;text-decoration:none" title="Abre o Claude com o pedido pronto — é só enviar">🔄 Atualizar agora</a><span class="note">${!d.at?'nenhuma atualização registrada ainda':(hoje?'hoje':'<b style="color:var(--danger,#ef4444)">última em</b>')+' '+hh}${d.origem?' · '+esc(d.origem):''}</span>${chips}</div>${it?`<details><summary>Detalhes por arquivo</summary><ul style="margin:6px 0 0 16px;padding:0">${it}</ul></details>`:''}`; }
 function renderGeral(){ updRender();
   const has=S.rows.length>0; $('#geralEmpty').style.display=has?'none':''; $('#geralBody').style.display=has?'':'none'; if(!has) return;
-  const t=S.tot;
+  const R=eoRows(); const t=eoOn()?totals(R):S.tot;
   $('#kpis').innerHTML=[
     kpi('Caixas em estoque',f0(t.cx),`${f0(t.nSku)} SKUs com saldo`),
     kpi('Paletes ocupados',f1(t.pr),`política ${f1(t.pp)} pal`),
@@ -1844,7 +1851,7 @@ function renderGeral(){ updRender();
   $('#gaugeSub').innerHTML=`${f1(t.pr)} ÷ ${f0(t.capArm)} pal`+(t.ocupSrc==='arm'?`<br><span class="note">layout por SKU: ${f0(t.cap)} pal</span>`:'');
   $('#gaugeSubH').innerHTML=t.capHl?`${f0(t.hl)} ÷ ${f0(t.capHl)} hl`:`${f0(t.hl)} hl<br><a class="lnk" data-go="arm">definir capacidade</a>`;
   // por classificação
-  const by=(key)=>{ const m={}; for(const r of S.rows){ const g=r[key]||'—'; (m[g]=m[g]||{g,pr:0,pp:0,cap:0}); m[g].pr+=r.pr||0; m[g].pp+=r.pp||0; m[g].cap+=r.cap||0; } return Object.values(m).sort((a,b)=>b.pr-a.pr); };
+  const by=(key)=>{ const m={}; for(const r of R){ const g=r[key]||'—'; (m[g]=m[g]||{g,pr:0,pp:0,cap:0}); m[g].pr+=r.pr||0; m[g].pp+=r.pp||0; m[g].cap+=r.cap||0; } return Object.values(m).sort((a,b)=>b.pr-a.pr); };
   const ds=(arr)=>[
     {label:'Real',data:arr.map(x=>x.pr),backgroundColor:CSS('--s-real'),borderRadius:4,borderSkipped:'start',categoryPercentage:.72,barPercentage:.9},
     {label:'Política',data:arr.map(x=>x.pp),backgroundColor:CSS('--s-pol'),borderRadius:4,borderSkipped:'start',categoryPercentage:.72,barPercentage:.9},
@@ -1856,13 +1863,13 @@ function renderGeral(){ updRender();
   mkChart('chEmb',{type:'bar',data:{labels:emb.map(x=>x.g),datasets:ds(emb)},options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:36}},interaction:{mode:'index',intersect:false},plugins:{tooltip:tipPal,barLabels:{fmt:v=>f0(v),skipZero:true}},scales:{y:{grid:{display:false}},x:{grid:{color:GRID()},title:{display:true,text:'paletes'}}}}});
   // status
   const order=[['est','Estouro (>120%)','st-critical'],['aten','Atenção (100–120%)','st-warning'],['ok','Dentro (50–100%)','st-good'],['baixo','Abaixo (<50%)','st-info'],['zero','Zerado (política sem saldo)','st-info'],['sem','Com saldo e sem política','st-muted'],['nopal','Sem paletização','st-muted']];
-  const cnt={}; const pal={}; for(const r of S.rows){ const s=stPol(r).k; cnt[s]=(cnt[s]||0)+1; pal[s]=(pal[s]||0)+(r.pr||0); }
+  const cnt={}; const pal={}; for(const r of R){ const s=stPol(r).k; cnt[s]=(cnt[s]||0)+1; pal[s]=(pal[s]||0)+(r.pr||0); }
   const maxc=Math.max(1,...order.map(o=>cnt[o[0]]||0));
   $('#statusBox').innerHTML=`<table><thead><tr><th class="l">Status</th><th>SKUs</th><th></th><th>Paletes</th></tr></thead><tbody>`+
     order.filter(o=>cnt[o[0]]).map(o=>`<tr data-st="${o[0]}" style="cursor:pointer"><td class="l"><span class="tag ${o[2]}">${o[1]}</span></td><td class="num">${cnt[o[0]]}</td><td style="width:40%"><div class="bar"><i style="width:${(cnt[o[0]]/maxc*100).toFixed(1)}%;background:var(--text-muted)"></i></div></td><td class="num">${f1(pal[o[0]])}</td></tr>`).join('')+`</tbody></table>`;
   $$('#statusBox tr[data-st]').forEach(tr=>tr.onclick=()=>{ $('#fSt').value=tr.dataset.st; go('sku'); });
   // alertas
-  const semPal=S.rows.filter(r=>r.cx>0&&!r.cpp), semPol=S.rows.filter(r=>r.cx>0&&!r.inPol), semCap=S.rows.filter(r=>r.cx>0&&!r.inCap);
+  const semPal=R.filter(r=>r.cx>0&&!r.cpp), semPol=R.filter(r=>r.cx>0&&!r.inPol), semCap=R.filter(r=>r.cx>0&&!r.inCap);
   const li=(arr,txt)=>arr.length?`<li class="w">⚠ <b>${arr.length}</b> ${txt}: <span class="note">${arr.slice(0,8).map(r=>esc(r.c+' '+r.d.slice(0,22))).join(' · ')}${arr.length>8?' …':''}</span></li>`:'';
   $('#alerts').innerHTML=(li(semPal,'SKUs com saldo sem caixas/palete na 01.11 (não entram nos paletes)')+li(semPol,'SKUs com saldo fora da política')+li(semCap,'SKUs com saldo sem capacidade no layout'))||'<li class="o">✓ Nenhum alerta de cadastro.</li>';
 }
@@ -1905,9 +1912,34 @@ function refreshFilters(){
   const sv=$('#fSt').value; $('#fSt').innerHTML='<option value="">Status política: todos</option>'+[['est','Estouro'],['aten','Atenção'],['ok','Dentro'],['baixo','Abaixo'],['zero','Zerado'],['sem','Sem política'],['nopal','Sem paletização']].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join(''); $('#fSt').value=sv;
   const sc=$('#fStC').value; $('#fStC').innerHTML='<option value="">Status layout: todos</option>'+[['est','Acima do layout'],['aten','Atenção'],['ok','OK'],['sem','Sem capacidade']].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join(''); $('#fStC').value=sc;
 }
+/* ===== Filtro Marca / Embalagem (abas de Estoque e ocupação) ===== */
+const EO_VIEWS=['geral','sku','disp','pareto','val'];
+function eoMarcaOf(r){ const d=norm(r.d||'').toUpperCase(); if(/\bGUARANA\b/.test(d)) return 'GUARANÁ'; return (cadGet(r.c,'marca')||ceMarca(r.d)||'—').toUpperCase(); }
+function eoVolOf(r){ const s=norm((r.d||'')+' '+(r.emb||'')).toUpperCase();
+  if(!/\d\s*(ML|L|LT|LTS|LITROS?)\b/.test(s)){ const g=s.match(/(\d+(?:[.,]\d+)?)\s*(G|KG)\b/); if(g) return g[1].replace('.',',')+g[2].toLowerCase(); }
+  const v=cadVol(r.d,r.emb); if(!v) return '—'; return v<1000?Math.round(v)+'ml':String(Math.round(v/100)/10).replace('.',',')+'L'; }
+const eoVolN=s=>{ if(s==='—') return 1e12; const n=parseFloat(s.replace(',','.')); return /kg$/.test(s)?1e9+n*1000:/g$/.test(s)?1e9+n:/L$/.test(s)?n*1000:n; };
+const eoSel=()=>({m:$('#eoMarca').value,v:$('#eoVol').value});
+const eoOn=()=>{ const s=eoSel(); return !!(s.m||s.v); };
+function eoRows(rows){ rows=rows||S.rows; const s=eoSel(); if(!s.m&&!s.v) return rows; return rows.filter(r=>(!s.m||eoMarcaOf(r)===s.m)&&(!s.v||eoVolOf(r)===s.v)); }
+function eoFill(){ const all=S.rows.filter(r=>r.cx>0||r.pp||r.vap); const s=eoSel();
+  const ms=[...new Set(all.map(eoMarcaOf))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const vs=[...new Set(all.filter(r=>!s.m||eoMarcaOf(r)===s.m).map(eoVolOf))].sort((a,b)=>eoVolN(a)-eoVolN(b));
+  fillSelect('eoMarca',ms,'Marca: todas'); fillSelect('eoVol',vs,'Embalagem: todas');
+  const on=eoOn(); $('#eoClear').style.display=on?'':'none';
+  $('#eoNote').textContent=on?`${eoRows().filter(r=>r.cx>0).length} SKUs com saldo no filtro · vale para todas as abas de Estoque e ocupação`:''; }
+function eoSave(){ try{ localStorage.setItem('ocup:eo',JSON.stringify(eoSel())); }catch(e){} }
+function eoMount(v){ const b=$('#eoBar'); if(!b) return; if(!EO_VIEWS.includes(v)||!S.rows.length){ b.style.display='none'; return; }
+  const sec=$('#v-'+v); if(b.parentElement!==sec) sec.prepend(b); b.style.display='';
+  if(!S.cad&&!S.eoCadReq){ S.eoCadReq=true; cadLoad().then(()=>{ if(EO_VIEWS.includes(curView())) renderView(curView()); }).catch(()=>{}); }
+  if(!S.eoInit&&S.cad){ S.eoInit=true; try{ const o=JSON.parse(localStorage.getItem('ocup:eo')||'{}'); eoFill(); if(o.m) $('#eoMarca').value=o.m; eoFill(); if(o.v) $('#eoVol').value=o.v; }catch(e){} }
+  eoFill(); }
+$('#eoMarca').addEventListener('input',()=>{ $('#eoVol').value=''; eoSave(); renderView(curView()); });
+$('#eoVol').addEventListener('input',()=>{ eoSave(); renderView(curView()); });
+$('#eoClear').onclick=()=>{ $('#eoMarca').value=''; $('#eoVol').value=''; eoSave(); renderView(curView()); };
 function skuFiltered(){
   const q=norm($('#fSearch').value), fc=$('#fClass').value, fe=$('#fEmb').value, fa=$('#fAbc').value, fr=$('#fRet').value, fs=$('#fSt').value, fsc=$('#fStC').value;
-  return S.rows.filter(r=>!isExp(r.c,'ocup')&&(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!fa||r.abc===fa)&&(!fr||r.ret===fr)&&(!fs||stPol(r).k===fs)&&(!fsc||stCap(r).k===fsc));
+  return eoRows().filter(r=>!isExp(r.c,'ocup')&&(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!fa||r.abc===fa)&&(!fr||r.ret===fr)&&(!fs||stPol(r).k===fs)&&(!fsc||stCap(r).k===fsc));
 }
 function renderSku(){
   const rows=skuFiltered(); const {k,d}=S.ui.sort;
@@ -1935,7 +1967,7 @@ const fmtMet=(m,v)=>m==='rs'?fR(v):m==='cx'?f0(v):f1(v);
 function renderDisp(){
   if(!S.rows.length) return;
   const ref=S.ui.dRef, met=S.ui.dMet, fc=$('#dClass').value;
-  const list=S.rows.filter(r=>!isExp(r.c,'ocup')&&(!fc||r.cls===fc)).map(r=>({r,d:dev(r,ref)})).filter(x=>x.d);
+  const list=eoRows().filter(r=>!isExp(r.c,'ocup')&&(!fc||r.cls===fc)).map(r=>({r,d:dev(r,ref)})).filter(x=>x.d);
   const up=list.filter(x=>x.d.pal>0).sort((a,b)=>(b.d[met]||0)-(a.d[met]||0)).slice(0,15);
   const dn=list.filter(x=>x.d.pal<0).sort((a,b)=>(a.d[met]||0)-(b.d[met]||0)).slice(0,15);
   const refT=ref==='pol'?'política':'capacidade do layout';
@@ -1967,7 +1999,7 @@ function renderPareto(){
   if(!S.rows.length) return;
   const g=S.ui.pGrp, ref=S.ui.pRef, met=S.ui.pMet;
   const m={};
-  for(const r of S.rows){ if(isExp(r.c,'ocup')) continue; const d=dev(r,ref); if(!d||d.pal<=0) continue; const k=r[g]||'—';
+  for(const r of eoRows()){ if(isExp(r.c,'ocup')) continue; const d=dev(r,ref); if(!d||d.pal<=0) continue; const k=r[g]||'—';
     (m[k]=m[k]||{k,pal:0,rs:0,cx:0,hl:0,n:0}); m[k].pal+=d.pal; m[k].rs+=d.rs; m[k].cx+=d.cx; m[k].hl+=d.hl; m[k].n++; }
   const arr=Object.values(m).sort((a,b)=>b[met]-a[met]); const tot=arr.reduce((s,x)=>s+x[met],0);
   let acc=0; arr.forEach(x=>{ x.sh=tot?x[met]/tot:0; acc+=x.sh; x.acc=acc; x.zone=(x.acc-x.sh)<0.8?'A':(x.acc-x.sh)<0.95?'B':'C'; });
@@ -2257,7 +2289,7 @@ S.ui.vSort={k:'dv',d:-1}; S.ui.vMet='rs'; S.ui.vOps='venda'; S.ui.vPer='30';
 function stVal(r){ if(!r.vap) return r.vr>0?{k:'sem',t:'Sem valor aprovado',c:'st-muted'}:{k:'na',t:'–',c:'st-muted'};
   if(!(r.vr>0)) return {k:'zero',t:'Sem estoque',c:'st-info'}; const q=r.vr/r.vap;
   return q>1.1?{k:'acima',t:'Acima do aprovado',c:'st-critical'}:q>1?{k:'aten',t:'Atenção',c:'st-warning'}:{k:'ok',t:'Dentro',c:'st-good'}; }
-const valRowsAll=()=>S.rows.filter(r=>!isExp(r.c,'ocup')&&(r.vap||r.vr>0));
+const valRowsAll=()=>eoRows().filter(r=>!isExp(r.c,'ocup')&&(r.vap||r.vr>0));
 function valFiltered(){ const q=norm($('#vSearch').value), fc=$('#vClass').value, fe=$('#vEmb').value, fa=$('#vAbc').value, fs=$('#vSt').value;
   return valRowsAll().filter(r=>(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!fa||r.abc===fa)&&(!fs||stVal(r).k===fs)); }
 const VAL_COLS=[['c','Cód','l',r=>r.c],['d','Produto','l wrap',r=>esc(r.d)],['cls','Classif.','l',r=>esc(r.cls)],['abc','Curva','l',r=>esc(r.abc)],
@@ -5878,17 +5910,17 @@ function ceSheets(){ const X=S.ceLast; if(!X||curView()!=='ce'||S.ui.ceT!=='pa')
   const cols=[C('Código',o=>o.c,{w:9}),C('Produto',o=>o.d,{w:44,wrap:true}),...(X.HD||[]).map(h=>C('Dif. aj. '+brDate(h.d).slice(0,5),o=>{ const x=h.by[o.c]; return !x?'não contado':x.difAj?fx(x.difAj,x.f):'0'; },{w:12})),...((X.HD||[]).length?[C('Recorrência',o=>o.recN?o.recK+'/'+o.recN:'',{w:12})]:[]),C('Disponível 02.05.02',o=>fx(o.disp,o.f),{w:14})]; if(X.temCont) cols.push(C('Contagem',o=>fx(o.cont,o.f),{w:14}),C('Diferença',o=>o.dif?fx(o.dif,o.f):'',{w:12,bold:true}),C('Justificado',o=>o.jq?fx(o.jq,o.f):'',{w:12}),C('Motivos',o=>(o.js||[]).map(e=>e.q+' cx '+e.m+(e.o?' ('+e.o+')':'')).join(' | '),{w:36,wrap:true}),C('Dif. ajustada',o=>o.difAj?fx(o.difAj,o.f):'',{w:12,bold:true}),C('Valor (R$)',o=>Math.round(o.val),{f:'int'}),C('Valor ajustado (R$)',o=>Math.round(o.valAj||0),{f:'int'}),C('Total recontado',o=>o.rec?fx(o.rc||0,o.f)+(o.rec===2?' (LogTower)':' (WMS)'):'',{w:18}),C('Endereços contados',o=>(o.en||[]).map(e=>e[0]+': '+e[1]+(e[2]?'+'+e[2]+'un':'')).join(' | '),{w:50,wrap:true}));
   return [{name:'Conciliação '+X.D[0],title:`Conciliação de estoque · Depósito ${X.D[0]} ${X.D[1]}`,sub:X.temCont?`Contagem WMS ${brDate(X.dC)} × 02.05.02 ${brDate(X.dS)} · gerado em ${new Date().toLocaleString('pt-BR')}`:`02.05.02 ${brDate(X.dS)}`,rows:X.L,cols}]; }
 function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') return ceSheets(); if(v==='cad') return cadSheets();
-  const dt=brDate(S.date), sub=`Saldo de ${dt} · gerado em ${new Date().toLocaleString('pt-BR')}`;
+  const dt=brDate(S.date), eoS=eoSel(), sub=`Saldo de ${dt}${eoS.m?' · marca '+eoS.m:''}${eoS.v?' · embalagem '+eoS.v:''} · gerado em ${new Date().toLocaleString('pt-BR')}`;
   const C=(h,vf,o={})=>Object.assign({h,v:vf},o);
   const baseSku=[C('Cód',r=>r.c,{w:9}),C('Produto',r=>r.d,{w:44,wrap:true}),C('Classificação',r=>r.cls,{w:13}),C('Embalagem',r=>r.emb,{w:18}),C('Curva',r=>r.abc,{w:7})];
-  if(v==='geral'){ const t=S.tot; if(!t) return null;
+  if(v==='geral'){ const R=eoRows(); const t=eoOn()?totals(R):S.tot; if(!t) return null;
     const ind=[['Caixas em estoque',t.cx,'int',null],['Paletes ocupados',t.pr,'d1',null],['Paletes da política',t.pp,'d1',null],['Desvio x política (líquido, pal)',t.pr-t.pp,'d1',sgnC(t.pr-t.pp)],
       ['Excesso bruto – SKUs acima (pal)',t.excPol,'d1','r'],['Faltas – SKUs abaixo (pal)',t.falPol,'d1','b'],['Acima do layout (pal)',t.excCap,'d1','r'],
       ['Capacidade do armazém (pal)',t.capArm,'int',null],['Ocupação em paletes',t.ocup,'pct',t.ocup>1?'r':t.ocup>0.85?'y':'g'],
       ['Hectolitros em estoque',t.hl,'int',null],['Hecto da política',t.hlp,'int',null],['Capacidade em hl',t.capHl,'int',null],['Ocupação em hl',t.ocupHl,'pct',t.ocupHl==null?null:t.ocupHl>1?'r':t.ocupHl>0.85?'y':'g'],
       ['Estoque valorizado (R$)',t.vr,'rs',null],['Valor aprovado (R$)',t.vap||null,'rs',null],['% do aprovado',t.vap?t.vr/t.vap:null,'pct',t.vap?(t.vr>t.vap*1.1?'r':t.vr>t.vap?'y':'g'):null],
       ['SKUs com saldo',t.nSku,'int',null],['SKUs em estouro (>120% política)',t.nEstPol,'int','r']];
-    const by=k=>{ const m={}; for(const r of S.rows){ const g=r[k]||'—'; (m[g]=m[g]||{g,cx:0,pr:0,pp:0,cap:0,hl:0,vr:0}); m[g].cx+=r.cx; m[g].pr+=r.pr||0; m[g].pp+=r.pp||0; m[g].cap+=r.cap||0; m[g].hl+=r.hl||0; m[g].vr+=r.vr; } return Object.values(m).sort((a,b)=>b.pr-a.pr); };
+    const by=k=>{ const m={}; for(const r of R){ const g=r[k]||'—'; (m[g]=m[g]||{g,cx:0,pr:0,pp:0,cap:0,hl:0,vr:0}); m[g].cx+=r.cx; m[g].pr+=r.pr||0; m[g].pp+=r.pp||0; m[g].cap+=r.cap||0; m[g].hl+=r.hl||0; m[g].vr+=r.vr; } return Object.values(m).sort((a,b)=>b.pr-a.pr); };
     const gc=k=>[C(k,x=>x.g,{w:22}),C('Caixas',x=>x.cx,{f:'int'}),C('Pal real',x=>x.pr,{f:'d1'}),C('Pal política',x=>x.pp,{f:'d1'}),C('Desvio pal',x=>x.pr-x.pp,{f:'d1',c:x=>sgnC(x.pr-x.pp),bold:true}),C('Cap. layout',x=>x.cap,{f:'int'}),C('% layout',x=>x.cap?x.pr/x.cap:null,{f:'pct',c:x=>!x.cap?null:x.pr/x.cap>1?'r':x.pr/x.cap>0.85?'y':'g'}),C('Hecto (hl)',x=>x.hl,{f:'int'}),C('R$ estoque',x=>x.vr,{f:'rs',w:16})];
     return [{name:'Resumo',title:'Visão geral – Ocupação de estoque',sub,cols:[C('Indicador',x=>x[0],{w:36}),C('Valor',x=>x[1],{w:18,rf:x=>x[2],c:x=>x[3],bold:true})],rows:ind,legend:LEG_POL},
       {name:'Por classificação',title:'Paletes por classificação',sub,cols:gc('Classificação'),rows:by('cls'),legend:[['r','Acima'],['g','Dentro']]},
@@ -5903,14 +5935,14 @@ function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') retur
     C('Status layout',r=>stCap(r).t,{w:16,c:kCap,bold:true}),C('Custo médio un',r=>r.cm,{f:'d4'}),C('R$ real',r=>r.vr,{f:'rs',w:16}),C('R$ política',r=>r.vp,{f:'rs',w:16}),
     C('Desvio R$',r=>{const d=dev(r,'pol');return d?d.rs:null;},{f:'rs',w:16,c:r=>{const d=dev(r,'pol');return d?sgnC(d.rs):null;}})]}]; }
   if(v==='disp'){ const ref=S.ui.dRef, fc=$('#dClass').value, refT=ref==='pol'?'política':'capacidade do layout';
-    const list=S.rows.filter(r=>!isExp(r.c,'ocup')&&(!fc||r.cls===fc)).map(r=>({r,d:dev(r,ref)})).filter(x=>x.d);
+    const list=eoRows().filter(r=>!isExp(r.c,'ocup')&&(!fc||r.cls===fc)).map(r=>({r,d:dev(r,ref)})).filter(x=>x.d);
     const cols=k=>[C('Cód',x=>x.r.c,{w:9}),C('Produto',x=>x.r.d,{w:44,wrap:true}),C('Classificação',x=>x.r.cls,{w:13}),C('Embalagem',x=>x.r.emb,{w:18}),
       C('Pal real',x=>x.r.pr,{f:'d1'}),C('Pal '+(ref==='pol'?'política':'layout'),x=>x.d.base,{f:'d1'}),C('Desvio pal',x=>x.d.pal,{f:'d1',c:()=>k,bold:true}),C('Desvio cx',x=>x.d.cx,{f:'int',c:()=>k}),
       C('Desvio hl',x=>x.r.fh?x.d.hl:null,{f:'d1',c:()=>k}),C('Desvio R$',x=>x.d.rs,{f:'rs',w:16,c:()=>k}),C('% desvio',x=>x.d.pct,{f:'pct',c:()=>k})];
     return [{name:'Acima',title:`SKUs acima da ${refT}`,sub,cols:cols('r'),rows:list.filter(x=>x.d.pal>0).sort((a,b)=>b.d.pal-a.d.pal),legend:[['r','Acima (estouro)']]},
       {name:'Abaixo',title:`SKUs abaixo da ${refT}`,sub,cols:cols('b'),rows:list.filter(x=>x.d.pal<0).sort((a,b)=>a.d.pal-b.d.pal),legend:[['b','Abaixo (falta)']]}]; }
   if(v==='pareto'){ const out=[]; const ref=S.ui.pRef;
-    for(const g of ['cls','emb']){ const m={}; for(const r of S.rows){ if(isExp(r.c,'ocup')) continue; const d=dev(r,ref); if(!d||d.pal<=0) continue; const k=r[g]||'—'; (m[k]=m[k]||{k,pal:0,rs:0,cx:0,hl:0,n:0}); m[k].pal+=d.pal; m[k].rs+=d.rs; m[k].cx+=d.cx; m[k].hl+=d.hl; m[k].n++; }
+    for(const g of ['cls','emb']){ const m={}; for(const r of eoRows()){ if(isExp(r.c,'ocup')) continue; const d=dev(r,ref); if(!d||d.pal<=0) continue; const k=r[g]||'—'; (m[k]=m[k]||{k,pal:0,rs:0,cx:0,hl:0,n:0}); m[k].pal+=d.pal; m[k].rs+=d.rs; m[k].cx+=d.cx; m[k].hl+=d.hl; m[k].n++; }
       const arr=Object.values(m).sort((a,b)=>b.pal-a.pal); const tot=arr.reduce((a,x)=>a+x.pal,0); let acc=0; arr.forEach(x=>{ x.sh=tot?x.pal/tot:0; acc+=x.sh; x.acc=acc; x.z=(x.acc-x.sh)<0.8?'A':(x.acc-x.sh)<0.95?'B':'C'; });
       const zk=x=>({A:'r',B:'y',C:'g'})[x.z];
       out.push({name:g==='cls'?'Pareto classificação':'Pareto embalagem',title:`Pareto dos estouros (acima da ${ref==='pol'?'política':'capacidade do layout'}) por ${g==='cls'?'classificação':'embalagem'}`,sub,rows:arr,legend:[['r','Zona A (até 80%)'],['y','Zona B'],['g','Zona C']],
