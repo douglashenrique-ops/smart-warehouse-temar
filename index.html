@@ -4307,15 +4307,15 @@ const dpoCor=n=>n===3?'var(--s-ok,#22c55e)':n===1?'#f59e0b':n===0?'#ef4444':'var
 function dpoSaveLater(m,sl){ clearTimeout(S._dpoT); S._dpoT=setTimeout(async()=>{ const d=S.dpoAv[m+'/'+sl]; d.at=new Date().toISOString(); try{ await Store.set('dpo/aval/'+m+'/'+sl,d); $('#dpoSv')&&($('#dpoSv').textContent='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } },700); }
 
 /* ===================== Padrões (POPs) ===================== */
-const PD_TOP=['Recebimento','Armazenagem e layout','Picking e ressuprimento','Repack','Carregamento','Retorno e devolução','Inventário e conciliação','Validade e FEFO','Câmara fria','Vasilhames e vales','Qualidade','Marketplace','Planejamento','Frota','Gente','Segurança','Gestão','Outros'];
+const PD_TOP=['Recebimento','Rotina e troca de turno','Quebras e descarte','Rota','Armazenagem e layout','Picking e ressuprimento','Repack','Carregamento','Retorno e devolução','Inventário e conciliação','Validade e FEFO','Câmara fria','Vasilhames e vales','Qualidade','Marketplace','Planejamento','Frota','Gente','Segurança','Gestão','Outros'];
 const PD_ST={vig:['Vigente','st-ok'],ras:['Rascunho','st-warning'],obs:['Obsoleto','st-muted']};
-const PD_KW=[['entrega',/retorno de rota|\brota\b|entrega|\bpnc\b|cliente|atendimento ao cliente|devolu[cç][aã]o de cliente/],['seguranca',/seguran|\bepi\b|assalto|contamina|energia|epidemia|emerg|inc[eê]ndio|acidente|risco/],['frota',/frota|manuten|ve[ií]culo|caminh|pneu|combust/],['gente',/treinamento|\bgente\b|admiss|feedback|absente|integra[cç][aã]o de novos/],['planejamento',/planejamento|puxada|demanda|previs|or[cç]amento|\bobz\b|capacidade|escala/],['gestao',/gest[aã]o a vista|rotina de gest|reuni[aã]o|indicador|\bkpi|\b5s\b|fundamentos de gest/],['armazem',/picking|ressupr|abastec|repack|c[aâ]mara|marketplace|layout|idade|validade|fefo|concilia|vale|blitz|carregamento|qualidade|invent|armaz|recebimento|descarga|palet/]];
-const PD_TKW=[['Câmara fria',/c[aâ]mara/],['Marketplace',/marketplace/],['Repack',/repack/],['Picking e ressuprimento',/picking|ressupr|abastec|reposi/],['Carregamento',/carregamento|blitz/],['Retorno e devolução',/retorno|devolu|\bpnc\b/],['Inventário e conciliação',/invent|concilia|contagem/],['Validade e FEFO',/idade|validade|fefo|vencimento/],['Vasilhames e vales',/vale|vasilh/],['Qualidade',/qualidade/],['Armazenagem e layout',/layout|armazenagem|endere/],['Recebimento',/recebimento|descarga/],['Planejamento',/planejamento|puxada|demanda/],['Frota',/frota|ve[ií]culo/],['Gente',/treinamento|gente/],['Segurança',/seguran|risco|epi\b/],['Gestão',/gest[aã]o a vista|rotina|indicador/]];
+const PD_KW=[['entrega',/retorno de rota|sa[ií]da de rota|reposi[cç][aã]o de rota|entrega ao cliente|roteiriza/],['armazem',/picking|ressupr|abastec|repack|c[aâ]mara|marketplace|layout|idade|validade|fefo|concilia|vale|blitz|carregamento|qualidade|invent|armaz|recebimento|descarga|palet|quebra|descarte|contagem|refugo|puxada|troca de turno|\bpnc\b|n[aã]o conforme|devolu/],['seguranca',/seguran|\bepi\b|assalto|contamina|falta de energia|epidemia|emerg|inc[eê]ndio|acidente/],['frota',/frota|manuten[cç][aã]o de ve|ve[ií]culo|caminh[aã]o|pneu|combust/],['gente',/treinamento|\bgente\b|admiss|feedback|absente|integra[cç][aã]o de novos/],['planejamento',/planejamento|demanda|previs|or[cç]amento|\bobz\b|capacidade|escala/],['gestao',/gest[aã]o a vista|rotina de gest|reuni[aã]o|indicador|\bkpi|\b5s\b/]];
+const PD_TKW=[['Câmara fria',/c[aâ]mara/],['Marketplace',/marketplace/],['Repack',/repack/],['Picking e ressuprimento',/picking|ressupr|abastec|reposi/],['Carregamento',/carregamento|blitz/],['Retorno e devolução',/retorno|devolu|\bpnc\b/],['Inventário e conciliação',/invent|concilia|contagem/],['Validade e FEFO',/\bidade|validade|fefo|vencimento/],['Vasilhames e vales',/vale|vasilh/],['Qualidade',/qualidade/],['Armazenagem e layout',/layout|armazenagem|endere/],['Recebimento',/recebimento|descarga/],['Planejamento',/planejamento|puxada|demanda/],['Frota',/frota|ve[ií]culo/],['Gente',/treinamento|gente/],['Segurança',/seguran|risco|epi\b/],['Gestão',/gest[aã]o a vista|rotina|indicador/]];
 const pdMe=()=>{ try{ return ME?(ME.nome||ME.email||''):''; }catch(e){ return ''; } };
 const pdPil=sl=>DPO_P.find(x=>x[1]===sl)||['Sem pilar','','ti-file','#64748b'];
 const pdDt=s=>s?new Date(s).toLocaleDateString('pt-BR'):'';
 async function pdIdx(force){ if(S.pdIx&&!force) return S.pdIx; let d=null; try{ d=await Store.get('pd/index'); }catch(e){} S.pdIx=d||{docs:[]}; S.pdIx.docs=S.pdIx.docs||[]; return S.pdIx; }
-async function pdSaveIdx(){ S.pdIx.at=new Date().toISOString(); await Store.set('pd/index',S.pdIx); }
+async function pdSaveIdx(){ S.pdIx.at=new Date().toISOString(); await pdSet('pd/index',S.pdIx); }
 async function pdHist(id){ let h=null; try{ h=await Store.get('pd/hist/'+id); }catch(e){} return h||{h:[]}; }
 function pdParseNome(nome){ let s=String(nome||'').replace(/\.(docx?|pdf)$/i,'').trim(); const dup=/\(\d+\)\s*$/.test(s); s=s.replace(/\s*\(\d+\)\s*$/,'');
   const m=s.match(/^(\d{4}\s*P\s*\d{2,3})\s*(?:DPO)?\s*-?\s*(?:Pilar\s+([^-]+?)\s*-\s*)?(.+)$/i);
@@ -4327,9 +4327,9 @@ async function pdClassif(t,txt){ const n=norm(t); let pil=null,dpo=null;
     for(const p of ix.pilares){ const b=await dpoPilar(p.slug); if(!b) continue; for(const s of b.s) for(const q of s.q){ const qs=new Set(pdStem(q.t)); let sc=0; tk.forEach(w=>{ if(qs.has(w)) sc+=2; }); if(sc>best){ best=sc; dpo={sl:p.slug,nr:q.nr,t:q.t}; } } }
     if(best<4) dpo=null; } }catch(e){}
   for(const [sl,re] of PD_KW) if(re.test(n)){ pil=sl; break; }
-  if(!pil&&dpo) pil=dpo.sl; if(!pil&&txt){ const n2=norm(txt).slice(0,3000); for(const [sl,re] of PD_KW) if(re.test(n2)){ pil=sl; break; } }
+  if(!pil&&dpo) pil=dpo.sl;
   if(dpo&&pil&&dpo.sl!==pil) dpo=null;
-  let top='Outros'; for(const [tp,re] of PD_TKW) if(re.test(n)){ top=tp; break; }
+  let top='Outros'; for(const [tp,re] of [['Quebras e descarte',/quebra|descarte/],['Rotina e troca de turno',/troca de turno|book-e/],['Rota',/sa[ií]da de rota/],['Qualidade',/\bpnc\b|n[aã]o conforme/],['Vasilhames e vales',/refugo/],['Inventário e conciliação',/contagem/],...PD_TKW]) if(re.test(n)){ top=tp; break; }
   return {pil:pil||'armazem',top,dpo}; }
 function pdClean(html){ const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html'); const OK=new Set(['P','H1','H2','H3','H4','STRONG','B','EM','I','U','BR','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','IMG','A','SPAN','DIV','SUB','SUP','HR','BLOCKQUOTE']);
   const walk=el=>{ [...el.children].forEach(c=>{ if(!OK.has(c.tagName)){ if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED'].includes(c.tagName)) c.remove(); else { walk(c); c.replaceWith(...c.childNodes); } return; }
@@ -4338,15 +4338,16 @@ function pdClean(html){ const doc=new DOMParser().parseFromString('<div>'+html+'
   const root=doc.body.firstChild; walk(root); return root.innerHTML.replace(/<p>\s*<\/p>/g,''); }
 function pdImgSmall(src,maxW=1000){ return new Promise(ok=>{ if(src.length<60000) return ok(src); const im=new Image(); const to=setTimeout(()=>ok(src),8000); im.onload=()=>{ clearTimeout(to); const r=Math.min(1,maxW/im.width); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const o=c.toDataURL('image/jpeg',.72); ok(o.length<src.length?o:src); }; im.onerror=()=>{ clearTimeout(to); ok(''); }; im.src=src; }); }
 async function pdShrinkImgs(html){ const d=document.createElement('div'); d.innerHTML=html; await Promise.all([...d.querySelectorAll('img')].map(async im=>{ const src=im.getAttribute('src')||''; if(!/^data:image\/(png|jpe?g|gif|bmp|webp)/i.test(src)){ im.remove(); return; } const o=await pdImgSmall(src); if(o) im.setAttribute('src',o); else im.remove(); })); return d.innerHTML; }
+async function pdSet(k,v){ let e0; for(let i=0;i<4;i++){ try{ return await Store.set(k,v); }catch(e){ e0=e; await new Promise(r=>setTimeout(r,1500*(i+1))); } } throw e0; }
 async function pdDocHtml(id,D){ if(D&&D.html!=null) return D.html; if(!D||!D.v) return ''; const V=await Store.get('pd/ver/'+id+'/'+D.v); return V?V.html:''; }
 async function pdSaveOrig(id,v,nome,buf){ const b64=pdB64(buf), CH=700000, n=Math.ceil(b64.length/CH);
-  for(let i=0;i<n;i++) await Store.set('pd/origp/'+id+'/'+v+'/'+i,{b:b64.slice(i*CH,(i+1)*CH)});
-  await Store.set('pd/orig/'+id+'/'+v,{nome,n,at:new Date().toISOString()}); }
+  for(let i=0;i<n;i++) await pdSet('pd/origp/'+id+'/'+v+'/'+i,{b:b64.slice(i*CH,(i+1)*CH)});
+  await pdSet('pd/orig/'+id+'/'+v,{nome,n,at:new Date().toISOString()}); }
 async function pdLoadOrig(id,v){ const o=await Store.get('pd/orig/'+id+'/'+v); if(!o) return null; if(o.b64) return o; let b=''; for(let i=0;i<o.n;i++){ const c=await Store.get('pd/origp/'+id+'/'+v+'/'+i); if(!c) return null; b+=c.b; } return {nome:o.nome,b64:b}; }
 const pdB64=buf=>{ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
 async function pdNewVersion(meta,html,nota,kind,by,isNew){ const id=meta.id; const v=(meta.v||0)+1; const at=new Date().toISOString();
   const H=isNew?{h:[]}:await pdHist(id); H.h.unshift({v,at,by,nota:nota||'',kind:kind||'conteudo',pil:meta.pil});
-  await Promise.all([Store.set('pd/ver/'+id+'/'+v,{html,at,by}),Store.set('pd/doc/'+id,{v,at,by}),Store.set('pd/hist/'+id,H)]);
+  await Promise.all([pdSet('pd/ver/'+id+'/'+v,{html,at,by}),pdSet('pd/doc/'+id,{v,at,by}),pdSet('pd/hist/'+id,H)]);
   meta.v=v; meta.at=at; meta.by=by; }
 async function pdImportFiles(files){ if(Store.ro) return roWarn(); const st=$('#pdImpSt'); const say=t=>{ if(st) st.innerHTML=t; };
   try{ say('Carregando leitor de Word…'); await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'); }catch(e){ return toast('Não consegui carregar o leitor de Word'); }
@@ -4425,7 +4426,7 @@ async function pdRenderDoc(el,id){ const ix=await pdIdx(); const meta=ix.docs.fi
   <div id="pdHistBox"></div>`;
   $('#pdBack').onclick=()=>{ if(E&&!confirm('Sair sem salvar as alterações?')) return; S.ui.pdD=null; S.ui.pdE=0; S.ui.pdP=meta.pil; renderPd(); };
   const dl=$('#pdDpo'); if(dl) dl.onclick=e=>{ e.preventDefault(); S.ui.dpoP=meta.dpo.sl; S.ui.dpoOpen=meta.dpo.nr; S.ui.dpoF=''; go('dpo'); };
-  const metaSave=async(kind,nota)=>{ try{ await pdSaveIdx(); const H=await pdHist(id); H.h.unshift({v:meta.v,at:new Date().toISOString(),by:pdMe(),nota,kind,pil:meta.pil}); await Store.set('pd/hist/'+id,H); toast(nota); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
+  const metaSave=async(kind,nota)=>{ try{ await pdSaveIdx(); const H=await pdHist(id); H.h.unshift({v:meta.v,at:new Date().toISOString(),by:pdMe(),nota,kind,pil:meta.pil}); await pdSet('pd/hist/'+id,H); toast(nota); }catch(e){ toast('Erro ao salvar: '+(e.message||e.code)); } };
   if(!ro){ $('#pdPil').onchange=e=>{ const de=pdPil(meta.pil)[0]; meta.pil=e.target.value; if(meta.dpo&&meta.dpo.sl!==meta.pil) meta.dpo=null; metaSave('pilar',`Movido de ${de} para ${pdPil(meta.pil)[0]}`).then(()=>renderPd()); };
     $('#pdTop').onchange=e=>{ meta.top=e.target.value.trim()||'Outros'; metaSave('meta','Tópico: '+meta.top); };
     $('#pdSt').onchange=e=>{ meta.st=e.target.value; metaSave('meta','Status: '+PD_ST[meta.st][0]); }; }
