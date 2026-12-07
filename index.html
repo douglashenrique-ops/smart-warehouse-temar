@@ -6232,7 +6232,9 @@ async function renderBal(){ const el=$('#balBody'); const B=await balLoad(); con
   el.innerHTML=top+chips+(U.balT==='pq'?'':kpis)+tabs+body; bindTop(); if(U.balT==='pq') balPq(B,RV,last);
   $$('#balBody [data-brv]').forEach(b=>b.onclick=()=>{ const k=b.dataset.brv, s=new Set(U.balRv); if(s.has(k)){ if(s.size>1) s.delete(k); } else s.add(k); U.balRv=[...s]; renderBal(); });
   $$('#balVi button').forEach(b=>b.onclick=()=>{ U.balVi=b.dataset.v; renderBal(); }); $$('#balMe button').forEach(b=>b.onclick=()=>{ U.balMe=b.dataset.v; renderBal(); });
-  $('#balAno').onchange=e=>{ U.balAno=e.target.value; renderBal(); }; $$('#balBody [data-bt]').forEach(b=>b.onclick=()=>{ U.balT=b.dataset.bt; renderBal(); });
+  $('#balAno').onchange=e=>{ U.balAno=e.target.value; renderBal(); }; $$('#balBody [data-bt]').forEach(b=>b.onclick=()=>{ U.balT=b.dataset.bt;
+    if(U.balT==='chp'){ /* Chapatex abre sempre no mesmo recorte: as 3 revendas · Garrafeiras · Unidades · ano atual */ U.balRv=BAL_REV.map(([k])=>k); U.balVi='gfr'; U.balMe='un'; const y=today.slice(0,4); U.balAno=anos.includes(y)?y:anos[anos.length-1]; U.balSel=null; }
+    renderBal(); });
   $$('#balBody [data-bsel],#balBody [data-bemb]').forEach(t=>t.onclick=()=>{ const k=t.dataset.bsel||t.dataset.bemb; U.balSel=U.balSel===k?null:k; renderBal().then(()=>{ const x=$('#balDet'); if(x&&U.balSel) x.scrollIntoView({behavior:'smooth',block:'start'}); }); });
   $$('#balBody [data-baf]').forEach(b=>b.onclick=()=>{ U.balAf=b.dataset.baf; renderBal(); }); const bx=$('#balDetX'); if(bx) bx.onclick=e=>{ e.stopPropagation(); U.balSel=null; renderBal(); };
   const G='#16a34a', R='#dc2626', bar=(id,lbl,data,h)=>mkChart(id,{type:'bar',data:{labels:lbl,datasets:[{data,backgroundColor:data.map(v=>v>=0?G:R),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>balFmt(c.raw,h)}}},scales:{x:{display:!!lbl[0]&&h!=='mini',grid:{display:false}},y:{display:h!=='mini'}}}});
