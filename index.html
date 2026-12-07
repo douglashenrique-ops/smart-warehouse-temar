@@ -6058,67 +6058,97 @@ $('#btnXlsx').onclick=async()=>{
 
 
 /* ===================== LAYOUT DO ARMAZÉM ===================== */
-const LAY_TIPO={PA:['Armazém · blocado (PA)','#3b82f6'],PK:['Picking (PK)','#f59e0b'],PR:['PR','#14b8a6'],SE:['Sem endereço','#ef4444']};
+const LAY_TIPO={PA:['Armazém · blocado (PA)','#3b82f6'],PK:['Picking (PK)','#f59e0b'],PR:['PR','#14b8a6'],SE:['Sem endereço','#ef4444'],
+  TC:['TC · conferência de carga (saída do picking)','#f43f5e'],TP:['TP · conferência da puxada (recebimento, NRI)','#a855f7'],TDEV:['TDEV · devolução do retorno de rota','#eab308'],AG:['AG · ativo de giro (vasilhame vazio)','#10b981']};
+const LAY_OP=['TC','TP','TDEV','AG'];
 const LAY_FAM={rgb:['RGB','#22a35a'],l269:['Lata 269','#94a3b8'],l350:['Lata 350','#d4a017'],pet:['PET','#3b82f6'],ln:['Long neck','#d061b8'],cy:['Ciano (a definir)','#14b8a6'],oth:['Outros','#64748b'],'':['Sem família','#475569']};
-const LAY_OTH={TC:['TC · quadrados do picking','#f97316'],TP:['TP · área das tendas','#a855f7'],TDEV:['TDEV','#eab308'],AG:['AG · parque de vasilhames','#10b981']};
 const LAY_HL=9.85; /* hl por palete usado no Excel */
-async function layLoad(){ if(S.lay) return S.lay; const r=await fetch('layout/temar.json',{cache:'no-cache'}); if(!r.ok) throw new Error('arquivo do layout não carregou ('+r.status+')'); const L=await r.json(); L.by={};
-  L.dem.forEach(d=>{ L.by[d.id]=d; d.fam=d.fam||''; const X0=Math.min(...d.rs.map(r=>r[0])),Y0=Math.min(...d.rs.map(r=>r[1])),X1=Math.max(...d.rs.map(r=>r[0]+r[2])),Y1=Math.max(...d.rs.map(r=>r[1]+r[3])); d.bb=[X0,Y0,X1-X0,Y1-Y0]; }); const fl=L.bg.filter(r=>r[4]==='in'); const bx0=Math.min(...fl.map(r=>r[0])),by0=Math.min(...fl.map(r=>r[1])); L.bld=[bx0,by0,Math.max(...fl.map(r=>r[0]+r[2]))-bx0,Math.max(...fl.map(r=>r[1]+r[3]))-by0]; return S.lay=L; }
-function layU(m){ S.ui.lay=S.ui.lay||{}; return S.ui.lay[m]=S.ui.lay[m]||{sel:'',tipos:{PA:1,PK:1,PR:1,SE:1},fams:{},oth:false,vb:null}; }
+async function layLoad(){ if(S.lay) return S.lay; const r=await fetch('layout/temar.json',{cache:'no-cache'}); if(!r.ok) throw new Error('arquivo do layout não carregou ('+r.status+')'); const L=await r.json();
+  L.base=L.dem.map(d=>Object.assign({},d,{orig:d.id,fam:d.fam||''})); let E=null; try{ E=await Store.get('layout/edits'); }catch(e){} S.layEd=E&&E.e?E:{e:{}}; layApply(L); const fl=L.bg.filter(r=>r[4]==='in'); const bx0=Math.min(...fl.map(r=>r[0])),by0=Math.min(...fl.map(r=>r[1])); L.bld=[bx0,by0,Math.max(...fl.map(r=>r[0]+r[2]))-bx0,Math.max(...fl.map(r=>r[1]+r[3]))-by0]; return S.lay=L; }
+function layApply(L){ const E=S.layEd.e; L.del=L.base.filter(b=>E[b.orig]&&E[b.orig].del);
+  L.dem=L.base.filter(b=>!(E[b.orig]&&E[b.orig].del)).map(b=>{ const o=E[b.orig]||{}, d=Object.assign({},b); ['id','tipo','fam','pos','cap','obs'].forEach(k=>{ if(o[k]!==undefined&&o[k]!==null) d[k]=o[k]; }); d.ed=!!E[b.orig];
+    const X0=Math.min(...d.rs.map(r=>r[0])),Y0=Math.min(...d.rs.map(r=>r[1])),X1=Math.max(...d.rs.map(r=>r[0]+r[2])),Y1=Math.max(...d.rs.map(r=>r[1]+r[3])); d.bb=[X0,Y0,X1-X0,Y1-Y0]; return d; });
+  L.by={}; L.dem.forEach(d=>L.by[d.id]=d); }
+async function laySave(){ S.layEd.at=new Date().toISOString(); S.layEd.by=(typeof ceMe==='function'?ceMe():'')||''; await Store.set('layout/edits',S.layEd); layApply(S.lay); }
+function layU(m){ S.ui.lay=S.ui.lay||{}; return S.ui.lay[m]=S.ui.lay[m]||{sel:'',tipos:{},fams:{},vb:null,edit:''}; }
 const layM=v=>(v*0.5).toLocaleString('pt-BR',{maximumFractionDigits:1});
-function layColor(d,m){ return m==='dem'?LAY_TIPO[d.tipo][1]:(LAY_FAM[d.fam]||LAY_FAM.oth)[1]; }
-function layVis(d,m,U){ if(m==='dem') return !!U.tipos[d.tipo]; const k=Object.keys(U.fams).filter(f=>U.fams[f]); return !k.length||k.includes(d.fam); }
+function layColor(d,m){ return m==='dem'||LAY_OP.includes(d.tipo)?(LAY_TIPO[d.tipo]||LAY_TIPO.SE)[1]:(LAY_FAM[d.fam]||LAY_FAM.oth)[1]; }
+function layVis(d,m,U){ if(m==='dem') return U.tipos[d.tipo]!==0; const k=Object.keys(U.fams).filter(f=>U.fams[f]); return !k.length||k.includes(d.fam); }
 function layDetail(L,m,U){ const d=L.by[U.sel]; if(!d) return `<div class="note" style="line-height:1.6">Clique num endereço do mapa (ou busque pelo código) para ver os detalhes.<br><br>Cada célula do seu Excel vale <b>0,5 m</b>, então o desenho está em escala: o prédio tem cerca de ${layM(L.bld[2])} × ${layM(L.bld[3])} m.</div>`;
   const [x,y,w,h]=d.bb; const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`; const fam=(LAY_FAM[d.fam]||LAY_FAM.oth)[0];
+  if(U.edit===d.id&&!Store.ro){ const inp=(k,lab,v,t)=>`<label class="note" style="display:block;margin-top:8px">${lab}<input data-le="${k}" type="${t||'text'}" value="${esc(v??'')}" style="width:100%;margin-top:3px"${t==='number'?' step="0.5" min="0"':''}></label>`;
+    const sel=(k,lab,v,opts)=>`<label class="note" style="display:block;margin-top:8px">${lab}<select data-le="${k}" style="width:100%;margin-top:3px">${opts.map(([o,l])=>`<option value="${o}" ${o===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+    return `<div class="big">✏️ ${esc(d.id)}</div><div class="note">Original no Excel: ${esc(d.orig)}${d.ed?' · já editado':''}</div>
+     ${inp('id','Endereço (como no WMS)',d.id)}${sel('tipo','Tipo',d.tipo,Object.entries(LAY_TIPO).map(([k,v])=>[k,v[0]]))}${sel('fam','Família direcionada',d.fam||'',Object.entries(LAY_FAM).map(([k,v])=>[k,v[0]]))}
+     ${inp('pos','Posições',d.pos,'number')}${inp('cap','Capacidade (paletes)',d.cap,'number')}${inp('obs','Observação',d.obs||'')}
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="primary" data-la="save">💾 Salvar</button><button data-la="cancel">Cancelar</button>${d.ed?'<button data-la="reset" title="Volta para o que está no Excel">↩ Voltar ao Excel</button>':''}<button class="danger" data-la="del">Excluir do layout</button></div>`; }
   const prods=[...new Set(d.prod||[])];
   return `<div class="big">${esc(d.id)}</div><div class="note" style="margin:2px 0 10px">${LAY_TIPO[d.tipo][0]}${d.semcap?' · <span style="color:var(--warning)">sem posições no Excel</span>':''}</div>
-   ${row('Família no Excel',`<span style="color:${(LAY_FAM[d.fam]||LAY_FAM.oth)[1]}">■</span> ${fam}`)}
+   ${d.ed?`<div class="note" style="margin:-6px 0 8px;color:var(--warning)">✏️ editado${d.orig!==d.id?' · no Excel era '+esc(d.orig):''}</div>`:''}
+   ${LAY_OP.includes(d.tipo)?'':row('Família'+(d.ed?'':' no Excel'),`<span style="color:${(LAY_FAM[d.fam]||LAY_FAM.oth)[1]}">■</span> ${fam}`)}
    ${row('Medidas',`${layM(w)} × ${layM(h)} m`)}${row('Área',`${(w*h*0.25).toLocaleString('pt-BR',{maximumFractionDigits:1})} m²`)}
    ${d.tipo==='PK'?row('Posições de picking',f0(d.pos)):row('Posições no chão',f0(d.pos))}
-   ${d.tipo!=='PK'?row('Capacidade (paletes)',d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'):''}
-   ${d.tipo!=='PK'&&d.pos?row('Paletes por posição',(d.cap/d.pos).toLocaleString('pt-BR',{maximumFractionDigits:2})):''}
-   ${row('Capacidade em hl',((d.tipo==='PK'?d.pos:d.cap)*LAY_HL).toLocaleString('pt-BR',{maximumFractionDigits:0})+' hl')}
-   ${prods.length?`<div style="margin-top:12px"><div class="note" style="margin-bottom:4px">${m==='dem'?'Produto já direcionado no Excel':'Produtos direcionados'}</div>${prods.map(c=>`<div class="row"><span>${esc(c)}</span><b style="font-weight:500;text-align:right">${esc(prodName(c)||'—')}</b></div>`).join('')}</div>`:(m==='aloc'?`<div class="note" style="margin-top:12px">${d.tipo==='PA'?'No Excel este endereço está direcionado pela cor (família), sem código de produto.':'Sem produto direcionado no Excel.'}</div>`:'')}`; }
+   ${d.obs?row('Observação',esc(d.obs)):''}
+   ${d.tipo!=='PK'&&!LAY_OP.includes(d.tipo)?row('Capacidade (paletes)',d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'):''}
+   ${d.tipo!=='PK'&&!LAY_OP.includes(d.tipo)&&d.pos?row('Paletes por posição',(d.cap/d.pos).toLocaleString('pt-BR',{maximumFractionDigits:2})):''}
+   ${LAY_OP.includes(d.tipo)?'':row('Capacidade em hl',((d.tipo==='PK'?d.pos:d.cap)*LAY_HL).toLocaleString('pt-BR',{maximumFractionDigits:0})+' hl')}
+   ${prods.length?`<div style="margin-top:12px"><div class="note" style="margin-bottom:4px">${m==='dem'?'Produto já direcionado no Excel':'Produtos direcionados'}</div>${prods.map(c=>`<div class="row"><span>${esc(c)}</span><b style="font-weight:500;text-align:right">${esc(prodName(c)||'—')}</b></div>`).join('')}</div>`:(m==='aloc'&&!LAY_OP.includes(d.tipo)?`<div class="note" style="margin-top:12px">${d.tipo==='PA'?'No Excel este endereço está direcionado pela cor (família), sem código de produto.':'Sem produto direcionado no Excel.'}</div>`:'')}
+   ${Store.ro?'':`<div style="margin-top:14px"><button data-la="edit">✏️ Editar endereço</button></div>`}`; }
+function layDetBind(m){ const R=$('#v-lay-'+m), U=layU(m), L=S.lay, box=R.querySelector('.layDet'); const d=L.by[U.sel]; if(!d) return; const E=S.layEd.e;
+  box.querySelectorAll('[data-la]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.la;
+    if(a==='edit'){ U.edit=d.id; box.innerHTML=layDetail(L,m,U); return layDetBind(m); }
+    if(a==='cancel'){ U.edit=''; box.innerHTML=layDetail(L,m,U); return layDetBind(m); }
+    if(a==='del'&&b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Confirmar exclusão'; return; }
+    const base=L.base.find(x=>x.orig===d.orig);
+    try{
+      if(a==='del'){ E[d.orig]=Object.assign(E[d.orig]||{},{del:true}); U.sel=''; }
+      else if(a==='reset'){ delete E[d.orig]; U.sel=d.orig; }
+      else if(a==='save'){ const v=k=>box.querySelector(`[data-le="${k}"]`).value; const id=v('id').trim().toUpperCase(); if(!id) return toast('Informe o endereço.');
+        if(L.by[id]&&L.by[id]!==d) return toast(id+' já existe no layout.');
+        const o={id,tipo:v('tipo'),fam:v('fam'),pos:+v('pos')||0,cap:+v('cap')||0,obs:v('obs').trim()}; Object.keys(o).forEach(k=>{ if((base[k]??'')===o[k]||(k==='obs'&&!o[k]&&!base.obs)) delete o[k]; });
+        if(Object.keys(o).length) E[d.orig]=o; else delete E[d.orig]; U.sel=id; }
+      b.disabled=true; await laySave(); U.edit=''; toast('Layout salvo ✓'); renderLay(m);
+    }catch(e){ toast('Não salvou: '+(e.message||e),4000); b.disabled=false; } }); }
 async function renderLay(m){ const el=$('#v-lay-'+m); const U=layU(m);
   if(!S.lay){ el.innerHTML='<div class="empty"><b>Carregando o layout…</b></div>'; try{ await layLoad(); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou o layout</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='lay-'+m) return; }
   const L=S.lay; const D=L.dem; const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
-  const pa=D.filter(d=>d.tipo==='PA'||d.tipo==='SE'), pk=D.filter(d=>d.tipo==='PK'), pr=D.filter(d=>d.tipo==='PR');
+  const pa=D.filter(d=>d.tipo==='PA'||d.tipo==='SE'), pk=D.filter(d=>d.tipo==='PK'), pr=D.filter(d=>d.tipo==='PR'), op=D.filter(d=>LAY_OP.includes(d.tipo));
   const capPA=sum(pa,d=>d.cap), posPK=sum(pk,d=>d.pos), capT=capPA+posPK;
   let kp, chips, leg;
   if(m==='dem'){
-    kp=[kpi('Endereços no layout',f0(D.length),`${pa.filter(d=>d.tipo==='PA').length} PA · ${pk.length} PK · ${pr.length} PR`),kpi('Armazém (PA)',f0(capPA)+' pal',`${f0(sum(pa,d=>d.pos))} posições no chão`),kpi('Picking (PK)',f0(posPK)+' pal',`${f0(posPK)} posições de picking`),
-      kpi('Capacidade total',f0(capT)+' pal',`${f0(capT*LAY_HL)} hl (${String(LAY_HL).replace('.',',')} hl/pal)`),kpi('Total no Excel',f0(L.excel.total)+' pal',`Armazém ${f0(L.excel.armazem)} · Picking ${f0(L.excel.picking)}`,L.excel.total!==capT)].join('');
-    chips=Object.entries(LAY_TIPO).filter(([k])=>D.some(d=>d.tipo===k)).map(([k,[l,c]])=>`<span class="layChip${U.tipos[k]?' on':''}" data-lt="${k}"><i style="background:${c}"></i>${l} (${D.filter(d=>d.tipo===k).length})</span>`).join('');
+    kp=[kpi('Endereços de estoque',f0(pa.length+pk.length+pr.length),`${pa.filter(d=>d.tipo==='PA').length} PA · ${pk.length} PK · ${pr.length} PR`),kpi('Armazém (PA)',f0(capPA)+' pal',`${f0(sum(pa,d=>d.pos))} posições no chão`),kpi('Picking (PK)',f0(posPK)+' pal',`${f0(posPK)} posições de picking`),
+      kpi('Capacidade total',f0(capT)+' pal',`${f0(capT*LAY_HL)} hl (${String(LAY_HL).replace('.',',')} hl/pal)`),kpi('Áreas operacionais',f0(sum(op,d=>d.pos))+' posições',LAY_OP.map(t=>`${t} ${f0(sum(op.filter(d=>d.tipo===t),d=>d.pos))}`).join(' · '))].join('');
+    chips=Object.entries(LAY_TIPO).filter(([k])=>D.some(d=>d.tipo===k)).map(([k,[l,c]])=>`<span class="layChip${U.tipos[k]!==0?' on':''}" data-lt="${k}" title="${esc(l)}"><i style="background:${c}"></i>${k==='SE'?'Sem endereço':k} (${D.filter(d=>d.tipo===k).length})</span>`).join('');
     leg=Object.entries(LAY_TIPO).filter(([k])=>D.some(d=>d.tipo===k)).map(([k,[l,c]])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+'<span><i style="background:#b91c1c"></i>Red zone / docas</span><span><i style="background:#ca8a04"></i>Faixa amarela</span>';
   } else {
-    const fams=Object.keys(LAY_FAM).filter(f=>D.some(d=>d.fam===f));
+    const fams=Object.keys(LAY_FAM).filter(f=>D.some(d=>d.fam===f&&!LAY_OP.includes(d.tipo)));
     const byF=f=>sum(pa.filter(d=>d.fam===f),d=>d.cap)+sum(pk.filter(d=>d.fam===f),d=>d.pos);
-    const skus=new Set(D.flatMap(d=>d.prod||[]));
+    const skus=new Set(D.flatMap(d=>d.prod||[])); const fams0=fams;
     kp=[kpi('Capacidade total',f0(capT)+' pal',`${f0(capPA)} armazém · ${f0(posPK)} picking`),...fams.filter(f=>f).sort((a,b)=>byF(b)-byF(a)).slice(0,4).map(f=>kpi(LAY_FAM[f][0],f0(byF(f))+' pal',`${fP(capT?byF(f)/capT:0)} da capacidade`)),kpi('SKUs direcionados',f0(skus.size),`códigos de produto no picking e no ciano`)].join('');
     chips=fams.map(f=>`<span class="layChip${U.fams[f]?' on':''}" data-lf="${f}"><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('');
-    leg=fams.map(f=>`<span><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('');
+    leg=fams.map(f=>`<span><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('')+LAY_OP.map(t=>`<span><i style="background:${LAY_TIPO[t][1]}"></i>${t}</span>`).join('');
   }
   // svg
   const fill=k=>LAY_BG[k]||(m==='aloc'?(LAY_FAM[k]||LAY_FAM.oth)[1]:'var(--surface-3)');
   const LAY_BG={in:'var(--surface-2)',red:'#b91c1c',yel:'#ca8a04'};
   let g=L.bg.map(([x,y,w,h,k])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill(k)}"${k==='red'?' opacity=".8"':m==='aloc'&&!LAY_BG[k]?' opacity=".35"':''}/>`).join('');
   g+=L.areas.map(([x,y,t])=>`<text x="${x}" y="${y+1.6}" font-size="${/ESP$/.test(t)?1.6:2.4}" fill="var(--text-secondary)" font-weight="600" style="pointer-events:none">${esc(t)}</text>`).join('');
-  if(U.oth) g+=L.oth.map(([t,l,x,y,w,h])=>{ const c=(LAY_OTH[t]||['',"#999"])[1]; return `<rect x="${x}" y="${y}" width="${Math.max(w,1)}" height="${Math.max(h,1)}" fill="${c}" opacity=".55" rx=".3"><title>${esc(l)}</title></rect>`; }).join('');
   g+=D.filter(d=>layVis(d,m,U)).map(d=>{ const c=layColor(d,m); const lab=d.tipo!=='PK'&&d.bb[2]>=2?`<text x="${d.bb[0]+d.bb[2]/2}" y="${d.bb[1]+(d.bb[3]>4?1.7:d.bb[3]/2+.5)}" font-size="${d.bb[2]>=3?1.25:.95}" text-anchor="middle" fill="#fff" font-weight="700" style="pointer-events:none">${esc(d.id.replace(/^PA/,''))}</text>`:'';
     return `<g data-id="${d.id}"${U.sel===d.id?' class="sel"':''}>${d.rs.map(([x,y,w,h])=>`<rect x="${x+.08}" y="${y+.08}" width="${w-.16}" height="${h-.16}" rx=".25" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".12"/>`).join('')}${lab}<title>${esc(d.id)}${d.prod&&d.prod.length?' · '+esc([...new Set(d.prod)].join(', ')):''}</title></g>`; }).join('');
   const vb=U.vb||[0,0,L.W,L.H];
   const rows=D.slice().sort((a,b)=>a.id.localeCompare(b.id,'pt-BR',{numeric:true}));
   el.innerHTML=`<div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap">
       <input type="search" class="layQ" list="layQL-${m}" placeholder="Buscar endereço (PA052, PK101…)${m==='aloc'?' ou produto':''}" style="min-width:260px"><datalist id="layQL-${m}">${rows.map(d=>`<option value="${d.id}">`).join('')}</datalist>
-      ${chips}<label class="pill" style="margin-left:4px"><input type="checkbox" class="layOth" ${U.oth?'checked':''}> sinalização planejada (TC, TP, TDEV, AG)</label>
+      ${chips}
       <span class="note" style="margin-left:auto">fonte: ${esc(L.fonte)}</span></div>
     <div class="grid kpis" style="margin-bottom:12px">${kp}</div>
     <div class="layW"><div class="card" style="padding:10px"><div class="layMap"><svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${g}</svg>
       <div class="layZ" data-html2canvas-ignore><button data-z="1.4" title="Aproximar">+</button><button data-z="0.7" title="Afastar">−</button><button data-z="0" title="Ver o armazém inteiro">⤢</button></div></div>
       <div class="layLeg">${leg}<span class="note">roda do mouse = zoom · arraste = mover</span></div></div>
      <div class="card layDet">${layDetail(L,m,U)}</div></div>
-    <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Lista de endereços (${rows.length})</summary><div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Endereço</th><th class="l">Tipo</th><th class="l">Família</th><th>Posições</th><th>Capacidade (pal)</th><th>Medidas (m)</th><th class="l">Produtos no Excel</th></tr></thead><tbody>
-     ${rows.map(d=>`<tr data-lr="${d.id}" style="cursor:pointer"><td class="l"><b>${d.id}</b></td><td class="l">${LAY_TIPO[d.tipo][0]}</td><td class="l">${(LAY_FAM[d.fam]||LAY_FAM.oth)[0]}</td><td class="num">${f0(d.pos)}</td><td class="num">${d.tipo==='PK'?f0(d.pos):d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'}</td><td class="num">${layM(d.bb[2])} × ${layM(d.bb[3])}</td><td class="l">${esc([...new Set(d.prod||[])].join(', '))}</td></tr>`).join('')}</tbody></table></div></details>`;
+    <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Lista de endereços (${rows.length})</summary><div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Endereço</th><th class="l">Tipo</th><th class="l">Família</th><th>Posições</th><th>Capacidade (pal)</th><th>Medidas (m)</th><th class="l">Produtos no Excel</th><th class="l">Obs.</th></tr></thead><tbody>
+     ${rows.map(d=>`<tr data-lr="${d.id}" style="cursor:pointer"><td class="l"><b>${d.id}</b></td><td class="l">${LAY_TIPO[d.tipo][0]}</td><td class="l">${(LAY_FAM[d.fam]||LAY_FAM.oth)[0]}</td><td class="num">${f0(d.pos)}</td><td class="num">${d.tipo==='PK'?f0(d.pos):LAY_OP.includes(d.tipo)?'—':d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'}</td><td class="num">${layM(d.bb[2])} × ${layM(d.bb[3])}</td><td class="l">${esc([...new Set(d.prod||[])].join(', '))}</td><td class="l">${d.ed?'✏️ ':''}${esc(d.obs||'')}</td></tr>`).join('')}</tbody></table></div></details>
+    ${L.del.length?`<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Excluídos do layout (${L.del.length})</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${L.del.map(b=>`<span class="layChip on">${esc(b.orig)}${Store.ro?'':` <button data-lres="${esc(b.orig)}" style="padding:1px 6px;margin-left:4px">restaurar</button>`}</span>`).join('')}</div></details>`:''}`;
   layBind(m);
 }
 function layBind(m){ const U=layU(m), L=S.lay, R=$('#v-lay-'+m), box=R.querySelector('.layMap'), svg=box.querySelector('svg');
@@ -6130,15 +6160,16 @@ function layBind(m){ const U=layU(m), L=S.lay, R=$('#v-lay-'+m), box=R.querySele
   box.addEventListener('pointermove',e=>{ if(!dr) return; const dx=e.clientX-dr.x, dy=e.clientY-dr.y; if(Math.abs(dx)+Math.abs(dy)>4){ dr.mv=true; box.classList.add('drag'); } if(dr.mv) set([dr.v[0]-dx*dr.s,dr.v[1]-dy*dr.s,dr.v[2],dr.v[3]]); });
   box.addEventListener('pointerup',e=>{ const was=dr&&dr.mv; dr=null; box.classList.remove('drag'); if(was) return; const t=document.elementFromPoint(e.clientX,e.clientY); const gg=t&&t.closest&&t.closest('[data-id]'); laySel(m,gg?gg.dataset.id:''); });
   [...box.querySelectorAll('[data-z]')].forEach(b=>b.onclick=()=>{ const f=+b.dataset.z; if(!f){ U.vb=null; set([0,0,L.W,L.H]); } else zoom(f); });
-  $$('#v-lay-'+m+' [data-lt]').forEach(c=>c.onclick=()=>{ U.tipos[c.dataset.lt]=U.tipos[c.dataset.lt]?0:1; renderLay(m); });
+  $$('#v-lay-'+m+' [data-lt]').forEach(c=>c.onclick=()=>{ U.tipos[c.dataset.lt]=U.tipos[c.dataset.lt]===0?1:0; renderLay(m); });
+  $$('#v-lay-'+m+' [data-lres]').forEach(b=>b.onclick=async()=>{ delete S.layEd.e[b.dataset.lres]; try{ await laySave(); toast('Endereço restaurado ✓'); renderLay(m); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } });
+  layDetBind(m);
   $$('#v-lay-'+m+' [data-lf]').forEach(c=>c.onclick=()=>{ U.fams[c.dataset.lf]=!U.fams[c.dataset.lf]; renderLay(m); });
-  R.querySelector('.layOth').onchange=e=>{ U.oth=e.target.checked; renderLay(m); };
   $$('#v-lay-'+m+' [data-lr]').forEach(tr=>tr.onclick=()=>{ layFocus(m,tr.dataset.lr); box.scrollIntoView({behavior:'smooth',block:'center'}); });
   const q=R.querySelector('.layQ'); q.onkeydown=e=>{ if(e.key!=='Enter') return; const v=q.value.trim().toUpperCase(); if(!v) return; let d=L.by[v]||L.dem.find(x=>x.id.endsWith(v.padStart(3,'0'))&&x.id.startsWith(v.replace(/\d+$/,'')||'PA'))||L.dem.find(x=>(x.prod||[]).includes(v)); if(!d&&m==='aloc'){ const n=norm(v); d=L.dem.find(x=>(x.prod||[]).some(c=>norm(prodName(c)||'').includes(n))); } if(d) layFocus(m,d.id); else toast('Não achei '+v+' no layout.'); };
   q.oninput=()=>{ if(L.by[q.value.trim().toUpperCase()]) layFocus(m,q.value.trim().toUpperCase()); };
 }
-function laySel(m,id){ const U=layU(m), R=$('#v-lay-'+m); U.sel=id; R.querySelectorAll('.layMap [data-id]').forEach(g=>g.classList.toggle('sel',g.dataset.id===id)); R.querySelector('.layDet').innerHTML=layDetail(S.lay,m,U); }
-function layFocus(m,id){ const L=S.lay, d=L.by[id]; if(!d) return; const U=layU(m); if(m==='dem'&&!U.tipos[d.tipo]){ U.tipos[d.tipo]=1; } U.sel=id; const p=14, [x,y,w,h]=d.bb, W=Math.max(w+p*2,40), H=Math.max(h+p*2,30); U.vb=[x+w/2-W/2,y+h/2-H/2,W,H]; renderLay(m); }
+function laySel(m,id){ const U=layU(m), R=$('#v-lay-'+m); U.sel=id; U.edit=''; R.querySelectorAll('.layMap [data-id]').forEach(g=>g.classList.toggle('sel',g.dataset.id===id)); R.querySelector('.layDet').innerHTML=layDetail(S.lay,m,U); layDetBind(m); }
+function layFocus(m,id){ const L=S.lay, d=L.by[id]; if(!d) return; const U=layU(m); U.edit=''; if(m==='dem'&&U.tipos[d.tipo]===0){ U.tipos[d.tipo]=1; } U.sel=id; const p=14, [x,y,w,h]=d.bb, W=Math.max(w+p*2,40), H=Math.max(h+p*2,30); U.vb=[x+w/2-W/2,y+h/2-H/2,W,H]; renderLay(m); }
 
 /* ===================== copiar imagem ===================== */
 function shotInline(src,dst){ const A=[src,...src.querySelectorAll('*')], B=[dst,...dst.querySelectorAll('*')]; if(A.length!==B.length||A.length>20000) return;
@@ -6420,7 +6451,7 @@ const AC_CEL=[['cel-icc','Duplo check (reconferência)'],['cel-rec','Recontagem 
 const AC_SENS=['gp-adv','rm-var','rm-ppr','rm-premios','users','carga'];
 const AC_ADM=['users','carga'];
 const AC_COL=['#2563eb','#16a34a','#9333ea','#f97316','#059669','#7c3aed','#0ea5e9','#ea580c'];
-const AC_WP={geral:['hist/','snaps/'],sku:['hist/','snaps/'],hist:['hist/','snaps/'],hs:['mov/','movs/'],crit:['config/criticos'],aging:['aging/'],farol:['puxada/','config/farol','config/transito','config/sla'],vld:['valid/'],vlc:['valid/'],vls:['valid/'],vlh:['valid/'],vla:['valid/'],pzc:['config/pzc'],icc:['est/recsess'],escala:['pessoas/escala'],'gp-fer':['pessoas/ferias'],'gp-vag':['pessoas/vagas'],'gp-adv':['pessoas/medidas'],dpo:['dpo/'],ce:['est/cont','est/just','est/cecfg','est/cehist','est/saldo','est/agmap','est/rec/','est/rec-idx'],cs:['cs/','bal/'],bal:['bal/'],'ce-rec':['est/recsess'],cad:['est/prodcad'],vales:['vales/'],vga:['vales/'],palet:['master/pal'],arm:['config/armazem','master/cap'],expurgo:['config/expurgo'],'cel-icc':['est/recsess'],'cel-rec':['est/recsess']};
+const AC_WP={'lay-dem':['layout/'],'lay-aloc':['layout/'],geral:['hist/','snaps/'],sku:['hist/','snaps/'],hist:['hist/','snaps/'],hs:['mov/','movs/'],crit:['config/criticos'],aging:['aging/'],farol:['puxada/','config/farol','config/transito','config/sla'],vld:['valid/'],vlc:['valid/'],vls:['valid/'],vlh:['valid/'],vla:['valid/'],pzc:['config/pzc'],icc:['est/recsess'],escala:['pessoas/escala'],'gp-fer':['pessoas/ferias'],'gp-vag':['pessoas/vagas'],'gp-adv':['pessoas/medidas'],dpo:['dpo/'],ce:['est/cont','est/just','est/cecfg','est/cehist','est/saldo','est/agmap','est/rec/','est/rec-idx'],cs:['cs/','bal/'],bal:['bal/'],'ce-rec':['est/recsess'],cad:['est/prodcad'],vales:['vales/'],vga:['vales/'],palet:['master/pal'],arm:['config/armazem','master/cap'],expurgo:['config/expurgo'],'cel-icc':['est/recsess'],'cel-rec':['est/recsess']};
 let _acA=null;
 function acAreas(){ if(_acA) return _acA; const m=new Map(); $$('#tabs a[data-v]').forEach(a=>{ const g=a.dataset.g; if(!m.has(g)) m.set(g,[]); m.get(g).push([a.dataset.v,a.title.replace(/\s*\(admin\)$/,'')]); }); m.set('Celular',AC_CEL); return _acA=[...m].map(([g,vs])=>({g,cat:AC_CAT[g]||'Operacional',vs})); }
 const acViews=()=>acAreas().flatMap(a=>a.vs.map(x=>x[0]));
