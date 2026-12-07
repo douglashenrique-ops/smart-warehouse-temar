@@ -634,6 +634,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
     <button id="btnOut" title="Sair do sistema">Sair</button>
     <button id="btnTheme" title="Mudar para o tema claro" style="font-size:15px;padding:5px 10px">🌙</button>
     <button id="btnXlsx" title="Baixar a aba atual em Excel, colorido">⬇<span class="btxt"> Excel desta aba</span></button>
+    <button id="btnCel" style="display:none" title="Abrir os apps do celular: duplo check do carregamento e recontagem de estoque">📱<span class="btxt"> Duplo check</span></button>
     <button id="btnCopy" title="Copiar a tela atual como imagem (para WhatsApp)">📋<span class="btxt"> Copiar imagem</span></button>
   </div>
 </header>
@@ -4884,10 +4885,15 @@ async function renderIcc(){ const el=$('#iccBody'); const cfg=await iccCfg(); co
     const bindTop=()=>{ const o=$('#cfOut'); if(o) o.onclick=()=>{ document.body.classList.remove('conf'); c.innerHTML=''; renderIcc(); }; };
     iccConf(c,{top,bindTop,back:()=>{ document.body.classList.remove('conf'); c.innerHTML=''; renderIcc(); }}); }; }
 /* ---- tela do conferente (celular) ---- */
+/* quem tem o duplo check/recontagem junto com outros acessos: entra no LogTower e abre os apps pelo botão 📱 */
+function celAcc(){ return ACL.admin||acLvl('cel-icc')>0||acLvl('cel-rec')>0; }
+function celOpen(){ if(!S.celMix){ S._roBak=Store.ro; } S.celMix=true; Store.ro=false; S.ui.cfApp=null; S.ui.cfS=null; renderConf(); window.scrollTo(0,0); }
+function celClose(){ clearTimeout(S._iccPoll); S.celMix=false; Store.ro=S._roBak!=null?S._roBak:Store.ro; document.body.classList.remove('conf'); renderView(curView()); }
 async function renderConf(){ let el=$('#confApp'); if(!el){ el=document.createElement('div'); el.id='confApp'; document.body.appendChild(el); } document.body.classList.add('conf');
-  const U=S.ui; const top=(t,back)=>`<div class="cfTop">${back?`<button class="cfBack" id="cfBack">←</button>`:''}<div style="flex:1;min-width:0"><div class="cfT">${t}</div><div class="note">${esc(ceMe())} · Conferente</div></div><button id="cfRf" title="Atualizar">↻</button><button id="cfOut">Sair</button></div>`;
-  const bindTop=()=>{ const o=$('#cfOut'); if(o) o.onclick=async()=>{ try{ await SB.auth.signOut(); }catch(e){} location.hash=''; location.reload(); }; const r=$('#cfRf'); if(r) r.onclick=()=>renderConf(); };
-  if(!U.cfApp&&!U.cfS){ el.innerHTML=top('LogTower · Conferente')+`<div class="cfMenu"><button class="cfApp" data-app="icc"><img src="img/duplo-check.png" alt="" width="64" height="96"><div><div class="cfAppT">Duplo check do carregamento</div><div class="note">reconferir os carros montados · ICC</div></div><span class="cfGo">›</span></button><button class="cfApp" data-app="rec"><img src="img/recontagem.png" alt="" width="80" height="80"><div><div class="cfAppT">Recontagem de estoque</div><div class="note">itens enviados pelo controle para recontar</div></div><span class="cfGo">›</span></button></div>`; bindTop(); $$('#confApp [data-app]').forEach(b=>b.onclick=()=>{ U.cfApp=b.dataset.app; renderConf(); }); return; }
+  const U=S.ui, mix=!!S.celMix; const top=(t,back)=>`<div class="cfTop">${back?`<button class="cfBack" id="cfBack">←</button>`:''}<div style="flex:1;min-width:0"><div class="cfT">${t}</div><div class="note">${esc(ceMe())} · Conferente</div></div><button id="cfRf" title="Atualizar">↻</button>${mix?'<button id="cfLT" title="Voltar para o LogTower">LogTower</button>':''}<button id="cfOut">Sair</button></div>`;
+  const bindTop=()=>{ const o=$('#cfOut'); if(o) o.onclick=async()=>{ try{ await SB.auth.signOut(); }catch(e){} location.hash=''; location.reload(); }; const r=$('#cfRf'); if(r) r.onclick=()=>renderConf(); const lt=$('#cfLT'); if(lt) lt.onclick=celClose; };
+  if(!U.cfApp&&!U.cfS){ const vI=!mix||ACL.admin||acLvl('cel-icc')>0, vR=!mix||ACL.admin||acLvl('cel-rec')>0;
+    el.innerHTML=top('LogTower · Conferente')+`<div class="cfMenu">${vI?`<button class="cfApp" data-app="icc"><img src="img/duplo-check.png" alt="" width="64" height="96"><div><div class="cfAppT">Duplo check do carregamento</div><div class="note">reconferir os carros montados · ICC</div></div><span class="cfGo">›</span></button>`:''}${vR?`<button class="cfApp" data-app="rec"><img src="img/recontagem.png" alt="" width="80" height="80"><div><div class="cfAppT">Recontagem de estoque</div><div class="note">itens enviados pelo controle para recontar</div></div><span class="cfGo">›</span></button>`:''}</div>`; bindTop(); $$('#confApp [data-app]').forEach(b=>b.onclick=()=>{ U.cfApp=b.dataset.app; renderConf(); }); return; }
   if(U.cfApp==='icc') return iccConf(el,{top:(t,b)=>top(t,b),bindTop,back:()=>{ U.cfApp=null; renderConf(); }});
   if(!U.cfS){ el.innerHTML=top('Recontagem de estoque',1)+'<div class="note" style="padding:10px">Carregando…</div>'; bindTop();
     const ids=(await ceSessIdx()).slice(-40).reverse(); const docs=(await Promise.all(ids.map(i=>Store.get('est/recsess/'+i).catch(()=>null)))).filter(Boolean); const open=docs.filter(d=>d.status==='aberta'||d.status==='contada');
@@ -6381,7 +6387,9 @@ async function authStart(){
   if(!ACL.admin&&!acFirst()){ await SB.auth.signOut(); $('#auth').style.display='flex'; document.body.classList.remove('booting'); $('#lMsg').textContent='Seu usuário ainda não tem áreas liberadas. Fale com o administrador.'; return; }
   $('#whoPill').innerHTML=`<span class="wn"><b>${esc((p.nome||p.email).split(' ').slice(0,2).join(' '))}</b></span><span class="rtag ${p.papel}">${esc(ACL.f||(p.papel==='admin'?'Administrador':'Consulta'))}</span>`;
   $('#auth').style.display='none'; document.body.classList.remove('booting'); setHH();
+  const bc=$('#btnCel'); if(bc){ bc.style.display=celAcc()?'':'none'; bc.onclick=celOpen; }
   appInit();
+  if(!ACL.admin&&celAcc()&&isMob()) setTimeout(celOpen,600); /* no celular, quem tem duplo check já abre os apps */
 }
 $('#fLogin').onsubmit=async e=>{ e.preventDefault(); const b=$('#lBtn'); b.disabled=true; $('#lMsg').textContent='';
   const {error}=await SB.auth.signInWithPassword({email:loginMail($('#lEmail').value),password:$('#lPass').value});
