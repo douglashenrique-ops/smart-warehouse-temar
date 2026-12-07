@@ -124,6 +124,13 @@ td.num{font-family:"JetBrains Mono",monospace}
 .bar{position:relative;height:6px;background:var(--surface-3);border-radius:3px;min-width:70px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
 .empty{padding:60px 20px;text-align:center;color:var(--text-secondary)}
+.layW{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:1000px){.layW{grid-template-columns:1fr}}
+.layMap{position:relative;height:72vh;min-height:420px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line);touch-action:none;cursor:grab}.layMap.drag{cursor:grabbing}.layMap svg{width:100%;height:100%;display:block}
+.layMap [data-id]{cursor:pointer}.layMap [data-id]:hover rect{stroke:#fff;stroke-width:.35}.layMap .sel rect{stroke:#fff!important;stroke-width:.6!important}
+.layZ{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.layZ button{width:34px;height:34px;padding:0;font-size:18px;line-height:1}
+.layLeg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:8px 2px 0}.layLeg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.layDet .big{font-size:26px;font-weight:800;letter-spacing:.5px}.layDet .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.layDet .row span{color:var(--text-secondary)}
+.layChip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;background:var(--surface-2);cursor:pointer;color:var(--text-secondary)}.layChip.on{color:var(--text-primary);border-color:var(--s-real);background:rgba(57,135,229,.15)}.layChip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .empty b{display:block;font-size:18px;color:var(--text-primary);margin-bottom:8px}
 .drops{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .drop{border:1.5px dashed var(--line);border-radius:var(--r);padding:16px;background:var(--surface-1);cursor:pointer;transition:border-color .15s}
@@ -647,6 +654,13 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="pareto" data-g="Estoque e ocupação" title="Pareto por família"><span class="ic">📶</span><span class="lb">Pareto por família</span></a>
   <a data-v="hist" data-g="Estoque e ocupação" title="Histórico diário"><span class="ic">📅</span><span class="lb">Histórico diário</span></a>
   <a data-v="val" data-g="Estoque e ocupação" title="Valorização"><span class="ic">💰</span><span class="lb">Valorização</span></a>
+  </div>
+  </div>
+  <div class="ng" data-g="Layout do armazém">
+  <button type="button" class="ngh" title="Layout do armazém"><span class="ngi" style="background:linear-gradient(135deg,#f59e0b,#b45309)"><i class="ti ti-layout-grid" aria-hidden="true"></i></span><span class="lb ngn">Layout do armazém</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
+  <a data-v="lay-dem" data-g="Layout do armazém" title="Demarcação"><span class="ic">📐</span><span class="lb">Demarcação</span></a>
+  <a data-v="lay-aloc" data-g="Layout do armazém" title="Layout alocado"><span class="ic">🗺️</span><span class="lb">Layout alocado</span></a>
   </div>
   </div>
   <div class="ng" data-g="Giro e saídas">
@@ -1311,6 +1325,10 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
     </div>
   </section>
 
+  <!-- LAYOUT DO ARMAZÉM -->
+  <section class="view" id="v-lay-dem"></section>
+  <section class="view" id="v-lay-aloc"></section>
+
   <!-- VALORIZAÇÃO -->
   <section class="view" id="v-val">
     <div id="valEmpty" class="empty"></div>
@@ -1792,7 +1810,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ eoMount(v); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ eoMount(v); if(v==='lay-dem'||v==='lay-aloc') return renderLay(v.slice(4)); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -6038,6 +6056,90 @@ $('#btnXlsx').onclick=async()=>{
   btn.disabled=false; btn.textContent=old;
 };
 
+
+/* ===================== LAYOUT DO ARMAZÉM ===================== */
+const LAY_TIPO={PA:['Armazém · blocado (PA)','#3b82f6'],PK:['Picking (PK)','#f59e0b'],PR:['PR','#14b8a6'],SE:['Sem endereço','#ef4444']};
+const LAY_FAM={rgb:['RGB','#22a35a'],l269:['Lata 269','#94a3b8'],l350:['Lata 350','#d4a017'],pet:['PET','#3b82f6'],ln:['Long neck','#d061b8'],cy:['Ciano (a definir)','#14b8a6'],oth:['Outros','#64748b'],'':['Sem família','#475569']};
+const LAY_OTH={TC:['TC · quadrados do picking','#f97316'],TP:['TP · área das tendas','#a855f7'],TDEV:['TDEV','#eab308'],AG:['AG · parque de vasilhames','#10b981']};
+const LAY_HL=9.85; /* hl por palete usado no Excel */
+async function layLoad(){ if(S.lay) return S.lay; const r=await fetch('layout/temar.json',{cache:'no-cache'}); if(!r.ok) throw new Error('arquivo do layout não carregou ('+r.status+')'); const L=await r.json(); L.by={};
+  L.dem.forEach(d=>{ L.by[d.id]=d; d.fam=d.fam||''; const X0=Math.min(...d.rs.map(r=>r[0])),Y0=Math.min(...d.rs.map(r=>r[1])),X1=Math.max(...d.rs.map(r=>r[0]+r[2])),Y1=Math.max(...d.rs.map(r=>r[1]+r[3])); d.bb=[X0,Y0,X1-X0,Y1-Y0]; }); const fl=L.bg.filter(r=>r[4]==='in'); const bx0=Math.min(...fl.map(r=>r[0])),by0=Math.min(...fl.map(r=>r[1])); L.bld=[bx0,by0,Math.max(...fl.map(r=>r[0]+r[2]))-bx0,Math.max(...fl.map(r=>r[1]+r[3]))-by0]; return S.lay=L; }
+function layU(m){ S.ui.lay=S.ui.lay||{}; return S.ui.lay[m]=S.ui.lay[m]||{sel:'',tipos:{PA:1,PK:1,PR:1,SE:1},fams:{},oth:false,vb:null}; }
+const layM=v=>(v*0.5).toLocaleString('pt-BR',{maximumFractionDigits:1});
+function layColor(d,m){ return m==='dem'?LAY_TIPO[d.tipo][1]:(LAY_FAM[d.fam]||LAY_FAM.oth)[1]; }
+function layVis(d,m,U){ if(m==='dem') return !!U.tipos[d.tipo]; const k=Object.keys(U.fams).filter(f=>U.fams[f]); return !k.length||k.includes(d.fam); }
+function layDetail(L,m,U){ const d=L.by[U.sel]; if(!d) return `<div class="note" style="line-height:1.6">Clique num endereço do mapa (ou busque pelo código) para ver os detalhes.<br><br>Cada célula do seu Excel vale <b>0,5 m</b>, então o desenho está em escala: o prédio tem cerca de ${layM(L.bld[2])} × ${layM(L.bld[3])} m.</div>`;
+  const [x,y,w,h]=d.bb; const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`; const fam=(LAY_FAM[d.fam]||LAY_FAM.oth)[0];
+  const prods=[...new Set(d.prod||[])];
+  return `<div class="big">${esc(d.id)}</div><div class="note" style="margin:2px 0 10px">${LAY_TIPO[d.tipo][0]}${d.semcap?' · <span style="color:var(--warning)">sem posições no Excel</span>':''}</div>
+   ${row('Família no Excel',`<span style="color:${(LAY_FAM[d.fam]||LAY_FAM.oth)[1]}">■</span> ${fam}`)}
+   ${row('Medidas',`${layM(w)} × ${layM(h)} m`)}${row('Área',`${(w*h*0.25).toLocaleString('pt-BR',{maximumFractionDigits:1})} m²`)}
+   ${d.tipo==='PK'?row('Posições de picking',f0(d.pos)):row('Posições no chão',f0(d.pos))}
+   ${d.tipo!=='PK'?row('Capacidade (paletes)',d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'):''}
+   ${d.tipo!=='PK'&&d.pos?row('Paletes por posição',(d.cap/d.pos).toLocaleString('pt-BR',{maximumFractionDigits:2})):''}
+   ${row('Capacidade em hl',((d.tipo==='PK'?d.pos:d.cap)*LAY_HL).toLocaleString('pt-BR',{maximumFractionDigits:0})+' hl')}
+   ${prods.length?`<div style="margin-top:12px"><div class="note" style="margin-bottom:4px">${m==='dem'?'Produto já direcionado no Excel':'Produtos direcionados'}</div>${prods.map(c=>`<div class="row"><span>${esc(c)}</span><b style="font-weight:500;text-align:right">${esc(prodName(c)||'—')}</b></div>`).join('')}</div>`:(m==='aloc'?`<div class="note" style="margin-top:12px">${d.tipo==='PA'?'No Excel este endereço está direcionado pela cor (família), sem código de produto.':'Sem produto direcionado no Excel.'}</div>`:'')}`; }
+async function renderLay(m){ const el=$('#v-lay-'+m); const U=layU(m);
+  if(!S.lay){ el.innerHTML='<div class="empty"><b>Carregando o layout…</b></div>'; try{ await layLoad(); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou o layout</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='lay-'+m) return; }
+  const L=S.lay; const D=L.dem; const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
+  const pa=D.filter(d=>d.tipo==='PA'||d.tipo==='SE'), pk=D.filter(d=>d.tipo==='PK'), pr=D.filter(d=>d.tipo==='PR');
+  const capPA=sum(pa,d=>d.cap), posPK=sum(pk,d=>d.pos), capT=capPA+posPK;
+  let kp, chips, leg;
+  if(m==='dem'){
+    kp=[kpi('Endereços no layout',f0(D.length),`${pa.filter(d=>d.tipo==='PA').length} PA · ${pk.length} PK · ${pr.length} PR`),kpi('Armazém (PA)',f0(capPA)+' pal',`${f0(sum(pa,d=>d.pos))} posições no chão`),kpi('Picking (PK)',f0(posPK)+' pal',`${f0(posPK)} posições de picking`),
+      kpi('Capacidade total',f0(capT)+' pal',`${f0(capT*LAY_HL)} hl (${String(LAY_HL).replace('.',',')} hl/pal)`),kpi('Total no Excel',f0(L.excel.total)+' pal',`Armazém ${f0(L.excel.armazem)} · Picking ${f0(L.excel.picking)}`,L.excel.total!==capT)].join('');
+    chips=Object.entries(LAY_TIPO).filter(([k])=>D.some(d=>d.tipo===k)).map(([k,[l,c]])=>`<span class="layChip${U.tipos[k]?' on':''}" data-lt="${k}"><i style="background:${c}"></i>${l} (${D.filter(d=>d.tipo===k).length})</span>`).join('');
+    leg=Object.entries(LAY_TIPO).filter(([k])=>D.some(d=>d.tipo===k)).map(([k,[l,c]])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')+'<span><i style="background:#b91c1c"></i>Red zone / docas</span><span><i style="background:#ca8a04"></i>Faixa amarela</span>';
+  } else {
+    const fams=Object.keys(LAY_FAM).filter(f=>D.some(d=>d.fam===f));
+    const byF=f=>sum(pa.filter(d=>d.fam===f),d=>d.cap)+sum(pk.filter(d=>d.fam===f),d=>d.pos);
+    const skus=new Set(D.flatMap(d=>d.prod||[]));
+    kp=[kpi('Capacidade total',f0(capT)+' pal',`${f0(capPA)} armazém · ${f0(posPK)} picking`),...fams.filter(f=>f).sort((a,b)=>byF(b)-byF(a)).slice(0,4).map(f=>kpi(LAY_FAM[f][0],f0(byF(f))+' pal',`${fP(capT?byF(f)/capT:0)} da capacidade`)),kpi('SKUs direcionados',f0(skus.size),`códigos de produto no picking e no ciano`)].join('');
+    chips=fams.map(f=>`<span class="layChip${U.fams[f]?' on':''}" data-lf="${f}"><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('');
+    leg=fams.map(f=>`<span><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('');
+  }
+  // svg
+  const fill=k=>LAY_BG[k]||(m==='aloc'?(LAY_FAM[k]||LAY_FAM.oth)[1]:'var(--surface-3)');
+  const LAY_BG={in:'var(--surface-2)',red:'#b91c1c',yel:'#ca8a04'};
+  let g=L.bg.map(([x,y,w,h,k])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill(k)}"${k==='red'?' opacity=".8"':m==='aloc'&&!LAY_BG[k]?' opacity=".35"':''}/>`).join('');
+  g+=L.areas.map(([x,y,t])=>`<text x="${x}" y="${y+1.6}" font-size="${/ESP$/.test(t)?1.6:2.4}" fill="var(--text-secondary)" font-weight="600" style="pointer-events:none">${esc(t)}</text>`).join('');
+  if(U.oth) g+=L.oth.map(([t,l,x,y,w,h])=>{ const c=(LAY_OTH[t]||['',"#999"])[1]; return `<rect x="${x}" y="${y}" width="${Math.max(w,1)}" height="${Math.max(h,1)}" fill="${c}" opacity=".55" rx=".3"><title>${esc(l)}</title></rect>`; }).join('');
+  g+=D.filter(d=>layVis(d,m,U)).map(d=>{ const c=layColor(d,m); const lab=d.tipo!=='PK'&&d.bb[2]>=2?`<text x="${d.bb[0]+d.bb[2]/2}" y="${d.bb[1]+(d.bb[3]>4?1.7:d.bb[3]/2+.5)}" font-size="${d.bb[2]>=3?1.25:.95}" text-anchor="middle" fill="#fff" font-weight="700" style="pointer-events:none">${esc(d.id.replace(/^PA/,''))}</text>`:'';
+    return `<g data-id="${d.id}"${U.sel===d.id?' class="sel"':''}>${d.rs.map(([x,y,w,h])=>`<rect x="${x+.08}" y="${y+.08}" width="${w-.16}" height="${h-.16}" rx=".25" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".12"/>`).join('')}${lab}<title>${esc(d.id)}${d.prod&&d.prod.length?' · '+esc([...new Set(d.prod)].join(', ')):''}</title></g>`; }).join('');
+  const vb=U.vb||[0,0,L.W,L.H];
+  const rows=D.slice().sort((a,b)=>a.id.localeCompare(b.id,'pt-BR',{numeric:true}));
+  el.innerHTML=`<div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap">
+      <input type="search" class="layQ" list="layQL-${m}" placeholder="Buscar endereço (PA052, PK101…)${m==='aloc'?' ou produto':''}" style="min-width:260px"><datalist id="layQL-${m}">${rows.map(d=>`<option value="${d.id}">`).join('')}</datalist>
+      ${chips}<label class="pill" style="margin-left:4px"><input type="checkbox" class="layOth" ${U.oth?'checked':''}> sinalização planejada (TC, TP, TDEV, AG)</label>
+      <span class="note" style="margin-left:auto">fonte: ${esc(L.fonte)}</span></div>
+    <div class="grid kpis" style="margin-bottom:12px">${kp}</div>
+    <div class="layW"><div class="card" style="padding:10px"><div class="layMap"><svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${g}</svg>
+      <div class="layZ" data-html2canvas-ignore><button data-z="1.4" title="Aproximar">+</button><button data-z="0.7" title="Afastar">−</button><button data-z="0" title="Ver o armazém inteiro">⤢</button></div></div>
+      <div class="layLeg">${leg}<span class="note">roda do mouse = zoom · arraste = mover</span></div></div>
+     <div class="card layDet">${layDetail(L,m,U)}</div></div>
+    <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Lista de endereços (${rows.length})</summary><div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Endereço</th><th class="l">Tipo</th><th class="l">Família</th><th>Posições</th><th>Capacidade (pal)</th><th>Medidas (m)</th><th class="l">Produtos no Excel</th></tr></thead><tbody>
+     ${rows.map(d=>`<tr data-lr="${d.id}" style="cursor:pointer"><td class="l"><b>${d.id}</b></td><td class="l">${LAY_TIPO[d.tipo][0]}</td><td class="l">${(LAY_FAM[d.fam]||LAY_FAM.oth)[0]}</td><td class="num">${f0(d.pos)}</td><td class="num">${d.tipo==='PK'?f0(d.pos):d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'}</td><td class="num">${layM(d.bb[2])} × ${layM(d.bb[3])}</td><td class="l">${esc([...new Set(d.prod||[])].join(', '))}</td></tr>`).join('')}</tbody></table></div></details>`;
+  layBind(m);
+}
+function layBind(m){ const U=layU(m), L=S.lay, R=$('#v-lay-'+m), box=R.querySelector('.layMap'), svg=box.querySelector('svg');
+  const get=()=>svg.getAttribute('viewBox').split(' ').map(Number); const set=v=>{ U.vb=v; svg.setAttribute('viewBox',v.join(' ')); };
+  const zoom=(f,cx,cy)=>{ const v=get(); const nw=Math.min(L.W*1.4,Math.max(12,v[2]/f)), nh=nw*v[3]/v[2]; cx=cx??v[0]+v[2]/2; cy=cy??v[1]+v[3]/2; set([cx-(cx-v[0])*nw/v[2],cy-(cy-v[1])*nh/v[3],nw,nh]); };
+  const pt=e=>{ const r=svg.getBoundingClientRect(), v=get(), s=Math.max(v[2]/r.width,v[3]/r.height); const ox=(r.width-v[2]/s)/2, oy=(r.height-v[3]/s)/2; return [v[0]+(e.clientX-r.left-ox)*s, v[1]+(e.clientY-r.top-oy)*s, s]; };
+  box.addEventListener('wheel',e=>{ e.preventDefault(); const [x,y]=pt(e); zoom(e.deltaY<0?1.2:1/1.2,x,y); },{passive:false});
+  let dr=null; box.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; dr={x:e.clientX,y:e.clientY,v:get(),s:pt(e)[2],mv:false}; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove',e=>{ if(!dr) return; const dx=e.clientX-dr.x, dy=e.clientY-dr.y; if(Math.abs(dx)+Math.abs(dy)>4){ dr.mv=true; box.classList.add('drag'); } if(dr.mv) set([dr.v[0]-dx*dr.s,dr.v[1]-dy*dr.s,dr.v[2],dr.v[3]]); });
+  box.addEventListener('pointerup',e=>{ const was=dr&&dr.mv; dr=null; box.classList.remove('drag'); if(was) return; const t=document.elementFromPoint(e.clientX,e.clientY); const gg=t&&t.closest&&t.closest('[data-id]'); laySel(m,gg?gg.dataset.id:''); });
+  [...box.querySelectorAll('[data-z]')].forEach(b=>b.onclick=()=>{ const f=+b.dataset.z; if(!f){ U.vb=null; set([0,0,L.W,L.H]); } else zoom(f); });
+  $$('#v-lay-'+m+' [data-lt]').forEach(c=>c.onclick=()=>{ U.tipos[c.dataset.lt]=U.tipos[c.dataset.lt]?0:1; renderLay(m); });
+  $$('#v-lay-'+m+' [data-lf]').forEach(c=>c.onclick=()=>{ U.fams[c.dataset.lf]=!U.fams[c.dataset.lf]; renderLay(m); });
+  R.querySelector('.layOth').onchange=e=>{ U.oth=e.target.checked; renderLay(m); };
+  $$('#v-lay-'+m+' [data-lr]').forEach(tr=>tr.onclick=()=>{ layFocus(m,tr.dataset.lr); box.scrollIntoView({behavior:'smooth',block:'center'}); });
+  const q=R.querySelector('.layQ'); q.onkeydown=e=>{ if(e.key!=='Enter') return; const v=q.value.trim().toUpperCase(); if(!v) return; let d=L.by[v]||L.dem.find(x=>x.id.endsWith(v.padStart(3,'0'))&&x.id.startsWith(v.replace(/\d+$/,'')||'PA'))||L.dem.find(x=>(x.prod||[]).includes(v)); if(!d&&m==='aloc'){ const n=norm(v); d=L.dem.find(x=>(x.prod||[]).some(c=>norm(prodName(c)||'').includes(n))); } if(d) layFocus(m,d.id); else toast('Não achei '+v+' no layout.'); };
+  q.oninput=()=>{ if(L.by[q.value.trim().toUpperCase()]) layFocus(m,q.value.trim().toUpperCase()); };
+}
+function laySel(m,id){ const U=layU(m), R=$('#v-lay-'+m); U.sel=id; R.querySelectorAll('.layMap [data-id]').forEach(g=>g.classList.toggle('sel',g.dataset.id===id)); R.querySelector('.layDet').innerHTML=layDetail(S.lay,m,U); }
+function layFocus(m,id){ const L=S.lay, d=L.by[id]; if(!d) return; const U=layU(m); if(m==='dem'&&!U.tipos[d.tipo]){ U.tipos[d.tipo]=1; } U.sel=id; const p=14, [x,y,w,h]=d.bb, W=Math.max(w+p*2,40), H=Math.max(h+p*2,30); U.vb=[x+w/2-W/2,y+h/2-H/2,W,H]; renderLay(m); }
+
 /* ===================== copiar imagem ===================== */
 function shotInline(src,dst){ const A=[src,...src.querySelectorAll('*')], B=[dst,...dst.querySelectorAll('*')]; if(A.length!==B.length||A.length>20000) return;
   const P=['color','background-color','padding-top','padding-right','padding-bottom','padding-left','font-size','font-weight','border-radius'];
@@ -6072,7 +6174,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','cs','bal','icc','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users'].includes(h)) go(h); else if(!ACL.admin) go(curView());
+  const h=(location.hash||'').slice(1); if(['cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','cs','bal','icc','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users','lay-dem','lay-aloc'].includes(h)) go(h); else if(!ACL.admin) go(curView());
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
@@ -6312,7 +6414,7 @@ function balDet(a,cols,val,cell){ const A=BAL_AT.find(x=>x[0]===a), ME=S.ui.balM
     <tr><td class="l note">Acumulado</td>${accs.map(v=>cell(v)).join('')}<td></td></tr></tbody></table></div><div style="height:220px;margin-top:10px"><canvas id="chBalD"></canvas></div></div>`; }
 
 /* ===================== Gestão de Acessos ===================== */
-const AC_CAT={'Cockpit':'Operacional','Estoque e ocupação':'Operacional','Giro e saídas':'Operacional','Abastecimento':'Operacional','Validade':'Operacional','KPIs do Armazém':'Gestão','Prejuízo':'Gestão','Remuneração':'Gestão','Gestão de Pessoas':'Administrativo','Cadastros e config.':'Administrativo','Conciliação estoque':'Controle','Book DPO':'Controle','Celular':'Celular'};
+const AC_CAT={'Cockpit':'Operacional','Estoque e ocupação':'Operacional','Layout do armazém':'Operacional','Giro e saídas':'Operacional','Abastecimento':'Operacional','Validade':'Operacional','KPIs do Armazém':'Gestão','Prejuízo':'Gestão','Remuneração':'Gestão','Gestão de Pessoas':'Administrativo','Cadastros e config.':'Administrativo','Conciliação estoque':'Controle','Book DPO':'Controle','Celular':'Celular'};
 const AC_CATS=[['Operacional','ti-settings-2'],['Gestão','ti-chart-bar'],['Administrativo','ti-users'],['Controle','ti-shield-check'],['Celular','ti-device-mobile']];
 const AC_CEL=[['cel-icc','Duplo check (reconferência)'],['cel-rec','Recontagem de estoque'],['cel-fm','Formando Motorista']];
 const AC_SENS=['gp-adv','rm-var','rm-ppr','rm-premios','users','carga'];
