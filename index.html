@@ -127,7 +127,7 @@ td.num{font-family:"JetBrains Mono",monospace}
 .layW{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}@media(max-width:1000px){.layW{grid-template-columns:1fr}}
 .layMap{position:relative;height:72vh;min-height:420px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line);touch-action:none;cursor:grab}.layMap.drag{cursor:grabbing}.layMap svg{width:100%;height:100%;display:block}
 .layMap [data-id]{cursor:pointer}.layMap [data-id]:hover rect{stroke:#fff;stroke-width:.35}.layMap .sel rect{stroke:#fff!important;stroke-width:.6!important}
-.layZ{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.layZ button{width:34px;height:34px;padding:0;font-size:18px;line-height:1}
+.layZ{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.layFS{position:fixed!important;inset:0;z-index:3000;background:var(--bg);padding:12px;overflow:auto}.layFS .kpis,.layFS details{display:none!important}.layFS .layMap{height:calc(100vh - 96px)}.layFS .layW{grid-template-columns:minmax(0,1fr) 280px}.layMap.fxed [data-fx]{cursor:move}.layZ button{width:34px;height:34px;padding:0;font-size:18px;line-height:1}
 .layLeg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:8px 2px 0}.layLeg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
 .layDet .big{font-size:26px;font-weight:800;letter-spacing:.5px}.layDet .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.layDet .row span{color:var(--text-secondary)}
 .layChip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;background:var(--surface-2);cursor:pointer;color:var(--text-secondary)}.layChip.on{color:var(--text-primary);border-color:var(--s-real);background:rgba(57,135,229,.15)}.layChip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -6064,7 +6064,7 @@ const LAY_OP=['TC','TP','TDEV','AG'];
 const LAY_FAM={rgb:['RGB','#22a35a'],l269:['Lata 269','#94a3b8'],l350:['Lata 350','#d4a017'],pet:['PET','#3b82f6'],ln:['Long neck','#d061b8'],cy:['Ciano (a definir)','#14b8a6'],oth:['Outros','#64748b'],'':['Sem família','#475569']};
 const LAY_HL=9.85; /* hl por palete usado no Excel */
 async function layLoad(){ if(S.lay) return S.lay; const r=await fetch('layout/temar.json',{cache:'no-cache'}); if(!r.ok) throw new Error('arquivo do layout não carregou ('+r.status+')'); const L=await r.json();
-  L.base=L.dem.map(d=>Object.assign({},d,{orig:d.id,fam:d.fam||''})); let E=null; try{ E=await Store.get('layout/edits'); }catch(e){} S.layEd=E&&E.e?E:{e:{}}; layApply(L); const fl=L.bg.filter(r=>r[4]==='in'); const bx0=Math.min(...fl.map(r=>r[0])),by0=Math.min(...fl.map(r=>r[1])); L.bld=[bx0,by0,Math.max(...fl.map(r=>r[0]+r[2]))-bx0,Math.max(...fl.map(r=>r[1]+r[3]))-by0]; return S.lay=L; }
+  L.base=L.dem.map(d=>Object.assign({},d,{orig:d.id,fam:d.fam||''})); let E=null; try{ E=await Store.get('layout/edits'); }catch(e){} S.layEd=E&&E.e?E:{e:{}}; let FX=null; try{ FX=await Store.get('layout/faixas'); }catch(e){} if(FX&&Array.isArray(FX.fx)){ S.layFx=FX.fx; S.layFxSaved=JSON.parse(JSON.stringify(FX.fx)); } layApply(L); const fl=L.bg.filter(r=>r[4]==='in'); const bx0=Math.min(...fl.map(r=>r[0])),by0=Math.min(...fl.map(r=>r[1])); L.bld=[bx0,by0,Math.max(...fl.map(r=>r[0]+r[2]))-bx0,Math.max(...fl.map(r=>r[1]+r[3]))-by0]; return S.lay=L; }
 function layApply(L){ const E=S.layEd.e; L.del=L.base.filter(b=>E[b.orig]&&E[b.orig].del);
   L.dem=L.base.filter(b=>!(E[b.orig]&&E[b.orig].del)).map(b=>{ const o=E[b.orig]||{}, d=Object.assign({},b); ['id','tipo','fam','pos','cap','obs'].forEach(k=>{ if(o[k]!==undefined&&o[k]!==null) d[k]=o[k]; }); d.ed=!!E[b.orig];
     const X0=Math.min(...d.rs.map(r=>r[0])),Y0=Math.min(...d.rs.map(r=>r[1])),X1=Math.max(...d.rs.map(r=>r[0]+r[2])),Y1=Math.max(...d.rs.map(r=>r[1]+r[3])); d.bb=[X0,Y0,X1-X0,Y1-Y0]; return d; });
@@ -6128,46 +6128,117 @@ async function renderLay(m){ const el=$('#v-lay-'+m); const U=layU(m);
     chips=fams.map(f=>`<span class="layChip${U.fams[f]?' on':''}" data-lf="${f}"><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('');
     leg=fams.map(f=>`<span><i style="background:${LAY_FAM[f][1]}"></i>${LAY_FAM[f][0]}</span>`).join('')+LAY_OP.map(t=>`<span><i style="background:${LAY_TIPO[t][1]}"></i>${t}</span>`).join('');
   }
-  // svg
-  const fill=k=>LAY_BG[k]||(m==='aloc'?(LAY_FAM[k]||LAY_FAM.oth)[1]:'var(--surface-3)');
-  const LAY_BG={in:'var(--surface-2)',red:'#b91c1c',yel:'#ca8a04'};
-  let g=L.bg.map(([x,y,w,h,k])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill(k)}"${k==='red'?' opacity=".8"':m==='aloc'&&!LAY_BG[k]?' opacity=".35"':''}/>`).join('');
-  g+=L.areas.map(([x,y,t])=>`<text x="${x}" y="${y+1.6}" font-size="${/ESP$/.test(t)?1.6:2.4}" fill="var(--text-secondary)" font-weight="600" style="pointer-events:none">${esc(t)}</text>`).join('');
-  g+=D.filter(d=>layVis(d,m,U)).map(d=>{ const c=layColor(d,m); const tx=d.id.replace(/^[A-Z]+-?/,'')||d.id, fs=Math.min(1.3,d.bb[2]/(tx.length*.62)); const lab=d.tipo!=='PK'&&d.bb[2]>=2?`<text x="${d.bb[0]+d.bb[2]/2}" y="${d.bb[1]+(d.bb[3]>4?1.7:d.bb[3]/2+fs*.35)}" font-size="${fs.toFixed(2)}" text-anchor="middle" fill="#fff" font-weight="700" style="pointer-events:none">${esc(tx)}</text>`:'';
-    return `<g data-id="${d.id}"${U.sel===d.id?' class="sel"':''}>${d.rs.map(([x,y,w,h])=>`<rect x="${x+.08}" y="${y+.08}" width="${w-.16}" height="${h-.16}" rx=".25" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".12"/>`).join('')}${lab}<title>${esc(d.id)}${d.prod&&d.prod.length?' · '+esc([...new Set(d.prod)].join(', ')):''}</title></g>`; }).join('');
   const vb=U.vb||[0,0,L.W,L.H];
   const rows=D.slice().sort((a,b)=>a.id.localeCompare(b.id,'pt-BR',{numeric:true}));
+  const adm=!Store.ro&&m==='dem';
   el.innerHTML=`<div class="toolbar" style="margin-bottom:10px;flex-wrap:wrap">
       <input type="search" class="layQ" list="layQL-${m}" placeholder="Buscar endereço (PA052, PK101…)${m==='aloc'?' ou produto':''}" style="min-width:260px"><datalist id="layQL-${m}">${rows.map(d=>`<option value="${d.id}">`).join('')}</datalist>
       ${chips}
-      <span class="note" style="margin-left:auto">fonte: ${esc(L.fonte)}</span></div>
+      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${adm?`<button data-lfx="tog" class="${U.fxEd?'primary':''}" title="Mover, criar, girar e excluir faixas de pedestre">🦓 ${U.fxEd?'Editando faixas':'Editar faixas'}</button>`:''}<button data-lpdf title="Baixa a planta em PDF vertical (A4) com a lista de endereços">⬇ PDF</button><button data-lfs title="Ocupar a tela inteira">⛶ Tela cheia</button></span></div>
     <div class="grid kpis" style="margin-bottom:12px">${kp}</div>
-    <div class="layW"><div class="card" style="padding:10px"><div class="layMap"><svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${g}</svg>
-      <div class="layZ" data-html2canvas-ignore><button data-z="1.4" title="Aproximar">+</button><button data-z="0.7" title="Afastar">−</button><button data-z="0" title="Ver o armazém inteiro">⤢</button></div></div>
-      <div class="layLeg">${leg}<span class="note">roda do mouse = zoom · arraste = mover</span></div></div>
-     <div class="card layDet">${layDetail(L,m,U)}</div></div>
+    <div class="layW"><div class="card" style="padding:10px"><div class="layMap${U.fxEd?' fxed':''}"><svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${laySvg(L,m,U,layPal(false))}</svg>
+      <div class="layZ" data-html2canvas-ignore><button data-z="1.4" title="Aproximar">+</button><button data-z="0.7" title="Afastar">−</button><button data-z="0" title="Ver o armazém inteiro">⤢</button><button data-lfs title="Tela cheia (Esc para sair)">⛶</button></div></div>
+      <div class="layLeg">${leg}<span><i style="background:repeating-linear-gradient(90deg,#dc2626 0 3px,#fff 3px 6px)"></i>Faixa vermelha/branca</span><span><i style="background:repeating-linear-gradient(90deg,#6b7280 0 3px,#fff 3px 6px)"></i>Faixa cinza/branca</span><span><i style="background:repeating-linear-gradient(90deg,#eab308 0 3px,#fff 3px 6px)"></i>Faixa de pedestre</span><span class="note">roda do mouse = zoom · arraste = mover${U.fxEd?' · clique numa faixa para editar, arraste para mover':''}</span></div></div>
+     <div class="card layDet">${U.fxEd?layFxPanel(m):layDetail(L,m,U)}</div></div>
     <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Lista de endereços (${rows.length})</summary><div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Endereço</th><th class="l">Tipo</th><th class="l">Família</th><th>Posições</th><th>Capacidade (pal)</th><th>Medidas (m)</th><th class="l">Produtos no Excel</th><th class="l">Obs.</th></tr></thead><tbody>
      ${rows.map(d=>`<tr data-lr="${d.id}" style="cursor:pointer"><td class="l"><b>${d.id}</b></td><td class="l">${LAY_TIPO[d.tipo][0]}</td><td class="l">${(LAY_FAM[d.fam]||LAY_FAM.oth)[0]}</td><td class="num">${f0(d.pos)}</td><td class="num">${d.tipo==='PK'?f0(d.pos):LAY_OP.includes(d.tipo)?'—':d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'}</td><td class="num">${layM(d.bb[2])} × ${layM(d.bb[3])}</td><td class="l">${esc([...new Set(d.prod||[])].join(', '))}</td><td class="l">${d.ed?'✏️ ':''}${esc(d.obs||'')}</td></tr>`).join('')}</tbody></table></div></details>
     ${L.del.length?`<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Excluídos do layout (${L.del.length})</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${L.del.map(b=>`<span class="layChip on">${esc(b.orig)}${Store.ro?'':` <button data-lres="${esc(b.orig)}" style="padding:1px 6px;margin-left:4px">restaurar</button>`}</span>`).join('')}</div></details>`:''}`;
+  el.classList.toggle('layFS',!!U.fs);
   layBind(m);
 }
+/* cores: tela (segue o tema) ou impressão (fundo branco) */
+function layPal(print){ if(print) return {bg:'#ffffff',floor:'#eef2f6',slot:'#cbd5e1',txt:'#334155',wall:'#1e293b',lab:'#ffffff'};
+  const cs=getComputedStyle(document.documentElement), v=k=>cs.getPropertyValue(k).trim(); return {bg:v('--bg')||'#0b1f30',floor:v('--surface-2')||'#15344c',slot:v('--surface-3')||'#1d4363',txt:v('--text-secondary')||'#c3c2b7',wall:v('--text-muted')||'#8aa3b8',lab:'#ffffff'}; }
+const LAY_FXC={vb:['#dc2626','Vermelha/branca'],cb:['#6b7280','Cinza/branca'],pd:['#eab308','Pedestre (amarela/branca)']};
+function layFxList(){ return S.layFx||S.lay.fx||[]; }
+function laySvg(L,m,U,P){ const D=L.dem;
+  const fill=k=>({in:P.floor,red:'#b91c1c',yel:'#ca8a04'})[k]||(m==='aloc'?(LAY_FAM[k]||LAY_FAM.oth)[1]:P.slot);
+  let g=`<defs>${Object.entries(LAY_FXC).map(([k,[c]])=>`<pattern id="fx-${k}-h" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#fff"/><rect width=".5" height="1" fill="${c}"/></pattern><pattern id="fx-${k}-v" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#fff"/><rect width="1" height=".5" fill="${c}"/></pattern>`).join('')}</defs>`;
+  g+=`<rect x="-500" y="-500" width="${L.W+1000}" height="${L.H+1000}" fill="${P.bg}"/>`;
+  g+=L.bg.map(([x,y,w,h,k])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill(k)}"${k==='red'?' opacity=".8"':''}/>`).join('');
+  g+=(L.walls||[]).map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P.wall}" stroke-width=".35" stroke-linecap="square"/>`).join('');
+  g+=layFxList().map(([x,y,w,h,t],i)=>`<rect class="fx" data-fx="${i}" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#fx-${LAY_FXC[t]?t:'vb'}-${w>=h?'h':'v'})" stroke="${U&&U.fxSel===i?'#22d3ee':'rgba(0,0,0,.25)'}" stroke-width="${U&&U.fxSel===i?.35:.08}"${U&&U.fxEd?'':' style="pointer-events:none"'}/>`).join('');
+  g+=L.areas.map(([x,y,t])=>`<text x="${x}" y="${y+1.6}" font-size="${/ESP$/.test(t)?1.6:2.4}" fill="${P.txt}" font-weight="600" font-family="Inter,Arial,sans-serif" style="pointer-events:none">${esc(t)}</text>`).join('');
+  g+=D.filter(d=>!U||layVis(d,m,U)).map(d=>{ const c=layColor(d,m); const tx=d.id.replace(/^[A-Z]+-?/,'')||d.id, fs=Math.min(1.3,d.bb[2]/(tx.length*.62)); const lab=d.tipo!=='PK'&&d.bb[2]>=2?`<text x="${d.bb[0]+d.bb[2]/2}" y="${d.bb[1]+(d.bb[3]>4?1.7:d.bb[3]/2+fs*.35)}" font-size="${fs.toFixed(2)}" text-anchor="middle" fill="${P.lab}" font-weight="700" font-family="Inter,Arial,sans-serif" style="pointer-events:none">${esc(tx)}</text>`:'';
+    return `<g data-id="${d.id}"${U&&U.sel===d.id?' class="sel"':''}${U&&U.fxEd?' style="pointer-events:none;opacity:.55"':''}>${d.rs.map(([x,y,w,h])=>`<rect x="${x+.08}" y="${y+.08}" width="${w-.16}" height="${h-.16}" rx=".25" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".12"/>`).join('')}${lab}<title>${esc(d.id)}${d.prod&&d.prod.length?' · '+esc([...new Set(d.prod)].join(', ')):''}</title></g>`; }).join('');
+  return g; }
+function layFxPanel(m){ const U=layU(m), F=layFxList(), f=F[U.fxSel]; const dirty=S.layFxDirty;
+  const top=`<div class="big" style="font-size:20px">🦓 Faixas de pedestre</div><div class="note" style="margin:4px 0 10px">${F.length} faixas · clique numa faixa para editar, arraste para mover${dirty?' · <b style="color:var(--warning)">alterações não salvas</b>':''}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button data-fa="new">＋ Nova faixa</button><button class="primary" data-fa="save" ${dirty?'':'disabled'}>💾 Salvar faixas</button>${dirty?'<button data-fa="undo">Descartar</button>':''}<button data-fa="reset" title="Volta para as faixas do Excel">↩ Faixas do Excel</button></div>`;
+  if(!f) return top+'<div class="note">Nenhuma faixa selecionada.</div>';
+  const [x,y,w,h,t]=f, hz=w>=h, len=hz?w:h, lar=hz?h:w; const n=v=>(v*0.5).toFixed(2).replace('.',',');
+  const inp=(k,lab,v)=>`<label class="note" style="display:block;margin-top:8px">${lab}<input data-fv="${k}" type="number" step="0.25" min="0.25" value="${(v*0.5).toFixed(2)}" style="width:100%;margin-top:3px"></label>`;
+  return top+`<div class="row"><span>Faixa nº</span><b>${U.fxSel+1}</b></div>
+   <label class="note" style="display:block;margin-top:8px">Tipo<select data-fv="t" style="width:100%;margin-top:3px">${Object.entries(LAY_FXC).map(([k,[,l]])=>`<option value="${k}" ${k===t?'selected':''}>${l}</option>`).join('')}</select></label>
+   ${inp('len','Comprimento (m)',len)}${inp('lar','Largura (m)',lar)}
+   <div class="row" style="margin-top:8px"><span>Posição</span><b>${n(x)} m · ${n(y)} m</b></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button data-fa="rot">⟳ Girar</button><button data-fa="dup">⧉ Duplicar</button><button class="danger" data-fa="del">Excluir faixa</button></div>`; }
+function layFxBind(m){ const U=layU(m), R=$('#v-lay-'+m), box=R.querySelector('.layDet'); if(!U.fxEd) return;
+  const F=()=>{ if(!S.layFx) S.layFx=JSON.parse(JSON.stringify(S.lay.fx||[])); return S.layFx; };
+  const redraw=()=>renderLay(m);
+  box.querySelectorAll('[data-fa]').forEach(b=>b.onclick=async()=>{ const a=b.dataset.fa, L=F();
+    if(a==='new'){ const v=U.vb||[0,0,S.lay.W,S.lay.H]; L.push([+(v[0]+v[2]/2-4).toFixed(2),+(v[1]+v[3]/2-.5).toFixed(2),8,1,'pd']); U.fxSel=L.length-1; S.layFxDirty=true; return redraw(); }
+    if(a==='rot'){ const f=L[U.fxSel]; if(!f) return; const cx=f[0]+f[2]/2, cy=f[1]+f[3]/2; [f[2],f[3]]=[f[3],f[2]]; f[0]=+(cx-f[2]/2).toFixed(2); f[1]=+(cy-f[3]/2).toFixed(2); S.layFxDirty=true; return redraw(); }
+    if(a==='dup'){ const f=L[U.fxSel]; if(!f) return; const g=f.slice(); g[0]+=1; g[1]+=1; L.push(g); U.fxSel=L.length-1; S.layFxDirty=true; return redraw(); }
+    if(a==='del'){ if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Confirmar exclusão'; return; } L.splice(U.fxSel,1); U.fxSel=-1; S.layFxDirty=true; return redraw(); }
+    if(a==='undo'){ S.layFx=S.layFxSaved?JSON.parse(JSON.stringify(S.layFxSaved)):null; S.layFxDirty=false; U.fxSel=-1; return redraw(); }
+    if(a==='reset'){ if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Confirmar: voltar ao Excel'; return; } S.layFx=JSON.parse(JSON.stringify(S.lay.fx||[])); S.layFxDirty=true; U.fxSel=-1; return redraw(); }
+    if(a==='save'){ b.disabled=true; try{ await Store.set('layout/faixas',{fx:L,at:new Date().toISOString(),by:(typeof ceMe==='function'?ceMe():'')||''}); S.layFxSaved=JSON.parse(JSON.stringify(L)); S.layFxDirty=false; toast('Faixas salvas ✓'); redraw(); }catch(e){ toast('Não salvou: '+(e.message||e),4000); b.disabled=false; } } });
+  box.querySelectorAll('[data-fv]').forEach(i=>i.onchange=()=>{ const L=F(), f=L[U.fxSel]; if(!f) return; const k=i.dataset.fv;
+    if(k==='t') f[4]=i.value; else { const v=Math.max(.5,(+i.value||0)/0.5), hz=f[2]>=f[3]; if(k==='len'){ if(hz) f[2]=v; else f[3]=v; } else { if(hz) f[3]=v; else f[2]=v; } }
+    S.layFxDirty=true; redraw(); }); }
 function layBind(m){ const U=layU(m), L=S.lay, R=$('#v-lay-'+m), box=R.querySelector('.layMap'), svg=box.querySelector('svg');
   const get=()=>svg.getAttribute('viewBox').split(' ').map(Number); const set=v=>{ U.vb=v; svg.setAttribute('viewBox',v.join(' ')); };
   const zoom=(f,cx,cy)=>{ const v=get(); const nw=Math.min(L.W*1.4,Math.max(12,v[2]/f)), nh=nw*v[3]/v[2]; cx=cx??v[0]+v[2]/2; cy=cy??v[1]+v[3]/2; set([cx-(cx-v[0])*nw/v[2],cy-(cy-v[1])*nh/v[3],nw,nh]); };
   const pt=e=>{ const r=svg.getBoundingClientRect(), v=get(), s=Math.max(v[2]/r.width,v[3]/r.height); const ox=(r.width-v[2]/s)/2, oy=(r.height-v[3]/s)/2; return [v[0]+(e.clientX-r.left-ox)*s, v[1]+(e.clientY-r.top-oy)*s, s]; };
   box.addEventListener('wheel',e=>{ e.preventDefault(); const [x,y]=pt(e); zoom(e.deltaY<0?1.2:1/1.2,x,y); },{passive:false});
-  let dr=null; box.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; dr={x:e.clientX,y:e.clientY,v:get(),s:pt(e)[2],mv:false}; box.setPointerCapture(e.pointerId); });
-  box.addEventListener('pointermove',e=>{ if(!dr) return; const dx=e.clientX-dr.x, dy=e.clientY-dr.y; if(Math.abs(dx)+Math.abs(dy)>4){ dr.mv=true; box.classList.add('drag'); } if(dr.mv) set([dr.v[0]-dx*dr.s,dr.v[1]-dy*dr.s,dr.v[2],dr.v[3]]); });
-  box.addEventListener('pointerup',e=>{ const was=dr&&dr.mv; dr=null; box.classList.remove('drag'); if(was) return; const t=document.elementFromPoint(e.clientX,e.clientY); const gg=t&&t.closest&&t.closest('[data-id]'); laySel(m,gg?gg.dataset.id:''); });
+  let dr=null; box.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; const fxEl=U.fxEd&&e.target.closest('[data-fx]');
+    dr={x:e.clientX,y:e.clientY,v:get(),s:pt(e)[2],mv:false,fx:fxEl?+fxEl.dataset.fx:null,el:fxEl}; if(fxEl){ if(!S.layFx) S.layFx=JSON.parse(JSON.stringify(L.fx||[])); dr.f0=S.layFx[dr.fx].slice(); } box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove',e=>{ if(!dr) return; const dx=e.clientX-dr.x, dy=e.clientY-dr.y; if(Math.abs(dx)+Math.abs(dy)>4){ dr.mv=true; box.classList.add('drag'); } if(!dr.mv) return;
+    if(dr.fx!=null){ const f=S.layFx[dr.fx], sn=v=>Math.round(v*4)/4; f[0]=sn(dr.f0[0]+dx*dr.s); f[1]=sn(dr.f0[1]+dy*dr.s); dr.el.setAttribute('x',f[0]); dr.el.setAttribute('y',f[1]); return; }
+    set([dr.v[0]-dx*dr.s,dr.v[1]-dy*dr.s,dr.v[2],dr.v[3]]); });
+  box.addEventListener('pointerup',e=>{ const d0=dr; dr=null; box.classList.remove('drag'); if(!d0) return;
+    if(d0.fx!=null){ U.fxSel=d0.fx; if(d0.mv) S.layFxDirty=true; return renderLay(m); }
+    if(d0.mv) return; if(U.fxEd){ U.fxSel=-1; return renderLay(m); } const t=document.elementFromPoint(e.clientX,e.clientY); const gg=t&&t.closest&&t.closest('[data-id]'); laySel(m,gg?gg.dataset.id:''); });
   [...box.querySelectorAll('[data-z]')].forEach(b=>b.onclick=()=>{ const f=+b.dataset.z; if(!f){ U.vb=null; set([0,0,L.W,L.H]); } else zoom(f); });
+  $$('#v-lay-'+m+' [data-lfs]').forEach(b=>b.onclick=()=>{ U.fs=!U.fs; renderLay(m); });
+  const fxT=R.querySelector('[data-lfx]'); if(fxT) fxT.onclick=()=>{ if(U.fxEd&&S.layFxDirty&&fxT.dataset.ok!=='1'){ fxT.dataset.ok='1'; fxT.textContent='Sair sem salvar?'; return; } if(U.fxEd&&S.layFxDirty){ S.layFx=S.layFxSaved?JSON.parse(JSON.stringify(S.layFxSaved)):null; S.layFxDirty=false; } U.fxEd=!U.fxEd; U.fxSel=-1; renderLay(m); };
+  const pdf=R.querySelector('[data-lpdf]'); if(pdf) pdf.onclick=()=>layPdf(m,pdf);
   $$('#v-lay-'+m+' [data-lt]').forEach(c=>c.onclick=()=>{ U.tipos[c.dataset.lt]=U.tipos[c.dataset.lt]===0?1:0; renderLay(m); });
   $$('#v-lay-'+m+' [data-lres]').forEach(b=>b.onclick=async()=>{ delete S.layEd.e[b.dataset.lres]; try{ await laySave(); toast('Endereço restaurado ✓'); renderLay(m); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } });
-  layDetBind(m);
+  if(U.fxEd) layFxBind(m); else layDetBind(m);
   $$('#v-lay-'+m+' [data-lf]').forEach(c=>c.onclick=()=>{ U.fams[c.dataset.lf]=!U.fams[c.dataset.lf]; renderLay(m); });
   $$('#v-lay-'+m+' [data-lr]').forEach(tr=>tr.onclick=()=>{ layFocus(m,tr.dataset.lr); box.scrollIntoView({behavior:'smooth',block:'center'}); });
   const q=R.querySelector('.layQ'); q.onkeydown=e=>{ if(e.key!=='Enter') return; const v=q.value.trim().toUpperCase(); if(!v) return; let d=L.by[v]||L.dem.find(x=>x.id.endsWith(v.padStart(3,'0'))&&x.id.startsWith(v.replace(/\d+$/,'')||'PA'))||L.dem.find(x=>(x.prod||[]).includes(v)); if(!d&&m==='aloc'){ const n=norm(v); d=L.dem.find(x=>(x.prod||[]).some(c=>norm(prodName(c)||'').includes(n))); } if(d) layFocus(m,d.id); else toast('Não achei '+v+' no layout.'); };
   q.oninput=()=>{ if(L.by[q.value.trim().toUpperCase()]) layFocus(m,q.value.trim().toUpperCase()); };
 }
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; const v=curView(); if(v!=='lay-dem'&&v!=='lay-aloc') return; const U=layU(v.slice(4)); if(U.fs){ U.fs=false; renderLay(v.slice(4)); } });
+function layLoadJs(src){ return new Promise((ok,ko)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko(new Error('não carregou '+src)); document.head.appendChild(s); }); }
+async function layPdf(m,btn){ const L=S.lay, U=layU(m); const old=btn.textContent; btn.disabled=true; btn.textContent='Gerando PDF…';
+  try{ await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    const B=L.bld||[0,0,L.W,L.H]; let X0=B[0],Y0=B[1],X1=B[0]+B[2],Y1=B[1]+B[3]; L.dem.forEach(d=>{ X0=Math.min(X0,d.bb[0]); Y0=Math.min(Y0,d.bb[1]); X1=Math.max(X1,d.bb[0]+d.bb[2]); Y1=Math.max(Y1,d.bb[1]+d.bb[3]); }); L.areas.forEach(([x,y,t])=>{ const w=t.length*(/ESP$/.test(t)?1:1.45); X0=Math.min(X0,x); X1=Math.max(X1,x+w); Y0=Math.min(Y0,y); }); L.bg.forEach(([x,y,w,h,k])=>{ if(k==='red'){ Y0=Math.min(Y0,y); } });
+    const vb=[X0-2,Y0-2,X1-X0+4,Y1-Y0+4];
+    const P=layPal(true), PX=2400, PY=Math.round(PX*vb[3]/vb[2]);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${PX}" height="${PY}">${laySvg(L,m,Object.assign({},U,{sel:'',fxEd:false,fxSel:-1}),P)}</svg>`;
+    const img=new Image(); await new Promise((ok,ko)=>{ img.onload=ok; img.onerror=()=>ko(new Error('não desenhou a planta')); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
+    const cv=document.createElement('canvas'); cv.width=PX; cv.height=PY; const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,PX,PY); cx.drawImage(img,0,0,PX,PY);
+    const {jsPDF}=window.jspdf; const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}); const W=210, M=10;
+    const tit=m==='dem'?'Demarcação':'Layout alocado', hoje=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+    doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('Layout do armazém · '+tit,M,15); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90);
+    doc.text(`Revenda TEMAR · LogTower Warehouse · gerado em ${hoje} · escala: 1 célula = 0,5 m · prédio aprox. ${layM(B[2])} x ${layM(B[3])} m`,M,20.5);
+    const D=L.dem, sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0), pa=D.filter(d=>d.tipo==='PA'||d.tipo==='SE'), pk=D.filter(d=>d.tipo==='PK'), op=D.filter(d=>LAY_OP.includes(d.tipo));
+    doc.setTextColor(30); doc.setFontSize(9.5); doc.text(`Armazém (PA): ${f0(sum(pa,d=>d.cap))} pal em ${f0(sum(pa,d=>d.pos))} posições   ·   Picking (PK): ${f0(sum(pk,d=>d.pos))} pal   ·   Total: ${f0(sum(pa,d=>d.cap)+sum(pk,d=>d.pos))} pal   ·   Áreas operacionais: ${f0(sum(op,d=>d.pos))} posições`,M,27);
+    const iw=W-2*M, ih=Math.min(215,iw*PY/PX), iw2=ih*PX/PY; doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(W-iw2)/2,31,iw2,ih); let y=31+ih+6;
+    const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+    const items=(m==='dem'?Object.entries(LAY_TIPO).filter(([k])=>D.some(d=>d.tipo===k)).map(([k,[l,c]])=>[c,l]):[...Object.keys(LAY_FAM).filter(f=>D.some(d=>d.fam===f&&!LAY_OP.includes(d.tipo))).map(f=>[LAY_FAM[f][1],LAY_FAM[f][0]]),...LAY_OP.map(t=>[LAY_TIPO[t][1],LAY_TIPO[t][0]])]).concat([['#b91c1c','Red zone / docas'],['#dc2626','Faixa vermelha/branca'],['#6b7280','Faixa cinza/branca']]);
+    doc.setFontSize(7.5); let x=M; items.forEach(([c,l])=>{ const tw=doc.getTextWidth(l)+7; if(x+tw>W-M){ x=M; y+=4.5; } doc.setFillColor(...hex(c)); doc.rect(x,y-2.6,3,3,'F'); doc.setTextColor(40); doc.text(l,x+4,y); x+=tw+3; });
+    doc.addPage(); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(20); doc.text('Lista de endereços · '+tit,M,14);
+    const rows=D.slice().sort((a,b)=>a.id.localeCompare(b.id,'pt-BR',{numeric:true})).map(d=>[d.id,LAY_TIPO[d.tipo][0],LAY_OP.includes(d.tipo)?'—':(LAY_FAM[d.fam]||LAY_FAM.oth)[0],f0(d.pos),d.tipo==='PK'?f0(d.pos):LAY_OP.includes(d.tipo)?'—':d.cap?d.cap.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—',`${layM(d.bb[2])} × ${layM(d.bb[3])}`,[...new Set(d.prod||[])].join(', ')+(d.obs?(d.prod&&d.prod.length?' · ':'')+d.obs:'')]);
+    doc.autoTable({startY:18,head:[['Endereço','Tipo','Família','Posições','Capac. (pal)','Medidas (m)','Produtos / obs.']],body:rows,styles:{fontSize:7,cellPadding:1.2},headStyles:{fillColor:[30,64,105]},columnStyles:{0:{fontStyle:'bold'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{cellWidth:52}},margin:{left:M,right:M}});
+    const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(7); doc.setTextColor(130); doc.text(`LogTower Warehouse · Layout do armazém · página ${i} de ${n}`,W/2,291,{align:'center'}); }
+    doc.save(`Layout_${m==='dem'?'Demarcacao':'Alocado'}_${todayStr().split('-').reverse().join('-')}.pdf`); toast('PDF baixado ✓');
+  }catch(e){ toast('Não gerou o PDF: '+(e.message||e),4000); }
+  btn.disabled=false; btn.textContent=old; }
 function laySel(m,id){ const U=layU(m), R=$('#v-lay-'+m); U.sel=id; U.edit=''; R.querySelectorAll('.layMap [data-id]').forEach(g=>g.classList.toggle('sel',g.dataset.id===id)); R.querySelector('.layDet').innerHTML=layDetail(S.lay,m,U); layDetBind(m); }
 function layFocus(m,id){ const L=S.lay, d=L.by[id]; if(!d) return; const U=layU(m); U.edit=''; if(m==='dem'&&U.tipos[d.tipo]===0){ U.tipos[d.tipo]=1; } U.sel=id; const p=14, [x,y,w,h]=d.bb, W=Math.max(w+p*2,40), H=Math.max(h+p*2,30); U.vb=[x+w/2-W/2,y+h/2-H/2,W,H]; renderLay(m); }
 
