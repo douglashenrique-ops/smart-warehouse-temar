@@ -6031,6 +6031,9 @@ $('#btnXlsx').onclick=async()=>{
 };
 
 /* ===================== copiar imagem ===================== */
+function shotInline(src,dst){ const A=[src,...src.querySelectorAll('*')], B=[dst,...dst.querySelectorAll('*')]; if(A.length!==B.length||A.length>20000) return;
+  const P=['color','background-color','padding-top','padding-right','padding-bottom','padding-left','font-size','font-weight','border-radius'];
+  for(let i=0;i<A.length;i++){ const e=A[i]; if(!(e instanceof HTMLElement)) continue; const cs=getComputedStyle(e), st=B[i].style; for(const k of P) st.setProperty(k,cs.getPropertyValue(k)); } }
 async function copyNodeImg(node){
   try{ toast('Gerando imagem…',1500);
     const canvas=await html2canvas(node,{backgroundColor:CSS('--bg'),scale:2});
@@ -6043,9 +6046,11 @@ $('#btnCopy').onclick=async()=>{
   try{
     const chp=curView()==='bal'&&S.ui.balT==='chp'&&$('#balBody');
     const node=chp||(curView()==='vls'&&$('#vsCard').style.display!=='none'&&$('#vsShot'))||document.querySelector('.view.on'); toast('Gerando imagem…',1500);
-    /* Chapatex: só cabeçalho, filtros, meta, tabela mês a mês completa e os 2 gráficos */
-    const opt=chp?{ignoreElements:e=>e.hasAttribute&&e.hasAttribute('data-shotskip'),onclone:d=>{ d.querySelectorAll('#balBody .balShotT .tablewrap').forEach(w=>{ w.style.maxHeight='none'; w.style.overflow='visible'; }); }}:{};
-    const canvas=await html2canvas(node,Object.assign({backgroundColor:CSS('--bg'),scale:2},opt));
+    const canvas=await html2canvas(node,{backgroundColor:CSS('--bg'),scale:2,onclone:d=>{ const root=node.id&&d.getElementById(node.id); if(!root) return;
+      shotInline(node,root); /* o html2canvas não resolve bem as cores/espaçamentos do tema: fixa o que o navegador calculou */
+      if(chp){ /* Chapatex: só cabeçalho, filtros, meta, tabela mês a mês completa e os 2 gráficos */
+        root.querySelectorAll('[data-shotskip],.ceTabs').forEach(e=>e.remove()); root.querySelectorAll('button').forEach(e=>{ if(/Importar Extrato/i.test(e.textContent)) e.remove(); });
+        root.querySelectorAll('.balShotT .tablewrap').forEach(w=>{ w.style.maxHeight='none'; w.style.overflow='visible'; }); } }});
     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
     toast('Imagem copiada — cole no WhatsApp ✓');
