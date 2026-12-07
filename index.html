@@ -6041,8 +6041,11 @@ async function copyNodeImg(node){
 }
 $('#btnCopy').onclick=async()=>{
   try{
-    const node=(curView()==='vls'&&$('#vsCard').style.display!=='none'&&$('#vsShot'))||document.querySelector('.view.on'); toast('Gerando imagem…',1500);
-    const canvas=await html2canvas(node,{backgroundColor:CSS('--bg'),scale:2});
+    const chp=curView()==='bal'&&S.ui.balT==='chp'&&$('#balBody');
+    const node=chp||(curView()==='vls'&&$('#vsCard').style.display!=='none'&&$('#vsShot'))||document.querySelector('.view.on'); toast('Gerando imagem…',1500);
+    /* Chapatex: só cabeçalho, filtros, meta, tabela mês a mês completa e os 2 gráficos */
+    const opt=chp?{ignoreElements:e=>e.hasAttribute&&e.hasAttribute('data-shotskip'),onclone:d=>{ d.querySelectorAll('#balBody .balShotT .tablewrap').forEach(w=>{ w.style.maxHeight='none'; w.style.overflow='visible'; }); }}:{};
+    const canvas=await html2canvas(node,Object.assign({backgroundColor:CSS('--bg'),scale:2},opt));
     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
     toast('Imagem copiada — cole no WhatsApp ✓');
@@ -6222,15 +6225,16 @@ async function renderBal(){ const el=$('#balBody'); const B=await balLoad(); con
     const ab=cols.find(c=>c.ab&&c.ms.length); const falta=Gp<0?-Gp:0;
     body=`<div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><b style="font-size:16px">▭ Chapatex · meta de devolução para a CIA</b><span class="note">de todo chapatex que pegamos (débito do Extrato CC) devolvemos (crédito) pelo menos a meta</span><span style="flex:1"></span><label class="note">Meta <input type="number" id="balChpMeta" value="${Math.round(MT*1000)/10}" min="1" max="200" step="0.5" style="width:70px" ${Store.ro?'disabled':''}> %</label></div>
     <div class="balKs">${kc('Pegamos da CIA',fN(D),car(D)+' carretas · '+(ANO==='all'?'todos os anos':ANO))}${kc('Meta de devolução ('+fP(MT)+')',fN(Mm),car(Mm)+' carretas')}${kc('Devolvido real',fN(Rr),car(Rr)+' carretas')}${kc('% devolvido',fP(P),'meta '+fP(MT),P!=null&&P>=MT?'balP':'balN')}${kc('Gap (devolvido − meta)',balFmt(Gp,'un'),Gp<0?'faltam '+fN(falta)+' chapatex · '+car(falta)+' carretas':'acima da meta',balCls(Gp))}${kc((ANO==='all'?'Anos':'Meses')+' na meta',`<span class="balP">${ok}</span> de ${fech.length}`,'períodos fechados')}</div>
-    <div class="card"><h3>Mês a mês · ${ANO==='all'?'por ano':ANO} <small>gap = devolvido − meta · acumulado soma o gap no período</small></h3>${tw('<th class="l">'+(ANO==='all'?'Ano':'Mês')+'</th>'+hd+'<th>Gap acumulado</th>',R.map(x=>`<tr><td class="l"><b>${x.c.l}</b></td>${line({d:x.d,r:x.r})}${cell(x.ga,'un')}</tr>`).join('')+`<tr class="balTot"><td class="l"><b>Total</b></td>${line({d:D,r:Rr})}<td></td></tr>`)}</div>
-    <div class="balG2" style="margin-top:12px"><div class="card"><h3>Pegamos × devolvido × meta</h3><div style="height:260px"><canvas id="chChpV"></canvas></div></div><div class="card"><h3>% devolvido × meta</h3><div style="height:260px"><canvas id="chChpP"></canvas></div></div>
+    <div class="card balShotT"><h3>Mês a mês · ${ANO==='all'?'por ano':ANO} <small>gap = devolvido − meta · acumulado soma o gap no período</small></h3>${tw('<th class="l">'+(ANO==='all'?'Ano':'Mês')+'</th>'+hd+'<th>Gap acumulado</th>',R.map(x=>`<tr><td class="l"><b>${x.c.l}</b></td>${line({d:x.d,r:x.r})}${cell(x.ga,'un')}</tr>`).join('')+`<tr class="balTot"><td class="l"><b>Total</b></td>${line({d:D,r:Rr})}<td></td></tr>`)}</div>
+    <div class="balG2" style="margin-top:12px"><div class="card"><h3>Pegamos × devolvido × meta</h3><div style="height:260px"><canvas id="chChpV"></canvas></div></div><div class="card"><h3>% devolvido × meta</h3><div style="height:260px"><canvas id="chChpP"></canvas></div></div></div>
+    <div class="balG2" style="margin-top:12px" data-shotskip>
       <div class="card"><h3>Por revenda <small>${ANO==='all'?'todos os anos':ANO}</small></h3>${tw('<th class="l">Revenda</th>'+hd,rvL.map(x=>`<tr><td class="l"><b>${x.l}</b></td>${line(x)}</tr>`).join(''))}</div>
       <div class="card"><h3>Por fábrica / unidade <small>de onde pegamos × para onde devolvemos</small></h3>${tw('<th class="l">Fábrica</th>'+hd,unL.map(x=>`<tr><td class="l">${esc(x.l)}</td>${line(x)}</tr>`).join(''))}</div>
       <div class="card"><h3>Evolução anual</h3>${tw('<th class="l">Ano</th>'+hd,yL.map(x=>`<tr><td class="l"><b>${x.l}</b></td>${line(x)}</tr>`).join(''))}</div>
       <div class="card"><h3>O que falta para bater a meta</h3><div style="font-size:14px;line-height:1.7">${Gp<0?`No período selecionado faltam devolver <b class="balN">${fN(falta)} chapatex</b> (≈ <b>${car(falta)} carretas</b> de 40) para chegar a ${fP(MT)}.`:`No período selecionado devolvemos <b class="balP">${fN(Gp)} chapatex acima</b> da meta (≈ ${car(Gp)} carretas).`}${ab?`<br>Mês em aberto (${ab.l.replace('*','')}): pegamos ${fN(dv(ab.ms))}, devolvemos ${fN(cr(ab.ms))} · para fechar o mês na meta faltam <b>${fN(Math.max(0,dv(ab.ms)*MT-cr(ab.ms)))}</b>.`:''}${fech.length?`<br>Média por ${ANO==='all'?'ano':'mês'} fechado: pegamos ${fN(fech.reduce((s,x)=>s+x.d,0)/fech.length)} · devolvemos ${fN(fech.reduce((s,x)=>s+x.r,0)/fech.length)} · meta ${fN(fech.reduce((s,x)=>s+x.m,0)/fech.length)}.`:''}<br><span class="note">O chapatex devolvido que não aparece no Extrato CC não entra aqui.</span></div></div></div>`; }
 
   if(U.balT==='pq'){ body='<div id="balPq"><div class="note" style="padding:10px">Carregando lançamentos…</div></div>'; }
-  el.innerHTML=top+chips+tabs+body+(U.balT==='pq'?'':'<div style="margin-top:14px">'+kpis+'</div>'); bindTop(); if(U.balT==='pq') balPq(B,RV,last);
+  el.innerHTML=top+chips+tabs+body+(U.balT==='pq'?'':'<div style="margin-top:14px" data-shotskip>'+kpis+'</div>'); bindTop(); if(U.balT==='pq') balPq(B,RV,last);
   $$('#balBody [data-brv]').forEach(b=>b.onclick=()=>{ const k=b.dataset.brv, s=new Set(U.balRv); if(s.has(k)){ if(s.size>1) s.delete(k); } else s.add(k); U.balRv=[...s]; renderBal(); });
   $$('#balVi button').forEach(b=>b.onclick=()=>{ U.balVi=b.dataset.v; renderBal(); }); $$('#balMe button').forEach(b=>b.onclick=()=>{ U.balMe=b.dataset.v; renderBal(); });
   $('#balAno').onchange=e=>{ U.balAno=e.target.value; renderBal(); }; $$('#balBody [data-bt]').forEach(b=>b.onclick=()=>{ U.balT=b.dataset.bt;
