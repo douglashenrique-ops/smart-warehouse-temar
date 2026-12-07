@@ -4336,28 +4336,32 @@ function pdClean(html){ const doc=new DOMParser().parseFromString('<div>'+html+'
       [...c.attributes].forEach(a=>{ const k=a.name.toLowerCase(); const keep=(c.tagName==='IMG'&&(k==='src'&&/^data:image\//.test(a.value)||k==='width'||k==='alt'))||(c.tagName==='A'&&k==='href'&&/^https?:/.test(a.value))||((c.tagName==='TD'||c.tagName==='TH')&&(k==='colspan'||k==='rowspan')); if(!keep) c.removeAttribute(a.name); });
       walk(c); }); };
   const root=doc.body.firstChild; walk(root); return root.innerHTML.replace(/<p>\s*<\/p>/g,''); }
-function pdImgSmall(src,maxW=1100){ return new Promise(ok=>{ if(src.length<180000) return ok(src); const im=new Image(); im.onload=()=>{ const r=Math.min(1,maxW/im.width); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const o=c.toDataURL('image/jpeg',.82); ok(o.length<src.length?o:src); }; im.onerror=()=>ok(src); im.src=src; }); }
-async function pdShrinkImgs(html){ const d=document.createElement('div'); d.innerHTML=html; for(const im of d.querySelectorAll('img')) im.setAttribute('src',await pdImgSmall(im.getAttribute('src')||'')); return d.innerHTML; }
+function pdImgSmall(src,maxW=1000){ return new Promise(ok=>{ if(src.length<90000) return ok(src); const im=new Image(); const to=setTimeout(()=>ok(src),8000); im.onload=()=>{ clearTimeout(to); const r=Math.min(1,maxW/im.width); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const o=c.toDataURL('image/jpeg',.78); ok(o.length<src.length?o:src); }; im.onerror=()=>{ clearTimeout(to); ok(''); }; im.src=src; }); }
+async function pdShrinkImgs(html){ const d=document.createElement('div'); d.innerHTML=html; await Promise.all([...d.querySelectorAll('img')].map(async im=>{ const src=im.getAttribute('src')||''; if(!/^data:image\/(png|jpe?g|gif|bmp|webp)/i.test(src)){ im.remove(); return; } const o=await pdImgSmall(src); if(o) im.setAttribute('src',o); else im.remove(); })); return d.innerHTML; }
 const pdB64=buf=>{ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
-async function pdNewVersion(meta,html,nota,kind,by){ const id=meta.id; const v=(meta.v||0)+1; const at=new Date().toISOString();
-  await Store.set('pd/ver/'+id+'/'+v,{html,at,by});
-  await Store.set('pd/doc/'+id,{html,v,at,by});
-  const H=await pdHist(id); H.h.unshift({v,at,by,nota:nota||'',kind:kind||'conteudo',pil:meta.pil}); await Store.set('pd/hist/'+id,H);
+async function pdNewVersion(meta,html,nota,kind,by,isNew){ const id=meta.id; const v=(meta.v||0)+1; const at=new Date().toISOString();
+  const H=isNew?{h:[]}:await pdHist(id); H.h.unshift({v,at,by,nota:nota||'',kind:kind||'conteudo',pil:meta.pil});
+  await Promise.all([Store.set('pd/ver/'+id+'/'+v,{html,at,by}),Store.set('pd/doc/'+id,{html,v,at,by}),Store.set('pd/hist/'+id,H)]);
   meta.v=v; meta.at=at; meta.by=by; }
-async function pdImportFiles(files){ if(Store.ro) return roWarn(); const st=$('#pdImpSt'); const say=t=>{ if(st) st.textContent=t; };
+async function pdImportFiles(files){ if(Store.ro) return roWarn(); const st=$('#pdImpSt'); const say=t=>{ if(st) st.innerHTML=t; };
   try{ say('Carregando leitor de Word…'); await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'); }catch(e){ return toast('Não consegui carregar o leitor de Word'); }
-  const ix=await pdIdx(true); const by=pdMe(); let ok=0,up=0,skip=[];
-  for(const [i,f] of [...files].entries()){ if(!/\.docx$/i.test(f.name)){ skip.push(f.name+' (só .docx)'); continue; }
-    say(`Importando ${i+1}/${files.length}: ${f.name}`);
+  const ix=await pdIdx(true); const by=pdMe(); let ok=0,up=0,done=0; const skip=[]; const N=files.length; const t0=Date.now();
+  try{ await dpoLoadBook(); if(S.dpoIdx) await Promise.all(S.dpoIdx.pilares.map(p=>dpoPilar(p.slug))); }catch(e){}
+  const prog=()=>{ const p=Math.round(done/N*100); say(`<span style="display:inline-flex;align-items:center;gap:8px">Importando ${done}/${N}<span style="display:inline-block;width:140px;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><span style="display:block;height:100%;width:${p}%;background:#38bdf8"></span></span>${p}%</span>`); };
+  const one=async f=>{ if(!/\.docx$/i.test(f.name)){ skip.push(f.name+' (só .docx)'); return; }
     try{ const buf=await f.arrayBuffer(); const r=await mammoth.convertToHtml({arrayBuffer:buf}); let html=pdClean(r.value); html=await pdShrinkImgs(html);
       const P=pdParseNome(f.name); const txt=html.replace(/<[^>]+>/g,' ');
-      let meta=ix.docs.find(d=>(P.cod&&d.cod===P.cod&&norm(d.t)===norm(P.t))||(!P.cod&&norm(d.t)===norm(P.t)));
-      if(meta){ if(P.dup){ skip.push(f.name+' (cópia "(1)" de um padrão já importado)'); continue; } await pdNewVersion(meta,html,'Reimportado do Word: '+f.name,'import',by); up++; }
-      else { const C=await pdClassif(P.t,txt); meta={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cod:P.cod,t:P.t,old:P.old,pil:C.pil,top:C.top,dpo:C.dpo,st:'vig',v:0,orig:f.name,cr:new Date().toISOString()}; ix.docs.push(meta); await pdNewVersion(meta,html,'Versão original importada do Word ('+f.name+')','import',by); ok++; }
-      if(buf.byteLength<4500000) await Store.set('pd/orig/'+meta.id+'/'+meta.v,{nome:f.name,b64:pdB64(buf),at:new Date().toISOString()});
-      await pdSaveIdx();
-    }catch(e){ skip.push(f.name+' ('+(e.message||e)+')'); } }
-  say(''); toast(`${ok} padrão(ões) novo(s)${up?` · ${up} atualizado(s)`:''}${skip.length?` · ${skip.length} ignorado(s)`:''}`,5000);
+      let meta=ix.docs.find(d=>(P.cod&&d.cod===P.cod&&norm(d.t)===norm(P.t))||(!P.cod&&norm(d.t)===norm(P.t))); let isNew=false;
+      if(meta){ if(P.dup){ skip.push(f.name+' (cópia "(1)" de um padrão já importado)'); return; } }
+      else { const C=await pdClassif(P.t,txt); meta={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cod:P.cod,t:P.t,old:P.old,pil:C.pil,top:C.top,dpo:C.dpo,st:'vig',v:0,orig:f.name,cr:new Date().toISOString()}; ix.docs.push(meta); isNew=true; }
+      const vNext=(meta.v||0)+1;
+      await Promise.all([pdNewVersion(meta,html,isNew?'Versão original importada do Word ('+f.name+')':'Reimportado do Word: '+f.name,'import',by,isNew), buf.byteLength<4500000?Store.set('pd/orig/'+meta.id+'/'+vNext,{nome:f.name,b64:pdB64(buf),at:new Date().toISOString()}):null]);
+      isNew?ok++:up++;
+    }catch(e){ skip.push(f.name+' ('+(e.message||e)+')'); } };
+  const Q=[...files]; prog();
+  await Promise.all(Array.from({length:Math.min(4,N)},async()=>{ while(Q.length){ const f=Q.shift(); await one(f); done++; prog(); if(done%5===0) pdSaveIdx().catch(()=>{}); } }));
+  try{ await pdSaveIdx(); }catch(e){ toast('Erro ao salvar o índice: '+(e.message||e.code)); }
+  say(''); toast(`${ok} padrão(ões) novo(s)${up?` · ${up} atualizado(s)`:''}${skip.length?` · ${skip.length} ignorado(s)`:''} · ${Math.round((Date.now()-t0)/1000)}s`,6000);
   if(skip.length) alert('Não importados:\n'+skip.join('\n')); renderPd(); }
 
 async function renderPd(){ const el=$('#v-pd'); if(!el) return; el.innerHTML='<div class="note" style="padding:20px">Carregando…</div>'; const ix=await pdIdx();
