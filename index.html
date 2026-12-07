@@ -1917,7 +1917,7 @@ function refreshFilters(){
 }
 /* ===== Filtro Marca / Embalagem (abas de Estoque e ocupação) ===== */
 const EO_VIEWS=['geral','sku','disp','pareto','val'];
-function eoMarcaOf(r){ const d=norm(r.d||'').toUpperCase(); if(/\bGUARANA\b/.test(d)) return 'GUARANÁ'; return (cadGet(r.c,'marca')||ceMarca(r.d)||'—').toUpperCase(); }
+function eoMarcaOf(r){ const d=norm(r.d||'').toUpperCase(); if(/\bBARE\b/.test(d)) return 'BARÉ'; if(/\bGUARANA\b/.test(d)) return 'GUARANÁ'; return (cadGet(r.c,'marca')||ceMarca(r.d)||'—').toUpperCase(); }
 function eoVolOf(r){ const s=norm((r.d||'')+' '+(r.emb||'')).toUpperCase();
   if(!/\d\s*(ML|L|LT|LTS|LITROS?)\b/.test(s)){ const g=s.match(/(\d+(?:[.,]\d+)?)\s*(G|KG)\b/); if(g) return g[1].replace('.',',')+g[2].toLowerCase(); }
   const v=cadVol(r.d,r.emb); if(!v) return '—'; return v<1000?Math.round(v)+'ml':String(Math.round(v/100)/10).replace('.',',')+'L'; }
