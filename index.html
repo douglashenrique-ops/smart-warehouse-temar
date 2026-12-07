@@ -4336,12 +4336,17 @@ function pdClean(html){ const doc=new DOMParser().parseFromString('<div>'+html+'
       [...c.attributes].forEach(a=>{ const k=a.name.toLowerCase(); const keep=(c.tagName==='IMG'&&(k==='src'&&/^data:image\//.test(a.value)||k==='width'||k==='alt'))||(c.tagName==='A'&&k==='href'&&/^https?:/.test(a.value))||((c.tagName==='TD'||c.tagName==='TH')&&(k==='colspan'||k==='rowspan')); if(!keep) c.removeAttribute(a.name); });
       walk(c); }); };
   const root=doc.body.firstChild; walk(root); return root.innerHTML.replace(/<p>\s*<\/p>/g,''); }
-function pdImgSmall(src,maxW=1000){ return new Promise(ok=>{ if(src.length<90000) return ok(src); const im=new Image(); const to=setTimeout(()=>ok(src),8000); im.onload=()=>{ clearTimeout(to); const r=Math.min(1,maxW/im.width); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const o=c.toDataURL('image/jpeg',.78); ok(o.length<src.length?o:src); }; im.onerror=()=>{ clearTimeout(to); ok(''); }; im.src=src; }); }
+function pdImgSmall(src,maxW=1000){ return new Promise(ok=>{ if(src.length<60000) return ok(src); const im=new Image(); const to=setTimeout(()=>ok(src),8000); im.onload=()=>{ clearTimeout(to); const r=Math.min(1,maxW/im.width); const c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const o=c.toDataURL('image/jpeg',.72); ok(o.length<src.length?o:src); }; im.onerror=()=>{ clearTimeout(to); ok(''); }; im.src=src; }); }
 async function pdShrinkImgs(html){ const d=document.createElement('div'); d.innerHTML=html; await Promise.all([...d.querySelectorAll('img')].map(async im=>{ const src=im.getAttribute('src')||''; if(!/^data:image\/(png|jpe?g|gif|bmp|webp)/i.test(src)){ im.remove(); return; } const o=await pdImgSmall(src); if(o) im.setAttribute('src',o); else im.remove(); })); return d.innerHTML; }
+async function pdDocHtml(id,D){ if(D&&D.html!=null) return D.html; if(!D||!D.v) return ''; const V=await Store.get('pd/ver/'+id+'/'+D.v); return V?V.html:''; }
+async function pdSaveOrig(id,v,nome,buf){ const b64=pdB64(buf), CH=700000, n=Math.ceil(b64.length/CH);
+  for(let i=0;i<n;i++) await Store.set('pd/origp/'+id+'/'+v+'/'+i,{b:b64.slice(i*CH,(i+1)*CH)});
+  await Store.set('pd/orig/'+id+'/'+v,{nome,n,at:new Date().toISOString()}); }
+async function pdLoadOrig(id,v){ const o=await Store.get('pd/orig/'+id+'/'+v); if(!o) return null; if(o.b64) return o; let b=''; for(let i=0;i<o.n;i++){ const c=await Store.get('pd/origp/'+id+'/'+v+'/'+i); if(!c) return null; b+=c.b; } return {nome:o.nome,b64:b}; }
 const pdB64=buf=>{ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
 async function pdNewVersion(meta,html,nota,kind,by,isNew){ const id=meta.id; const v=(meta.v||0)+1; const at=new Date().toISOString();
   const H=isNew?{h:[]}:await pdHist(id); H.h.unshift({v,at,by,nota:nota||'',kind:kind||'conteudo',pil:meta.pil});
-  await Promise.all([Store.set('pd/ver/'+id+'/'+v,{html,at,by}),Store.set('pd/doc/'+id,{html,v,at,by}),Store.set('pd/hist/'+id,H)]);
+  await Promise.all([Store.set('pd/ver/'+id+'/'+v,{html,at,by}),Store.set('pd/doc/'+id,{v,at,by}),Store.set('pd/hist/'+id,H)]);
   meta.v=v; meta.at=at; meta.by=by; }
 async function pdImportFiles(files){ if(Store.ro) return roWarn(); const st=$('#pdImpSt'); const say=t=>{ if(st) st.innerHTML=t; };
   try{ say('Carregando leitor de Word…'); await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js'); }catch(e){ return toast('Não consegui carregar o leitor de Word'); }
@@ -4352,14 +4357,17 @@ async function pdImportFiles(files){ if(Store.ro) return roWarn(); const st=$('#
     try{ const buf=await f.arrayBuffer(); const r=await mammoth.convertToHtml({arrayBuffer:buf}); let html=pdClean(r.value); html=await pdShrinkImgs(html);
       const P=pdParseNome(f.name); const txt=html.replace(/<[^>]+>/g,' ');
       let meta=ix.docs.find(d=>(P.cod&&d.cod===P.cod&&norm(d.t)===norm(P.t))||(!P.cod&&norm(d.t)===norm(P.t))); let isNew=false;
-      if(meta){ if(P.dup){ skip.push(f.name+' (cópia "(1)" de um padrão já importado)'); return; } }
+      if(meta){ if(P.dup){ skip.push(f.name+' (cópia "(1)" de um padrão já importado)'); return; }
+        let cur=''; try{ cur=await pdDocHtml(meta.id,await Store.get('pd/doc/'+meta.id)); }catch(e){}
+        if(cur===html){ let has=null; try{ has=await Store.get('pd/orig/'+meta.id+'/'+meta.v); }catch(e){} if(!has&&buf.byteLength<6000000) await pdSaveOrig(meta.id,meta.v,f.name,buf); skip.push(f.name+' (igual à versão atual'+(has?'':'; Word original guardado')+')'); return; } }
       else { const C=await pdClassif(P.t,txt); meta={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cod:P.cod,t:P.t,old:P.old,pil:C.pil,top:C.top,dpo:C.dpo,st:'vig',v:0,orig:f.name,cr:new Date().toISOString()}; ix.docs.push(meta); isNew=true; }
       const vNext=(meta.v||0)+1;
-      await Promise.all([pdNewVersion(meta,html,isNew?'Versão original importada do Word ('+f.name+')':'Reimportado do Word: '+f.name,'import',by,isNew), buf.byteLength<4500000?Store.set('pd/orig/'+meta.id+'/'+vNext,{nome:f.name,b64:pdB64(buf),at:new Date().toISOString()}):null]);
+      try{ await pdNewVersion(meta,html,isNew?'Versão original importada do Word ('+f.name+')':'Reimportado do Word: '+f.name,'import',by,isNew); }catch(e){ if(isNew) ix.docs.splice(ix.docs.indexOf(meta),1); throw e; }
+      if(buf.byteLength<6000000){ try{ await pdSaveOrig(meta.id,vNext,f.name,buf); }catch(e){ skip.push(f.name+' (padrão importado, mas o Word original não foi guardado)'); } }
       isNew?ok++:up++;
     }catch(e){ skip.push(f.name+' ('+(e.message||e)+')'); } };
   const Q=[...files]; prog();
-  await Promise.all(Array.from({length:Math.min(4,N)},async()=>{ while(Q.length){ const f=Q.shift(); await one(f); done++; prog(); if(done%5===0) pdSaveIdx().catch(()=>{}); } }));
+  await Promise.all(Array.from({length:Math.min(2,N)},async()=>{ while(Q.length){ const f=Q.shift(); await one(f); done++; prog(); if(done%5===0) pdSaveIdx().catch(()=>{}); } }));
   try{ await pdSaveIdx(); }catch(e){ toast('Erro ao salvar o índice: '+(e.message||e.code)); }
   say(''); toast(`${ok} padrão(ões) novo(s)${up?` · ${up} atualizado(s)`:''}${skip.length?` · ${skip.length} ignorado(s)`:''} · ${Math.round((Date.now()-t0)/1000)}s`,6000);
   if(skip.length) alert('Não importados:\n'+skip.join('\n')); renderPd(); }
@@ -4393,7 +4401,7 @@ async function pdRenderPil(el,sl){ const ix=await pdIdx(); const P=pdPil(sl); co
   const qi=$('#pdQ2'); qi.oninput=()=>{ clearTimeout(S._pdQt); S._pdQt=setTimeout(()=>{ S.ui.pdQ2=qi.value; renderPd().then(()=>{ const x=$('#pdQ2'); x.focus(); x.setSelectionRange(x.value.length,x.value.length); }); },300); };
   pdBindRows(el); }
 async function pdRenderDoc(el,id){ const ix=await pdIdx(); const meta=ix.docs.find(d=>d.id===id); if(!meta){ S.ui.pdD=null; return renderPd(); }
-  const ro=!!Store.ro; const E=!ro&&S.ui.pdE; let D=null; try{ D=await Store.get('pd/doc/'+id); }catch(e){} D=D||{html:''};
+  const ro=!!Store.ro; const E=!ro&&S.ui.pdE; let D=null; try{ D=await Store.get('pd/doc/'+id); D={...(D||{}),html:await pdDocHtml(id,D)}; }catch(e){} D=D||{html:''};
   const P=pdPil(meta.pil);
   el.innerHTML=`<div class="toolbar" style="margin-bottom:10px"><button id="pdBack">← ${esc(P[0])}</button><span style="flex:1"></span>${E?'':`<button id="pdWord">⬇ Word</button><button id="pdPdf">⬇ PDF</button><button id="pdHistB">🕘 Histórico</button>${ro?'':'<button id="pdEdit" class="primary">✎ Editar</button>'}`}</div>
   <div class="card pdHead" style="--pc:${P[3]}">
@@ -4440,7 +4448,7 @@ async function pdShowHist(meta){ const box=$('#pdHistBox'); box.innerHTML='<div 
   box.innerHTML=`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Histórico de versões</h3><div class="tablewrap"><table><thead><tr><th>Versão</th><th>Data</th><th>Quem</th><th>O que mudou</th><th></th></tr></thead><tbody>${H.h.map(h=>`<tr><td>${h.kind==='conteudo'||h.kind==='import'?`<b>v${h.v}</b>`:`<span class="note">v${h.v}</span>`}</td><td>${new Date(h.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(h.by||'')}</td><td>${esc(h.nota||'')}</td><td style="white-space:nowrap">${h.kind==='conteudo'||h.kind==='import'?`<button data-hv="${h.v}" data-a="ver">Ver</button> <button data-hv="${h.v}" data-a="word">Word</button> <button data-hv="${h.v}" data-a="pdf">PDF</button>${h.kind==='import'?` <button data-hv="${h.v}" data-a="orig" title="Arquivo Word original, como veio do Drive">Original</button>`:''}${!ro&&h.v!==meta.v?` <button data-hv="${h.v}" data-a="rest">Restaurar</button>`:''}`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="note">Sem histórico.</td></tr>'}</tbody></table></div><div id="pdVerView"></div></div>`;
   box.scrollIntoView({behavior:'smooth'});
   box.querySelectorAll('[data-hv]').forEach(b=>b.onclick=async()=>{ const v=+b.dataset.hv, a=b.dataset.a;
-    if(a==='orig'){ const o=await Store.get('pd/orig/'+meta.id+'/'+v); if(!o) return toast('Original não guardado'); const bin=atob(o.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const url=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); const l=document.createElement('a'); l.href=url; l.download=o.nome; l.click(); setTimeout(()=>URL.revokeObjectURL(url),4000); return; }
+    if(a==='orig'){ const o=await pdLoadOrig(meta.id,v); if(!o) return toast('Original não guardado'); const bin=atob(o.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); const url=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); const l=document.createElement('a'); l.href=url; l.download=o.nome; l.click(); setTimeout(()=>URL.revokeObjectURL(url),4000); return; }
     const V=await Store.get('pd/ver/'+meta.id+'/'+v); if(!V) return toast('Versão não encontrada'); const m2={...meta,v,at:V.at,by:V.by};
     if(a==='ver') $('#pdVerView').innerHTML=`<h4 style="margin:14px 0 6px">Versão v${v} · ${pdDt(V.at)}</h4><div class="pdDoc" style="border:1px dashed var(--line);border-radius:10px;padding:14px">${V.html}</div>`;
     if(a==='word') pdWord(m2,V.html,b); if(a==='pdf') pdPdf(m2,V.html,b);
