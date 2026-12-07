@@ -6133,7 +6133,7 @@ async function renderLay(m){ const el=$('#v-lay-'+m); const U=layU(m);
   const LAY_BG={in:'var(--surface-2)',red:'#b91c1c',yel:'#ca8a04'};
   let g=L.bg.map(([x,y,w,h,k])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill(k)}"${k==='red'?' opacity=".8"':m==='aloc'&&!LAY_BG[k]?' opacity=".35"':''}/>`).join('');
   g+=L.areas.map(([x,y,t])=>`<text x="${x}" y="${y+1.6}" font-size="${/ESP$/.test(t)?1.6:2.4}" fill="var(--text-secondary)" font-weight="600" style="pointer-events:none">${esc(t)}</text>`).join('');
-  g+=D.filter(d=>layVis(d,m,U)).map(d=>{ const c=layColor(d,m); const lab=d.tipo!=='PK'&&d.bb[2]>=2?`<text x="${d.bb[0]+d.bb[2]/2}" y="${d.bb[1]+(d.bb[3]>4?1.7:d.bb[3]/2+.5)}" font-size="${d.bb[2]>=3?1.25:.95}" text-anchor="middle" fill="#fff" font-weight="700" style="pointer-events:none">${esc(d.id.replace(/^PA/,''))}</text>`:'';
+  g+=D.filter(d=>layVis(d,m,U)).map(d=>{ const c=layColor(d,m); const tx=d.id.replace(/^[A-Z]+-?/,'')||d.id, fs=Math.min(1.3,d.bb[2]/(tx.length*.62)); const lab=d.tipo!=='PK'&&d.bb[2]>=2?`<text x="${d.bb[0]+d.bb[2]/2}" y="${d.bb[1]+(d.bb[3]>4?1.7:d.bb[3]/2+fs*.35)}" font-size="${fs.toFixed(2)}" text-anchor="middle" fill="#fff" font-weight="700" style="pointer-events:none">${esc(tx)}</text>`:'';
     return `<g data-id="${d.id}"${U.sel===d.id?' class="sel"':''}>${d.rs.map(([x,y,w,h])=>`<rect x="${x+.08}" y="${y+.08}" width="${w-.16}" height="${h-.16}" rx=".25" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".12"/>`).join('')}${lab}<title>${esc(d.id)}${d.prod&&d.prod.length?' · '+esc([...new Set(d.prod)].join(', ')):''}</title></g>`; }).join('');
   const vb=U.vb||[0,0,L.W,L.H];
   const rows=D.slice().sort((a,b)=>a.id.localeCompare(b.id,'pt-BR',{numeric:true}));
