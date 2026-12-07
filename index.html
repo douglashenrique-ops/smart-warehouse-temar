@@ -1295,7 +1295,9 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <div class="toolbar">
         <input type="search" id="hsSearch" placeholder="Buscar código ou produto…" style="min-width:220px">
         <select id="hsClass"><option value="">Classificação: todas</option></select>
-        <select id="hsEmb"><option value="">Embalagem: todas</option></select>
+        <select id="hsMarca" title="Marca do produto"><option value="">Marca: todas</option></select>
+        <select id="hsVol" title="Embalagem (volume)"><option value="">Embalagem: todas</option></select>
+        <select id="hsEmb" title="Família / tipo de embalagem"><option value="">Família: todas</option></select>
         <label class="pill"><input type="checkbox" id="hsZero"> mostrar SKUs sem saída no período</label>
         <button id="hsClear">Limpar</button>
         <span class="note">Converter em</span>
@@ -5583,9 +5585,13 @@ function renderHs(){
   $('#hsCustom').style.display=S.ui.hsPer==='custom'?'':'none';
   if(S.ui.hsPer==='custom'){ if(!$('#hsDe').value) $('#hsDe').value=addDays(S.agMeta.max,-14); if(!$('#hsAte').value) $('#hsAte').value=S.agMeta.max; $('#hsDe').min=$('#hsAte').min=S.agMeta.min; $('#hsDe').max=$('#hsAte').max=S.agMeta.max; }
   const H=hsData(); const met=S.ui.hsMet; const nd=Math.max(1,H.days.length);
+  if(!S.cad&&!S.hsCadReq){ S.hsCadReq=true; cadLoad().then(()=>{ if(curView()==='hs') renderHs(); }).catch(()=>{}); }
+  { const hm=$('#hsMarca').value; fillSelect('hsMarca',[...new Set(H.rows.map(eoMarcaOf))].sort((a,b)=>a.localeCompare(b,'pt-BR')),'Marca: todas');
+    fillSelect('hsVol',[...new Set(H.rows.filter(r=>!hm||eoMarcaOf(r)===hm).map(eoVolOf))].sort((a,b)=>eoVolN(a)-eoVolN(b)),'Embalagem: todas'); }
+  const HR=hsMV(H.rows);
   const unitLbl=met==='q'?'':met==='hl'?' hl':'';
   // cards por classificação
-  const cats={}; for(const r of H.rows){ const k=r.cls; const o=cats[k]=cats[k]||{k,t:0,n:0,v:{}}; o.t+=r.t; if(r.t>0) o.n++; for(const d in r.v) o.v[d]=(o.v[d]||0)+r.v[d]; }
+  const cats={}; for(const r of HR){ const k=r.cls; const o=cats[k]=cats[k]||{k,t:0,n:0,v:{}}; o.t+=r.t; if(r.t>0) o.n++; for(const d in r.v) o.v[d]=(o.v[d]||0)+r.v[d]; }
   const tot=Object.values(cats).reduce((a,o)=>a+o.t,0); const ca=Object.values(cats).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);
   $('#hsCards').innerHTML=ca.map(o=>{ const vals=H.days.map(d=>o.v[d]||0), mx=Math.max(1,...vals), w=Math.max(2,Math.min(9,Math.floor(150/Math.max(1,vals.length))-2));
     const bars=vals.map((x,i)=>`<rect x="${i*(w+2)}" y="${30-Math.max(1,x/mx*28)}" width="${w}" height="${Math.max(1,x/mx*28)}" rx="1.5" fill="var(--s-cap)" opacity="${x?0.9:0.25}"></rect>`).join('');
@@ -5593,11 +5599,11 @@ function renderHs(){
       <div class="val">${hsFmt(o.t)}${met==='q'?'':''}</div><div class="sub" style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><span>média ${hsFmt(o.t/nd)}/dia<br>${o.n} SKUs</span><svg width="${vals.length*(w+2)}" height="30" aria-hidden="true">${bars}</svg></div></div>`; }).join('')||'<div class="note">Sem saída no período.</div>';
   $$('#hsCards [data-cat]').forEach(c=>c.onclick=()=>{ S.ui.hsCat=S.ui.hsCat===c.dataset.cat?'':c.dataset.cat; $('#hsClass').value=S.ui.hsCat; renderHs(); });
   // filtros
-  const u=k=>[...new Set(H.rows.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  fillSelect('hsClass',u('cls'),'Classificação: todas'); fillSelect('hsEmb',u('emb'),'Embalagem: todas'); if(S.ui.hsCat) $('#hsClass').value=S.ui.hsCat;
+  const u=k=>[...new Set(HR.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  fillSelect('hsClass',u('cls'),'Classificação: todas'); fillSelect('hsEmb',u('emb'),'Família: todas'); if(S.ui.hsCat) $('#hsClass').value=S.ui.hsCat;
   const q=norm($('#hsSearch').value), fc=$('#hsClass').value, fe=$('#hsEmb').value;
-  let rows=H.rows.filter(r=>(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
-  const vzN=H.rows.filter(r=>r.t===0).length;
+  let rows=HR.filter(r=>(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
+  const vzN=HR.filter(r=>r.t===0).length;
   $('#hsVZ').innerHTML=S.ui.hsVZ?`⛔ Venda zero <b>(${rows.length})</b> ✕`:'⛔ Venda zero';
   $('#hsVZ').style.cssText=S.ui.hsVZ?'background:rgba(208,59,59,.15);border-color:var(--critical);color:var(--text-primary)':'';
   // agrupamento
@@ -5629,9 +5635,11 @@ function renderHs(){
 $('#hsVZ').onclick=()=>{ S.ui.hsVZ=!S.ui.hsVZ; renderHs(); };
 $('#hsOpsTg').onclick=()=>{ S.ui.hsOpsOpen=!S.ui.hsOpsOpen; try{ localStorage.setItem('ocup:hsOpsOpen',S.ui.hsOpsOpen?'1':'0'); }catch(e){} renderHs(); };
 seg('hsPer','hsPer',renderHs); seg('hsMed','hsMed',renderHs); seg('hsMet','hsMet',renderHs); seg('hsGrp','hsGrp',()=>{ S.ui.tsort.tblHs=null; renderHs(); });
-['hsSearch','hsEmb','hsZero','hsDe','hsAte'].forEach(id=>$('#'+id).addEventListener('input',renderHs));
+['hsSearch','hsEmb','hsZero','hsDe','hsAte','hsVol'].forEach(id=>$('#'+id).addEventListener('input',renderHs));
+$('#hsMarca').addEventListener('input',()=>{ $('#hsVol').value=''; renderHs(); });
+function hsMV(rows){ const hm=$('#hsMarca').value, hv=$('#hsVol').value; return !hm&&!hv?rows:rows.filter(r=>(!hm||eoMarcaOf(r)===hm)&&(!hv||eoVolOf(r)===hv)); }
 $('#hsClass').addEventListener('input',()=>{ S.ui.hsCat=$('#hsClass').value; renderHs(); });
-$('#hsClear').onclick=()=>{ ['hsSearch','hsClass','hsEmb'].forEach(id=>$('#'+id).value=''); $('#hsZero').checked=false; S.ui.hsCat=''; S.ui.hsVZ=false; renderHs(); };
+$('#hsClear').onclick=()=>{ ['hsSearch','hsClass','hsEmb','hsMarca','hsVol'].forEach(id=>$('#'+id).value=''); $('#hsZero').checked=false; S.ui.hsCat=''; S.ui.hsVZ=false; renderHs(); };
 
 /* ===================== VENDIDO POR DIA (02.05.01) ===================== */
 async function renderVend(){
@@ -6004,7 +6012,7 @@ function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') retur
         C('Dias p/ vender',it=>it.cx<=0?null:isFinite(it.cob)?it.cob:'sem saída',{f:'int',w:12,c:kc,bold:true}),C('Zera em',it=>it.zera?brDate(it.zera):'',{w:12}),C('Situação',it=>it.st.t,{w:20,c:kc,bold:true}),
         C('Última compra',it=>it.ult?brDate(it.ult.dt):'',{w:13}),C('Qtde última compra',it=>it.ult?it.ult.cx:null,{f:'int'}),C('Observação',it=>it.obs,{w:30}),...A.days.map(d=>C(brDate(d).slice(0,5),it=>it.cv(it.per[d]||0)||null,{f,w:9}))]}]; }
   if(v==='hs'){ if(!S.agData) return null; const H=hsData(); const grp=S.ui.hsGrp!=='sku';
-    let rows=H.rows; const q=norm($('#hsSearch').value), fc=$('#hsClass').value, fe=$('#hsEmb').value; rows=rows.filter(r=>(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
+    let rows=hsMV(H.rows); const q=norm($('#hsSearch').value), fc=$('#hsClass').value, fe=$('#hsEmb').value; rows=rows.filter(r=>(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
     if(grp){ const k=S.ui.hsGrp, g={}; for(const r of rows){ const o=g[r[k]]=g[r[k]]||{c:'',d:r[k],un:'',cls:'',v:{},t:0,sal:0,palT:0}; o.t+=r.t; o.sal+=r.sal||0; o.palT+=r.palT||0; for(const d in r.v) o.v[d]=(o.v[d]||0)+r.v[d]; } rows=Object.values(g); }
     rows.sort((a,b)=>b.t-a.t); const f=S.ui.hsMed==='pal'?'d1':S.ui.hsMet==='rs'?'rs':S.ui.hsMet==='hl'?'d1':'int'; const nd=Math.max(1,H.days.length);
     const heat=d=>r=>{ const x=r.v[d]||0, mx=Math.max(...H.days.map(y=>r.v[y]||0)); return x&&mx&&x>=mx*0.66?'g':null; };
