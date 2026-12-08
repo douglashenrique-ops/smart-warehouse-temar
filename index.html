@@ -222,6 +222,7 @@ td.num{font-family:"JetBrains Mono",monospace}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--line);padding:10px 16px;border-radius:8px;font-size:13px;z-index:60;display:none}
 .toast.on{display:block}
 #tblHs td.hm{min-width:54px}
+#tblVs tfoot td,.vct tfoot td{position:sticky;bottom:0;background:var(--surface-2);font-weight:700;border-top:2px solid var(--line)}
 #tblHs tfoot td{position:sticky;bottom:0;background:var(--surface-2);font-weight:600;border-top:1px solid var(--line)}
 #tblHs tbody td:nth-child(1),#tblHs thead th:nth-child(1){position:sticky;left:0;z-index:2;background:var(--surface-1)}
 #tblHs tbody td:nth-child(2),#tblHs thead th:nth-child(2){position:sticky;left:58px;z-index:2;background:var(--surface-1);box-shadow:1px 0 0 var(--line)}
@@ -1019,7 +1020,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <div id="vsNone" class="empty" style="display:none"><b>Nenhum produto na lista</b>Adicione os produtos que quer acompanhar no campo acima, ou clique em “⚠ Adicionar os em risco”.</div>
       <div id="vsShot"><h2 class="vsTit">Saída de Produtos por Shelf Life</h2>
       <div class="card" id="vsCard"><h3>Validade, saldo e saída dia a dia <small>validade = lote que vence primeiro (contagem WMS) · dias para vencer contados de hoje</small></h3>
-        <div class="tablewrap" style="max-height:none"><table id="tblVs"><thead></thead><tbody></tbody></table></div></div></div>
+        <div class="tablewrap" style="max-height:none"><table id="tblVs"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div></div>
     </div>
   </section>
 
@@ -3166,7 +3167,7 @@ async function vsSelSet(codes){ S.vsSel=[...new Set(codes)]; try{ localStorage.s
 const VS_RK={venc:0,antes:1,aten:2,ok:3,na:4};
 function vsSkus(cont){ /* um item por SKU: lote que vence primeiro + pior risco entre os lotes (mesma base da Validade críticos) */
   const lots=vlCalc(cont).filter(x=>!isExp(x.c,'aging')&&x.dv!=null); const by={};
-  for(const l of lots){ const o=by[l.c]; if(!o) by[l.c]={c:l.c,d:l.d,cls:l.cls,un:l.un,v:l.v,dv:l.dv,q:l.q,disp:l.disp,vd:l.vd,rk:l.rk,nl:1}; else { o.nl++; if(l.dv<o.dv){ o.v=l.v; o.dv=l.dv; o.q=l.q; } if(VS_RK[l.rk.k]<VS_RK[o.rk.k]) o.rk=l.rk; } }
+  for(const l of lots){ const o=by[l.c]; if(!o) by[l.c]={c:l.c,d:l.d,cls:l.cls,un:l.un,v:l.v,dv:l.dv,q:l.q,disp:l.disp,vd:l.vd,rk:l.rk,nl:1,vnec:l.vnec}; else { o.nl++; if(l.vnec!=null&&(o.vnec==null||l.vnec>o.vnec)) o.vnec=l.vnec; if(l.dv<o.dv){ o.v=l.v; o.dv=l.dv; o.q=l.q; } if(VS_RK[l.rk.k]<VS_RK[o.rk.k]) o.rk=l.rk; } }
   return by; }
 async function renderVls(){
   const ds=S.vlDates||[]; const has=ds.length>0; $('#vsEmpty').style.display=has?'none':''; $('#vsBody').style.display=has?'':'none'; if(!has) return;
@@ -3194,14 +3195,17 @@ async function renderVls(){
   S.vsLast={items,days,cont};
   const dd=d=>['dom','seg','ter','qua','qui','sex','sáb'][new Date(d+'T12:00:00').getDay()];
   const dvTxt=x=>x.dv<0?`<b style="color:var(--neg)">vencido há ${-x.dv} d</b>`:`<b>${x.dv} dias</b>`;
-  $('#tblVs thead').innerHTML='<tr><th class="l">Cód</th><th class="l">Descrição</th><th class="l">Validade (1ª a vencer)</th><th>Vence em</th><th>Saldo hoje</th><th>Média/dia</th><th>Dias p/ vender</th><th class="l">Situação</th><th class="l">Linha</th>'+days.map(d=>`<th>${brDate(d).slice(0,5)}<br><span style="font-weight:400;color:var(--text-muted)">${dd(d)}</span></th>`).join('')+'<th>Total</th><th></th></tr>';
+  $('#tblVs thead').innerHTML='<tr><th class="l">Cód</th><th class="l">Descrição</th><th class="l">Validade (1ª a vencer)</th><th>Vence em</th><th>Saldo hoje</th><th>Média/dia</th><th>Dias p/ vender</th><th class="l">Situação</th><th title="Quanto precisa vender por dia, a partir de hoje, para nenhum lote da contagem vencer na revenda (o lote que mais aperta)">Média/dia p/<br>não vencer</th><th class="l">Linha</th>'+days.map(d=>`<th>${brDate(d).slice(0,5)}<br><span style="font-weight:400;color:var(--text-muted)">${dd(d)}</span></th>`).join('')+'<th>Total</th><th></th></tr>';
   $('#tblVs tbody').innerHTML=items.map(x=>{ const mx=Math.max(0,...days.map(d=>x.perD[d]||0)); const u=esc(x.un||'cx');
     return `<tr><td class="l" rowspan="2" style="vertical-align:middle">${x.c}</td><td class="l wrap" rowspan="2" style="vertical-align:middle;min-width:180px">${esc(x.d)}${x.nl>1?`<div class="note">${x.nl} lotes na contagem</div>`:''}</td>
       <td class="l" rowspan="2" style="vertical-align:middle"><b>${brDate(x.v)}</b><div class="note">${f0(x.q)} ${u} neste lote</div></td><td class="num" rowspan="2" style="vertical-align:middle">${dvTxt(x)}</td>
       <td class="num" rowspan="2" style="vertical-align:middle"><b>${f0(x.hoje)}</b> ${u}</td><td class="num" rowspan="2" style="vertical-align:middle">${nf1.format(x.med)}</td>
       <td class="num" rowspan="2" style="vertical-align:middle">${x.hoje<=0?'–':isFinite(x.dvend)?f0(x.dvend):'sem saída'}</td><td class="l" rowspan="2" style="vertical-align:middle"><span class="tag ${x.rk.c}">${x.rk.t}</span></td>
+      <td class="num" rowspan="2" style="vertical-align:middle;color:var(--s-real);font-weight:700" title="Média atual: ${nf1.format(x.med)} por dia">${x.vnec==null?'vencido':f0(Math.ceil(x.vnec))}</td>
       <td class="l note">Saldo do dia</td>`+days.map(d=>{ const v=salOf(x.c,d); return `<td class="num note">${v===undefined?'s/ saldo':f0(v)}</td>`; }).join('')+`<td></td><td rowspan="2" style="vertical-align:middle">${!fxF||mineS.has(x.c)?`<button data-vsdel="${x.c}" data-html2canvas-ignore title="Tirar da minha lista" style="padding:2px 8px">✕</button>`:`<button data-vsadd="${x.c}" data-html2canvas-ignore title="Adicionar à minha lista" style="padding:2px 8px">➕</button>`}</td></tr>
       <tr><td class="l">Saída</td>`+days.map(d=>{ const v=x.perD[d]||0; return `<td class="num" style="${v?`background:rgba(27,175,122,${(0.1+0.7*v/(mx||1)).toFixed(2)})`:''}">${v?f0(v):'–'}</td>`; }).join('')+`<td class="num"><b>${f0(x.tot)}</b></td></tr>`; }).join('');
+  { const tot=(f)=>items.reduce((a,x)=>a+(f(x)||0),0); const perT=days.map(d=>tot(x=>x.perD[d]));
+    $('#tblVs tfoot').innerHTML=`<tr><td class="l" colspan="4">Total · ${items.length} produto${items.length===1?'':'s'}</td><td class="num">${f0(tot(x=>x.hoje))}</td><td class="num">${nf1.format(tot(x=>x.med))}</td><td></td><td></td><td class="num" style="color:var(--s-real)">${f0(tot(x=>x.vnec==null?0:Math.ceil(x.vnec)))}</td><td class="l">Saída</td>`+perT.map(v=>`<td class="num">${v?f0(v):'–'}</td>`).join('')+`<td class="num">${f0(tot(x=>x.tot))}</td><td></td></tr>`; }
   $$('#tblVs [data-vsdel]').forEach(b=>b.onclick=async()=>{ await vsSelSet(S.vsSel.filter(c=>c!==b.dataset.vsdel)); renderVls(); });
   $$('#tblVs [data-vsadd]').forEach(b=>b.onclick=async()=>{ await vsSelSet([...(await vsSelGet()),b.dataset.vsadd]); toast('Adicionado à minha lista ✓'); renderVls(); });
 }
@@ -3231,7 +3235,7 @@ async function renderVlc(){
         <td class="num" style="${x.dv<0?'color:var(--neg);font-weight:600':''}">${x.dv<0?'vencido há '+f0(-x.dv):f0(x.dv)}</td><td class="num" title="${x.q0!=null&&x.q0-x.q>0.5?'Contado: '+f0(x.q0)+' · já saiu desde a contagem: '+f0(x.q0-x.q):''}">${fq(qf(x))}${x.q0!=null&&x.q0-x.q>0.5?`<div class="note">de ${fq(pal?(x.cp?x.q0/x.cp:null):x.q0)}</div>`:''}</td><td class="num"><b>${fq(pal?(x.cp?x.disp/x.cp:null):x.disp)}</b></td><td class="num">${isFinite(x.dvend)?f0(x.dvend):'sem saída'}</td>
         <td class="num" style="color:${x.folga==null?'':x.folga<0?'var(--neg)':x.folga<30?'var(--warning)':''}">${x.folga==null?'–':sgn(x.folga,f0)}</td><td class="num" style="${x.qr>0.5?'color:var(--neg);font-weight:600':''}">${x.qr>0.5?fq(pal?(x.cp?x.qr/x.cp:null):x.qr):'–'}</td><td class="l"><span class="tag ${x.rk.c}">${x.rk.t}</span></td>
         <td class="num" style="color:var(--s-real);font-weight:700" title="${x.vnec==null?'':'Média atual: '+nf1.format(pal?(x.cp?x.vd/x.cp:0):x.vd)+' por dia'}">${x.vnec==null?'vencido':pal?(x.cp?nf1.format(x.vnec/x.cp):'–'):f0(Math.ceil(x.vnec))}</td><td class="num">${fR(x.rs)}</td><td class="num" style="${x.rsr?'color:var(--neg);font-weight:600':''}">${x.rsr?fR(x.rsr):'–'}</td><td>${expBtn(x.c)}</td></tr>`).join('')||`<tr><td class="l" colspan="16">Nenhum lote nesta faixa.</td></tr>`)+
-      `</tbody></table></div></div>`; }).join('');
+      `</tbody>${rows.length?`<tfoot><tr><td class="l" colspan="6">Total · ${rows.length} lote${rows.length===1?'':'s'} · ${nsku} SKU${nsku===1?'':'s'}</td><td class="num">${fq(tq)}</td><td class="num" title="Disponível somado uma vez por SKU">${fq([...new Map(rows.map(x=>[x.c,pal?(x.cp?x.disp/x.cp:0):x.disp])).values()].reduce((a,v)=>a+v,0))}</td><td></td><td></td><td class="num" style="color:var(--neg)">${tqr>0.5?fq(tqr):'–'}</td><td></td><td></td><td class="num">${fR(trs)}</td><td class="num" style="color:var(--neg)">${trr?fR(trr):'–'}</td><td></td></tr></tfoot>`:''}</table></div></div>`; }).join('');
   vcFit();
 }
 function vcFit(){ $$('#vcTables .vcwrap').forEach(w=>{ const tr=[...w.querySelectorAll('tbody tr')]; const th=w.querySelector('thead'); if(tr.length<=13||!w.offsetParent){ w.style.maxHeight='none'; return; } let h=(th?th.offsetHeight:0)+4; tr.slice(0,13).forEach(r=>h+=r.offsetHeight); w.style.maxHeight=h+'px'; }); }
@@ -6263,7 +6267,7 @@ function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') retur
         C('Folga (dias)',x=>x.folga,{f:'int',c:kr}),C('Previsto p/ vencer (cx)',x=>x.qr>0.5?x.qr:null,{f:'int',c:x=>x.qr>0.5?'r':null,bold:true}),C('Risco',x=>x.rk.t,{w:20,c:kr,bold:true}),C('R$ lote',x=>x.rs,{f:'rs',w:15}),C('R$ em risco',x=>x.rsr||null,{f:'rs',w:15,c:x=>x.rsr?'r':null})]}]; }
   if(v==='vls'){ const L=S.vsLast; if(!L||!L.items.length) return null; const kr=x=>({venc:'r',antes:'r',aten:'y',ok:'g'})[x.rk.k]||null;
     return [{name:'Shelf saída',title:'Shelf · validade, saldo e saída',sub:`Validade da contagem de ${brDate(L.cont.date)} · saídas de ${brDate(L.days[0])} a ${brDate(L.days[L.days.length-1])}`,rows:L.items,legend:[['r','Vencido / vence antes de vender'],['y','Atenção'],['g','Tranquilo']],
-      cols:[C('Cód',x=>x.c,{w:9}),C('Produto',x=>x.d,{w:40}),C('Validade (1ª a vencer)',x=>brDate(x.v),{w:14,bold:true}),C('Dias p/ vencer',x=>x.dv,{f:'int',c:kr}),C('Saldo hoje (cx)',x=>x.hoje,{f:'int',bold:true}),C('Média/dia',x=>x.med,{f:'d2'}),C('Dias p/ vender',x=>x.hoje>0?(isFinite(x.dvend)?x.dvend:'sem saída'):null,{f:'int'}),C('Situação',x=>x.rk.t,{w:20,c:kr,bold:true}),
+      cols:[C('Cód',x=>x.c,{w:9}),C('Produto',x=>x.d,{w:40}),C('Validade (1ª a vencer)',x=>brDate(x.v),{w:14,bold:true}),C('Dias p/ vencer',x=>x.dv,{f:'int',c:kr}),C('Saldo hoje (cx)',x=>x.hoje,{f:'int',bold:true}),C('Média/dia',x=>x.med,{f:'d2'}),C('Dias p/ vender',x=>x.hoje>0?(isFinite(x.dvend)?x.dvend:'sem saída'):null,{f:'int'}),C('Situação',x=>x.rk.t,{w:20,c:kr,bold:true}),C('Média/dia p/ não vencer',x=>x.vnec==null?'vencido':Math.ceil(x.vnec),{f:'int',c:()=>'b',bold:true}),
         ...L.days.map(d=>C('Saída '+brDate(d).slice(0,5),x=>x.perD[d]||null,{f:'int',w:8})),C('Saída total',x=>x.tot,{f:'int',bold:true})]}]; }
   if(v==='vlc'){ const cont=S.ui.vlDate?S.vlCache[S.ui.vlDate]:null; if(!cont) return null; const all=vcRows(cont); const kr=x=>({venc:'r',antes:'r',aten:'y',ok:'g'})[x.rk.k]||null;
     return VC_FX.map(f=>({name:f[1].replace('Vencimentos ','').slice(0,31),title:f[1],sub:`Contagem de ${brDate(cont.date)} · dias a partir de ${brDate(todayStr())}`,rows:all.filter(x=>vcIn(f,x)).sort((a,b)=>a.dv-b.dv),legend:[['r','Vencido / vence antes de vender'],['y','Atenção'],['g','Tranquilo']],
