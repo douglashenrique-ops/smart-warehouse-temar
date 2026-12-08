@@ -4309,7 +4309,7 @@ function efoDisp(de,ate){ /* horas disponíveis por dia = escala dos operadores 
 const DPO_P=[['Segurança','seguranca','ti-shield-check','#ef4444'],['Armazém','armazem','ti-building-warehouse','#3b82f6'],['Entrega','entrega','ti-truck-delivery','#f59e0b'],['Frota','frota','ti-truck','#8b5cf6'],['Planejamento','planejamento','ti-calendar-stats','#14b8a6'],['Gente','gente','ti-users','#ec4899'],['Gestão','gestao','ti-chart-dots','#64748b']];
 const dpoMes0=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
 const dpoMesLbl=m=>{ const [y,mo]=m.split('-'); return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mo-1]+'/'+y.slice(2); };
-async function dpoLoadBook(){ if(S.dpoIdx!==undefined) return; let ix=null; try{ ix=await Store.get('dpo/book/index'); }catch(e){} S.dpoIdx=ix; S.dpoBook=S.dpoBook||{}; }
+async function dpoLoadBook(){ if(S.dpoIdx!==undefined) return; let ix=null; try{ ix=await Store.get('dpo/book/index'); }catch(e){} S.dpoIdx=ix; S.dpoBook=S.dpoBook||{}; try{ S.dpoLtOv=(await Store.get('dpo/lt'))||null; }catch(e){ S.dpoLtOv=null; } }
 async function dpoPilar(sl){ if(S.dpoBook[sl]) return S.dpoBook[sl]; let d=null; try{ d=await Store.get('dpo/book/'+sl); }catch(e){} S.dpoBook[sl]=d; return d; }
 async function dpoAval(m,sl){ S.dpoAv=S.dpoAv||{}; const k=m+'/'+sl; if(S.dpoAv[k]) return S.dpoAv[k]; let d=null; try{ d=await Store.get('dpo/aval/'+k); }catch(e){} S.dpoAv[k]=d||{q:{}}; return S.dpoAv[k]; }
 async function dpoCfg(){ if(S.dpoCfg) return S.dpoCfg; let c=null; try{ c=await Store.get('dpo/cfg'); }catch(e){} S.dpoCfg=c||{donos:{}}; S.dpoCfg.donos=S.dpoCfg.donos||{}; return S.dpoCfg; }
@@ -4553,22 +4553,97 @@ planejamento:{'1.1':'Prejuízo · OBZ Armazém','1.2':'Gestão de Pessoas · QLP
 gente:{'2.2':'Gestão de Pessoas · Movimentações','2.3':'Gestão de Pessoas · Absenteísmo','3.2':'Gestão de Pessoas · Férias, horas extras e escala'},
 gestao:{'2.3':'KPIs do Armazém + Cockpit','4.1':'Gestão de Pessoas · Treinamentos'},
 seguranca:{'4.1':'KPIs · EFO empilhadeiras (horímetro)','9.2':'Gestão de Pessoas · Treinamentos'}};
-function dpoLt(sl,q){ const P=DPO_LT[sl]; if(!P) return null; const x=P[q.nr]; if(x==null) return null;
+function dpoLt(sl,q){ const P=DPO_LT[sl]; let x=P?P[q.nr]:null; const O=S.dpoLtOv&&S.dpoLtOv.ov&&S.dpoLtOv.ov[sl]&&S.dpoLtOv.ov[sl][q.nr];
+  if(O){ const base=Array.isArray(x)?x.map(a=>a.slice()):q.v.map(()=>typeof x==='string'?[1,x]:[0]); Object.entries(O).forEach(([i,a])=>{ base[+i]=a; }); x=base; }
+  if(x==null) return null;
   if(typeof x==='string') return {st:'pa',lbl:'Ajuda em parte',mod:x,cov:null,sug:null};
   const cov=x.map(a=>a[0]); const n2=cov.filter(c=>c===2).length, n1=cov.filter(c=>c>=1).length;
   const st=n2===cov.length?'ok':n1?'pa':'no'; const ok=i=>cov[i-1]===2; let sug=0; if(n2===cov.length) sug=3; else if(q.r1&&q.r1.length&&q.r1.every(ok)) sug=1;
   const mods=[...new Set(x.filter(a=>a[0]>=1&&a[1]).map(a=>a[1].split(' (')[0]))];
   return {st,lbl:st==='ok'?'Atende 100%':st==='pa'?`Parcial ${n2}/${cov.length}`:'Não atende',mod:mods.join(' · ')||'fora do sistema',cov:x,sug,n2,n:cov.length}; }
 function dpoLtTot(book,sl,av){ let sug=0,amb=0,namb=0,tot=0,c={ok:0,pa:0,no:0}; for(const s of book.s) for(const q of s.q){ tot+=q.pe; const L=dpoLt(sl,q); if(L){ if(L.sug!=null) sug+=L.sug*q.pe/3; c[L.st]++; } const r=av.q[q.nr]; if(r&&(r.amb===0||r.amb===1||r.amb===3)){ amb+=r.amb*q.pe/3; namb++; } } return {sug:Math.round(sug),amb:Math.round(amb),namb,tot,c}; }
+/* ---- Aderência automática: varre o LogTower (módulos com dados recentes + Padrões vigentes) e propõe o que atende ---- */
+/* catálogo dos módulos: re = como o Book descreve a verificação · lk = como o módulo aparece no rótulo da aderência · pil = pilares onde vale · pre = onde ficam os dados (para ver se está em uso) · dias = idade máxima dos dados */
+const DPO_W=['armazem','gestao','planejamento'], DPO_G=['gente','gestao'];
+const DPO_FEAT=[
+ {id:'abc',v:'sku',lbl:'Estoque e ocupação · curva ABC',lvl:1,re:/curva abc|\babc\b/,lk:/curva abc/,pil:DPO_W,pre:['snaps/'],dias:15},
+ {id:'pol',v:'sku',lbl:'Ocupação × Política de estoque',lvl:2,re:/politica de estoque|estoque (minimo|maximo|de seguranca)|excesso de estoque|cobertura de estoque|nivel de estoque/,lk:/politica|excesso e falta/,pil:DPO_W,pre:['snaps/'],dias:15},
+ {id:'cap',v:'arm',lbl:'Capacidade armazém + ocupação diária',lvl:2,re:/capacidade (do |de )?armaz|capacidade de armazenagem|utilizacao da capacidade|ocupacao (do |de )?armazem|taxa de ocupacao/,lk:/capacidade|ocupacao/,pil:DPO_W,pre:['snaps/'],dias:15},
+ {id:'cont',v:'lay-cont',lbl:'Plano de contingência do layout',lvl:2,re:/contingencia/,lk:/conting/,pil:DPO_W,pre:null},
+ {id:'lay',v:'lay-aloc',lbl:'Layout alocado e demarcação',lvl:1,re:/\blayout\b|mapa da revenda|plano da unidade/,lk:/layout|demarca/,pil:DPO_W,pre:null},
+ {id:'pux',v:'farol',lbl:'Pedidos Puxada',lvl:2,re:/puxada|pedidos? (de compra|a fabrica|para a fabrica)|ressuprimento da fabrica/,lk:/puxada/,pil:DPO_W,pre:['puxada/'],dias:10},
+ {id:'val',v:'vld',lbl:'Validade (shelf life), críticos e Shelf',lvl:2,re:/validade|shelf|\bfefo\b|vencimento|vencid|idade de estoque|indice de idade/,lk:/validade|shelf/,pil:DPO_W,pre:['valid/'],dias:15},
+ {id:'aging',v:'aging',lbl:'Aging / estoque parado',lvl:2,re:/estoque parado|baixo giro|\baging\b|giro de estoque/,lk:/aging/,pil:DPO_W,pre:['aging/'],dias:15},
+ {id:'inv',v:'ce',lbl:'Conciliação de estoque · contagem diária',lvl:2,re:/inventario|contagem|acuracidade|acuracia|divergencias? de estoque|conciliacao (de )?estoque/,lk:/conciliacao|contagem/,pil:DPO_W,pre:['est/cont','est/saldo'],dias:10},
+ {id:'rec',v:'ce-rec',lbl:'Recontagem e justificativas da conciliação',lvl:2,re:/recontagem|justificativas? (de|das) diverg/,lk:/recontagem/,pil:DPO_W,pre:['est/recsess/','est/just'],dias:30},
+ {id:'vas',v:'cs',lbl:'Carta de saldo e Balanço de ativos de giro',lvl:2,re:/vasilhame|garrafeira|ativos? de giro|carta de saldo|comodato|ativos retornaveis/,lk:/carta de saldo|vasilhame|ativos de giro/,pil:DPO_W,pre:['cs/','bal/'],dias:45},
+ {id:'perdas',v:'pj-perdas',lbl:'Prejuízo · perdas e quebras',lvl:1,re:/\bquebras?\b|\bavarias?\b|perdas? de produto|pacote prejuizo/,lk:/perdas e quebras/,pil:DPO_W,pre:null},
+ {id:'obz',v:'pj-obz',lbl:'Prejuízo · OBZ Armazém',lvl:1,re:/\bobz\b|orcamento|budget/,lk:/\bobz\b/,pil:['armazem','planejamento'],pre:null},
+ {id:'vales',v:'vales',lbl:'Gestão de vales e refugo',lvl:2,re:/\bvales?\b|refugo/,lk:/vales|refugo/,pil:DPO_W,pre:['vales/'],dias:15},
+ {id:'cam',v:'pj-cam',lbl:'Validação de câmeras',lvl:1,re:/\bcameras?\b|\bcftv\b/,lk:/camera/,pil:DPO_W,pre:null},
+ {id:'efc',v:'kp-efc',lbl:'KPIs · EFC carregamento',lvl:2,re:/\befc\b|eficiencia de carga|caminhoes carregados|histograma de carregamento/,lk:/\befc\b/,pil:DPO_W,pre:['kpi/efc'],dias:10},
+ {id:'efd',v:'kp-efd',lbl:'KPIs · EFD descarregamento',lvl:2,re:/\befd\b|caminhoes descarregados|histograma de descarga/,lk:/\befd\b/,pil:DPO_W,pre:['kpi/efc'],dias:10},
+ {id:'efm',v:'kp-efm',lbl:'KPIs · EFM montagem',lvl:2,re:/\befm\b|iv de montagem|eficiencia de montagem|tempo de montagem/,lk:/\befm\b/,pil:DPO_W,pre:['kpi/efm','kpi/paletes'],dias:10},
+ {id:'cxh',v:'kp-cxh',lbl:'KPIs · Caixas/hora por montador',lvl:2,re:/caixas? (por|\/) ?hora|produtividade .{0,40}(individual|colaborador)|produtividade (do|de|da) (picking|montagem)/,lk:/caixas\/hora/,pil:DPO_W,pre:['kpi/cxh'],dias:10},
+ {id:'err',v:'kp-erros',lbl:'KPIs · Erros de montagem por montador',lvl:2,re:/erros? de (montagem|picking|separacao)|precisao do picking/,lk:/erros de montagem/,pil:DPO_W,pre:['kpi/erros'],dias:10},
+ {id:'icc',v:'icc',lbl:'ICC · duplo check do carregamento',lvl:2,re:/verificacao da carga|conferencia (da|de) carga|duplo check|dupla checagem|reconferencia/,lk:/\bicc\b|duplo check/,pil:DPO_W,pre:['est/recsessicc'],dias:10},
+ {id:'efo',v:'kp-efo',lbl:'KPIs · EFO empilhadeiras (horímetro)',lvl:2,re:/\befo\b|horimetro|utilizacao (das |de )?empilhadeiras/,lk:/\befo\b|horimetro/,pil:['armazem','seguranca'],pre:['kpi/horimetro'],dias:45},
+ {id:'esc',v:'escala',lbl:'Gestão de Pessoas · Escala de trabalho',lvl:2,re:/\bescala de trabalho\b|\bescalas?\b|cobertura por horario/,lk:/escala/,pil:[...DPO_G,'armazem'],pre:['pessoas/escala'],dias:45},
+ {id:'qlp',v:'gp-equipe',lbl:'Gestão de Pessoas · Equipe (QLP)',lvl:2,re:/\bqlp\b|quadro de lotacao|headcount|dimensionamento/,lk:/\bqlp\b/,pil:[...DPO_G,'planejamento','armazem'],pre:['pessoas/escala'],dias:60},
+ {id:'vag',v:'gp-vag',lbl:'Gestão de Pessoas · Vagas e recrutamento',lvl:2,re:/recrutamento|atracao e selecao|processo seletivo|\bvagas?\b/,lk:/vagas|recrut/,pil:DPO_G,pre:['pessoas/vagas'],dias:60},
+ {id:'fer',v:'gp-fer',lbl:'Gestão de Pessoas · Férias',lvl:2,re:/\bferias\b/,lk:/ferias/,pil:DPO_G,pre:['pessoas/ferias'],dias:60},
+ {id:'adv',v:'gp-adv',lbl:'Gestão de Pessoas · Advertências e medidas',lvl:2,re:/advertencia|medidas? disciplinar/,lk:/advert|medidas/,pil:DPO_G,pre:['pessoas/medidas'],dias:90},
+ {id:'he',v:'gp-he',lbl:'Gestão de Pessoas · Horas extras / banco de horas',lvl:2,re:/horas? extras?|banco de horas/,lk:/horas extras/,pil:[...DPO_G,'armazem'],pre:null},
+ {id:'abs',v:'gp-abs',lbl:'Gestão de Pessoas · Absenteísmo',lvl:2,re:/absenteismo/,lk:/absente/,pil:DPO_G,pre:null},
+ {id:'mov',v:'gp-mov',lbl:'Gestão de Pessoas · Admissões e desligamentos',lvl:2,re:/turnover|rotatividade|desligamento|periodo de experiencia|acompanhamento de novos/,lk:/moviment|admiss/,pil:DPO_G,pre:null},
+ {id:'trein',v:'gp-trein',lbl:'Gestão de Pessoas · Treinamentos',lvl:1,re:/treinamento|capacitacao|habilitac|reciclagem|matriz de (treinamento|habilidade)/,lk:/treinamento/,pil:['gente','gestao','seguranca','armazem'],pre:null},
+ {id:'feed',v:'gp-feed',lbl:'Gestão de Pessoas · Feedback e desempenho',lvl:2,re:/feedback (individual|do colaborador|estruturado)|avaliacao de desempenho|one on one/,lk:/feedback/,pil:DPO_G,pre:null},
+ {id:'ppr',v:'rm-ppr',lbl:'Remuneração · PPR / variável',lvl:1,re:/remuneracao variavel|\bppr\b/,lk:/\bppr\b/,pil:DPO_G,pre:null},
+ {id:'rmvar',v:'rm-var',lbl:'Remuneração · lançamentos de Repack',lvl:1,re:/produtividade do repack|repack.{0,30}por hora/,lk:/remuneracao . lancamentos|repack/,pil:['armazem'],pre:null},
+ {id:'pal',v:'palet',lbl:'Cadastro de paletização',lvl:1,re:/paletizacao|\blastro\b/,lk:/paletiz/,pil:DPO_W,pre:['master/'],dias:90},
+ {id:'cad',v:'cad',lbl:'Cadastro de produtos',lvl:1,re:/cadastro de produtos?/,lk:/cadastro de produtos/,pil:DPO_W,pre:['est/prodcad'],dias:120},
+ {id:'cockpit',v:'cockpit',lbl:'Cockpit · visão do dia',lvl:1,re:/gestao a vista|disponiveis para a linha de frente|painel de (gestao|indicadores)/,lk:/cockpit/,pil:['armazem','gestao'],pre:['sys/'],dias:7}];
+const DPO_STD=/\bpop\b|padra|procedimento|\blup\b|documentad|politicas? (de|definid)/;
+function dpoViewsOk(){ const imp=new Set([...String(renderView).matchAll(/v===\s*'([a-z0-9-]+)'/g)].map(m=>m[1])); const PG={}; [typeof GP_PAGES!=='undefined'&&GP_PAGES,typeof PJ_PAGES!=='undefined'&&PJ_PAGES,typeof RM_PAGES!=='undefined'&&RM_PAGES,typeof KP_PAGES!=='undefined'&&KP_PAGES].forEach(o=>o&&Object.assign(PG,o)); return {imp,ph:new Set(Object.keys(PG).filter(v=>!imp.has(v)))}; }
+async function dpoLast(pre){ let best=null; for(const p of pre){ try{ const {data}=await SB.from('docs').select('updated_at').like('key',p+'%').order('updated_at',{ascending:false}).limit(1); const u=data&&data[0]&&data[0].updated_at; if(u&&(!best||u>best)) best=u; }catch(e){} } return best; }
+async function dpoScan(){ if(Store.ro) return roWarn(); await dpoLoadBook(); const ix=S.dpoIdx; if(!ix) return toast('Importe o Book primeiro.');
+  const bt=$$('.dpoScanB'); bt.forEach(b=>{ b.disabled=true; b.textContent='Varrendo o LogTower…'; });
+  try{ const {imp,ph}=dpoViewsOk(); const today=todayStr(); const F=DPO_FEAT.map(f=>Object.assign({},f)); const cache={};
+    for(const f of F){ if(ph.has(f.v)){ f.ok=false; f.ph=1; f.why='módulo ainda em construção'; continue; } if(!imp.has(f.v)&&!$(`#tabs a[data-v="${f.v}"]`)){ f.ok=false; f.ph=1; f.why='módulo não encontrado'; continue; }
+      if(!f.pre){ f.ok=true; f.why='módulo disponível'; continue; } const k=f.pre.join(); const last=k in cache?cache[k]:(cache[k]=await dpoLast(f.pre)); const age=last?dayDiff(last.slice(0,10),today):null;
+      f.ok=age!=null&&age<=(f.dias||45); f.why=last?(f.ok?'dados de '+brDate(last.slice(0,10)):'sem dados novos desde '+brDate(last.slice(0,10))):'sem dados no LogTower'; }
+    const docs=((await pdIdx(true)).docs||[]).filter(d=>d.st==='vig'); const pdS=d=>new Set(pdStem(d.t+' '+(d.top||'')));
+    const old=S.dpoLtOv||{ov:{}}; const ch=[];
+    for(const p of ix.pilares){ const b=await dpoPilar(p.slug); if(!b) continue;
+      for(const s of b.s) for(const q of s.q){ const L=dpoLt(p.slug,q); const str=L&&!L.cov?L.mod:null; const cov=L&&L.cov?L.cov:q.v.map(()=>str?[1,str]:[0]); const qs=new Set(pdStem(q.t));
+        q.v.forEach((vt,i)=>{ const cur=cov[i]||[0]; const n=norm(vt); let best=null;
+          if(DPO_STD.test(n)){ const vs=new Set(pdStem(vt)); let bs=0; for(const d of docs){ if(d.pil&&d.pil!==p.slug) continue; const ds=pdS(d); const hv=[...ds].filter(w=>vs.has(w)).length, hq=[...ds].filter(w=>qs.has(w)).length; if(!(hv>=1||[...ds].every(w=>qs.has(w)))) continue; const sc=hv*2+hq; if(sc>bs){ bs=sc; best=[2,'Padrão vigente '+(d.cod?d.cod+' · ':'')+d.t+' (v'+(d.v||1)+')','pd']; } } }
+          for(const f of F){ if(f.pil&&!f.pil.includes(p.slug)) continue; if(!f.ok||!f.re.test(n)) continue; if(!best||f.lvl>best[0]) best=[f.lvl,f.lbl+' · '+f.why,f.id]; }
+          const nl=norm(cur[1]||''); const used=cur[0]>=1?F.filter(f=>(cur[2]&&cur[2]===f.id)||(f.lk&&f.lk.test(nl))):[];
+          if(used.length&&used.every(f=>!f.ok)){ const nv=used.some(f=>f.ph)?0:Math.max(0,cur[0]-1); const tgt=best&&best[0]>nv?best:[nv,(cur[1]||'')+' — '+used.map(f=>f.why).join(', '),'x'];
+            if(tgt[0]<cur[0]||(tgt[0]===cur[0]&&tgt[2]!==cur[2])) ch.push({sl:p.slug,nr:q.nr,i,t:q.t,vt,from:cur,to:tgt,k:tgt[0]<cur[0]?'dn':'up'}); return; }
+          if(best&&best[0]>cur[0]) ch.push({sl:p.slug,nr:q.nr,i,t:q.t,vt,from:cur,to:best,k:'up'}); }); } }
+    const nOk=F.filter(f=>f.ok).length, stale=F.filter(f=>!f.ok);
+    const lv=a=>a[0]===2?'<span class="dpoLtC ok">100%</span>':a[0]===1?'<span class="dpoLtC pa">parcial</span>':'<span class="dpoLtC no">não atende</span>';
+    const P=n=>(DPO_P.find(x=>x[1]===n)||[n])[0];
+    const html=`<b>Varredura do LogTower × Book DPO</b><div class="note" style="margin:4px 0 8px">${nOk} de ${F.length} módulos em uso com dados recentes · ${docs.length} padrões vigentes${stale.length?`<br>Sem uso agora: ${stale.map(f=>esc(f.lbl.replace(/^.*· /,''))+' ('+esc(f.why)+')').join(' · ')}`:''}</div>`+
+      (ch.length?`<div class="note" style="margin-bottom:6px">${ch.filter(c=>c.k==='up').length} verificações passam a ser atendidas · ${ch.filter(c=>c.k==='dn').length} perdem a cobertura. Desmarque o que não concordar.</div><div style="max-height:52vh;overflow:auto;text-align:left">`+
+        ch.map((c,j)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><input type="checkbox" data-dsc="${j}" checked style="margin-top:3px"><span><b>${esc(P(c.sl))} ${c.nr} V.${c.i+1}</b> · ${esc(c.t)} ${lv(c.from)} → ${lv(c.to)}<br><span class="note">${esc(c.vt.slice(0,170))}${c.vt.length>170?'…':''}</span><br><span style="color:${c.k==='up'?'#22c55e':'#f59e0b'}">${c.k==='up'?'✔':'⚠'} ${esc(c.to[1])}</span></span></label>`).join('')+'</div>':'<div class="note">Nada mudou: a aderência já está em dia com o LogTower.</div>');
+    const ok=await confirmBox(html); if(!ok) return;
+    const sel=ch.filter((c,j)=>{ const x=$(`#modalTxt [data-dsc="${j}"]`); return x&&x.checked; });
+    const D={at:new Date().toISOString(),by:(ME&&(ME.nome||ME.email))||'',ov:JSON.parse(JSON.stringify(old.ov||{})),mods:Object.fromEntries(F.map(f=>[f.id,[f.ok?1:0,f.why]]))};
+    sel.forEach(c=>{ ((D.ov[c.sl]=D.ov[c.sl]||{})[c.nr]=D.ov[c.sl][c.nr]||{})[c.i]=c.to; });
+    await Store.set('dpo/lt',D); S.dpoLtOv=D; toast(`Aderência atualizada: ${sel.length} verificaç${sel.length===1?'ão':'ões'}`); renderDpo();
+  }catch(e){ toast('Não consegui varrer: '+(e.message||e),5000); } finally{ $$('.dpoScanB').forEach(b=>{ b.disabled=false; b.textContent='🔄 Atualizar aderência LogTower'; }); } }
 
-const dpoLtV=a=>a[0]===2?`<span class="dpoLtV c2" title="O LogTower garante"><i class="ti ti-circle-check" aria-hidden="true"></i> ${esc(a[1]||'LogTower')}</span>`:a[0]===1?`<span class="dpoLtV c1" title="O LogTower ajuda em parte"><i class="ti ti-circle-half-2" aria-hidden="true"></i> ${esc(a[1]||'em parte')}</span>`:'<span class="dpoLtV c0" title="Fora do sistema: evidência manual"><i class="ti ti-circle-x" aria-hidden="true"></i> fora do LogTower</span>';
+const dpoLtV=a=>a[0]===2?`<span class="dpoLtV c2" title="O LogTower garante"><i class="ti ti-circle-check" aria-hidden="true"></i> ${esc(a[1]||'LogTower')}</span>`:a[0]===1?`<span class="dpoLtV c1" title="O LogTower ajuda em parte"><i class="ti ti-circle-half-2" aria-hidden="true"></i> ${esc(a[1]||'em parte')}</span>`:a[1]?`<span class="dpoLtV c0" title="Não atende pelo LogTower (varredura)"><i class="ti ti-circle-x" aria-hidden="true"></i> ${esc(a[1])}</span>`:'<span class="dpoLtV c0" title="Fora do sistema: evidência manual"><i class="ti ti-circle-x" aria-hidden="true"></i> fora do LogTower</span>';
 async function renderDpo(){ const el=$('#v-dpo'); await dpoLoadBook(); S.ui.dpoM=S.ui.dpoM||dpoMes0();
   if(S.ui.dpoP) return dpoRenderPilar(el,S.ui.dpoP);
   const ix=S.dpoIdx; const m=S.ui.dpoM;
   const meses=[]; { const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+1); for(let i=0;i<14;i++){ meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); d.setMonth(d.getMonth()-1); } }
-  el.innerHTML=`<div class="toolbar" style="margin-bottom:14px"><h2 style="margin:0;font-size:20px">Book DPO</h2><select id="dpoMes" title="Mês da autoavaliação">${meses.map(x=>`<option value="${x}" ${x===m?'selected':''}>Autoavaliação ${dpoMesLbl(x)}</option>`).join('')}</select><span class="note">${ix?`${esc(ix.fonte||'')} · ${ix.nq} questões · ${ix.pts} pontos`:'Book ainda não importado'}</span><span style="flex:1"></span><button id="dpoImpBtn" class="adminonly" title="Importar ou atualizar o Check List DPO (.xlsm/.xlsx)">⬆ Importar Book</button><input type="file" id="dpoImpFile" accept=".xlsm,.xlsx" style="display:none"></div>
+  el.innerHTML=`<div class="toolbar" style="margin-bottom:14px"><h2 style="margin:0;font-size:20px">Book DPO</h2><select id="dpoMes" title="Mês da autoavaliação">${meses.map(x=>`<option value="${x}" ${x===m?'selected':''}>Autoavaliação ${dpoMesLbl(x)}</option>`).join('')}</select><span class="note">${ix?`${esc(ix.fonte||'')} · ${ix.nq} questões · ${ix.pts} pontos`:'Book ainda não importado'}</span><span style="flex:1"></span>${S.dpoLtOv&&S.dpoLtOv.at?`<span class="note" title="Última varredura do LogTower × Book">Aderência verificada em ${new Date(S.dpoLtOv.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>`:''}<button class="dpoScanB adminonly" title="Varre o LogTower (módulos em uso com dados recentes e Padrões vigentes) e atualiza o que já atende no Book: 100%, parcial ou não atende">🔄 Atualizar aderência LogTower</button><button id="dpoImpBtn" class="adminonly" title="Importar ou atualizar o Check List DPO (.xlsm/.xlsx)">⬆ Importar Book</button><input type="file" id="dpoImpFile" accept=".xlsm,.xlsx" style="display:none"></div>
   <div class="dpoGrid" id="dpoGrid">${DPO_P.map(([n,sl,ic,c])=>{ const p=ix&&ix.pilares.find(x=>x.slug===sl); return `<button class="dpoBt" data-sl="${sl}" ${p?'':'disabled'} style="--pc:${c}"><i class="ti ${ic}" aria-hidden="true"></i><span class="dpoN">${n}</span><span class="dpoS">${p?`${p.nq} questões · ${p.nm} mandatórias`:'—'}</span><span class="dpoSc" data-sc="${sl}"></span></button>`; }).join('')}</div>`;
-  $('#dpoMes').onchange=e=>{ S.ui.dpoM=e.target.value; renderDpo(); };
+  $('#dpoMes').onchange=e=>{ S.ui.dpoM=e.target.value; renderDpo(); }; $$('#v-dpo .dpoScanB').forEach(b=>b.onclick=dpoScan);
   $('#dpoImpBtn').onclick=()=>$('#dpoImpFile').click(); $('#dpoImpFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) dpoImport(f); };
   $$('#dpoGrid .dpoBt').forEach(b=>b.onclick=()=>{ S.ui.dpoP=b.dataset.sl; S.ui.dpoF=''; S.ui.dpoOpen=null; renderDpo(); window.scrollTo(0,0); });
   if(ix) for(const p of ix.pilares){ Promise.all([dpoPilar(p.slug),dpoAval(m,p.slug)]).then(([b,a])=>{ if(!b) return; const sc=dpoScore(b,a); const e=$(`[data-sc="${p.slug}"]`); if(!e) return; const T=dpoLtTot(b,p.slug,a); e.innerHTML=(sc.ava?`<b>${sc.pct}%</b> · ${sc.ava}/${sc.nq} avaliadas${sc.mz?` · <span style="color:#ef4444">${sc.mz} mandatória${sc.mz>1?'s':''} com 0</span>`:''}`:'não avaliado no mês')+(T.c.ok+T.c.pa+T.c.no?`<br><span style="color:#38bdf8">LogTower: ${T.c.ok?T.c.ok+' 100% · ':''}${T.c.pa} parcia${T.c.pa===1?'l':'is'}${T.sug?` · sugere ${T.sug}/${T.tot} pts`:''}</span>`:''); }); }
@@ -4598,7 +4673,7 @@ async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=
   const pass=q=>{ const n=dpoNota(q,av.q[q.nr]); if(F==='m'&&!q.m) return false; if(F==='z'&&n!==0) return false; if(F==='n'&&n!=null) return false; if(F==='p'&&!(n===0||n===1)) return false; if(qy&&!(q.nr+' '+q.t+' '+q.v.join(' ')).toLowerCase().includes(qy)) return false; return true; };
   const secs=book.s.map(s=>{ const qs=s.q.filter(pass); if(!qs.length) return ''; let p=0,t=0; s.q.forEach(q=>{ t+=q.pe; const n=dpoNota(q,av.q[q.nr]); if(n!=null) p+=n*q.pe/3; }); return `<div class="dpoSec"><span>${s.n} ${esc(s.t)}</span><span>${Math.round(p)}/${t}</span></div>${qs.map(row).join('')}`; }).join('');
   const chip=(k,l)=>`<button class="dpoCh${F===k?' on':''}" data-fl="${k}">${l}</button>`;
-  el.innerHTML=`<div class="toolbar" style="margin-bottom:10px"><button id="dpoBack">← Pilares</button><span class="note">Autoavaliação ${dpoMesLbl(m)}</span><span style="flex:1"></span><span class="note" id="dpoSv">${av.at?'Salvo '+new Date(av.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><button id="dpoPr">📋 Print</button></div>
+  el.innerHTML=`<div class="toolbar" style="margin-bottom:10px"><button id="dpoBack">← Pilares</button><span class="note">Autoavaliação ${dpoMesLbl(m)}</span><span style="flex:1"></span><button class="dpoScanB adminonly" title="Varre o LogTower e atualiza o que já atende no Book">🔄 Atualizar aderência LogTower</button><span class="note" id="dpoSv">${av.at?'Salvo '+new Date(av.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><button id="dpoPr">📋 Print</button></div>
   <div class="card" id="dpoCap" style="padding:0;overflow:hidden;border-top:3px solid ${P[3]}">
     <div class="dpoHead"><i class="ti ${P[2]}" style="font-size:30px;color:${P[3]}" aria-hidden="true"></i><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:700">Pilar ${P[0]}</div><div class="note">Dono do pilar: ${ro?`<b>${esc(cfg.donos[sl]||'—')}</b>`:`<input id="dpoDono" value="${esc(cfg.donos[sl]||'')}" placeholder="definir" style="width:170px;padding:2px 6px">`} · ${sc.nq} questões · ${sc.mt} mandatórias</div></div>
       <div class="dpoK" id="dpoK"><div><b>${sc.pts}</b>/${sc.tot}<small>pontos</small></div><div><b>${sc.pct}%</b><small>nota</small></div><div><b>${sc.ava}</b>/${sc.nq}<small>avaliadas</small></div><div style="${sc.mz?'color:#ef4444':''}"><b>${sc.mz}</b><small>mandat. com 0</small></div></div></div>
@@ -4607,7 +4682,7 @@ async function dpoRenderPilar(el,sl){ const P=DPO_P.find(x=>x[1]===sl); const m=
     <div id="dpoList">${secs||'<div class="note" style="padding:14px">Nenhuma questão neste filtro.</div>'}</div></div>`;
   const k2=()=>{ const T=dpoLtTot(book,sl,av), z=dpoScore(book,av); const e=$('#dpoK2'); if(e) e.innerHTML=`<div><small>Sugerida pelo LogTower</small><span><b>${T.sug}</b> /${T.tot}</span><span class="note">${T.c.ok} itens 100% · ${T.c.pa} parciais · ${T.c.no} não atende</span></div><div><small>Crítica (autoavaliação)</small><span><b>${z.pts}</b> /${z.tot}</span><span class="note">${z.ava} de ${z.nq} avaliados</span></div><div><small>Salva na Ambev · ${dpoMesLbl(m)}</small><span><b>${T.namb?T.amb:'—'}</b> /${T.tot}</span><span class="note">${T.namb} de ${z.nq} lançados</span></div><div class="dpoLeg"><span class="dpoLtC ok">Atende 100%</span><span class="dpoLtC pa">Atende parcial</span><span class="dpoLtC no">Não atende</span></div>`; }; k2();
   $$('#dpoList .dpoAmb').forEach(x=>{ x.onclick=e=>e.stopPropagation(); x.onchange=()=>{ const r=av.q[x.dataset.nr]=av.q[x.dataset.nr]||{v:[]}; if(x.value==='') delete r.amb; else r.amb=+x.value; dpoSaveLater(m,sl); k2(); }; });
-  $('#dpoBack').onclick=()=>{ S.ui.dpoP=null; renderDpo(); };
+  $('#dpoBack').onclick=()=>{ S.ui.dpoP=null; renderDpo(); }; $$('#v-dpo .dpoScanB').forEach(b=>b.onclick=dpoScan);
   $('#dpoPr').onclick=()=>copyNodeImg($('#dpoCap'));
   $$('#v-dpo [data-fl]').forEach(b=>b.onclick=()=>{ S.ui.dpoF=b.dataset.fl; renderDpo(); });
   $('#dpoQs').onchange=e=>{ S.ui.dpoQ=e.target.value; renderDpo(); };
