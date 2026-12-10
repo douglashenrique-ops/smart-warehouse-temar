@@ -444,6 +444,11 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .jOpen{padding:2px 7px!important;font-size:13px;line-height:1.2}.jForm:not(.open) .jSel,.jForm:not(.open) .jN,.jForm:not(.open) .jQ,.jForm:not(.open) .jOk{display:none!important}.jForm.open .jOpen{background:rgba(59,130,246,.2)}
 #ceT .jChip{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .ceProd{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eoSkW{position:relative;display:inline-block}#eoSkB.on{border-color:#3b82f6;color:#93c5fd}
+.eoSkP{position:absolute;top:calc(100% + 4px);left:0;z-index:60;width:420px;max-width:calc(100vw - 32px);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:8px}
+.eoSkT{display:flex;gap:6px;margin-bottom:6px}.eoSkT input{flex:1;min-width:0}.eoSkL{max-height:320px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eoSkL label{display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eoSkL label:hover{background:rgba(255,255,255,.05)}.eoSkL input{width:15px;height:15px;flex:none}
+.eoSkF{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 #ceT thead th{vertical-align:bottom;white-space:nowrap;line-height:1.2;font-size:10px;text-transform:uppercase;letter-spacing:.1px;font-weight:600;color:var(--text-secondary);padding:8px 4px 6px;border-bottom:1px solid var(--line)}
 #ceT thead th span[style]{font-weight:400;text-transform:none;letter-spacing:0}
 #ceT tbody td{padding-top:7px;padding-bottom:7px}
@@ -799,6 +804,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <span class="note">Filtrar estoque</span>
       <select id="eoMarca" title="Marca do produto"><option value="">Marca: todas</option></select>
       <select id="eoVol" title="Embalagem (volume)"><option value="">Embalagem: todas</option></select>
+      <span class="eoSkW"><button id="eoSkB" type="button" title="Escolher SKUs específicos">SKUs: todos ▾</button><div id="eoSkP" class="eoSkP" style="display:none"><div class="eoSkT"><input id="eoSkQ" type="search" placeholder="Buscar código ou produto…"><button id="eoSkAll" type="button" title="Marcar todos os SKUs que aparecem na busca">Marcar visíveis</button><button id="eoSkClr" type="button">Limpar</button></div><div id="eoSkL" class="eoSkL"></div><div class="eoSkF"><span class="note" id="eoSkN"></span><button id="eoSkOk" type="button">Fechar</button></div></div></span>
       <button id="eoClear" style="display:none">Limpar</button>
       <span class="note" id="eoNote"></span>
     </div>
@@ -1969,24 +1975,37 @@ function eoVolOf(r){ const s=norm((r.d||'')+' '+(r.emb||'')).toUpperCase();
   if(!/\d\s*(ML|L|LT|LTS|LITROS?)\b/.test(s)){ const g=s.match(/(\d+(?:[.,]\d+)?)\s*(G|KG)\b/); if(g) return g[1].replace('.',',')+g[2].toLowerCase(); }
   const v=cadVol(r.d,r.emb); if(!v) return '—'; return v<1000?Math.round(v)+'ml':String(Math.round(v/100)/10).replace('.',',')+'L'; }
 const eoVolN=s=>{ if(s==='—') return 1e12; const n=parseFloat(s.replace(',','.')); return /kg$/.test(s)?1e9+n*1000:/g$/.test(s)?1e9+n:/L$/.test(s)?n*1000:n; };
-const eoSel=()=>({m:$('#eoMarca').value,v:$('#eoVol').value});
-const eoOn=()=>{ const s=eoSel(); return !!(s.m||s.v); };
-function eoRows(rows){ rows=rows||S.rows; const s=eoSel(); if(!s.m&&!s.v) return rows; return rows.filter(r=>(!s.m||eoMarcaOf(r)===s.m)&&(!s.v||eoVolOf(r)===s.v)); }
+const eoSel=()=>({m:$('#eoMarca').value,v:$('#eoVol').value,sk:[...(S.eoSk||[])]});
+const eoOn=()=>{ const s=eoSel(); return !!(s.m||s.v||s.sk.length); };
+function eoRows(rows){ rows=rows||S.rows; const s=eoSel(); if(!s.m&&!s.v&&!s.sk.length) return rows; const K=new Set(s.sk); return rows.filter(r=>(!s.m||eoMarcaOf(r)===s.m)&&(!s.v||eoVolOf(r)===s.v)&&(!K.size||K.has(String(r.c)))); }
 function eoFill(){ const all=S.rows.filter(r=>r.cx>0||r.pp||r.vap); const s=eoSel();
   const ms=[...new Set(all.map(eoMarcaOf))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const vs=[...new Set(all.filter(r=>!s.m||eoMarcaOf(r)===s.m).map(eoVolOf))].sort((a,b)=>eoVolN(a)-eoVolN(b));
   fillSelect('eoMarca',ms,'Marca: todas'); fillSelect('eoVol',vs,'Embalagem: todas');
+  const nk=(S.eoSk||new Set()).size, b=$('#eoSkB'); b.textContent=nk?`SKUs: ${nk} selecionado${nk>1?'s':''} ▾`:'SKUs: todos ▾'; b.classList.toggle('on',!!nk); if($('#eoSkP').style.display!=='none') eoSkList();
   const on=eoOn(); $('#eoClear').style.display=on?'':'none';
   $('#eoNote').textContent=on?`${eoRows().filter(r=>r.cx>0).length} SKUs com saldo no filtro · vale para todas as abas de Estoque e ocupação`:''; }
 function eoSave(){ try{ localStorage.setItem('ocup:eo',JSON.stringify(eoSel())); }catch(e){} }
+/* seletor de SKUs específicos (vale para todas as abas de Estoque e ocupação, junto com marca e embalagem) */
+function eoSkBase(){ const s=eoSel(); const m=new Map(); S.rows.filter(r=>(r.cx>0||r.pp||r.vap)&&(!s.m||eoMarcaOf(r)===s.m)&&(!s.v||eoVolOf(r)===s.v)).forEach(r=>m.set(String(r.c),r)); (S.eoSk||new Set()).forEach(c=>{ if(!m.has(c)){ const r=S.rows.find(x=>String(x.c)===c); if(r) m.set(c,r); } }); return [...m.values()]; }
+function eoSkList(){ const K=S.eoSk=S.eoSk||new Set(), q=norm($('#eoSkQ').value); const all=eoSkBase().sort((a,b)=>(K.has(String(b.c))-K.has(String(a.c)))||(Number(a.c)-Number(b.c)));
+  const vis=all.filter(r=>!q||norm(r.c+' '+r.d).includes(q)); S.eoSkVis=vis.map(r=>String(r.c));
+  $('#eoSkL').innerHTML=vis.slice(0,400).map(r=>`<label title="${esc(r.c+' · '+r.d)}"><input type="checkbox" data-sk="${esc(String(r.c))}" ${K.has(String(r.c))?'checked':''}><b class="mono">${esc(String(r.c))}</b> ${esc(r.d||'')}</label>`).join('')||'<div class="note" style="padding:8px">Nenhum SKU na busca.</div>';
+  $('#eoSkN').textContent=`${K.size} selecionado${K.size===1?'':'s'} · ${vis.length} na lista`;
+  $$('#eoSkL [data-sk]').forEach(c=>c.onchange=()=>{ c.checked?K.add(c.dataset.sk):K.delete(c.dataset.sk); eoSkApply(); }); }
+let eoSkT=null; function eoSkApply(){ eoSave(); $('#eoSkN').textContent=`${S.eoSk.size} selecionado${S.eoSk.size===1?'':'s'}`; clearTimeout(eoSkT); eoSkT=setTimeout(()=>renderView(curView()),250); }
+$('#eoSkB').onclick=e=>{ e.stopPropagation(); const p=$('#eoSkP'), op=p.style.display==='none'; p.style.display=op?'':'none'; if(op){ eoSkList(); $('#eoSkQ').focus(); } };
+$('#eoSkP').onclick=e=>e.stopPropagation(); $('#eoSkQ').oninput=()=>eoSkList(); $('#eoSkOk').onclick=()=>{ $('#eoSkP').style.display='none'; };
+$('#eoSkClr').onclick=()=>{ S.eoSk=new Set(); eoSkList(); eoSkApply(); }; $('#eoSkAll').onclick=()=>{ (S.eoSkVis||[]).forEach(c=>S.eoSk.add(c)); eoSkList(); eoSkApply(); };
+document.addEventListener('click',()=>{ const p=$('#eoSkP'); if(p&&p.style.display!=='none') p.style.display='none'; });
 function eoMount(v){ const b=$('#eoBar'); if(!b) return; if(!EO_VIEWS.includes(v)||!S.rows.length){ b.style.display='none'; return; }
   const sec=$('#v-'+v); if(b.parentElement!==sec) sec.prepend(b); b.style.display='';
   if(!S.cad&&!S.eoCadReq){ S.eoCadReq=true; cadLoad().then(()=>{ if(EO_VIEWS.includes(curView())) renderView(curView()); }).catch(()=>{}); }
-  if(!S.eoInit&&S.cad){ S.eoInit=true; try{ const o=JSON.parse(localStorage.getItem('ocup:eo')||'{}'); eoFill(); if(o.m) $('#eoMarca').value=o.m; eoFill(); if(o.v) $('#eoVol').value=o.v; }catch(e){} }
+  if(!S.eoInit&&S.cad){ S.eoInit=true; try{ const o=JSON.parse(localStorage.getItem('ocup:eo')||'{}'); S.eoSk=new Set((o.sk||[]).map(String)); eoFill(); if(o.m) $('#eoMarca').value=o.m; eoFill(); if(o.v) $('#eoVol').value=o.v; }catch(e){} }
   eoFill(); }
 $('#eoMarca').addEventListener('input',()=>{ $('#eoVol').value=''; eoSave(); renderView(curView()); });
 $('#eoVol').addEventListener('input',()=>{ eoSave(); renderView(curView()); });
-$('#eoClear').onclick=()=>{ $('#eoMarca').value=''; $('#eoVol').value=''; eoSave(); renderView(curView()); };
+$('#eoClear').onclick=()=>{ $('#eoMarca').value=''; $('#eoVol').value=''; S.eoSk=new Set(); eoSave(); renderView(curView()); };
 function skuFiltered(){
   const q=norm($('#fSearch').value), fc=$('#fClass').value, fe=$('#fEmb').value, fa=$('#fAbc').value, fr=$('#fRet').value, fs=$('#fSt').value, fsc=$('#fStC').value;
   return eoRows().filter(r=>!isExp(r.c,'ocup')&&(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!fa||r.abc===fa)&&(!fr||r.ret===fr)&&(!fs||stPol(r).k===fs)&&(!fsc||stCap(r).k===fsc));
@@ -6340,7 +6359,7 @@ function ceSheets(){ const X=S.ceLast; if(!X||curView()!=='ce'||S.ui.ceT!=='pa')
   const cols=[C('Código',o=>o.c,{w:9}),C('Produto',o=>o.d,{w:44,wrap:true}),...(X.HD||[]).map(h=>C('Dif. aj. '+brDate(h.d).slice(0,5),o=>{ const x=h.by[o.c]; return !x?'não contado':x.difAj?fx(x.difAj,x.f):'0'; },{w:12})),...((X.HD||[]).length?[C('Recorrência',o=>o.recN?o.recK+'/'+o.recN:'',{w:12})]:[]),C('Disponível 02.05.02',o=>fx(o.disp,o.f),{w:14})]; if(X.temCont) cols.push(C('Contagem',o=>fx(o.cont,o.f),{w:14}),C('Diferença',o=>o.dif?fx(o.dif,o.f):'',{w:12,bold:true}),C('Justificado',o=>o.jq?fx(o.jq,o.f):'',{w:12}),C('Ajuste manual (cx)',o=>o.am?Number(o.am.q)||0:'',{w:12}),C('Motivos',o=>(o.js||[]).map(e=>e.q+' cx '+e.m+(e.o?' ('+e.o+')':'')).join(' | '),{w:36,wrap:true}),C('Dif. ajustada',o=>o.difAj?fx(o.difAj,o.f):'',{w:12,bold:true}),C('Valor (R$)',o=>Math.round(o.val),{f:'int'}),C('Valor ajustado (R$)',o=>Math.round(o.valAj||0),{f:'int'}),C('Total recontado',o=>o.rec?fx(o.rc||0,o.f)+(o.rec===2?' (LogTower)':' (WMS)'):'',{w:18}),C('Endereços contados',o=>(o.en||[]).map(e=>e[0]+': '+e[1]+(e[2]?'+'+e[2]+'un':'')).join(' | '),{w:50,wrap:true}));
   return [{name:'Conciliação '+X.D[0],title:`Conciliação de estoque · Depósito ${X.D[0]} ${X.D[1]}`,sub:X.temCont?`Contagem WMS ${brDate(X.dC)} × 02.05.02 ${brDate(X.dS)} · gerado em ${new Date().toLocaleString('pt-BR')}`:`02.05.02 ${brDate(X.dS)}`,rows:X.L,cols}]; }
 function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') return ceSheets(); if(v==='cad') return cadSheets();
-  const dt=brDate(S.date), eoS=eoSel(), sub=`Saldo de ${dt}${eoS.m?' · marca '+eoS.m:''}${eoS.v?' · embalagem '+eoS.v:''} · gerado em ${new Date().toLocaleString('pt-BR')}`;
+  const dt=brDate(S.date), eoS=eoSel(), sub=`Saldo de ${dt}${eoS.m?' · marca '+eoS.m:''}${eoS.v?' · embalagem '+eoS.v:''}${eoS.sk.length?' · '+eoS.sk.length+' SKUs selecionados':''} · gerado em ${new Date().toLocaleString('pt-BR')}`;
   const C=(h,vf,o={})=>Object.assign({h,v:vf},o);
   const baseSku=[C('Cód',r=>r.c,{w:9}),C('Produto',r=>r.d,{w:44,wrap:true}),C('Classificação',r=>r.cls,{w:13}),C('Embalagem',r=>r.emb,{w:18}),C('Curva',r=>r.abc,{w:7})];
   if(v==='geral'){ const R=eoRows(); const t=eoOn()?totals(R):S.tot; if(!t) return null;
