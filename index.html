@@ -444,7 +444,7 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .jOpen{padding:2px 7px!important;font-size:13px;line-height:1.2}.jForm:not(.open) .jSel,.jForm:not(.open) .jN,.jForm:not(.open) .jQ,.jForm:not(.open) .jOk{display:none!important}.jForm.open .jOpen{background:rgba(59,130,246,.2)}
 #ceT .jChip{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .ceProd{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eoSkW{position:relative;display:inline-block}#eoSkB.on{border-color:#3b82f6;color:#93c5fd}
+.eoSkW{position:relative;display:inline-block}#eoSkB.on,.skB.on{border-color:#3b82f6;color:#93c5fd}
 .eoSkP{position:absolute;top:calc(100% + 4px);left:0;z-index:60;width:420px;max-width:calc(100vw - 32px);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:8px}
 .eoSkT{display:flex;gap:6px;margin-bottom:6px}.eoSkT input{flex:1;min-width:0}.eoSkL{max-height:320px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .eoSkL label{display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eoSkL label:hover{background:rgba(255,255,255,.05)}.eoSkL input{width:15px;height:15px;flex:none}
@@ -1340,6 +1340,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
         <select id="hsMarca" title="Marca do produto"><option value="">Marca: todas</option></select>
         <select id="hsVol" title="Embalagem (volume)"><option value="">Embalagem: todas</option></select>
         <select id="hsEmb" title="Família / tipo de embalagem"><option value="">Família: todas</option></select>
+        <span class="eoSkW" id="hsSkW"></span>
         <label class="pill"><input type="checkbox" id="hsZero"> mostrar SKUs sem saída no período</label>
         <button id="hsClear">Limpar</button>
         <span class="note">Converter em</span>
@@ -1987,6 +1988,22 @@ function eoFill(){ const all=S.rows.filter(r=>r.cx>0||r.pp||r.vap); const s=eoSe
   $('#eoNote').textContent=on?`${eoRows().filter(r=>r.cx>0).length} SKUs com saldo no filtro · vale para todas as abas de Estoque e ocupação`:''; }
 function eoSave(){ try{ localStorage.setItem('ocup:eo',JSON.stringify(eoSel())); }catch(e){} }
 /* seletor de SKUs específicos (vale para todas as abas de Estoque e ocupação, junto com marca e embalagem) */
+/* seletor de SKUs reutilizável: mount(span), list()→[{c,d}], key do localStorage, onChange */
+function skPicker(o){ const W=o.wrap; W.innerHTML=`<button type="button" class="skB" title="Escolher vários produtos para analisar">SKUs: todos ▾</button><div class="eoSkP" style="display:none"><div class="eoSkT"><input type="search" class="skQ" placeholder="Buscar código ou produto…"><button type="button" class="skAll" title="Marcar todos os SKUs que aparecem na busca">Marcar visíveis</button><button type="button" class="skClr">Limpar</button></div><div class="eoSkL"></div><div class="eoSkF"><span class="note skN"></span><button type="button" class="skOk">Fechar</button></div></div>`;
+  const B=W.querySelector('.skB'), P=W.querySelector('.eoSkP'), Q=W.querySelector('.skQ'), L=W.querySelector('.eoSkL'), N=W.querySelector('.skN'); let set=new Set(), vis=[], t=null;
+  try{ set=new Set(JSON.parse(localStorage.getItem(o.key)||'[]').map(String)); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(o.key,JSON.stringify([...set])); }catch(e){} };
+  const btn=()=>{ B.textContent=set.size?`SKUs: ${set.size} selecionado${set.size>1?'s':''} ▾`:'SKUs: todos ▾'; B.classList.toggle('on',!!set.size); };
+  const fire=()=>{ save(); btn(); N.textContent=`${set.size} selecionado${set.size===1?'':'s'} · ${vis.length} na lista`; clearTimeout(t); t=setTimeout(o.onChange,250); };
+  const list=()=>{ const q=norm(Q.value), m=new Map(); (o.list()||[]).forEach(r=>{ if(r&&r.c!=null&&!m.has(String(r.c))) m.set(String(r.c),r); });
+    const all=[...m.values()].sort((a,b)=>(set.has(String(b.c))-set.has(String(a.c)))||(Number(a.c)-Number(b.c))); const v=all.filter(r=>!q||norm(r.c+' '+(r.d||'')).includes(q)); vis=v.map(r=>String(r.c));
+    L.innerHTML=v.slice(0,400).map(r=>`<label title="${esc(r.c+' · '+(r.d||''))}"><input type="checkbox" data-sk="${esc(String(r.c))}" ${set.has(String(r.c))?'checked':''}><b class="mono">${esc(String(r.c))}</b> ${esc(r.d||'')}</label>`).join('')||'<div class="note" style="padding:8px">Nenhum SKU na busca.</div>';
+    N.textContent=`${set.size} selecionado${set.size===1?'':'s'} · ${vis.length} na lista`; L.querySelectorAll('[data-sk]').forEach(c=>c.onchange=()=>{ c.checked?set.add(c.dataset.sk):set.delete(c.dataset.sk); fire(); }); };
+  B.onclick=e=>{ e.stopPropagation(); const op=P.style.display==='none'; document.querySelectorAll('.eoSkP').forEach(x=>x.style.display='none'); P.style.display=op?'':'none'; if(op){ list(); Q.focus(); } };
+  P.onclick=e=>e.stopPropagation(); Q.oninput=list; W.querySelector('.skOk').onclick=()=>{ P.style.display='none'; };
+  W.querySelector('.skClr').onclick=()=>{ set.clear(); list(); fire(); }; W.querySelector('.skAll').onclick=()=>{ vis.forEach(c=>set.add(c)); list(); fire(); };
+  document.addEventListener('click',()=>{ P.style.display='none'; }); btn();
+  return {get:()=>set, clear:()=>{ set.clear(); save(); btn(); if(P.style.display!=='none') list(); }}; }
 function eoSkBase(){ const s=eoSel(); const m=new Map(); S.rows.filter(r=>(r.cx>0||r.pp||r.vap)&&(!s.m||eoMarcaOf(r)===s.m)&&(!s.v||eoVolOf(r)===s.v)).forEach(r=>m.set(String(r.c),r)); (S.eoSk||new Set()).forEach(c=>{ if(!m.has(c)){ const r=S.rows.find(x=>String(x.c)===c); if(r) m.set(c,r); } }); return [...m.values()]; }
 function eoSkList(){ const K=S.eoSk=S.eoSk||new Set(), q=norm($('#eoSkQ').value); const all=eoSkBase().sort((a,b)=>(K.has(String(b.c))-K.has(String(a.c)))||(Number(a.c)-Number(b.c)));
   const vis=all.filter(r=>!q||norm(r.c+' '+r.d).includes(q)); S.eoSkVis=vis.map(r=>String(r.c));
@@ -6007,7 +6024,7 @@ function hsData(){
   const sal=c=>{ const r=byC[c]; if(!r||!(r.cx>0)) return 0; if(PAL){ const cp=cpOf[c]||effPal(c,r).cp; return cp?r.cx/cp:0; } return met==='q'?r.cx:met==='hl'?(r.hl||0):r.vr; };
   for(const c in items){ const v={}; let t=0, tq=0; for(const dt in items[c]){ const x=val(c,items[c][dt]); v[dt]=x; t+=x; tq+=items[c][dt]; dayTot[dt]=(dayTot[dt]||0)+x; }
     const cp=cpOf[c]; rows.push(Object.assign({c,v,t,sal:sal(c),palT:cp?tq/cp:null,noPal:!cp},info[c])); }
-  if($('#hsZero').checked||S.ui.hsVZ){ for(const r of S.rows) if(r.cx>0&&!items[r.c]&&!isExp(r.c,'aging')) rows.push(Object.assign({c:r.c,v:{},t:0,sal:sal(r.c)},hsInfo(r.c))); }
+  { const SK=typeof HS_SK!=='undefined'?HS_SK.get():new Set(), z=$('#hsZero').checked||S.ui.hsVZ; if(z||SK.size){ for(const r of S.rows) if(r.cx>0&&!items[r.c]&&!isExp(r.c,'aging')&&(z||SK.has(String(r.c)))) rows.push(Object.assign({c:r.c,v:{},t:0,sal:sal(r.c)},hsInfo(r.c))); } }
   const days=Object.keys(dayTot).filter(d=>dayTot[d]>0).sort();
   return {rows,days,dayTot,start,end,ops:[...ops]};
 }
@@ -6042,7 +6059,7 @@ function renderHs(){
   const u=k=>[...new Set(HR.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   fillSelect('hsClass',u('cls'),'Classificação: todas'); fillSelect('hsEmb',u('emb'),'Família: todas'); if(S.ui.hsCat) $('#hsClass').value=S.ui.hsCat;
   const q=norm($('#hsSearch').value), fc=$('#hsClass').value, fe=$('#hsEmb').value;
-  let rows=HR.filter(r=>(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
+  S.hsLastHR=HR; const SK=typeof HS_SK!=='undefined'?HS_SK.get():new Set(); let rows=HR.filter(r=>(!SK.size||SK.has(String(r.c)))&&(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
   const vzN=HR.filter(r=>r.t===0).length;
   $('#hsVZ').innerHTML=S.ui.hsVZ?`⛔ Venda zero <b>(${rows.length})</b> ✕`:'⛔ Venda zero';
   $('#hsVZ').style.cssText=S.ui.hsVZ?'background:rgba(208,59,59,.15);border-color:var(--critical);color:var(--text-primary)':'';
@@ -6079,7 +6096,8 @@ seg('hsPer','hsPer',renderHs); seg('hsMed','hsMed',renderHs); seg('hsMet','hsMet
 $('#hsMarca').addEventListener('input',()=>{ $('#hsVol').value=''; renderHs(); });
 function hsMV(rows){ const hm=$('#hsMarca').value, hv=$('#hsVol').value; return !hm&&!hv?rows:rows.filter(r=>(!hm||eoMarcaOf(r)===hm)&&(!hv||eoVolOf(r)===hv)); }
 $('#hsClass').addEventListener('input',()=>{ S.ui.hsCat=$('#hsClass').value; renderHs(); });
-$('#hsClear').onclick=()=>{ ['hsSearch','hsClass','hsEmb','hsMarca','hsVol'].forEach(id=>$('#'+id).value=''); $('#hsZero').checked=false; S.ui.hsCat=''; S.ui.hsVZ=false; renderHs(); };
+var HS_SK=skPicker({wrap:$('#hsSkW'),key:'ocup:hsSk',onChange:()=>renderHs(),list:()=>{ const m=new Map(); (S.hsLastHR||[]).forEach(r=>m.set(String(r.c),{c:r.c,d:r.d})); S.rows.filter(r=>r.cx>0).forEach(r=>{ if(!m.has(String(r.c))) m.set(String(r.c),{c:r.c,d:r.d}); }); return [...m.values()]; }});
+$('#hsClear').onclick=()=>{ ['hsSearch','hsClass','hsEmb','hsMarca','hsVol'].forEach(id=>$('#'+id).value=''); $('#hsZero').checked=false; S.ui.hsCat=''; S.ui.hsVZ=false; HS_SK.clear(); renderHs(); };
 
 /* ===================== VENDIDO POR DIA (02.05.01) ===================== */
 async function renderVend(){
