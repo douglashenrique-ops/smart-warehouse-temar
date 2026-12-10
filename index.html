@@ -3406,7 +3406,7 @@ function esEscTd(p){ const E=esEscOf(p); if(!E) return '<td class="note" title="
 function esVigHtml(){ const L=esEscalas(), adm=!Store.ro; const semH=ES_D.map((d,i)=>[]); const tot=L.reduce((a,g)=>a+g.ps.length,0), tat=L.reduce((a,g)=>a+g.at,0);
   const semEsc=S.esDoc.pessoas.filter(p=>!esEscOf(p));
   const st=g=>g.leg.length?`<span class="tag st-critical" title="${esc(g.leg.join('\n'))}">⚠ acima da lei</span>`:g.div?`<span class="tag st-warning" title="Diferença de poucos minutos da ${esc(g.div)}">⚠ conferir horário</span>`:'<span class="tag st-good">✓ ok</span>';
-  const resumo=`<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">📋 Escalas vigentes</h3><span class="note">${L.length} escalas · ${tat} pessoas ativas · ${tot} posições (com vagas e afastados)</span><span style="flex:1"></span><button id="esVigX">⬇ Excel</button><button id="esVigP">⬇ PDF</button></div>
+  const resumo=`<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">📋 Escalas vigentes</h3><span class="note">${L.length} escalas · ${tat} pessoas ativas · ${tot} posições (com vagas e afastados)</span><span style="flex:1"></span><button id="esVigX" class="primary">⬇ Excel das escalas</button><button id="esVigP" class="primary">⬇ PDF das escalas</button></div>
    <div class="tablewrap"><table class="esVigT"><thead><tr><th class="l">Escala</th><th class="l">Descrição</th><th>Turno</th><th>Carga semanal</th><th>Ativos</th><th>Vagas / contratar</th><th>Afast. / férias</th><th>Total</th><th>Situação</th></tr></thead><tbody>
    ${L.map(g=>`<tr class="${g.leg.length?'esEscBad':g.div?'esEscDiv':''}"><td class="l"><b ${adm?`contenteditable="true" data-sig="${esc(g.sig)}" class="esVigNm" title="Clique para renomear"`:''}>${esc(g.nome)}</b></td><td class="l">${esc(g.desc)}</td><td>${ES_TL[g.tur]||''}</td><td title="${g.semL-g.sem>1?'com hora noturna reduzida: '+esHM(Math.round(g.semL)):''}">${esHM(g.sem)}${g.semL-g.sem>1?` <small class="note">(${esHM(Math.round(g.semL))} legal)</small>`:''}</td><td><b>${g.at}</b></td><td>${g.vg||'·'}</td><td>${g.af||'·'}</td><td>${g.ps.length}</td><td>${st(g)}</td></tr>`).join('')}
    <tr class="esVigTot"><td class="l" colspan="4"><b>Total</b></td><td><b>${tat}</b></td><td>${L.reduce((a,g)=>a+g.vg,0)}</td><td>${L.reduce((a,g)=>a+g.af,0)}</td><td>${tot}</td><td></td></tr></tbody></table></div>
@@ -3449,12 +3449,12 @@ function esVigBind(){ const L=esEscalas();
     L.forEach(g=>g.ps.forEach(p=>wp.addRow([g.nome,p.nome,p.funcao||'',ES_ST[p.st]?ES_ST[p.st][0]:p.st,g.desc])));
     wp.getRow(1).eachCell(c=>{ c.font={bold:true,color:{argb:'FFFFFFFF'}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:AZ}}; }); wp.autoFilter={from:'A1',to:{row:1,column:5}};
     const buf=await wb.xlsx.writeBuffer(); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download='Escalas_vigentes_'+todayStr()+'.xlsx'; document.body.appendChild(a); a.click(); a.remove();
-  }catch(e){ toast('Erro ao gerar Excel: '+(e.message||e),5000); } bt.disabled=false; bt.textContent='⬇ Excel'; };
+  }catch(e){ toast('Erro ao gerar Excel: '+(e.message||e),5000); } bt.disabled=false; bt.textContent='⬇ Excel das escalas'; };
   $('#esVigP').onclick=async()=>{ const b=$('#esVigP'); b.disabled=true; b.textContent='Gerando…'; try{ await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await layLoadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
     const {jsPDF}=window.jspdf; const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}); doc.setFontSize(15); doc.text('Escalas vigentes · Armazém · Revenda TEMAR',12,14); doc.setFontSize(9); doc.text('Gerado em '+new Date().toLocaleString('pt-BR')+' · '+L.reduce((a,g)=>a+g.at,0)+' pessoas ativas em '+L.length+' escalas',12,20);
     doc.autoTable({startY:24,styles:{fontSize:8},headStyles:{fillColor:[57,135,229]},head:[['Escala','Descrição','Turno','Carga','Ativos','Vagas','Afast.','Total','Situação']],body:L.map(g=>[g.nome,g.desc,ES_TL[g.tur]||'',esHM(g.sem),g.at,g.vg,g.af,g.ps.length,g.leg.length?'Acima da lei':g.div?'Conferir horário':'OK'])});
     L.forEach(g=>{ let y=doc.lastAutoTable.finalY+8; if(y>170){ doc.addPage(); y=14; } doc.setFontSize(10); doc.text(`${g.nome} — ${g.desc}`,12,y); doc.autoTable({startY:y+2,styles:{fontSize:8},headStyles:{fillColor:[90,90,90]},head:[['Dia','Horário','Intervalo']],body:ES_D.map((d,i)=>{ const x=g.sig.split('|')[i]; const h=g.ps[0].h[d]; return [ES_DL[i],x==='DSR'?'DSR':h?`${h[0]} às ${h[3]||h[1]}`:'—',x!=='DSR'&&h&&esInt(h)!=null?`${h[1]} às ${h[2]}`:'—']; }),tableWidth:120,margin:{left:12}}); doc.setFontSize(8); doc.text(`Pessoas (${g.ps.length}): `+g.ps.map(p=>p.nome.split(' ').slice(0,2).join(' ')+(p.st!=='ativo'?' ('+(ES_ST[p.st]?ES_ST[p.st][0]:p.st)+')':'')).join(', '),140,y+8,{maxWidth:145}); doc.lastAutoTable.finalY=Math.max(doc.lastAutoTable.finalY,y+8+Math.ceil(g.ps.length/6)*4); });
-    doc.save('Escalas_vigentes_'+todayStr()+'.pdf'); }catch(e){ toast('Erro ao gerar PDF: '+(e.message||e),5000); } b.disabled=false; b.textContent='⬇ PDF'; }; }
+    doc.save('Escalas_vigentes_'+todayStr()+'.pdf'); }catch(e){ toast('Erro ao gerar PDF: '+(e.message||e),5000); } b.disabled=false; b.textContent='⬇ PDF das escalas'; }; }
 
 async function renderEscala(){
   await esLoad(); if(!S.esDoc){ $('#esGrade').innerHTML='<div class="empty"><b>Carregando escala…</b></div>'; return; }
@@ -6586,7 +6586,7 @@ function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') retur
   return null;
 }
 $('#btnXlsx').onclick=async()=>{
-  const v=curView(); let sh=sheetsFor(v);
+  const v=curView(); if(v==='escala'&&S.ui.esVis==='vig'&&$('#esVigX')){ $('#esVigX').click(); return; } let sh=sheetsFor(v);
   if(!sh){ toast(v==='carga'?'Nesta aba não há tabela para exportar.':'Sem dados para exportar nesta aba.'); return; }
   const btn=$('#btnXlsx'); btn.disabled=true; const old=btn.textContent; btn.textContent='Gerando…';
   try{ const buf=await buildXlsx(sh);
