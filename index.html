@@ -3380,7 +3380,7 @@ function esCell(p,w,i){ const d=ES_D[i]; if(!esWorks(p,w,i)) return `<td class="
 /* ===================== Escalas vigentes (agrupa as pessoas pelo padrão fixo de horário + folga) ===================== */
 const ES_AB=['seg.','ter.','qua.','qui.','sex.','sáb.','dom.'], ES_TOL=20;
 function esDiasTxt(ix){ const R=[]; let a=null,b=null; ix.forEach(i=>{ if(a===null){a=b=i;} else if(i===b+1) b=i; else { R.push([a,b]); a=b=i; } }); if(a!==null) R.push([a,b]);
-  const p=R.map(([x,y])=>x===y?ES_AB[x]:y===x+1?ES_AB[x]+' e '+ES_AB[y]:ES_AB[x]+' a '+ES_AB[y]); return p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0]||''; }
+  const p=R.flatMap(([x,y])=>x===y?[ES_AB[x]]:y===x+1?[ES_AB[x],ES_AB[y]]:[ES_AB[x]+' a '+ES_AB[y]]); return p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0]||''; }
 function esLegMin(h){ let rel=0,noc=0; esPeriods(h).forEach(([a,b])=>{ for(let t=a;t<b;t++){ rel++; const m=((t%1440)+1440)%1440; if(m>=1320||m<300) noc++; } }); return {rel,leg:rel-noc+noc*60/52.5}; }
 function esSig(p){ return ES_D.map((d,i)=>esWorks(p,0,i)?(esDur(p.h[d])?p.h[d].filter(Boolean).join('-'):'SEM'):'DSR').join('|'); }
 function esEscalas(){ const D=S.esDoc; if(!D) return []; const key=(D.at||'')+'|'+D.pessoas.length+'|'+JSON.stringify(D.escNomes||{}); if(S._esEsc&&S._esEsc.k===key) return S._esEsc.L;
