@@ -620,6 +620,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 .balGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.balCard{cursor:pointer;margin:0}.balCard:hover{border-color:#3b82f6}.balCh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.balIc{font-size:26px}.balBig{margin-left:auto;font-size:22px}.balRow{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line)}.balRow span{color:var(--text-secondary)}
 .balG2{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:12px}.balG2 .card{margin:0;min-width:0}
 @media(max-width:700px){.balG2{grid-template-columns:1fr}}
+.btBm{display:inline-block;padding:9px 14px;border-radius:10px;background:#16a34a;color:#fff!important;font-weight:700;text-decoration:none;cursor:grab;border:1px solid #22c55e}.btBm:active{cursor:grabbing}
 </style>
 </head>
 <body class="booting">
@@ -1498,7 +1499,16 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 
   <!-- CARGA -->
   <section class="view" id="v-carga">
-    <div class="card adminonly" id="impCard" style="margin-bottom:12px;border-color:rgba(57,135,229,.55)">
+    <div class="card adminonly" id="btCard" style="margin-bottom:12px;border-color:rgba(34,197,94,.55)">
+      <h3>⚡ Botões de atualização <small>1 clique em cada sistema, sem Claude e sem baixar arquivos</small></h3>
+      <div class="note" style="margin-bottom:10px">1) Deixe a barra de favoritos do Chrome visível (<b>Ctrl+Shift+B</b>). 2) <b>Arraste</b> cada botão verde abaixo para a barra. 3) No dia a dia: abra o sistema já logado e clique no favorito — ele abre o LogTower, envia os relatórios e mostra o resumo no canto da tela.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btBm" href="javascript:(function(){window.__ltw=window.open('https://smart-warehouse-temar.vercel.app/#carga','lt_bt');var L=function(u,cb){var s=document.createElement('script');s.src=u+'?v='+Date.now();if(cb)s.onload=cb;document.body.appendChild(s)};L('https://smart-warehouse-temar.vercel.app/bt/common.js',function(){L('https://smart-warehouse-temar.vercel.app/bt/promax.js')})})()" onclick="event.preventDefault();toast('Arraste este botão para a barra de favoritos do Chrome',3500)" title="Arraste para a barra de favoritos">⚡ LogTower: atualizar Promax</a>
+        <a class="btBm" href="javascript:(function(){window.__ltw=window.open('https://smart-warehouse-temar.vercel.app/#carga','lt_bt');var L=function(u,cb){var s=document.createElement('script');s.src=u+'?v='+Date.now();if(cb)s.onload=cb;document.body.appendChild(s)};L('https://smart-warehouse-temar.vercel.app/bt/common.js',function(){L('https://smart-warehouse-temar.vercel.app/bt/atlas.js')})})()" onclick="event.preventDefault();toast('Arraste este botão para a barra de favoritos do Chrome',3500)" title="Arraste para a barra de favoritos">⚡ LogTower: atualizar Atlas</a>
+      </div>
+      <div class="note" style="margin-top:8px">Promax: 03.11.20, 03.11.49.02, 02.05.02 (dep. 1 e todos), 02.05.01 e Vales (03.05.26, 03.07.13, 12.06.01). Atlas: pedidos marcados de hoje a +5 dias. WMS continua pela atualização das 09:00 ou subindo os arquivos aqui.</div>
+    </div>
+        <div class="card adminonly" id="impCard" style="margin-bottom:12px;border-color:rgba(57,135,229,.55)">
       <h3>💾 Importar backup <small>use uma vez, com o arquivo exportado no painel antigo (claude.ai)</small></h3>
       <label class="drop" style="padding:10px 14px;display:inline-flex;gap:8px;align-items:center;margin:0" id="impDrop"><input type="file" accept=".json">📂 Escolher arquivo backup-painel-estoque-….json</label>
       <span class="note" id="impInfo" style="margin-left:10px"></span>
@@ -7197,6 +7207,30 @@ function startIntro(){
   requestAnimationFrame(frame);
 }
 authStart();
+
+/* ===================== Botões de atualização (favoritos no Promax/Atlas → postMessage → importa aqui) ===================== */
+(function(){ const OK=['https://temar.promaxcloud.com.br','https://atlasrevendas.ambev.com.br']; let busy=false; const dorme=ms=>new Promise(r=>setTimeout(r,ms));
+  async function aguarda(){ const t0=Date.now(); let ult=Date.now(); const L=[]; while(Date.now()-t0<60000){ await dorme(500); const m=$('#modal'); if(m&&m.classList.contains('on')){ L.push(($('#modalTxt').innerText||'').replace(/\n+/g,' · ').slice(0,220)); $('#mYes').click(); ult=Date.now(); } else if(Date.now()-ult>4000) break; } return L; }
+  async function feed(sel,files){ const inp=$(sel+' input')||$(sel); if(!inp||!files.length) return []; const dt=new DataTransfer(); files.forEach(f=>dt.items.add(new File([f.text],f.name,{type:'text/csv'}))); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true})); return aguarda(); }
+  const st=sel=>(($(sel+' .s')||{}).innerText||'').split('\n')[0];
+  async function importa(d){ const F=d.files||[], by=q=>F.filter(f=>f.q===q), out=[]; go('carga'); await dorme(1500);
+    if(d.src==='promax'){
+      if(by('kpmpd').length){ await feed('#dz-kpmpd',by('kpmpd')); out.push('KPIs EFC/EFD: '+st('#dz-kpmpd')); }
+      if(by('stock').length){ await feed('#dz-stock',by('stock')); if(by('mov').length) await feed('#dz-mov',by('mov'));
+        const sd=$('#snapDate'); if(sd) sd.value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+        for(let i=0;i<20&&$('#btnProc').disabled;i++) await dorme(500); if(!$('#btnProc').disabled){ $('#btnProc').click(); await aguarda(); await dorme(3000); out.push('Saldo e movimentações: '+[...document.querySelectorAll('#procLog li')].map(l=>l.innerText).slice(-2).join(' · ')); } }
+      if(by('ce').length){ await feed('#dz-ce',by('ce')); out.push('Conciliação (02.05.02 todos): '+st('#dz-ce')); }
+      if(by('vales').length){ go('vales'); await dorme(3500); await feed('#vgFile',by('vales')); out.push('Gestão de Vales: '+by('vales').length+' rotinas enviadas'); go('carga'); }
+    } else if(d.src==='atlas'){ await feed('#dz-pux',by('pux')); out.push('Pedidos Puxada: '+st('#dz-pux')); }
+    try{ const cur=(await Store.get('sys/atualizacao'))||{fontes:{},itens:[]}; const nome=d.src==='promax'?'Promax':'Atlas'; cur.fontes=cur.fontes||{}; cur.fontes[nome]={st:/✕/.test(d.resumo||'')?'parcial':'ok',msg:'botão LogTower · '+new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+      const its=(d.resumo||'').split('\n').filter(l=>/^[✓✕]/.test(l)).map(l=>{ const m=l.match(/^([✓✕]) ([^:]+): (.*)$/); return m?{nome:m[2],st:m[1]==='✓'?'ok':'erro',msg:m[3]}:null; }).filter(Boolean);
+      if(d.src==='atlas') its.push({nome:'Pedidos Atlas',st:'ok',msg:(d.resumo||'').replace(/^Atlas: /,'')});
+      cur.itens=(cur.itens||[]).filter(x=>!its.some(y=>y.nome===x.nome)).concat(its); cur.at=new Date().toISOString(); cur.origem='botão de atualização ('+nome+')'; await Store.set('sys/atualizacao',cur); }catch(e){}
+    return {ok:true,msg:(d.src==='promax'?'Promax enviado ao LogTower':'Atlas enviado ao LogTower')+'\n'+out.join('\n')}; }
+  window.addEventListener('message',async e=>{ if(!OK.includes(e.origin)||!e.data) return; const src=e.source;
+    if(e.data.lt==='ping'){ if(!ME||!$('#dz-kpmpd')) return; const pode=ACL&&ACL.admin||acLvl('carga')===2; src.postMessage({lt:'pong',erro:pode?null:'Seu usuário do LogTower não tem permissão para carregar dados.'},e.origin); return; }
+    if(e.data.lt!=='bt'||busy) return; busy=true; try{ const r=await importa(e.data); src.postMessage({lt:'done',ok:r.ok,msg:r.msg},e.origin); toast('✓ '+r.msg.split('\n')[0],5000); }catch(err){ src.postMessage({lt:'done',ok:false,msg:'Erro no LogTower: '+(err.message||err)},e.origin); } busy=false; });
+})();
 </script>
 </body>
 </html>
