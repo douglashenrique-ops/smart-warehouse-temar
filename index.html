@@ -4965,7 +4965,9 @@ const CE_MOT0=['Produto Avariado','Reposição pendente','Falta no estoque (Grad
 const CE_NIV={pcl:['Palete + lastro + caixa',{palete:1,lastro:1,caixa:1}],pc:['Palete + caixa',{palete:1,lastro:0,caixa:1}],c:['Só caixas',{palete:0,lastro:0,caixa:1}]};
 const ceMe=()=>{ try{ return ME?(ME.nome||ME.email||''):''; }catch(e){ return ''; } };
 async function ceCfg(){ if(S.ceCfg) return S.ceCfg; let c=null; try{ c=await Store.get('est/cecfg'); }catch(e){} S.ceCfg=Object.assign({motivos:CE_MOT0.slice()},c||{}); return S.ceCfg; }
-async function ceJust(d){ S.ceJ=S.ceJ||{}; if(S.ceJ[d]) return S.ceJ[d]; let x=null; try{ x=await Store.get('est/just/'+d); }catch(e){} S.ceJ[d]=x&&x.itens?x:{d,itens:{}}; return S.ceJ[d]; }
+async function ceJust(d){ S.ceJ=S.ceJ||{}; S.ceJt=S.ceJt||{}; if(S.ceJ[d]&&Date.now()-(S.ceJt[d]||0)<15000) return S.ceJ[d]; let x=null; try{ x=await Store.get('est/just/'+d); }catch(e){ if(S.ceJ[d]) return S.ceJ[d]; } S.ceJ[d]=x&&x.itens?x:{d,itens:{}}; S.ceJt[d]=Date.now(); return S.ceJ[d]; }
+/* grava justificativas/ajustes sem apagar o que outra pessoa salvou: lê a versão atual do banco, aplica só esta mudança e salva */
+async function ceJSave(dC,J,fn){ const k='est/just/'+dC; let x=await Store.get(k); x=x&&x.itens?x:{d:dC,itens:{}}; fn(x); await Store.set(k,x); J.itens=x.itens; if(x.aj) J.aj=x.aj; else delete J.aj; S.ceJ=S.ceJ||{}; S.ceJ[dC]=J; S.ceJt=S.ceJt||{}; S.ceJt[dC]=Date.now(); }
 async function ceLasMap(){ const m=S.masters&&S.masters.pal&&S.masters.pal.data; const out={};
   if(!S.ceLas0){ let x=null; try{ x=await Store.get('est/lastro'); }catch(e){} S.ceLas0=(x&&x.m)||{}; }
   Object.assign(out,S.ceLas0); if(m) Object.entries(m).forEach(([k,v])=>{ if(v&&v[4]>0) out[k]=v[4]; }); return out; }
@@ -5014,12 +5016,12 @@ function ceBindRec(L,las,dC,cfg){ const J=S.ceJ&&S.ceJ[dC];
   ceBindJ(L,dC,cfg); }
 function ceBindJ(L,dC,cfg){ const J=S.ceJ&&S.ceJ[dC]; const box=$('.ceJ'); if(!box||!J) return; box.onclick=e=>e.stopPropagation(); const c=box.dataset.jc;
   const m=$('#cjM'); if(m) m.onchange=()=>{ $('#cjN').style.display=m.value==='__novo'?'':'none'; if(m.value==='__novo') $('#cjN').focus(); };
-  $$('[data-jdel]').forEach(b=>b.onclick=async()=>{ const arr=J.itens[c]||[]; arr.splice(+b.dataset.jdel,1); if(!arr.length) delete J.itens[c]; try{ await Store.set('est/just/'+dC,J); toast('Justificativa removida'); }catch(e){ toast('Erro: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); });
+  $$('[data-jdel]').forEach(b=>b.onclick=async()=>{ const e0=(J.itens[c]||[])[+b.dataset.jdel]; try{ await ceJSave(dC,J,x=>{ const a=x.itens[c]||[]; const i=a.findIndex(z=>e0&&z.at===e0.at&&z.by===e0.by); if(i>=0) a.splice(i,1); if(!a.length) delete x.itens[c]; }); toast('Justificativa removida'); }catch(e){ toast('Erro: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); });
   const sv=$('#cjS'); if(sv) sv.onclick=async()=>{ const q=Number($('#cjQ').value); let mot=$('#cjM').value; const o=L.find(x=>x.c===c);
     if(!(q>0)) return toast('Informe a quantidade de caixas justificadas'); const f=o&&o.f>1?o.f:1; const rest=o?(Math.abs(o.dif)-o.jq)/f:q; if(q>rest+1e-9) return toast(`Máximo para este item: ${Math.floor(rest)} cx`);
     if(mot==='__novo'){ mot=$('#cjN').value.trim(); if(!mot) return toast('Digite o nome do novo motivo'); if(!cfg.motivos.some(x=>norm(x)===norm(mot))){ cfg.motivos.push(mot); try{ await Store.set('est/cecfg',cfg); }catch(e){} } }
-    (J.itens[c]=J.itens[c]||[]).push({q,m:mot,o:$('#cjO').value.trim(),by:ceMe(),at:new Date().toISOString()});
-    sv.disabled=true; try{ await Store.set('est/just/'+dC,J); toast('Justificativa salva ✓'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); };
+    const nj={q,m:mot,o:$('#cjO').value.trim(),by:ceMe(),at:new Date().toISOString()};
+    sv.disabled=true; try{ await ceJSave(dC,J,x=>(x.itens[c]=x.itens[c]||[]).push(nj)); toast('Justificativa salva ✓'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); };
 }
 
 
@@ -5329,20 +5331,20 @@ function ceAmCell(o,adm){ const q=o.am?Number(o.am.q)||0:0, tip=o.am?esc(`${q>0?
 function ceBindJc(L,dC,cfg){ const J=S.ceJ&&S.ceJ[dC]; if(!J) return; const byC={}; L.forEach(o=>byC[o.c]=o);
   $$('#ceT .ceAmC').forEach(td=>td.onclick=e=>e.stopPropagation());
   $$('#ceT .ceAm').forEach(inp=>{ const save=async()=>{ const c=inp.dataset.c, v=String(inp.value).trim().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(',','.'); if(v!==''&&!/^[+-]\d+(\.\d+)?$/.test(v)){ toast('Use + ou − antes das caixas: +336 adiciona, −336 retira',4500); inp.focus(); return; } const q=v===''?0:Math.round(Number(v));
-      const cur=J.aj&&J.aj[c]?Number(J.aj[c].q)||0:0; if(q===cur) return; J.aj=J.aj||{}; if(q) J.aj[c]={q,by:ceMe(),at:new Date().toISOString()}; else delete J.aj[c]; inp.disabled=true;
-      try{ await Store.set('est/just/'+dC,J); toast(q?`Ajuste manual salvo: ${q>0?'+':''}${q} cx ✓`:'Ajuste manual removido'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); };
+      const cur=J.aj&&J.aj[c]?Number(J.aj[c].q)||0:0; if(q===cur) return; const na=q?{q,by:ceMe(),at:new Date().toISOString()}:null; inp.disabled=true;
+      try{ await ceJSave(dC,J,x=>{ x.aj=x.aj||{}; if(na) x.aj[c]=na; else delete x.aj[c]; }); toast(q?`Ajuste manual salvo: ${q>0?'+':''}${q} cx ✓`:'Ajuste manual removido'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); };
     inp.onchange=save; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } }; });
   $$('#ceT .ceJc').forEach(td=>td.onclick=e=>e.stopPropagation());
   $$('#ceT .jOpen').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const fm=b.closest('.jForm'); fm.classList.toggle('open'); if(fm.classList.contains('open')){ const sl=fm.querySelector('.jSel'); sl.focus(); try{ sl.showPicker&&sl.showPicker(); }catch(er){} } });
   $$('#ceT .jSel').forEach(s=>s.onchange=()=>{ const fm=s.closest('.jForm'); fm.classList.toggle('on',!!s.value); const n=fm.querySelector('.jN'); n.style.display=s.value==='__novo'?'':'none'; if(s.value==='__novo') n.focus(); else if(s.value) fm.querySelector('.jQ').select(); });
   $$('#ceT .jQ,#ceT .jN').forEach(q=>q.onkeydown=e=>{ if(e.key==='Enter') q.closest('.jForm').querySelector('.jOk').click(); });
-  $$('#ceT .jDel').forEach(b=>b.onclick=async()=>{ const c=b.dataset.c, arr=J.itens[c]||[]; arr.splice(+b.dataset.i,1); if(!arr.length) delete J.itens[c]; try{ await Store.set('est/just/'+dC,J); toast('Justificativa removida'); }catch(e){ toast('Erro: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); });
+  $$('#ceT .jDel').forEach(b=>b.onclick=async()=>{ const c=b.dataset.c, e0=(J.itens[c]||[])[+b.dataset.i]; try{ await ceJSave(dC,J,x=>{ const a=x.itens[c]||[]; const i=a.findIndex(z=>e0&&z.at===e0.at&&z.by===e0.by); if(i>=0) a.splice(i,1); if(!a.length) delete x.itens[c]; }); toast('Justificativa removida'); }catch(e){ toast('Erro: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); });
   $$('#ceT .jOk').forEach(b=>b.onclick=async()=>{ const c=b.dataset.c, fm=b.closest('.jForm'), o=byC[c]; if(!o) return; let mot=fm.querySelector('.jSel').value; const q=Number(fm.querySelector('.jQ').value);
     if(!mot) return toast('Escolha o motivo'); if(!(q>0)) return toast('Informe as caixas justificadas');
     const f=o.f>1?o.f:1, rest=Math.abs(o.difAj??o.dif)/f; if(q>rest+1e-9) return toast(`Máximo para este item: ${Math.floor(rest)} cx`);
     if(mot==='__novo'){ mot=fm.querySelector('.jN').value.trim(); if(!mot) return toast('Digite o nome do novo motivo'); if(!cfg.motivos.some(x=>norm(x)===norm(mot))){ cfg.motivos.push(mot); try{ await Store.set('est/cecfg',cfg); }catch(e){} } }
-    (J.itens[c]=J.itens[c]||[]).push({q,m:mot,o:'',by:ceMe(),at:new Date().toISOString()}); b.disabled=true;
-    try{ await Store.set('est/just/'+dC,J); toast('Justificativa salva ✓'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); }); }
+    const nj={q,m:mot,o:'',by:ceMe(),at:new Date().toISOString()}; b.disabled=true;
+    try{ await ceJSave(dC,J,x=>(x.itens[c]=x.itens[c]||[]).push(nj)); toast('Justificativa salva ✓'); }catch(e){ toast('Erro ao salvar: '+(e.message||e),4000); } S.ceSoft=true; renderCe(); }); }
 /* ===================== Conciliação: análises e histórico ===================== */
 const CE_MARCAS=['GUARANA ANTARCTICA','ANTARCTICA','STELLA ARTOIS','BRAHMA','SKOL','BUDWEISER','CORONA','SPATEN','ORIGINAL','BOHEMIA','BECKS','MICHELOB','COLORADO','PATAGONIA','GOOSE ISLAND','LEFFE','HOEGAARDEN','SERRAMALTE','QUILMES','NORTENA','MAGNIFICA','BEATS','NOVECENTO','PEPSI','H2OH','SUKITA','SODA','TONICA','GATORADE','RED BULL','FUSION','LIPTON','DO BEM','AMBEV','MIKE','CAPTAIN','SMIRNOFF','JOHNNIE','ABSOLUT','TANQUERAY','YPIOCA','PITU','51','CHOPP','KAS','TEEM','PEPITA','SEVEN','MIRINDA','LEBRINHA','SANTA CLARA','BALLANTINES','BEEFEATER','WHITE HORSE','BLACK & WHITE','OLD PARR','ORLOFF','TRIDENT','HALLS','BUBBALOO','CROQUES','FLORESTAL','CARACU','MALZBIER','BARE','FLYING FISH','CORONITA','MONSTER','ADAMS','PACOQUITA','MENDORATO','COCOLANDIA','PIRAKIDS','PERGOLA','PARATUDO','BRUTAL FRUIT','SKOL BEATS','JOHNNIE WALKER','JW'];
 function ceMarca(d){ const n=' '+norm(d||'').toUpperCase().replace(/[^A-Z0-9&]+/g,' ')+' '; let best=null,bi=1e9; for(const m of CE_MARCAS){ const i=n.indexOf(' '+m+' '); if(i>=0&&(i<bi||(i===bi&&m.length>best.length))){ best=m; bi=i; } } if(best){ const m=best; return m==='CHOPP'?(n.includes('BRAHMA')?'BRAHMA':'CHOPP'):m==='GUARANA ANTARCTICA'?'GUARANÁ ANTARCTICA':m==='CORONITA'?'CORONA':m; } const w=n.split(/\s+/)[0]||'—'; return w; }
