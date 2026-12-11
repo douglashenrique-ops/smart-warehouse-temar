@@ -15,7 +15,11 @@
  const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), ysl=d=>d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate());
  const UID='332c12ea-fcbc-4f0c-afb7-ad550154a0fd', WH='a30f24fc-d871-4c83-a3e8-ad55014e3a47';
  const csvCel=v=>{ v=v==null?'':String(v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
- async function rel(id,keep){ const r=await fetch(`/api/outbound-reports/report/${id}/GetData?initialDateTime=${ymd(ini)}&finalDateTime=${ymd(amanha)}&userId=${UID}&warehouseId=${WH}`,{headers:H}); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json();
+ /* o WMS às vezes demora e devolve 502/503/504: tenta de novo e, se o mês inteiro não sair, busca semana a semana e junta */
+ const esp=ms=>new Promise(r=>setTimeout(r,ms));
+ async function getJ(id,a,b){ let st=0; for(let t=0;t<3;t++){ const r=await fetch(`/api/outbound-reports/report/${id}/GetData?initialDateTime=${ymd(a)}&finalDateTime=${ymd(b)}&userId=${UID}&warehouseId=${WH}`,{headers:H}); if(r.ok) return r.json(); st=r.status; if(st<500) break; await esp(4000*(t+1)); } throw new Error('HTTP '+st); }
+ async function rel(id,keep){ let j; try{ j=await getJ(id,ini,amanha); }catch(e){ if(!/HTTP 5\d\d/.test(e.message)) throw e;
+    j={columns:null,lines:[]}; for(let a=new Date(ini); a<=amanha; a=new Date(a.getTime()+7*864e5)){ const b=new Date(Math.min(a.getTime()+6*864e5,amanha.getTime())); const p=await getJ(id,a,b); j.columns=j.columns||p.columns; j.lines.push(...(p.lines||[])); } }
   let cols=j.columns||[]; if(keep) cols=keep.map(l=>cols.find(c=>c.label===l)).filter(Boolean);
   return {txt:'﻿'+[cols.map(c=>csvCel(c.label)).join(';'),...(j.lines||[]).map(l=>cols.map(c=>csvCel(l[c.field])).join(';'))].join('\r\n'),n:(j.lines||[]).length}; }
  async function bruto(u){ const r=await fetch(u,{headers:Object.assign({},H,{Accept:'*/*'})}); if(!r.ok) throw new Error('HTTP '+r.status); const b=await r.arrayBuffer(); let t=new TextDecoder('utf-8').decode(b); if(t.includes('�')) t=new TextDecoder('windows-1252').decode(b); return t; }
