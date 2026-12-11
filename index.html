@@ -3409,7 +3409,7 @@ function esMonday(d){ const x=new Date(d); x.setHours(12,0,0,0); x.setDate(x.get
 function esWeekOf(d){ const n=Math.round((esMonday(d)-esCycle())/864e5/7); return n<0?0:n%5; }
 function esWeekRange(k){ const c=esCycle(), m=esMonday(new Date()); let n=Math.max(0,Math.floor(Math.round((m-c)/864e5/7)/5)); const st=new Date(c); st.setDate(st.getDate()+(n*5+k)*7); const en=new Date(st); en.setDate(en.getDate()+6); const f=x=>x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}); return [st,en,f(st)+'–'+f(en)]; }
 async function esLoad(){ if(S.esLoaded||Store.mode==='init') return; let d=null; try{ d=await Store.get('pessoas/escala'); }catch(e){}
-  if(!d||!Array.isArray(d.pessoas)){ d=JSON.parse(JSON.stringify(ES_SEED)); S.esSeed=true; } S.esDoc=d; S.esLoaded=true;
+  if(!d||!Array.isArray(d.pessoas)){ d=JSON.parse(JSON.stringify(ES_SEED)); S.esSeed=true; } S.esDoc=d; S.esLoaded=true; esNormDom(d);
   if(S.ui.esW==null) S.ui.esW=esWeekOf(new Date());
   }
 async function esSave(quiet){ const d=S.esDoc; d.at=new Date().toISOString(); await Store.set('pessoas/escala',d); if(!quiet) toast('Escala salva'); }
@@ -3426,6 +3426,8 @@ function esLegMin(h){ let rel=0,noc=0; esPeriods(h).forEach(([a,b])=>{ for(let t
 function esFolgaSempre(p,i){ return [0,1,2,3,4].every(w=>!esWorks(p,w,i)); }
 /* regra da Revenda: no máximo 4h de trabalho até o intervalo (entrou 08:00 → sai para o intervalo até 12:00) */
 function esAteInt(h){ if(!h||esM(h[0])==null||esM(h[1])==null||esM(h[2])==null) return null; return (esM(h[1])-esM(h[0])+1440)%1440; }
+/* domingo alternado: na semana em que folga o domingo, trabalha o sábado com o horário do domingo (inversão) — completa cadastros antigos sem horário no sábado */
+function esNormDom(D){ (D.pessoas||[]).forEach(p=>{ if(!p.h||!esDur(p.h.DOM)||esDur(p.h['SÁB'])) return; const inv=(p.dsr||[]).some(w=>w&&w.includes('DOM')&&!w.includes('SÁB')); if(!inv) return; p.h['SÁB']=p.h.DOM.slice(); p.subDom='SÁB'; }); }
 function esSig(p){ /* dia com horário entra na escala se trabalha na 1ª semana, ou se está como folga em todas as semanas (cadastro errado → aviso) */ return ES_D.map((d,i)=>esDur(p.h[d])&&(esWorks(p,0,i)||esFolgaSempre(p,i))?p.h[d].filter(Boolean).join('-'):esWorks(p,0,i)?'SEM':'DSR').join('|')+(esDur(p.h.DOM)&&!esFolgaSempre(p,6)?'|D'+[0,1,2,3,4].map(w=>esWorks(p,w,6)?1:0).join(''):''); }
 function esEscalas(){ const D=S.esDoc; if(!D) return []; const key=(D.at||'')+'|'+D.pessoas.length+'|'+JSON.stringify(D.escNomes||{}); if(S._esEsc&&S._esEsc.k===key) return S._esEsc.L;
   const G={}; D.pessoas.forEach(p=>{ const s=esSig(p); (G[s]=G[s]||{sig:s,ps:[]}).ps.push(p); });
