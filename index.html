@@ -7314,7 +7314,14 @@ authStart();
       if(by('kperr').length){ await feed('#dz-kperr',by('kperr')); }
       if(by('kperr2').length){ await feed('#dz-kperr',by('kperr2')); }
       if(by('kperr').length||by('kperr2').length) out.push('Erros, EFM, caixas/hora e conferentes ICC: '+st('#dz-kperr'));
-      if(by('cont').length){ cache('bt_cont',by('cont')[0]); const ce=cache('bt_ce'); if(ce){ await feed('#dz-ce',[by('cont')[0],ce]); out.push('Conciliação de estoque: '+st('#dz-ce')); } else out.push('Contagem guardada: entra na conciliação quando você clicar no botão do Promax hoje'); }
+      if(by('cont').length){ cache('bt_cont',by('cont')[0]); const ce=cache('bt_ce'); if(ce){ await feed('#dz-ce',[by('cont')[0],ce]); out.push('Conciliação de estoque: '+st('#dz-ce')); } else out.push('Contagem guardada: entra na conciliação quando você clicar no botão do Promax hoje');
+        /* Validade (quadro 6): só grava quando aparece uma data de contagem nova com validade aferida */
+        try{ S.pending.cont=null; await feed('#dz-cont',[by('cont')[0]]); await dorme(800); const pc=S.pending.cont;
+          if(!pc){ out.push('Validade: sem alteração ('+(st('#dz-cont')||'contagem sem validade')+')'); }
+          else { const dt=pc.data.date, comV=pc.data.rows.filter(r=>r[1]).length; const ix=(await Store.get('valid/index'))||{dates:[]}; const ja=(ix.dates||[]).includes(dt)||(S.vlDates||[]).includes(dt);
+            if(ja||!comV){ S.pending.cont=null; renderCarga(); out.push('Validade: sem contagem nova ('+(ja?'contagem de '+brDate(dt)+' já estava salva':'sem validade aferida')+')'); }
+            else { S.vlDates=ix.dates||S.vlDates||[]; let m=''; await saveCont((t,x)=>{m=x;}); renderCarga(); out.push('Validade: atualizada · '+m.replace(/^✓ /,'')); } } }
+        catch(e){ S.pending.cont=null; out.push('Validade: ✕ '+e.message); } }
     }
     try{ const cur=(await Store.get('sys/atualizacao'))||{fontes:{},itens:[]}; const nome=d.src==='promax'?'Promax':d.src==='wms'?'WMS':'Atlas'; cur.fontes=cur.fontes||{}; cur.fontes[nome]={st:/✕/.test(d.resumo||'')?'parcial':'ok',msg:'botão LogTower · '+new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
       const its=(d.resumo||'').split('\n').filter(l=>/^[✓✕]/.test(l)).map(l=>{ const m=l.match(/^([✓✕]) ([^:]+): (.*)$/); return m?{nome:m[2],st:m[1]==='✓'?'ok':'erro',msg:m[3]}:null; }).filter(Boolean);
