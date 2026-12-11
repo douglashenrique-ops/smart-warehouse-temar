@@ -1271,7 +1271,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
       <div><div class="note" style="margin-bottom:6px"><b>Horário por dia</b> · entrada, saída p/ intervalo, volta, saída</div><table class="esEd" id="esMHor"></table>
         <div class="toolbar" style="margin:8px 0 0"><button id="esMCopy" type="button" title="Copia o horário de segunda para terça a sexta">Copiar SEG → TER a SEX</button></div></div>
       <div><div class="note" style="margin-bottom:6px"><b>Folgas (DSR) por semana do ciclo</b></div><table class="esEd" id="esMDsr"></table>
-        <div class="toolbar" style="margin:8px 0 0"><button id="esMDsrAll" type="button" title="Repete as folgas da 1ª semana nas demais">Repetir 1ª semana</button></div>
+        <div class="toolbar" style="margin:8px 0 0"><button id="esMDsrAll" type="button" title="Repete as folgas da 1ª semana nas demais">Repetir 1ª semana</button></div><div class="note" id="esMAutoN" style="margin-top:6px;color:var(--okc)"></div>
         <div class="note" id="esMChk" style="margin-top:10px;line-height:1.5"></div></div>
     </div>
     <div class="acts"><button class="danger" id="esMDel" style="margin-right:auto">Excluir</button><button id="esMDup" type="button">Duplicar</button><button id="esMNo">Cancelar</button><button class="primary" id="esMSave">Salvar</button></div>
@@ -3567,10 +3567,14 @@ function esOpen(id,copy){ const D=S.esDoc; let p=id?D.pessoas.find(x=>x.id===id)
   $('#esMHor').innerHTML=`<tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Volta</th><th>Saída</th><th>Total</th></tr>`+ES_D.map(d=>`<tr><th>${d}</th>${[0,1,2,3].map(k=>`<td>${ti(d,k)}</td>`).join('')}<td class="tt" data-tt="${d}"></td></tr>`).join('');
   const op=v=>ES_D.map(d=>`<option${d===v?' selected':''}>${d}</option>`).join('');
   $('#esMDsr').innerHTML=`<tr><th>Semana</th><th>Folga 1</th><th>Folga 2</th></tr>`+[0,1,2,3,4].map(k=>`<tr><th>${k+1}ª</th><td><select data-w="${k}" data-i="0">${op(p.dsr[k][0])}</select></td><td><select data-w="${k}" data-i="1">${op(p.dsr[k][1])}</select></td></tr>`).join('');
-  $$('#esModal input,#esModal select').forEach(el=>el.oninput=esChk); esChk(); $('#esModal').classList.add('on'); }
+  $$('#esModal input,#esModal select').forEach(el=>el.oninput=esChk); $$('#esMHor input').forEach(el=>el.oninput=()=>{ esAutoDsr(); esChk(); }); if($('#esMAutoN')) $('#esMAutoN').textContent=''; esChk(); $('#esModal').classList.add('on'); }
 function esRead(){ const p=S.esEd.p; p.nome=$('#esMNome').value.trim().toUpperCase(); p.funcao=$('#esMFun').value.trim(); p.carga=+$('#esMCarga').value; p.st=$('#esMSt').value; p.bloco=Math.max(1,+$('#esMBloco').value||1); p.obs=$('#esMObs').value.trim(); p.cad=+$('#esMCad').value||null; p.cargo=$('#esMCargo').value.trim(); p.adm=$('#esMAdm').value||null;
   ES_D.forEach(d=>{ const v=[0,1,2,3].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value||''); p.h[d]=v[0]&&v[1]?v:null; });
   p.dsr=[0,1,2,3,4].map(k=>[0,1].map(i=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value)); return p; }
+/* horário manda na folga: os dias sem horário viram a Folga 1/Folga 2 nas 5 semanas (só quando sobram 1 ou 2 dias sem horário) */
+function esAutoDsr(){ const off=ES_D.filter(d=>{ const v=[0,1].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value); return !(v[0]&&v[1]); }); const n=$('#esMAutoN');
+  if(off.length<1||off.length>2){ if(n) n.textContent=off.length?`${off.length} dias sem horário: ajuste as folgas manualmente`:'todos os dias com horário: ajuste as folgas manualmente'; return; }
+  const f=[off[0],off[1]||off[0]]; [0,1,2,3,4].forEach(k=>[0,1].forEach(i=>{ $(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value=f[i]; })); if(n) n.textContent=`✓ folgas ajustadas pelo horário: ${off.join(' e ')}`; }
 function esChk(){ const p=esRead(); ES_D.forEach(d=>{ const c=$(`#esMHor [data-tt="${d}"]`); c.textContent=p.h[d]?esHM(esDur(p.h[d])):''; });
   $('#esMChk').innerHTML=[0,1,2,3,4].map(k=>{ const a=esAlerts(p,k), t=esWeekTot(p,k); return `<div><b>${k+1}ª sem:</b> ${esHM(t)} · folgas ${p.dsr[k].join('/')} ${a.length?`<span style="color:var(--neg2)">· ${esc(a.join(' · '))}</span>`:'<span style="color:var(--okc)">· ok</span>'}</div>`; }).join(''); }
 function esBind(){
@@ -3583,7 +3587,7 @@ function esBind(){
   $('#esCicloSave').onclick=async()=>{ const v=$('#esCicloDt').value; if(!v) return; const d=new Date(v+'T12:00:00'); if(d.getDay()!==1){ $('#esCicloNote').textContent='Escolha uma segunda-feira.'; return; }
     S.esDoc.ciclo=v; S.ui.esW=esWeekOf(new Date()); await esSave(); $('#esCicloNote').textContent='✔ Ciclo salvo'; renderEscala(); };
   $('#esMNo').onclick=()=>$('#esModal').classList.remove('on');
-  $('#esMCopy').onclick=()=>{ [0,1,2,3].forEach(k=>{ const v=$(`#esMHor input[data-d="SEG"][data-k="${k}"]`).value; ['TER','QUA','QUI','SEX'].forEach(d=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value=v); }); esChk(); };
+  $('#esMCopy').onclick=()=>{ [0,1,2,3].forEach(k=>{ const v=$(`#esMHor input[data-d="SEG"][data-k="${k}"]`).value; ['TER','QUA','QUI','SEX'].forEach(d=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value=v); }); esAutoDsr(); esChk(); };
   $('#esMDsrAll').onclick=()=>{ [0,1].forEach(i=>{ const v=$(`#esMDsr select[data-w="0"][data-i="${i}"]`).value; [1,2,3,4].forEach(k=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value=v); }); esChk(); };
   $('#esMDup').onclick=()=>{ const id=S.esEd.id; esOpen(id,true); };
   $('#esMSave').onclick=async()=>{ const p=esRead(); if(!p.nome||!p.funcao){ toast('Informe nome e função'); return; } const D=S.esDoc;
