@@ -3420,7 +3420,8 @@ const ES_AB=['seg.','ter.','qua.','qui.','sex.','sáb.','dom.'], ES_TOL=20;
 function esDiasTxt(ix){ const R=[]; let a=null,b=null; ix.forEach(i=>{ if(a===null){a=b=i;} else if(i===b+1) b=i; else { R.push([a,b]); a=b=i; } }); if(a!==null) R.push([a,b]);
   const p=R.flatMap(([x,y])=>x===y?[ES_AB[x]]:y===x+1?[ES_AB[x],ES_AB[y]]:[ES_AB[x]+' a '+ES_AB[y]]); return p.length>1?p.slice(0,-1).join(', ')+' e '+p[p.length-1]:p[0]||''; }
 function esLegMin(h){ let rel=0,noc=0; esPeriods(h).forEach(([a,b])=>{ for(let t=a;t<b;t++){ rel++; const m=((t%1440)+1440)%1440; if(m>=1320||m<300) noc++; } }); return {rel,leg:rel-noc+noc*60/52.5}; }
-function esSig(p){ /* o horário cadastrado manda: dia com horário entra na escala mesmo que esteja marcado como folga (vira aviso) */ return ES_D.map((d,i)=>esDur(p.h[d])?p.h[d].filter(Boolean).join('-'):esWorks(p,0,i)?'SEM':'DSR').join('|'); }
+function esFolgaSempre(p,i){ return [0,1,2,3,4].every(w=>!esWorks(p,w,i)); }
+function esSig(p){ /* dia com horário entra na escala se trabalha na 1ª semana, ou se está como folga em todas as semanas (cadastro errado → aviso) */ return ES_D.map((d,i)=>esDur(p.h[d])&&(esWorks(p,0,i)||esFolgaSempre(p,i))?p.h[d].filter(Boolean).join('-'):esWorks(p,0,i)?'SEM':'DSR').join('|')+(esDur(p.h.DOM)&&!esFolgaSempre(p,6)?'|D'+[0,1,2,3,4].map(w=>esWorks(p,w,6)?1:0).join(''):''); }
 function esEscalas(){ const D=S.esDoc; if(!D) return []; const key=(D.at||'')+'|'+D.pessoas.length+'|'+JSON.stringify(D.escNomes||{}); if(S._esEsc&&S._esEsc.k===key) return S._esEsc.L;
   const G={}; D.pessoas.forEach(p=>{ const s=esSig(p); (G[s]=G[s]||{sig:s,ps:[]}).ps.push(p); });
   let L=Object.values(G).filter(g=>!/^(DSR|SEM)(\|(DSR|SEM))*$/.test(g.sig)).map(g=>{ const P=g.ps[0], dias=ES_D.map((d,i)=>g.sig.split('|')[i]);
@@ -3432,8 +3433,11 @@ function esEscalas(){ const D=S.esDoc; if(!D) return []; const key=(D.at||'')+'|
     g.trab.forEach(i=>{ const h=P.h[ES_D[i]]; const m=esLegMin(h); sem+=m.rel; semL+=m.leg; if(m.leg>600.5) leg.push(`${ES_DL[i]}: jornada de ${esHM(Math.round(m.leg))} (máx. 10h com extras)`); const it=esInt(h); if(m.rel>360&&it!=null&&it<60) leg.push(`${ES_DL[i]}: intervalo de ${it} min (mín. 1h)`); if(m.rel>360&&it==null) leg.push(`${ES_DL[i]}: sem intervalo (mín. 1h acima de 6h)`); if(it!=null&&it>120) leg.push(`${ES_DL[i]}: intervalo de ${esHM(it)} (máx. 2h)`); });
     if(semL>2640.5) leg.push(`${esHM(Math.round(semL))} na semana (máx. 44h)`);
     g.trab.forEach(i=>{ const j=(i+1)%7; if(!g.trab.includes(j)) return; const h1=P.h[ES_D[i]], h2=P.h[ES_D[j]]; const fim=esM(h1[0])+esSpan(h1), ini2=esM(h2[0])+1440; const gap=ini2-fim; if(gap<660) leg.push(`${ES_DL[i]}→${ES_DL[j]}: descanso de ${esHM(gap)} entre jornadas (mín. 11h)`); });
-    const obs=new Set(); g.ps.forEach(p=>ES_D.forEach((d,i)=>{ const hH=!!esDur(p.h[d]), w=esWorks(p,0,i); if(hH&&!w) obs.add(`${ES_DL[i]}: tem horário, mas a folga (DSR) está marcada nesse dia`); if(!hH&&w) obs.add(`${ES_DL[i]}: sem horário e sem folga marcada`); })); g.obs=[...obs];
-    g.sem=sem; g.semL=semL; g.leg=leg; return g; });
+    const obs=new Set(); g.ps.forEach(p=>ES_D.forEach((d,i)=>{ const hH=!!esDur(p.h[d]), w=esWorks(p,0,i); if(hH&&esFolgaSempre(p,i)) obs.add(`${ES_DL[i]}: tem horário, mas a folga (DSR) está marcada nesse dia em todas as semanas`); if(!hH&&w) obs.add(`${ES_DL[i]}: sem horário e sem folga marcada`); })); g.obs=[...obs];
+    /* domingo: folga no domingo ao menos 1 vez a cada 3 semanas (Lei 10.101/2000, art. 6º, parágrafo único) */ const iD=ES_D.indexOf('DOM'); let alt='';
+    g.ps.forEach(p=>{ if(!esDur(p.h.DOM)||esFolgaSempre(p,iD)) return; const wk=[0,1,2,3,4].map(w=>esWorks(p,w,iD)); let run=0,mx=0; for(let k=0;k<10;k++){ run=wk[k%5]?run+1:0; mx=Math.max(mx,run); } if(mx>2) leg.push(`Domingo: ${mx>=5?'trabalha todos os domingos':mx+' domingos seguidos trabalhados'} — folga no domingo ao menos 1 a cada 3 semanas (Lei 10.101, art. 6º)`);
+      else if(!alt){ const fo=wk.map((x,k)=>x?null:(k+1)+'ª').filter(Boolean); alt=` · domingo alternado: folga no DOM na ${fo.join(' e ')} semana${p.subDom?`, trabalha ${p.subDom} no lugar`:''}`; } }); g.desc+=alt;
+    g.sem=sem; g.semL=semL; g.leg=[...new Set(leg)]; return g; });
   L.sort((a,b)=>a.ini-b.ini||b.ps.length-a.ps.length); L.forEach((g,i)=>{ g.n=i+1; g.nome=(D.escNomes||{})[g.sig]||('Escala '+String(i+1).padStart(2,'0')); g.at=g.ps.filter(p=>p.st==='ativo').length; g.vg=g.ps.filter(p=>p.st==='vaga'||p.st==='contratar').length; g.af=g.ps.filter(p=>p.st==='afastado'||p.st==='ferias').length; });
   /* divergência: padrão quase igual a uma escala maior (diferença de poucos minutos) */
   const parse=s=>s.split('|').map(x=>x==='DSR'||x==='SEM'?x:x.split('-').map(esM));
@@ -3571,10 +3575,17 @@ function esOpen(id,copy){ const D=S.esDoc; let p=id?D.pessoas.find(x=>x.id===id)
 function esRead(){ const p=S.esEd.p; p.nome=$('#esMNome').value.trim().toUpperCase(); p.funcao=$('#esMFun').value.trim(); p.carga=+$('#esMCarga').value; p.st=$('#esMSt').value; p.bloco=Math.max(1,+$('#esMBloco').value||1); p.obs=$('#esMObs').value.trim(); p.cad=+$('#esMCad').value||null; p.cargo=$('#esMCargo').value.trim(); p.adm=$('#esMAdm').value||null;
   ES_D.forEach(d=>{ const v=[0,1,2,3].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value||''); p.h[d]=v[0]&&v[1]?v:null; });
   p.dsr=[0,1,2,3,4].map(k=>[0,1].map(i=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value)); return p; }
-/* horário manda na folga: os dias sem horário viram a Folga 1/Folga 2 nas 5 semanas (só quando sobram 1 ou 2 dias sem horário) */
-function esAutoDsr(){ const off=ES_D.filter(d=>{ const v=[0,1].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value); return !(v[0]&&v[1]); }); const n=$('#esMAutoN');
+/* horário manda na folga: os dias sem horário viram a Folga 1/Folga 2 nas 5 semanas (só quando sobram 1 ou 2 dias sem horário).
+   Quem trabalha domingo: folga no domingo na 3ª e 5ª semana (nunca mais de 2 domingos seguidos — Lei 10.101, art. 6º) e trabalha o sábado no lugar, com o horário do domingo */
+function esAutoDsr(){ const P=S.esEd.p, inp=(d,k)=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`), hasH=d=>!!(inp(d,0).value&&inp(d,1).value), n=$('#esMAutoN');
+  const domW=hasH('DOM'); let sub=domW?P.subDom||null:null; if(!domW&&P.subDom){ [0,1,2,3].forEach(k=>inp(P.subDom,k).value=''); P.subDom=null; }
+  const off=ES_D.filter(d=>!hasH(d)||d===sub);
   if(off.length<1||off.length>2){ if(n) n.textContent=off.length?`${off.length} dias sem horário: ajuste as folgas manualmente`:'todos os dias com horário: ajuste as folgas manualmente'; return; }
-  const f=[off[0],off[1]||off[0]]; [0,1,2,3,4].forEach(k=>[0,1].forEach(i=>{ $(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value=f[i]; })); if(n) n.textContent=`✓ folgas ajustadas pelo horário: ${off.join(' e ')}`; }
+  const f=[off[0],off[1]||off[0]], setW=(k,v)=>[0,1].forEach(i=>{ $(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value=v[i]; });
+  if(!domW||off.includes('DOM')){ [0,1,2,3,4].forEach(k=>setW(k,f)); P.subDom=null; if(n) n.textContent=`✓ folgas ajustadas pelo horário: ${off.join(' e ')}`; return; }
+  const sw=off.includes('SÁB')?'SÁB':off[off.length-1], ot=off.find(x=>x!==sw)||'DOM'; [0,1,2,3].forEach(k=>inp(sw,k).value=inp('DOM',k).value); P.subDom=sw;
+  [0,1,2,3,4].forEach(k=>setW(k,k===2||k===4?[ot,'DOM']:f));
+  if(n) n.textContent=`✓ folgas ${f[0]} e ${f[1]} · domingo alternado: folga no DOM na 3ª e 5ª semana e trabalha ${sw} no lugar (${inp('DOM',0).value}–${inp('DOM',3).value||inp('DOM',1).value})`; }
 function esChk(){ const p=esRead(); ES_D.forEach(d=>{ const c=$(`#esMHor [data-tt="${d}"]`); c.textContent=p.h[d]?esHM(esDur(p.h[d])):''; });
   $('#esMChk').innerHTML=[0,1,2,3,4].map(k=>{ const a=esAlerts(p,k), t=esWeekTot(p,k); return `<div><b>${k+1}ª sem:</b> ${esHM(t)} · folgas ${p.dsr[k].join('/')} ${a.length?`<span style="color:var(--neg2)">· ${esc(a.join(' · '))}</span>`:'<span style="color:var(--okc)">· ok</span>'}</div>`; }).join(''); }
 function esBind(){
