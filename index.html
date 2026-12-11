@@ -2713,7 +2713,7 @@ async function vgLoad(force){ if(S.vg&&!force) return S.vg; let b=null,p=null,t=
 function vgRows(V){ const MOT=(S.kpCfg&&S.kpCfg.mot)||{}; const ERR={}; (S.kpErr||[]).forEach(d=>(d.rows||[]).forEach(a=>{ if(!/falta/i.test(a[7]||'')) return; (ERR[codeKey(a[2])]=ERR[codeKey(a[2])]||[]).push(a); }));
   return Object.values(V.base).map(v=>{ const f=V.F[v.k]||{}; const st=vgStage(f); const itens=(V.pcf[v.mapa]||[]); const falt=itens.filter(x=>x[4]<0); const t=V.tit[v.tit]; const er=ERR[v.mapa]||[];
     let cob=f.ctrl?(f.ctrl.dec==='devolver'?0:f.ctrl.dec==='parcial'?(+f.ctrl.vCob||0):v.valor):null; if(f.fin&&f.fin.res==='devolvido') cob=0;
-    const D=V.dev||{}; let dv=null,dvK=''; for(const x of [v.tit,...(v.tits||[])]) if(x&&D[x]){ dv=D[x]; dvK='título'; break; } if(!dv&&v.mapa&&D[v.mapa]){ dv=D[v.mapa]; dvK='mapa'; }
+    const D=V.dev||{}; let dv=null,dvK=''; for(const x of [v.tit,...(v.tits||[])]) if(x&&D[x]){ dv=D[x]; dvK='título'; break; } 
     const real=dv&&/^[DC]$/.test(dv.st)?dv.st:null; let stR=st; if(real){ stR='ok'; cob=0; } /* devolvido/cancelado no 030237 = resolvido pelo financeiro */
     const mk=String(v.mot||'').replace(/\D/g,''); return Object.assign({},v,{f,st:stR,itens,falt,t,er,cob,dv,dvK,real,motK:mk||v.mot,motNome:MOT[String(+mk)]||v.motN}); }); }
 function vgStage(f){ if(!f||!f.dist) return 'dist'; if(!f.ctrl) return 'ctrl'; if(!f.fin) return 'fin'; return 'ok'; }
@@ -2738,11 +2738,11 @@ function vgParseSheet(rows,name){ const n=s=>norm(s);
     for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const t=codeKey(r[c('nr titulo 1')]); if(!t||t==='0') continue; const ac=String(r[c('acao')]??'').trim(); if(!ac) continue;
       out[t]={acao:ac,prod:String(r[c('produto')]??'').trim(),obs:String(r[c('justificativa')]??'').trim(),ciente:r[c('m.ciente')]===true||/^(true|sim|verdadeiro)$/i.test(String(r[c('m.ciente')]??'')),aviso:isoDate(r[c('data aviso')])}; }
     return {kind:'validacao',n:Object.keys(out).length,data:out}; }
-  /* 030237 · operações 917/918: status D (devolvido) ou C (cancelado) baixa o vale de verdade. Chave = coluna Mapa do 030237 (liga com o título/mapa do vale) */
+  /* 030237 · operações 917/918: status D (devolvido) ou C (cancelado) baixa o vale de verdade. Chave = coluna Nota do 030237 = título do vale (03.05.26) */
   hi=findHeader(rows,['nota','status','qtde','mapa']);
   if(hi>=0){ const h=rows[hi].map(n), c=k=>h.findIndex(x=>x===k||x.startsWith(k)); const iO=c('operacao'), iS=c('status'), iM=c('mapa'), iN=c('nota'), iD=c('dt. operacao'), iT=c('total'); const out={}; const pr={D:3,C:2};
-    for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const op=String(+codeKey(r[iO])||''); if(iO>=0&&op!=='917'&&op!=='918') continue; const m=codeKey(r[iM]); if(!m||m==='0') continue; const st=String(r[iS]??'').trim().toUpperCase();
-      const o=out[m]=out[m]||{st:'',nf:[],op,dt:'',v:0}; const nf=codeKey(r[iN]); if(nf&&!o.nf.includes(nf)) o.nf.push(nf); o.v+=toNum(r[iT])||0; if((pr[st]||1)>(pr[o.st]||0)){ o.st=st; o.dt=isoDate(r[iD])||o.dt; o.op=op; } }
+    for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const op=String(+codeKey(r[iO])||''); if(iO>=0&&op!=='917'&&op!=='918') continue; const m=String(r[iN]??'').replace(/\D/g,'').replace(/^0+/,''); if(!m) continue; const st=String(r[iS]??'').trim().toUpperCase();
+      const o=out[m]=out[m]||{st:'',nf:[],op,dt:'',v:0,mapa:''}; const nf=m; if(!o.nf.includes(nf)) o.nf.push(nf); if(!o.mapa) o.mapa=String(r[iM]??'').replace(/\D/g,''); o.v+=toNum(r[iT])||0; if((pr[st]||1)>(pr[o.st]||0)){ o.st=st; o.dt=isoDate(r[iD])||o.dt; o.op=op; } }
     return {kind:'dev',n:Object.keys(out).length,data:out}; }
   return null; }
 async function vgImport(files){ const msgs=[]; const add={vales:{},pcf:{},titulos:{},validacao:{},dev:{}};
@@ -2750,13 +2750,13 @@ async function vgImport(files){ const msgs=[]; const add={vales:{},pcf:{},titulo
       if(/\.xlsx?$/.test(nm)){ const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true}); sheets=wb.SheetNames.map(sn=>[sn,XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false})]); }
       else sheets=[[f.name,await readTable(f)]];
       let any=false; for(const [sn,rows] of sheets){ const r=vgParseSheet(rows,sn); if(!r) continue; any=true; if(r.kind==='pcf'){ for(const m in r.data) add.pcf[m]=r.data[m]; } else Object.assign(add[r.kind],r.data);
-        msgs.push({vales:'03.05.26 · vales',pcf:'03.07.13 · prestação física',titulos:'12.06.01 · títulos',validacao:'Validação (planilha antiga)',dev:'030237 · op. 917/918'}[r.kind]+': '+r.n.toLocaleString('pt-BR')+(r.kind==='pcf'?' linhas com diferença':r.kind==='dev'?' mapas/títulos ('+Object.values(r.data).filter(x=>/^[DC]$/.test(x.st)).length+' devolvidos ou cancelados)':' registros')+(sheets.length>1?' ('+sn+')':'')); }
+        msgs.push({vales:'03.05.26 · vales',pcf:'03.07.13 · prestação física',titulos:'12.06.01 · títulos',validacao:'Validação (planilha antiga)',dev:'030237 · op. 917/918'}[r.kind]+': '+r.n.toLocaleString('pt-BR')+(r.kind==='pcf'?' linhas com diferença':r.kind==='dev'?' títulos ('+Object.values(r.data).filter(x=>/^[DC]$/.test(x.st)).length+' devolvidos ou cancelados)':' registros')+(sheets.length>1?' ('+sn+')':'')); }
       if(!any) msgs.push('✕ '+f.name+': formato não reconhecido'); }catch(e){ msgs.push('✕ '+f.name+': '+(e.message||e)); } }
   const V=await vgLoad(true); const now=new Date().toISOString();
   if(Object.keys(add.vales).length){ Object.assign(V.base,add.vales); await Store.set('vales/base',{at:now,rows:V.base}); }
   if(Object.keys(add.pcf).length){ const mp=new Set(Object.values(V.base).map(v=>v.mapa)); const keep={}; for(const m in add.pcf) if(mp.has(m)) keep[m]=add.pcf[m]; Object.assign(V.pcf,keep); await Store.set('vales/pcf',{at:now,m:V.pcf}); }
   if(Object.keys(add.titulos).length){ Object.assign(V.tit,add.titulos); await Store.set('vales/titulos',{at:now,t:V.tit}); }
-  if(Object.keys(add.dev).length){ Object.assign(V.dev,add.dev); await Store.set('vales/dev',{at:now,m:V.dev}); }
+  if(Object.keys(add.dev).length){ V.dev=Object.fromEntries(Object.entries(Object.assign({},V.dev,add.dev)).filter(([k])=>!/\./.test(k))); Object.assign(V.dev,add.dev); await Store.set('vales/dev',{at:now,m:V.dev}); }
   let nv=0; for(const [t,x] of Object.entries(add.validacao)){ const k=V.base[t]?t:null; if(!k||V.F[k]&&V.F[k].dist) continue; const d={k,dist:{acao:x.acao,ciente:x.ciente,aviso:x.aviso,obs:[x.prod,x.obs].filter(Boolean).join(' · '),by:'Planilha',at:now}}; await Store.set('vales/fluxo/'+k,d); V.F[k]=d; nv++; }
   if(nv) msgs.push(nv+' validações da planilha antigas trazidas para a etapa Distribuição');
   S.vg=null; return msgs; }
