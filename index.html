@@ -7309,11 +7309,14 @@ authStart();
         for(let i=0;i<20&&$('#btnProc').disabled;i++) await dorme(500); if(!$('#btnProc').disabled){ $('#btnProc').click(); await aguarda(); await dorme(3000); out.push('Saldo e movimentações: '+[...document.querySelectorAll('#procLog li')].map(l=>l.innerText).slice(-2).join(' · ')); } }
       if(by('ce').length){ cache('bt_ce',by('ce')[0]); const ct=cache('bt_cont'); await feed('#dz-ce',ct?[ct,...by('ce')]:by('ce')); out.push('Conciliação (02.05.02 todos'+(ct?' + contagem do WMS':'')+'): '+st('#dz-ce')); }
       if(by('vales').length){ go('vales'); await dorme(3500); await feed('#vgFile',by('vales')); out.push('Gestão de Vales: '+by('vales').length+' rotinas enviadas'); go('carga'); }
+      if(by('cs').length){ go('cs'); for(let i=0;i<20&&!($('#csFile')&&$('#csFile').onchange);i++) await dorme(500); const L=await feed('#csFile',by('cs')); out.push('Carta de Saldo: '+((L[0]||'').replace(/^Carta de Saldo · importação · /,'')||'enviado')); go('carga'); await dorme(1200); }
     } else if(d.src==='atlas'){ await feed('#dz-pux',by('pux')); out.push('Pedidos Puxada: '+st('#dz-pux')); }
     else if(d.src==='wms'){
+      if(by('usr').length){ await feed('#dz-kpusr',by('usr')); out.push('Usuários do WMS: '+st('#dz-kpusr')); }
       if(by('kperr').length){ await feed('#dz-kperr',by('kperr')); }
       if(by('kperr2').length){ await feed('#dz-kperr',by('kperr2')); }
       if(by('kperr').length||by('kperr2').length) out.push('Erros, EFM, caixas/hora e conferentes ICC: '+st('#dz-kperr'));
+      if(by('icc').length){ go('icc'); for(let i=0;i<20&&!($('#iccFile')&&$('#iccFile').onchange);i++) await dorme(500); const L=await feed('#iccFile',by('icc')); out.push('Detalhes da separação (ICC): '+((L[0]||'').replace(/^ICC · detalhe de separação · /,'')||'enviado')); go('carga'); await dorme(1200); }
       if(by('cont').length){ cache('bt_cont',by('cont')[0]); const ce=cache('bt_ce'); if(ce){ await feed('#dz-ce',[by('cont')[0],ce]); out.push('Conciliação de estoque: '+st('#dz-ce')); } else out.push('Contagem guardada: entra na conciliação quando você clicar no botão do Promax hoje');
         /* Validade (quadro 6): só grava quando aparece uma data de contagem nova com validade aferida */
         try{ S.pending.cont=null; await feed('#dz-cont',[by('cont')[0]]); await dorme(800); const pc=S.pending.cont;
