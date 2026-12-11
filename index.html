@@ -7322,7 +7322,8 @@ authStart();
       if(by('ce').length){ cache('bt_ce',by('ce')[0]); const ct=cache('bt_cont'); await feed('#dz-ce',ct?[ct,...by('ce')]:by('ce')); out.push('Conciliação (02.05.02 todos'+(ct?' + contagem do WMS':'')+'): '+st('#dz-ce')); }
       if(by('vales').length){ go('vales'); await dorme(3500); await feed('#vgFile',by('vales')); out.push('Gestão de Vales: '+by('vales').length+' rotinas enviadas'); go('carga'); }
       if(by('cs').length){ go('cs'); for(let i=0;i<20&&!($('#csFile')&&$('#csFile').onchange);i++) await dorme(500); const L=await feed('#csFile',by('cs')); out.push('Carta de Saldo: '+((L[0]||'').replace(/^Carta de Saldo · importação · /,'')||'enviado')); go('carga'); await dorme(1200); }
-    } else if(d.src==='atlas'){ await feed('#dz-pux',by('pux')); out.push('Pedidos Puxada: '+st('#dz-pux')); }
+    } else if(d.src==='atlas'){ await feed('#dz-pux',by('pux')); out.push('Pedidos Puxada: '+st('#dz-pux'));
+      if(by('ext').length){ go('cs'); for(let i=0;i<20&&!($('#csFile')&&$('#csFile').onchange);i++) await dorme(500); const L=await feed('#csFile',by('ext')); out.push('Extrato CC (Carta de Saldo e Balanço): '+((L[0]||'').replace(/^Carta de Saldo · importação · /,'')||'enviado')); go('carga'); await dorme(1200); } }
     else if(d.src==='wms'){
       if(by('usr').length){ await feed('#dz-kpusr',by('usr')); out.push('Usuários do WMS: '+st('#dz-kpusr')); }
       if(by('kperr').length){ await feed('#dz-kperr',by('kperr')); }
@@ -7340,7 +7341,7 @@ authStart();
     }
     try{ const cur=(await Store.get('sys/atualizacao'))||{fontes:{},itens:[]}; const nome=d.src==='promax'?'Promax':d.src==='wms'?'WMS':'Atlas'; cur.fontes=cur.fontes||{}; cur.fontes[nome]={st:/✕/.test(d.resumo||'')?'parcial':'ok',msg:'botão LogTower · '+new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
       const its=(d.resumo||'').split('\n').filter(l=>/^[✓✕]/.test(l)).map(l=>{ const m=l.match(/^([✓✕]) ([^:]+): (.*)$/); return m?{nome:m[2],st:m[1]==='✓'?'ok':'erro',msg:m[3]}:null; }).filter(Boolean);
-      if(d.src==='atlas') its.push({nome:'Pedidos Atlas',st:'ok',msg:(d.resumo||'').replace(/^Atlas: /,'')});
+      if(d.src==='atlas') its.push({nome:'Pedidos Atlas',st:'ok',msg:(d.resumo||'').split('\n')[0].replace(/^Atlas: /,'')});
       its.forEach(x=>x.f=nome); cur.itens=(cur.itens||[]).filter(x=>x.f?x.f!==nome:!its.some(y=>y.nome===x.nome)).concat(its); cur.at=new Date().toISOString(); cur.origem='botão de atualização ('+nome+')'; await Store.set('sys/atualizacao',cur); }catch(e){}
     return {ok:true,msg:({promax:'Promax',wms:'WMS',atlas:'Atlas'}[d.src]||d.src)+' enviado ao LogTower\n'+out.join('\n')}; }
   window.addEventListener('message',async e=>{ if(!OK.includes(e.origin)||!e.data) return; const src=e.source;
