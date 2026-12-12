@@ -4837,14 +4837,14 @@ async function pdWord(meta,html,btn){ const t0=btn&&btn.textContent; if(btn){ bt
 /* cobertura por verificação: 2 = o LogTower garante · 1 = ajuda em parte · 0 = fora do sistema */
 const DPO_LT={armazem:{
  '1.1':[[0],[1,'Layout · Demarcação (mapa da unidade com as zonas; a sinalização física é conferida no local)'],[0],[2,'Layout · Reabastecimento e ressuprimento do picking (IV dia a dia, ofensores e plano de ação)'],[1,'Layout · Demarcação e Layout alocado (áreas operacionais; conferir no local)'],[1,'Validade · FEFO por endereço (câmara fria inclusa; empilhamento é conferido no local)'],[1,'Layout · Reabastecimento do picking · Plano de ação (posições por produto)']],
- '1.2':[[1,'Estoque e ocupação · curva ABC por SKU'],[1,'Layout alocado (localização dos produtos) × curva ABC'],[0],[0],[0]],
- '1.3':[[0],[1,'Estoque e ocupação · excesso e falta × política'],[2,'Cadastro de política de estoque + Pedidos Puxada (farol de corte)'],[2,'Ocupação do armazém + capacidade e contingências'],[1,'Pedidos Puxada'],[0],[2,'Capacidade armazém (real + contingências) e ocupação diária'],[2,'Ocupação pela política (Visão geral)']],
+ '1.2':[[2,'Layout · Curva ABC × Layout (mapa do picking por curva)'],[2,'Curva ABC × Layout · curva A longe da saída e curva C em zona nobre'],[2,'Curva ABC × Layout · matriz de correlação (produtos no mesmo palete misto)'],[2,'Curva ABC × Layout · aderência ao ABC (%)'],[2,'Curva ABC × Layout · plano de ação']],
+ '1.3':[[0],[1,'Estoque e ocupação · excesso e falta × política'],[2,'Cadastro de política de estoque + Pedidos Puxada (farol de corte)'],[2,'Ocupação do armazém + capacidade e contingências'],[2,'Abastecimento · Furo de puxada (pedido Atlas × NF recebida) + plano de ação'],[0],[2,'Capacidade armazém (real + contingências) e ocupação diária'],[2,'Ocupação pela política (Visão geral)']],
  '2.1':[[0],[0],[0],[0]],
  '2.2':[[0],[0],[0],[0],[0],[0],[0]],
  '2.3':[[0],[1,'Validade · lotes por endereço e quebras de FEFO (análises de validade)'],[0],[0],[2,'Validade (shelf life) e Aging do estoque'],[1,'Pedidos Puxada · filtro risco de validade']],
  '2.4':[[0],[0],[0],[0],[1,'Conciliação estoque · depósitos 3 e 32 (saldo)'],[1,'Conciliação estoque · depósitos 6 e 32 (saldo, sem contagem)']],
  '2.5':[[0],[1,'Conciliação estoque · depósito 6 Devolução'],[0],[0]],
- '3.1':[[1,'Prejuízo · Gestão de vales, conciliação (diferença de PA), carta de saldo (AG) e validade (shelf)'],[0],[0],[0],[0],[0]],
+ '3.1':[[1,'Prejuízo · Pacote prejuízo (vales, diferença de PA, AG, shelf) · quebras e refugo em construção'],[0],[0],[0],[0],[2,'Pacote prejuízo · plano de ação']],
  '3.2':[[0],[0],[0],[0],[0],[0]],
  '3.3':[[1,'Contagem diária WMS + recontagem no LogTower (falta o padrão escrito)'],[0],[2,'Conciliação estoque · sobra, falta e saldo em R$ por dia + Histórico'],[1,'Conciliação · Histórico (GOP fica fora)'],[0],[0],[2,'Justificativas, recontagem e Pareto da conciliação'],[2,'Histórico e evolução da conciliação']],
  '3.4':[[0],[0],[1,'Conciliação de vasilhames · carta de saldo (NF × extrato CC)'],[0],[0],[0],[0],[0],[0]],
@@ -4853,7 +4853,7 @@ const DPO_LT={armazem:{
  '4.3':[[0],[0],[0],[0],[0],[0]],
  '5.1':[[2,'KPIs · EFC (meta 96%)'],[2,'KPIs · EFD'],[2,'EFC · Análises: horário de carregamento, causa do atraso + Plano de ação'],[2,'EFD · Análises: histograma de descarga por tipo de rota D0, D1, D2… (rotas longas sem limite) + Plano de ação'],[2,'KPIs · EFC/EFD por mês + Análises (tendência)']],
  '5.2':[[0],[0],[0],[2,'ICC · duplo check do carregamento (reconferência antes da saída, por conferente)'],[2,'KPIs · EFM por montador'],[2,'KPIs · Erros de montagem por montador'],[1,'Validação de câmeras (falta na rota) + Gestão de vales (falta na prestação de contas)'],[2,'Erros de montagem · Análise mês a mês (tendência de erros, montadores, conferentes e ICC)']],
- '5.3':[[1,'KPIs · Caixas/hora (HE fica em Gestão de Pessoas)'],[1,'Caixas/hora por área de separação (só picking)'],[2,'Caixas/hora e EFM por colaborador'],[1,'Cockpit e KPIs no LogTower (sem painel na linha de frente)'],[1,'Gestão de Pessoas · Escala'],[1,'Justificativas dos KPIs']],
+ '5.3':[[1,'KPIs · WLP (hl ÷ horas-homem da escala) · HE ainda não entra'],[1,'Caixas/hora por área de separação (só picking)'],[2,'Caixas/hora e EFM por colaborador'],[2,'Cockpit · Painel da linha de frente (TV)'],[2,'WLP · simulador de dimensionamento semanal'],[2,'WLP · plano de ação + justificativas dos KPIs']],
  '5.4':[[0],[0],[1,'Pedidos Puxada · prazos de trânsito e SLA'],[0],[0],[0],[1,'Pedidos Puxada · chegada × capacidade'],[0]]
 },
 planejamento:{'1.1':'Prejuízo · OBZ Armazém','1.2':'Gestão de Pessoas · QLP e escala; Capacidade armazém','1.3':'Prejuízo · OBZ Armazém'},
