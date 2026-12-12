@@ -46,7 +46,11 @@
   ['030237 Carta de Saldo (op. 9)','cs','promax_030237_'+iso(hoje)+'.csv',async()=>{ /* só o que é novo: desde a última vez que o botão baixou (3 dias de folga); a 1ª vez pega desde o mês anterior */
     const ult=localStorage.getItem('ltp_cs_ult'); const ini=ult?new Date(new Date(ult+'T12:00:00').getTime()-3*864e5):new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
     const t=await gen('030237000000',{quebra1:'14',quebra1Inicial:'9',quebra1Final:'9',dataInicial:br(ini),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'9999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:'NS',visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
-    localStorage.setItem('ltp_cs_ult',iso(hoje)); return t; }]];
+    localStorage.setItem('ltp_cs_ult',iso(hoje)); return t; }],
+  ['030237 Quebras (op. 108)','qb','promax_030237_quebras_'+iso(hoje)+'.csv',async()=>{ /* WQI: notas de quebra/perda por motivo (cliente); 1ª vez desde 01/01, depois só o novo (5 dias de folga) */
+    const ult=localStorage.getItem('ltp_qb_ult'); const ini=ult?new Date(new Date(ult+'T12:00:00').getTime()-5*864e5):new Date(hoje.getFullYear(),0,1);
+    const t=await gen('030237000000',{quebra1:'14',quebra1Inicial:'108',quebra1Final:'108',dataInicial:br(ini),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'9999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:'NS',visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
+    localStorage.setItem('ltp_qb_ult',iso(hoje)); return t; }]];
  try{ await sid(); }catch(e){ B.msg('⚠ O Promax não aceitou a sessão desta aba ('+(window.__ltCands||0)+' sessão(ões) encontrada(s), '+window.frames.length+' quadros). Se você já está logado: abra qualquer rotina no menu do Promax, volte à tela inicial e clique de novo no favorito.','#ef4444'); return; }
  const files=[], lin=[];
  for(let i=0;i<JOBS.length;i++){ const [nome,q,fn,run]=JOBS[i]; B.msg(`Gerando relatórios do Promax… (${i+1}/${JOBS.length})\n${lin.join('\n')}\n⏳ ${nome}`);
