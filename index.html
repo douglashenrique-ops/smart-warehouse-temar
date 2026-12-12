@@ -7453,7 +7453,8 @@ authStart();
         try{ S.pending.cont=null; await feed('#dz-cont',[by('cont')[0]]); await dorme(800); const pc=S.pending.cont;
           if(!pc){ out.push('Validade: sem alteração ('+(st('#dz-cont')||'contagem sem validade')+')'); }
           else { const dt=pc.data.date, comV=pc.data.rows.filter(r=>r[1]).length; const ix=(await Store.get('valid/index'))||{dates:[]}; const ja=(ix.dates||[]).includes(dt)||(S.vlDates||[]).includes(dt);
-            if(ja||!comV){ S.pending.cont=null; renderCarga(); out.push('Validade: sem contagem nova ('+(ja?'contagem de '+brDate(dt)+' já estava salva':'sem validade aferida')+')'); }
+            const nR=pc.data.rows.length, cheia=nR>=50&&comV/nR>=0.8; /* contagem de validade = (quase) todos os lotes com validade aferida; a contagem diária da conciliação não conta */
+            if(ja||!cheia){ S.pending.cont=null; renderCarga(); out.push('Validade: sem contagem nova ('+(ja?'contagem de '+brDate(dt)+' já estava salva':`a contagem de ${brDate(dt)} é a diária: só ${comV} de ${nR} lotes com validade · continua valendo a de ${brDate((ix.dates||[])[0]||'')}`)+')'); }
             else { S.vlDates=ix.dates||S.vlDates||[]; let m=''; await saveCont((t,x)=>{m=x;}); renderCarga(); out.push('Validade: atualizada · '+m.replace(/^✓ /,'')); } } }
         catch(e){ S.pending.cont=null; out.push('Validade: ✕ '+e.message); } }
     }
