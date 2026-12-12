@@ -6903,7 +6903,7 @@ async function abcData(){ if(S.abcD) return S.abcD; const L=await layLoad(), G=a
   const D0={pm,PK,M}; const ms=Object.keys(M).sort(); const mRef=ms.length>1?ms[ms.length-2]:ms[0]; const KR=mRef?abcCurva(D0,mRef,'arm','hl').cls:{};
   const OC={}; try{ const ix=(await ceIdx('cont')).slice().sort(); const dc=ix.length?await Store.get('est/cont/'+ix[ix.length-1]):null; Object.entries((dc&&dc.en)||{}).forEach(([c,A])=>A.forEach(([en,cx,un])=>{ if(+cx||+un) (OC[en]=OC[en]||[]).push(c); })); }catch(e){}
   const END={}; ['PK','PA'].forEach(t=>{ const A=L.dem.filter(d=>d.tipo===t&&d.bb); A.forEach(d=>d._d=dist(ctr(d))); A.sort((a,b)=>a._d-b._d);
-    const need={A:0,B:0}; A.forEach(d=>{ const ks=(OC[d.id]||(d.prod||[])).map(c=>KR[c]||'C'); const k=ks.includes('A')?'A':ks.includes('B')?'B':ks.length?'C':null; if(k==='A'||k==='B') need[k]+=(+d.pos||1); });
+    const need={A:0,B:0}; A.forEach(d=>{ const ks=[...new Set(OC[d.id]||(d.prod||[]))].map(c=>KR[c]||'C'); if(!ks.length) return; ['A','B'].forEach(k=>need[k]+=(+d.pos||1)*ks.filter(x=>x===k).length/ks.length); });
     let acc=0; A.forEach(d=>{ acc+=(+d.pos||1); const z=acc<=need.A?'A':acc<=need.A+need.B?'B':'C'; END[d.id]={id:d.id,t,d:d._d,cv:ov[d.id]||z,auto:!ov[d.id],prod:d.prod||[],bb:d.bb}; }); });
   S.abcD={L,G,pm,PK,M,dias,R,END,ov,mRef}; return S.abcD; }
 function abcVal(D,c,cx,med){ const pm=D.pm[c]; return med==='hl'?cx*((pm&&+pm[3])||0):med==='pal'?(cePalOf(c)?cx/cePalOf(c):0):cx; }
