@@ -6803,11 +6803,11 @@ async function layResData(){ const L=await layLoad(); const cap={}; L.dem.filter
     out.push({d,nMap,nMix,nFech,hl,it}); }
   return {cap,capT,dias:out}; }
 const LR_WD=['dom','seg','ter','qua','qui','sex','sáb'];
-function lrSvg(P,o){ /* barras + linha (%) · P=[{l,b,ln,cls}] */ const W=Math.max(640,P.length*30), H=o.h||230, pl=38, pr=o.ln?44:10, pt=18, pb=46, iw=W-pl-pr, ih=H-pt-pb, bw=iw/Math.max(1,P.length);
+function lrSvg(P,o){ /* barras + linha (%) · P=[{l,b,ln,cls}] */ const W=Math.max(760,P.length*30), H=o.h||230, pl=38, pr=o.ln?44:10, pt=18, pb=46, iw=W-pl-pr, ih=H-pt-pb, bw=iw/Math.max(1,P.length);
   const mb=Math.max(1,...P.map(p=>p.b||0))*1.15, ml=o.ln?Math.max(o.meta||0,...P.map(p=>p.ln||0))*1.2||1:1, y=v=>pt+ih-v/mb*ih, yl=v=>pt+ih-v/ml*ih;
-  let g=`<svg viewBox="0 0 ${W} ${H}" class="lrSvg" preserveAspectRatio="none" style="width:100%;height:${H}px">`;
+  let g=`<svg viewBox="0 0 ${W} ${H}" class="lrSvg" style="width:100%;max-height:${Math.round(H*1.4)}px;height:auto">`;
   for(let i=0;i<=4;i++){ const v=mb/1.15*i/4; g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="gr"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end" class="ax">${Math.round(v)}</text>`; }
-  P.forEach((p,i)=>{ const x=pl+i*bw+bw*0.18, w=bw*0.64; if(p.b) g+=`<rect x="${x}" y="${y(p.b)}" width="${w}" height="${pt+ih-y(p.b)}" rx="3" class="${p.cls||'b'}"><title>${esc(p.t||'')}</title></rect><text x="${x+w/2}" y="${y(p.b)-4}" text-anchor="middle" class="vl">${p.bl!=null?p.bl:p.b}</text>`;
+  P.forEach((p,i)=>{ const w=Math.min(bw*0.64,48), x=pl+i*bw+(bw-w)/2; if(p.b) g+=`<rect x="${x}" y="${y(p.b)}" width="${w}" height="${pt+ih-y(p.b)}" rx="3" class="${p.cls||'b'}"><title>${esc(p.t||'')}</title></rect><text x="${x+w/2}" y="${y(p.b)-4}" text-anchor="middle" class="vl">${p.bl!=null?p.bl:p.b}</text>`;
     g+=`<text x="${x+w/2}" y="${H-pb+14}" text-anchor="middle" class="ax">${esc(p.l)}</text>${p.l2?`<text x="${x+w/2}" y="${H-pb+26}" text-anchor="middle" class="ax2">${esc(p.l2)}</text>`:''}`; });
   if(o.ln){ const pts=P.map((p,i)=>p.ln==null?null:[pl+i*bw+bw/2,yl(p.ln)]); let dpath=''; pts.forEach((q,i)=>{ if(!q) return; dpath+=(dpath&&pts[i-1]?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)+' '; });
     g+=`<path d="${dpath}" class="ln"/>`+pts.map((q,i)=>q?`<circle cx="${q[0]}" cy="${q[1]}" r="3" class="lnp"><title>${esc(P[i].lt||'')}</title></circle>`:'').join('');
