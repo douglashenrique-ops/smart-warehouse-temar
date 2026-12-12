@@ -636,6 +636,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 .esVigH{background:#3b7fd0;color:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.esVigH b{font-size:15px}.esVigH span{font-size:12px;opacity:.95}
 .esVigC table{width:calc(100% - 24px);font-size:13px}.esVigC th{background:var(--surface-2)}.esVigC tr.dsr td{background:var(--surface-2);color:var(--text-muted)}.esVigF{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .esVigLeg{margin-top:6px;font-size:12px;color:#ef4444}.esVigDivN{margin-top:6px;font-size:12px;color:#ca8a04;background:rgba(250,204,21,.15);padding:4px 6px;border-radius:6px}.esVigC details{margin:8px 12px 12px}.esVigPs{display:grid;gap:2px;margin-top:6px;font-size:12px;max-height:220px;overflow:auto}.esVigPs div{display:flex;justify-content:space-between;gap:8px}
+body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} body.tvMode main{margin:0!important;max-width:none!important} body.tvMode{font-size:118%}
 </style>
 </head>
 <body class="booting">
@@ -678,6 +679,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Cockpit"><span class="ngi" style="background:linear-gradient(135deg,#38bdf8,#0369a1)"><i class="ti ti-gauge" aria-hidden="true"></i></span><span class="lb ngn">Cockpit</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="cockpit" data-g="Cockpit" title="Visão do dia" class="on"><span class="ic">🛰️</span><span class="lb">Visão do dia</span></a>
+  <a data-v="dpo-tv" data-g="Cockpit" title="Painel da linha de frente (TV)"><span class="ic">📺</span><span class="lb">Painel linha de frente</span></a>
   </div>
   </div>
   <div class="ng" data-g="Estoque e ocupação">
@@ -697,6 +699,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="lay-dem" data-g="Layout do armazém" title="Demarcação"><span class="ic">📐</span><span class="lb">Demarcação</span></a>
   <a data-v="lay-aloc" data-g="Layout do armazém" title="Layout alocado"><span class="ic">🗺️</span><span class="lb">Layout alocado</span></a>
   <a data-v="lay-res" data-g="Layout do armazém" title="Reabastecimento e ressuprimento do picking"><span class="ic">🔁</span><span class="lb">Reabastecimento do picking</span></a>
+  <a data-v="dpo-abc" data-g="Layout do armazém" title="Curva ABC × Layout"><span class="ic">🔤</span><span class="lb">Curva ABC × Layout</span></a>
   <a data-v="lay-cont" data-g="Layout do armazém" title="Plano de contingência"><span class="ic">⛺</span><span class="lb">Plano de contingência</span></a>
   </div>
   </div>
@@ -712,6 +715,8 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Abastecimento (Puxada)"><span class="ngi" style="background:linear-gradient(135deg,#ffc53d,#d98a00)"><i class="ti ti-truck" aria-hidden="true"></i></span><span class="lb ngn">Abastecimento (Puxada)</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="farol" data-g="Abastecimento" title="Pedidos Puxada"><span class="ic">🚚</span><span class="lb">Pedidos Puxada</span></a>
+  <a data-v="dpo-furo" data-g="Abastecimento" title="Furo de puxada"><span class="ic">🕳️</span><span class="lb">Furo de puxada</span></a>
+  <a data-v="w-tma" data-g="Abastecimento" title="Ciclo das carretas (em construção)"><span class="ic">⏱️</span><span class="lb">Ciclo das carretas 🚧</span></a>
   </div>
   </div>
   <div class="ng" data-g="Validade">
@@ -737,6 +742,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="kp-efo" data-g="KPIs do Armazém" title="EFO – Eficiência Operacional (Empilhadeiras)"><span class="ic">🏗️</span><span class="lb">EFO · Empilhadeiras</span></a>
   <a data-v="kp-just" data-g="KPIs do Armazém" title="Justificativas dos KPIs"><span class="ic">📝</span><span class="lb">Justificativas</span></a>
   <a data-v="kp-an" data-g="KPIs do Armazém" title="Análises dos KPIs"><span class="ic">🔬</span><span class="lb">Análises</span></a>
+  <a data-v="dpo-wlp" data-g="KPIs do Armazém" title="WLP e simulador"><span class="ic">⚙️</span><span class="lb">WLP · produtividade</span></a>
   </div>
   </div>
   <div class="ng" data-g="Gestão de Pessoas">
@@ -760,6 +766,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <button type="button" class="ngh" title="Book DPO"><span class="ngi" style="background:linear-gradient(135deg,#facc15,#ca8a04)"><i class="ti ti-book" aria-hidden="true"></i></span><span class="lb ngn">Book DPO</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="dpo" data-g="Book DPO" title="Pilares"><span class="ic">📘</span><span class="lb">Pilares</span></a>
+  <a data-v="dpo-evid" data-g="Book DPO" title="Evidências do Book"><span class="ic">📎</span><span class="lb">Evidências do Book</span></a>
   </div>
   </div>
   <div class="ng" data-g="Padrões">
@@ -776,6 +783,8 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="bal" data-g="Conciliação estoque" title="Balanço de Ativos de Giro Ambev"><span class="ic">⚖️</span><span class="lb">Balanço de Ativos de Giro</span></a>
   <a data-v="ce-rec" data-g="Conciliação estoque" title="Recontagem"><span class="ic">🔁</span><span class="lb">Recontagem</span></a>
   <a data-v="cad" data-g="Conciliação estoque" title="Cadastro de produtos"><span class="ic">📇</span><span class="lb">Cadastro de produtos</span></a>
+  
+  <a data-v="w-pavg" data-g="Conciliação estoque" title="Ativos de giro (PAVG) e refugo (em construção)"><span class="ic">🍺</span><span class="lb">PAVG e refugo 🚧</span></a>
   </div>
   </div>
   <div class="ng" data-g="Remuneração">
@@ -786,10 +795,22 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <a data-v="rm-premios" data-g="Remuneração" title="Prêmios e bonificações"><span class="ic">🏆</span><span class="lb">Prêmios e bonificações</span></a>
   </div>
   </div>
+  <div class="ng" data-g="Qualidade do armazém">
+  <button type="button" class="ngh" title="Qualidade do armazém"><span class="ngi" style="background:linear-gradient(135deg,#a78bfa,#6d28d9)"><i class="ti ti-shield-check" aria-hidden="true"></i></span><span class="lb ngn">Qualidade do armazém</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
+  <a data-v="w-quebra" data-g="Qualidade do armazém" title="Quebras e avarias (em construção)"><span class="ic">💥</span><span class="lb">Quebras e avarias 🚧</span></a>
+  <a data-v="w-avrec" data-g="Qualidade do armazém" title="Avaria no recebimento (em construção)"><span class="ic">🚛</span><span class="lb">Avaria no recebimento 🚧</span></a>
+  <a data-v="w-pnc" data-g="Qualidade do armazém" title="PNC e bloqueio (em construção)"><span class="ic">🚫</span><span class="lb">PNC e bloqueio 🚧</span></a>
+  <a data-v="w-temp" data-g="Qualidade do armazém" title="Temperatura (em construção)"><span class="ic">🌡️</span><span class="lb">Temperatura 🚧</span></a>
+  <a data-v="w-repack" data-g="Qualidade do armazém" title="Produção do repack (em construção)"><span class="ic">📦</span><span class="lb">Produção do repack 🚧</span></a>
+  <a data-v="w-despejo" data-g="Qualidade do armazém" title="Despejo e descarte (em construção)"><span class="ic">🗑️</span><span class="lb">Despejo e descarte 🚧</span></a>
+  <a data-v="w-check" data-g="Qualidade do armazém" title="Checklists de inspeção (em construção)"><span class="ic">✅</span><span class="lb">Checklists de inspeção 🚧</span></a>
+  </div></div>
   <div class="ng" data-g="Prejuízo">
   <button type="button" class="ngh" title="Prejuízo"><span class="ngi" style="background:linear-gradient(135deg,#fb923c,#c2410c)"><i class="ti ti-trending-down" aria-hidden="true"></i></span><span class="lb ngn">Prejuízo</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="pj-obz" data-g="Prejuízo" title="OBZ Armazém"><span class="ic">📒</span><span class="lb">OBZ Armazém</span></a>
+  <a data-v="dpo-prej" data-g="Prejuízo" title="Pacote prejuízo"><span class="ic">📉</span><span class="lb">Pacote prejuízo</span></a>
   <a data-v="pj-perdas" data-g="Prejuízo" title="Controle de perdas e quebras"><span class="ic">💥</span><span class="lb">Perdas e quebras</span></a>
   <a data-v="pj-cam" data-g="Prejuízo" title="Validação de câmeras"><span class="ic">📹</span><span class="lb">Validação de câmeras</span></a>
   <a data-v="vales" data-g="Prejuízo" title="Gestão de Vales"><span class="ic">🧾</span><span class="lb">Gestão de Vales</span></a>
@@ -1377,6 +1398,22 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   <section class="view" id="v-lay-dem"></section>
   <section class="view" id="v-lay-aloc"></section>
   <section class="view" id="v-lay-res"></section>
+  <section class="view" id="v-dpo-abc"></section>
+  <section class="view" id="v-dpo-furo"></section>
+  <section class="view" id="v-dpo-wlp"></section>
+  <section class="view" id="v-dpo-tv"></section>
+  <section class="view" id="v-dpo-evid"></section>
+  <section class="view" id="v-dpo-prej"></section>
+  <section class="view" id="v-w-quebra"></section>
+  <section class="view" id="v-w-avrec"></section>
+  <section class="view" id="v-w-pnc"></section>
+  <section class="view" id="v-w-temp"></section>
+  <section class="view" id="v-w-repack"></section>
+  <section class="view" id="v-w-despejo"></section>
+  <section class="view" id="v-w-check"></section>
+  <section class="view" id="v-w-tma"></section>
+  <section class="view" id="v-w-pavg"></section>
+
   <section class="view" id="v-lay-cont"></section>
 
   <!-- VALORIZAÇÃO -->
@@ -1870,7 +1907,7 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ eoMount(v); if(v==='lay-cont') return renderLayCont(); if(v==='lay-res') return renderLayRes(); if(v==='lay-dem'||v==='lay-aloc') return renderLay(v.slice(4)); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='pd') return renderPd(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+function renderView(v){ eoMount(v); if(v==='dpo-abc') return renderDpoAbc(); if(v==='dpo-furo') return renderDpoFuro(); if(v==='dpo-wlp') return renderDpoWlp(); if(v==='dpo-tv') return renderDpoTv(); if(v==='dpo-evid') return renderDpoEvid(); if(v==='dpo-prej') return renderDpoPrej(); if(v.startsWith('w-')) return renderDpoWip(v); if(v==='lay-cont') return renderLayCont(); if(v==='lay-res') return renderLayRes(); if(v==='lay-dem'||v==='lay-aloc') return renderLay(v.slice(4)); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='pd') return renderPd(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -6040,7 +6077,7 @@ async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ S.fpDo
 async function fpImport(f){ const lab=$('#dz-pux .s'); if(!f) return; lab.innerHTML='Lendo pedidos…';
   try{ await fpLoad(); const P=parsePux(await readTable(f)); const old=(S.fpDoc&&S.fpDoc.rows)||[]; const nd=new Set(P.dates);
     const rows=old.filter(x=>!nd.has(x[0])).concat(P.rows).filter(x=>x[0]>=addDays(todayStr(),-15));
-    const doc={file:f.name,at:new Date().toISOString(),rows}; await Store.set('puxada/atual',doc); S.fpDoc=doc;
+    const doc={file:f.name,at:new Date().toISOString(),rows}; await Store.set('puxada/atual',doc); S.fpDoc=doc; fpArchive(rows).catch(e=>console.warn('hist puxada',e));
     toast(`✓ ${P.rows.length} itens de pedido salvos (${brDate(P.dates[0])} a ${brDate(P.dates[P.dates.length-1])})`,3500); fpPuxStatus();
   }catch(err){ lab.innerHTML=`<span style="color:var(--neg)">✕ ${esc(err.message||err)}</span>`; } }
 function fpPuxStatus(){ const el=$('#dz-pux'), lab=$('#dz-pux .s'); const d=S.fpDoc;
@@ -6814,6 +6851,150 @@ function lrSvg(P,o){ /* barras + linha (%) · P=[{l,b,ln,cls}] */ const W=Math.m
     if(o.meta!=null) g+=`<line x1="${pl}" x2="${W-pr}" y1="${yl(o.meta)}" y2="${yl(o.meta)}" class="mt"/><text x="${W-pr+3}" y="${yl(o.meta)+3}" class="mtt">meta ${(o.meta*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>`;
     for(let i=0;i<=4;i++){ const v=ml/1.2*i/4; g+=`<text x="${W-pr+3}" y="${yl(v)+3}" class="ax">${(v*100).toFixed(v*100<10?1:0)}%</text>`; } }
   return g+'</svg>'; }
+/* ===================== Book DPO · Armazém: telas novas ===================== */
+const DW_F=v=>(v||0).toLocaleString('pt-BR'), DW_1=v=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:1}), DW_P=v=>v==null||isNaN(v)?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const DW_BOOK=(it)=>`<div class="note" style="margin:-4px 0 10px">📘 Book DPO · Armazém: ${it}</div>`;
+/* plano de ação genérico: key = dpo/acoes/<key> · sug() devolve [{sku,prob,acao}] */
+async function dpoPlano(key,box,sug,res){ let A={a:[]}; try{ A=(await Store.get('dpo/acoes/'+key))||A; }catch(e){} const L=A.a||[];
+  box.innerHTML=`<div class="card"><h3>Plano de ação <small>evidência para o Book DPO</small></h3><div class="toolbar" style="margin:0 0 8px">${sug?`<button data-pa="sug" ${Store.ro?'disabled':''}>➕ Criar ações sugeridas</button>`:''}<button data-pa="new" ${Store.ro?'disabled':''}>➕ Nova ação</button></div>
+    <div class="tablewrap"><table class="ceAnT"><thead><tr><th class="l">Item</th><th class="l">Problema</th><th class="l">Ação</th><th class="l">Responsável</th><th>Prazo</th><th>Status</th>${res?'<th>Resultado</th>':''}<th></th></tr></thead><tbody>
+    ${L.map((x,i)=>`<tr data-ai="${i}"><td class="l"><input value="${esc(x.sku||'')}" data-k="sku" style="width:80px"></td><td class="l"><input value="${esc(x.prob||'')}" data-k="prob" style="width:240px"></td><td class="l"><input value="${esc(x.acao||'')}" data-k="acao" style="width:260px"></td><td class="l"><input value="${esc(x.resp||'')}" data-k="resp" style="width:120px"></td><td><input type="date" value="${esc(x.prazo||'')}" data-k="prazo"></td><td><select data-k="st">${['Aberta','Em andamento','Concluída'].map(v=>`<option ${x.st===v?'selected':''}>${v}</option>`).join('')}</select></td>${res?`<td class="l">${res(x)||'—'}</td>`:''}<td><button data-del="${i}">✕</button></td></tr>`).join('')||`<tr><td colspan="8" class="note">Nenhuma ação ainda.</td></tr>`}</tbody></table></div>${L.length?'<div class="toolbar" style="margin:8px 0 0"><button class="primary" data-pa="save">Salvar plano</button></div>':''}</div>`;
+  const rd=()=>[...box.querySelectorAll('tr[data-ai]')].map(tr=>Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value])));
+  const sv=async a=>{ try{ await Store.set('dpo/acoes/'+key,{a,at:new Date().toISOString()}); toast('Plano salvo'); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } dpoPlano(key,box,sug,res); };
+  box.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{ const a=rd(); if(b.dataset.pa==='save') return sv(a); if(b.dataset.pa==='new') return sv([...a,{sku:'',prob:'',acao:'',resp:'',prazo:'',st:'Aberta'}]); const has=new Set(a.map(x=>x.sku+'|'+x.acao)); (sug()||[]).forEach(s=>{ if(!has.has(s.sku+'|'+s.acao)) a.push(Object.assign({resp:'',prazo:'',st:'Aberta'},s)); }); sv(a); });
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const a=rd(); a.splice(+b.dataset.del,1); sv(a); }); }
+
+/* ---------- 1.2 · Curva ABC × Layout ---------- */
+async function renderDpoAbc(){ const el=$('#v-dpo-abc'); el.innerHTML='<div class="empty"><b>Calculando curva ABC e layout…</b></div>';
+  let L,G; try{ L=await layLoad(); G=await loadAgData(); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='dpo-abc') return;
+  const DIAS=S.ui.abcD||90, lim=addDays(todayStr(),-DIAS); const pm=(S.masters.pal&&S.masters.pal.data)||{}; const V={};
+  Object.entries(G.saidas||{}).forEach(([it,ops])=>Object.values(ops).forEach(a=>a.forEach(([d,q])=>{ if(d>=lim) V[it]=(V[it]||0)+(+q||0); })));
+  const tot=Object.values(V).reduce((a,b)=>a+b,0); let acc=0; const cls={}; Object.entries(V).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{ acc+=v; cls[k]=acc/tot<=0.8||!acc?'A':acc/tot<=0.95?'B':'C'; });
+  const ctr=d=>[d.bb[0]+d.bb[2]/2,d.bb[1]+d.bb[3]/2]; const TC=L.dem.filter(d=>d.tipo==='TC').map(ctr); const dist=p=>TC.length?Math.min(...TC.map(t=>Math.hypot(t[0]-p[0],t[1]-p[1]))):0;
+  const PK=L.dem.filter(d=>d.tipo==='PK'); PK.forEach(d=>d._d=dist(ctr(d))); const ds=PK.map(d=>d._d).sort((a,b)=>a-b); const t1=ds[Math.floor(ds.length/3)]||0, t2=ds[Math.floor(ds.length*2/3)]||0; const zona=x=>x<=t1?'Próxima':x<=t2?'Média':'Distante';
+  const SK={}; PK.forEach(d=>(d.prod||[]).forEach(c=>{ const o=SK[c]=SK[c]||{c,pos:0,ds:[],ids:[]}; o.pos+=(+d.pos||0)/(d.prod.length||1); o.ds.push(d._d); o.ids.push(d.id); }));
+  Object.values(SK).forEach(o=>{ o.d=o.ds.reduce((a,b)=>a+b,0)/o.ds.length; o.z=zona(o.d); o.cl=cls[o.c]||'C'; o.v=V[o.c]||0; o.ok=o.cl==='A'?o.z==='Próxima':o.cl==='B'?o.z!=='Distante':true; o.nob=o.cl==='C'&&o.z==='Próxima'; });
+  const SL=Object.values(SK); const ad=SL.length?SL.filter(o=>o.ok&&!o.nob).length/SL.length:null; const aFar=SL.filter(o=>o.cl==='A'&&o.z!=='Próxima').sort((a,b)=>b.v-a.v), cNob=SL.filter(o=>o.nob).sort((a,b)=>a.v-b.v);
+  const semPk=Object.keys(cls).filter(c=>cls[c]==='A'&&!SK[c]);
+  /* correlação: produtos que saem juntos no mesmo palete misto (Detalhes da separação, últimos dias) */
+  const PR={}; let nPal=0; try{ const dsI=(await iccIdx()).slice().sort().slice(-20); for(const d of dsI){ const MP=await iccMap(d); if(!MP||!MP.m) continue; Object.values(MP.m).forEach(M=>Object.values(M.pal||{}).forEach(Lp=>{ const s=[...new Set(Lp.map(x=>String(x[0])))].sort(); if(s.length<2) return; nPal++; for(let i=0;i<s.length;i++) for(let j=i+1;j<s.length;j++){ const k=s[i]+'|'+s[j]; PR[k]=(PR[k]||0)+1; } })); } }catch(e){}
+  const md=ds[Math.floor(ds.length/2)]||1; const pairs=Object.entries(PR).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k,n])=>{ const [a,b]=k.split('|'); const A=SK[a],B=SK[b]; let dd=null; if(A&&B){ const pa=PK.filter(d=>(d.prod||[]).includes(a)).map(ctr), pb=PK.filter(d=>(d.prod||[]).includes(b)).map(ctr); dd=Math.min(...pa.flatMap(p=>pb.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])))); } return {a,b,n,dd,far:dd!=null&&dd>md}; });
+  /* mapa */ const [bx,by,bw,bh]=L.bld||[0,0,L.W||200,L.H||100]; const col={A:'#22c55e',B:'#f59e0b',C:'#64748b'};
+  const map=`<svg viewBox="${bx-2} ${by-2} ${bw+4} ${bh+4}" style="width:100%;max-height:460px;background:rgba(255,255,255,.02);border-radius:10px">${L.dem.filter(d=>d.tipo!=='PK'&&d.bb).map(d=>`<rect x="${d.bb[0]}" y="${d.bb[1]}" width="${d.bb[2]}" height="${d.bb[3]}" fill="${d.tipo==='TC'?'rgba(244,63,94,.55)':'rgba(255,255,255,.05)'}" stroke="rgba(255,255,255,.08)" stroke-width=".2"><title>${esc(d.id)}</title></rect>`).join('')}
+    ${PK.map(d=>{ const c=(d.prod||[])[0]; const o=c&&SK[c]; const k=o?o.cl:'C'; const bad=o&&(!o.ok||o.nob); return `<rect x="${d.bb[0]}" y="${d.bb[1]}" width="${d.bb[2]}" height="${d.bb[3]}" fill="${col[k]}" fill-opacity="${o?.85:.25}" stroke="${bad?'#ef4444':'rgba(0,0,0,.4)'}" stroke-width="${bad?.6:.15}"><title>${esc(d.id)} · ${esc((d.prod||[]).join(', '))} · curva ${k} · zona ${zona(d._d)}</title></rect>`; }).join('')}</svg>`;
+  el.innerHTML=`<div class="toolbar"><h2 style="margin:0">🔤 Curva ABC × Layout</h2><span style="flex:1"></span><select id="abcD">${[30,60,90,180].map(n=>`<option value="${n}" ${n===DIAS?'selected':''}>últimos ${n} dias</option>`).join('')}</select></div>${DW_BOOK('1.2 O Layout reflete a Curva ABC (V.1 a V.5) e 1.1 V.7 (deslocamento)')}
+   <div class="grid kpis">${kpi('Aderência ao ABC',DW_P(ad),`${SL.filter(o=>o.ok&&!o.nob).length} de ${SL.length} produtos do picking na zona certa`,ad!=null&&ad<0.8)}${kpi('Curva A fora da zona próxima',DW_F(aFar.length),aFar[0]?`maior: ${esc(aFar[0].c)} (${esc(aFar[0].z)})`:'todos perto da conferência de carga',aFar.length>0)}${kpi('Curva C em zona nobre',DW_F(cNob.length),'ocupando posição perto da saída')}${kpi('Curva A sem picking',DW_F(semPk.length),'produtos A sem posição PK no Layout',semPk.length>0)}${kpi('Pares que saem juntos',DW_F(pairs.filter(p=>p.far).length)+' longe',`em ${DW_F(nPal)} paletes mistos analisados`)}</div>
+   <div class="keAnaG"><div class="card"><h3>Mapa do picking por curva <small>verde A · laranja B · cinza C · vermelho = conferência de carga · contorno vermelho = fora da zona certa</small></h3>${map}</div>
+   <div class="card"><h3>Curva A longe da saída <small>mover para a zona próxima</small></h3><div class="tablewrap" style="max-height:420px"><table class="ceAnT"><thead><tr><th class="l">Produto</th><th>Caixas</th><th>Zona</th><th class="l">Endereços</th></tr></thead><tbody>${aFar.slice(0,40).map(o=>`<tr><td class="l"><b>${esc(o.c)}</b> ${esc((prodName(o.c)||'').slice(0,28))}</td><td class="mono">${DW_F(o.v)}</td><td class="bad">${o.z}</td><td class="l note">${esc(o.ids.join(', '))}</td></tr>`).join('')||'<tr><td class="note">nenhum</td></tr>'}</tbody></table></div>
+     <h3 style="margin-top:12px">Curva C em zona nobre <small>pode liberar a posição</small></h3><div class="tablewrap" style="max-height:220px"><table class="ceAnT"><tbody>${cNob.slice(0,25).map(o=>`<tr><td class="l"><b>${esc(o.c)}</b> ${esc((prodName(o.c)||'').slice(0,28))}</td><td class="mono">${DW_F(o.v)} cx</td><td class="l note">${esc(o.ids.join(', '))}</td></tr>`).join('')||'<tr><td class="note">nenhum</td></tr>'}</tbody></table></div></div></div>
+   <div class="card"><h3>Matriz de correlação <small>produtos que mais saem juntos no mesmo palete misto · “longe” = endereços de picking mais distantes que a mediana</small></h3><div class="tablewrap" style="max-height:420px"><table class="ceAnT"><thead><tr><th class="l">Produto 1</th><th class="l">Produto 2</th><th>Paletes juntos</th><th>Curvas</th><th>Distância</th></tr></thead><tbody>${pairs.map(p=>`<tr><td class="l">${esc(p.a)} ${esc((prodName(p.a)||'').slice(0,24))}</td><td class="l">${esc(p.b)} ${esc((prodName(p.b)||'').slice(0,24))}</td><td class="mono">${p.n}</td><td class="mono">${cls[p.a]||'—'} · ${cls[p.b]||'—'}</td><td class="${p.far?'bad':'good'}">${p.dd==null?'sem picking':p.far?'longe':'perto'}</td></tr>`).join('')||'<tr><td class="note">sem detalhes da separação</td></tr>'}</tbody></table></div></div>
+   <div class="card"><h3>Curva ABC completa <small>${DW_F(Object.keys(V).length)} produtos com saída · A = 80% do volume, B = até 95%, C = restante</small></h3><div class="tablewrap" style="max-height:420px"><table class="ceAnT"><thead><tr><th class="l">Produto</th><th>Caixas</th><th>Curva</th><th>Posições PK</th><th>Zona</th><th>Situação</th></tr></thead><tbody>${Object.entries(V).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{ const o=SK[c]; return `<tr><td class="l"><b>${esc(c)}</b> ${esc((prodName(c)||'').slice(0,34))}</td><td class="mono">${DW_F(v)}</td><td class="mono"><b>${cls[c]}</b></td><td class="mono">${o?DW_1(o.pos):'—'}</td><td>${o?o.z:'<span class="note">sem picking</span>'}</td><td>${!o?'':o.nob?'<span class="note">C em zona nobre</span>':o.ok?'<span class="good">ok</span>':'<span class="bad">fora da zona</span>'}</td></tr>`; }).join('')}</tbody></table></div></div><div id="abcPl"></div>`;
+  $('#abcD').onchange=e=>{ S.ui.abcD=+e.target.value; renderDpoAbc(); };
+  dpoPlano('abc',$('#abcPl'),()=>[...aFar.slice(0,10).map(o=>({sku:o.c,prob:`Curva A na zona ${o.z} (${o.ids.join(', ')})`,acao:'Mover para posição de picking na zona próxima à conferência de carga'})),...pairs.filter(p=>p.far).slice(0,5).map(p=>({sku:p.a+'+'+p.b,prob:`Saem juntos em ${p.n} paletes e estão longe no picking`,acao:'Aproximar os endereços de picking dos dois produtos'}))],x=>{ const o=SK[x.sku]; return o?(o.ok&&!o.nob?'<span class="good">na zona certa</span>':`<span class="bad">ainda ${o.z}</span>`):''; }); }
+
+/* ---------- 1.3 V.5 · Furo de puxada ---------- */
+async function renderDpoFuro(){ const el=$('#v-dpo-furo'); el.innerHTML='<div class="empty"><b>Cruzando pedidos do Atlas com as notas recebidas…</b></div>';
+  let G,H=[]; try{ await fpLoad(); G=await loadAgData(); H=await Store.list('puxada/hist').catch(()=>[]); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='dpo-furo') return;
+  const hoje=todayStr(); const R={}; [...(H||[]).flatMap(h=>h.rows||[]),...((S.fpDoc&&S.fpDoc.rows)||[])].forEach(r=>{ if(r[0]>=hoje) return; R[r[0]+'|'+r[2]+'|'+r[5]]=r; });
+  const P={}; Object.values(R).forEach(r=>{ const k=r[5]+'|'+r[0]; const o=P[k]=P[k]||{c:r[5],d:r[0],fab:r[1],ds:r[6],ped:0}; o.ped+=+r[7]||0; });
+  const used={}; const L=Object.values(P).sort((a,b)=>a.d.localeCompare(b.d)).map(o=>{ const cp=cePalOf(o.c)||0; const C=(G.compras[o.c]||[]).filter(x=>x[1]>=o.d&&x[1]<=addDays(o.d,2)); let rc=0; C.forEach(x=>{ const id=x[3]+'|'+x[1]; const disp=(+x[4]||0)-(used[id+o.c]||0); if(disp<=0) return; const need=o.ped*cp-rc; if(need<=0) return; const t=Math.min(disp,need); rc+=t; used[id+o.c]=(used[id+o.c]||0)+t; });
+    const rec=cp?rc/cp:null; return Object.assign(o,{cp,rec,furo:rec==null?null:Math.max(0,o.ped-rec)}); });
+  const V=L.filter(o=>o.furo!=null); const tp=V.reduce((t,o)=>t+o.ped,0), tf=V.reduce((t,o)=>t+o.furo,0); const fr=tp?tf/tp:null;
+  const by=(f)=>{ const g={}; V.forEach(o=>{ const k=f(o); const x=g[k]=g[k]||{k,ped:0,furo:0,n:0}; x.ped+=o.ped; x.furo+=o.furo; x.n++; }); return Object.values(g).map(x=>Object.assign(x,{p:x.ped?x.furo/x.ped:0})); };
+  const dias=by(o=>o.d).sort((a,b)=>a.k.localeCompare(b.k)), fab=by(o=>o.fab).sort((a,b)=>b.furo-a.furo), sku=by(o=>o.c).sort((a,b)=>b.furo-a.furo).filter(x=>x.furo>0);
+  el.innerHTML=`<div class="toolbar"><h2 style="margin:0">🕳️ Furo de puxada</h2></div>${DW_BOOK('1.3 V.5 % de Furo de Puxada, justificativas e ações')}
+   <div class="note" style="margin:-4px 0 10px">Pedido marcado no Atlas (paletes por produto e data de puxada) × nota de compra recebida no Promax (02.05.01) do mesmo produto entre a data da puxada e 2 dias depois. Furo = paletes pedidos que não chegaram. O histórico cresce a cada clique no botão do Atlas.</div>
+   <div class="grid kpis">${kpi('Furo de puxada',DW_P(fr),`${DW_1(tf)} de ${DW_1(tp)} paletes pedidos não chegaram`,fr>0.05)}${kpi('Dias analisados',DW_F(dias.length),dias.length?`${brDate(dias[0].k)} a ${brDate(dias[dias.length-1].k)}`:'aguardando histórico')}${kpi('Fábrica com mais furo',fab[0]?esc(fab[0].k):'—',fab[0]?`${DW_1(fab[0].furo)} paletes · ${DW_P(fab[0].p)}`:'')}${kpi('Produtos com furo',DW_F(sku.length),sku[0]?`maior: ${esc(sku[0].k)}`:'')}${kpi('Sem paletização',DW_F(L.filter(o=>o.furo==null).length),'pedidos sem cx/palete para comparar')}</div>
+   ${dias.length?lrSvg(dias.map(x=>({l:x.k.slice(8)+'/'+x.k.slice(5,7),b:Math.round(x.furo),t:`${DW_1(x.furo)} de ${DW_1(x.ped)} paletes`,ln:x.p,lt:DW_P(x.p),cls:x.p>0.05?'r':'b'})),{ln:1,meta:0.05,h:220}):''}
+   <div class="keAnaG"><div class="card"><h3>Por fábrica</h3><table class="ceAnT"><thead><tr><th class="l">Fábrica</th><th>Pedidos</th><th>Paletes pedidos</th><th>Furo</th><th>%</th></tr></thead><tbody>${fab.map(x=>`<tr><td class="l">${esc(x.k)}</td><td class="mono">${x.n}</td><td class="mono">${DW_1(x.ped)}</td><td class="mono">${DW_1(x.furo)}</td><td class="mono ${x.p>0.05?'bad':''}">${DW_P(x.p)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="card"><h3>Produtos com furo</h3><div class="tablewrap" style="max-height:380px"><table class="ceAnT"><thead><tr><th class="l">Produto</th><th>Pedidos</th><th>Pedidos (pal)</th><th>Furo (pal)</th><th>%</th></tr></thead><tbody>${sku.slice(0,40).map(x=>`<tr><td class="l"><b>${esc(x.k)}</b> ${esc((prodName(x.k)||'').slice(0,30))}</td><td class="mono">${x.n}</td><td class="mono">${DW_1(x.ped)}</td><td class="mono bad">${DW_1(x.furo)}</td><td class="mono">${DW_P(x.p)}</td></tr>`).join('')||'<tr><td class="note">nenhum</td></tr>'}</tbody></table></div></div></div>
+   <div class="card"><h3>Pedido a pedido</h3><div class="tablewrap" style="max-height:420px"><table class="ceAnT"><thead><tr><th class="l">Puxada</th><th class="l">Fábrica</th><th class="l">Produto</th><th>Pedido (pal)</th><th>Recebido (pal)</th><th>Furo</th></tr></thead><tbody>${L.slice().reverse().slice(0,400).map(o=>`<tr><td class="l">${brDate(o.d)}</td><td class="l">${esc(o.fab)}</td><td class="l">${esc(o.c)} ${esc((o.ds||'').slice(0,30))}</td><td class="mono">${DW_1(o.ped)}</td><td class="mono">${DW_1(o.rec)}</td><td class="mono ${o.furo>0?'bad':''}">${o.furo==null?'—':DW_1(o.furo)}</td></tr>`).join('')}</tbody></table></div></div><div id="furoPl"></div>`;
+  dpoPlano('furo',$('#furoPl'),()=>sku.slice(0,8).map(x=>({sku:x.k,prob:`Furo de ${DW_1(x.furo)} paletes (${DW_P(x.p)}) em ${x.n} pedidos`,acao:'Alinhar com a fábrica / puxada a causa (falta na fábrica, corte, atraso) e registrar justificativa'}))); }
+
+/* ---------- 5.3 · WLP (hl por hora-homem) e simulador ---------- */
+async function renderDpoWlp(){ const el=$('#v-dpo-wlp'); el.innerHTML='<div class="empty"><b>Calculando o WLP…</b></div>';
+  let G; try{ await esLoad(); G=await loadAgData(); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='dpo-wlp') return;
+  const pm=(S.masters.pal&&S.masters.pal.data)||{}; const HL={}; Object.entries(G.saidas||{}).forEach(([it,ops])=>{ const fh=(pm[it]&&pm[it][3])||0; Object.values(ops).forEach(a=>a.forEach(([d,q])=>{ HL[d]=(HL[d]||0)+(+q||0)*fh; })); });
+  const P=((S.esDoc&&S.esDoc.pessoas)||[]).filter(p=>p.st==='ativo'); const turno=p=>{ const h=Object.values(p.h||{}).find(x=>x&&x[0]); const m=h?esM(h[0]):null; return m!=null&&(m>=18*60||m<4*60)?'Noturno':'Diurno'; };
+  const HH=d=>{ const dt=new Date(d+'T12:00:00'), w=esWeekOf(dt), i=(dt.getDay()+6)%7; const o={t:0,Noturno:0,Diurno:0,n:0}; P.forEach(p=>{ if(!esWorks(p,w,i)) return; const m=esDur(p.h[ES_D[i]]); if(!m) return; o.t+=m/60; o[turno(p)]+=m/60; o.n++; }); return o; };
+  const ds=Object.keys(HL).filter(d=>HL[d]>0).sort().slice(-62); const D=ds.map(d=>{ const h=HH(d); return {d,hl:HL[d],h:h.t,n:h.n,wlp:h.t?HL[d]/h.t:null}; });
+  const M={}; D.forEach(x=>{ const m=x.d.slice(0,7); const o=M[m]=M[m]||{m,hl:0,h:0,n:0}; o.hl+=x.hl; o.h+=x.h; o.n++; }); const ML=Object.values(M).map(o=>Object.assign(o,{wlp:o.h?o.hl/o.h:null}));
+  const cfg=Object.assign({meta:null},await Store.get('kpi/wlp-cfg').catch(()=>null)||{}); const cur=ML[ML.length-1];
+  el.innerHTML=`<div class="toolbar"><h2 style="margin:0">⚙️ WLP · produtividade do armazém</h2><span style="flex:1"></span><label class="pill">Meta WLP <input type="number" id="wlpMeta" step="0.1" value="${cfg.meta||''}" style="width:60px"> hl/HH</label><button id="wlpMs">Salvar meta</button></div>${DW_BOOK('5.3 Gestão do WLP (V.1, V.5 simulador, V.6 plano de ação)')}
+   <div class="note" style="margin:-4px 0 10px">WLP = hl que saíram (Promax 02.05.01 × hl por caixa da paletização) ÷ horas-homem escaladas no armazém (Escala de trabalho, pessoas ativas no dia). <b>Horas extras ainda não entram</b>: falta a base do ponto (ver "o que falta").</div>
+   <div class="grid kpis">${kpi('WLP · '+(cur?kpMl(cur.m):'—'),cur?DW_1(cur.wlp)+' hl/HH':'—',cur?`${DW_F(Math.round(cur.hl))} hl ÷ ${DW_F(Math.round(cur.h))} HH`:'',cfg.meta&&cur&&cur.wlp<cfg.meta)}${kpi('Meta',cfg.meta?DW_1(cfg.meta)+' hl/HH':'definir','informe ao lado')}${kpi('Pessoas ativas',DW_F(P.length),`${P.filter(p=>turno(p)==='Noturno').length} noturno · ${P.filter(p=>turno(p)==='Diurno').length} diurno`)}${kpi('Melhor dia',(()=>{ const b=D.filter(x=>x.wlp).sort((a,b)=>b.wlp-a.wlp)[0]; return b?DW_1(b.wlp):'—'; })(),'hl por hora-homem')}</div>
+   ${lrSvg(D.map(x=>({l:x.d.slice(8)+'/'+x.d.slice(5,7),l2:LR_WD[new Date(x.d+'T12:00:00').getDay()],b:Math.round(x.hl),t:`${DW_F(Math.round(x.hl))} hl · ${DW_F(Math.round(x.h))} HH · ${x.n} pessoas`,ln:x.wlp?x.wlp/100:null,lt:DW_1(x.wlp)+' hl/HH',cls:'b'})),{ln:1,meta:cfg.meta?cfg.meta/100:null,h:240})}
+   <div class="note">barras = hl do dia · linha = WLP (escala ×100)</div>
+   <div class="keAnaG"><div class="card"><h3>Por mês</h3><table class="ceAnT"><thead><tr><th class="l">Mês</th><th>Dias</th><th>hl</th><th>Horas-homem</th><th>WLP</th></tr></thead><tbody>${ML.slice().reverse().map(o=>`<tr><td class="l"><b>${kpMl(o.m)}</b></td><td class="mono">${o.n}</td><td class="mono">${DW_F(Math.round(o.hl))}</td><td class="mono">${DW_F(Math.round(o.h))}</td><td class="mono ${cfg.meta&&o.wlp<cfg.meta?'bad':''}"><b>${DW_1(o.wlp)}</b></td></tr>`).join('')}</tbody></table></div>
+   <div class="card"><h3>🧮 Simulador de dimensionamento semanal</h3><div class="note">Volume previsto da semana ÷ WLP alvo = horas-homem necessárias → pessoas</div>
+     <div class="toolbar" style="margin:8px 0"><label class="pill">Volume previsto <input type="number" id="simHl" value="${Math.round(D.slice(-6).reduce((t,x)=>t+x.hl,0))}" style="width:90px"> hl/semana</label><label class="pill">WLP alvo <input type="number" id="simW" step="0.1" value="${cfg.meta||DW_1(cur&&cur.wlp||1).replace(',','.')}" style="width:60px"></label><label class="pill">Jornada <input type="number" id="simJ" value="42" style="width:50px"> h/semana</label></div><div id="simR" style="font-size:18px"></div></div></div><div id="wlpPl"></div>`;
+  const sim=()=>{ const hl=+$('#simHl').value||0, w=+$('#simW').value||0, j=+$('#simJ').value||42; const hh=w?hl/w:0; $('#simR').innerHTML=w?`<b>${DW_F(Math.round(hh))}</b> horas-homem → <b>${DW_1(hh/j)}</b> pessoas <span class="note">(hoje: ${P.length} ativas)</span>`:'informe o WLP alvo'; }; ['#simHl','#simW','#simJ'].forEach(s=>$(s).oninput=sim); sim();
+  $('#wlpMs').onclick=async()=>{ try{ await Store.set('kpi/wlp-cfg',{meta:+$('#wlpMeta').value||null}); toast('Meta salva'); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } renderDpoWlp(); };
+  dpoPlano('wlp',$('#wlpPl'),()=>D.filter(x=>cfg.meta&&x.wlp&&x.wlp<cfg.meta).slice(-5).map(x=>({sku:brDate(x.d),prob:`WLP ${DW_1(x.wlp)} abaixo da meta (${DW_F(x.n)} pessoas para ${DW_F(Math.round(x.hl))} hl)`,acao:'Ajustar escala/dimensionamento do dia ao volume'}))); }
+
+/* ---------- 3.1 · Pacote prejuízo ---------- */
+async function renderDpoPrej(){ const el=$('#v-dpo-prej'); el.innerHTML='<div class="empty"><b>Juntando as perdas…</b></div>';
+  let G,VB,CE; try{ G=await loadAgData(); VB=await Store.get('vales/base').catch(()=>null); CE=await Store.get('est/cehist').catch(()=>null); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='dpo-prej') return;
+  const pm=(S.masters.pal&&S.masters.pal.data)||{}; const M={}; const g=m=>M[m]=M[m]||{m,hl:0,vale:0,falta:0,sobra:0};
+  Object.entries(G.saidas||{}).forEach(([it,ops])=>{ const fh=(pm[it]&&pm[it][3])||0; Object.values(ops).forEach(a=>a.forEach(([d,q])=>{ g(d.slice(0,7)).hl+=(+q||0)*fh; })); });
+  Object.values((VB&&VB.rows)||{}).forEach(v=>{ if(v.em) g(v.em.slice(0,7)).vale+=+v.valor||0; });
+  Object.values((CE&&CE.dias)||{}).forEach(x=>{ if(!x.d) return; const o=g(x.d.slice(0,7)); o.falta+=Math.abs(+x.falta||0); o.sobra+=+x.sobra||0; });
+  const L=Object.values(M).filter(o=>o.hl||o.vale||o.falta).sort((a,b)=>a.m.localeCompare(b.m)).slice(-12); L.forEach(o=>{ o.tot=o.vale+o.falta; o.rhl=o.hl?o.tot/o.hl:null; });
+  const R=v=>'R$ '+Math.round(v||0).toLocaleString('pt-BR'); const cur=L[L.length-1];
+  el.innerHTML=`<div class="toolbar"><h2 style="margin:0">📉 Pacote prejuízo</h2></div>${DW_BOOK('3.1 Pacote Prejuízo (V.1 perdas por motivo, V.6 plano de ação) e base para WQI / FGLI / SCL')}
+   <div class="note" style="margin:-4px 0 10px">Perdas por código de motivo com o que o LogTower já tem. <b>Quebras/avarias</b>, <b>refugo</b> e <b>validade vencida em R$</b> entram quando os registros novos ficarem prontos (veja "Qualidade do armazém").</div>
+   <div class="grid kpis">${kpi('Prejuízo · '+(cur?kpMl(cur.m):'—'),cur?R(cur.tot):'—','vales + falta na conciliação')}${kpi('R$ por hl',cur&&cur.rhl!=null?'R$ '+cur.rhl.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—',cur?`${DW_F(Math.round(cur.hl))} hl que saíram`:'')}${kpi('Vales gerados',cur?R(cur.vale):'—','falta na prestação de contas')}${kpi('Diferença de PA (falta)',cur?R(cur.falta):'—','conciliação de estoque · soma das faltas diárias')}</div>
+   <div class="card"><h3>Por mês e por motivo</h3><div class="tablewrap"><table class="ceAnT"><thead><tr><th class="l">Motivo</th>${L.map(o=>`<th>${kpMl(o.m)}</th>`).join('')}</tr></thead><tbody>
+     ${[['Vales (falta na prestação)',o=>R(o.vale)],['Diferença de PA · falta (conciliação)',o=>R(o.falta)],['Diferença de PA · sobra (conciliação)',o=>R(o.sobra)],['Diferença de AG (carta de saldo)',()=>'<a href="#cs" class="note">ver Carta de Saldo</a>'],['Shelf / validade',()=>'<a href="#vlc" class="note">ver Validade</a>'],['Quebras e avarias',()=>'<span class="note">🚧</span>'],['Refugo',()=>'<span class="note">🚧</span>'],['<b>Total</b>',o=>'<b>'+R(o.tot)+'</b>'],['hl que saíram',o=>DW_F(Math.round(o.hl))],['<b>R$ / hl</b>',o=>o.rhl==null?'—':'<b>R$ '+o.rhl.toLocaleString('pt-BR',{maximumFractionDigits:2})+'</b>']].map(([l,f])=>`<tr><td class="l">${l}</td>${L.map(o=>`<td class="mono">${f(o)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+     ${lrSvg(L.map(o=>({l:kpMl(o.m),b:Math.round(o.tot),bl:'R$ '+Math.round(o.tot/1000)+' mil',t:R(o.tot),ln:o.rhl!=null?o.rhl/10:null,lt:'R$/hl '+(o.rhl||0).toFixed(2),cls:'r'})),{ln:1,h:210})}<div class="note">linha = R$ por hl (÷10)</div></div><div id="prejPl"></div>`;
+  dpoPlano('prej',$('#prejPl'),null); }
+
+/* ---------- 5.3 V.4 · Painel da linha de frente (TV) ---------- */
+function renderDpoTv(){ const el=$('#v-dpo-tv'); el.innerHTML=`<div class="toolbar"><h2 style="margin:0">📺 Painel da linha de frente</h2></div>${DW_BOOK('5.3 V.4 resultados disponíveis para a linha de frente durante/no fim do turno')}
+  <div class="card"><p>Abre o <b>Cockpit</b> em tela cheia para a TV do armazém, sem o menu, atualizando sozinho a cada 5 minutos (EFC, EFD, EFM, erros, caixas/hora, ICC e alertas do dia).</p><button class="primary" id="tvGo" style="font-size:18px;padding:12px 22px">📺 Abrir em tela cheia</button> <span class="note">para sair: tecla Esc</span></div>`;
+  $('#tvGo').onclick=async()=>{ try{ await document.documentElement.requestFullscreen(); }catch(e){} document.body.classList.add('tvMode'); go('cockpit'); clearInterval(S.tvT); S.tvT=setInterval(()=>{ if(!document.body.classList.contains('tvMode')) return clearInterval(S.tvT); try{ renderView('cockpit'); }catch(e){} },300000); };
+  if(!S.tvBound){ S.tvBound=1; document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement) document.body.classList.remove('tvMode'); }); } }
+
+/* ---------- Evidências do Book (padrões, atas, fotos, reuniões) ---------- */
+async function renderDpoEvid(){ const el=$('#v-dpo-evid'); el.innerHTML='<div class="empty"><b>Carregando o Book…</b></div>'; await dpoLoadBook(); const B=await dpoPilar('armazem'); if(curView()!=='dpo-evid') return;
+  if(!B){ el.innerHTML='<div class="empty"><b>Book do armazém não carregado</b></div>'; return; } let E={e:{}}; try{ E=(await Store.get('dpo/evid/armazem'))||E; }catch(e){}
+  const st=x=>{ if(!x) return 'sem'; const v=x.val?addDays(x.dt||todayStr(),Math.round(+x.val*30.4)):null; return !v?'ok':v<todayStr()?'venc':v<addDays(todayStr(),30)?'vence':'ok'; };
+  const F=S.ui.evF||'todas', Q=norm(S.ui.evQ||''); const rows=[]; B.s.forEach(s=>s.q.forEach(q=>q.v.forEach((v,i)=>{ const k=q.nr+'|'+i; const L=(E.e[k]||[]); const last=L[L.length-1]; const s2=st(last); const cv=dpoLt('armazem',q); const lt=cv&&cv.cov?cv.cov[i]:null; rows.push({q,i,v,k,L,last,s2,lt}); })));
+  const R=rows.filter(r=>(F==='todas'||(F==='sem'&&r.s2==='sem'&&!(r.lt&&r.lt[0]===2))||(F==='venc'&&(r.s2==='venc'||r.s2==='vence'))||(F==='com'&&r.s2!=='sem'))&&(!Q||norm(r.q.nr+' '+r.q.t+' '+r.v).includes(Q)));
+  const n=k=>rows.filter(r=>r.s2===k).length; const semLt=rows.filter(r=>r.s2==='sem'&&!(r.lt&&r.lt[0]===2)).length;
+  el.innerHTML=`<div class="toolbar"><h2 style="margin:0">📎 Evidências do Book · Armazém</h2><span style="flex:1"></span><input type="search" id="evQ" placeholder="Buscar verificação…" value="${esc(S.ui.evQ||'')}"></div>${DW_BOOK('todas as verificações de padrão, ata, reunião, treinamento e inspeção')}
+   <div class="grid kpis">${kpi('Verificações',DW_F(rows.length),`${B.s.reduce((t,s)=>t+s.q.length,0)} questões`)}${kpi('Com evidência',DW_F(rows.length-n('sem')),`${n('ok')} em dia`)}${kpi('Vencendo / vencidas',DW_F(n('vence')+n('venc')),'renovar a evidência',n('venc')>0)}${kpi('Sem evidência e sem sistema',DW_F(semLt),'o que ainda falta comprovar',semLt>0)}</div>
+   <div class="seg" id="evF" style="margin-bottom:10px">${[['todas','Todas'],['sem','Faltando'],['venc','Vencendo/vencidas'],['com','Com evidência']].map(([k,l])=>`<button data-f="${k}" class="${F===k?'on':''}">${l}</button>`).join('')}</div>
+   <div class="tablewrap" style="max-height:70vh"><table class="ceAnT"><thead><tr><th class="l">Item</th><th class="l">Verificação</th><th class="l">LogTower</th><th class="l">Última evidência</th><th>Situação</th><th></th></tr></thead><tbody>
+   ${R.map(r=>`<tr><td class="l"><b>${esc(r.q.nr)}</b> V.${r.i+1}<br><small class="note">${esc(r.q.t)}</small></td><td class="l" style="max-width:520px">${esc(r.v.slice(0,260))}${r.v.length>260?'…':''}</td><td class="l note">${r.lt&&r.lt[0]?(r.lt[0]===2?'✅ ':'🟡 ')+esc((r.lt[1]||'').slice(0,60)):'—'}</td>
+     <td class="l">${r.last?`${esc(r.last.tipo||'')} · ${esc((r.last.desc||'').slice(0,60))}${r.last.link?` · <a href="${esc(r.last.link)}" target="_blank" rel="noopener">abrir</a>`:''}<br><small class="note">${brDate(r.last.dt||'')} · ${esc(r.last.resp||'')}${r.L.length>1?` · ${r.L.length} registros`:''}</small>`:'<span class="note">—</span>'}</td>
+     <td>${{sem:'<span class="note">sem</span>',ok:'<span class="good">em dia</span>',vence:'<span class="tag st-warning">vence em 30 dias</span>',venc:'<span class="bad">vencida</span>'}[r.s2]}</td><td><button data-ev="${esc(r.k)}" ${Store.ro?'disabled':''}>➕ evidência</button></td></tr>`).join('')}</tbody></table></div>`;
+  $$('#evF button').forEach(b=>b.onclick=()=>{ S.ui.evF=b.dataset.f; renderDpoEvid(); }); $('#evQ').onchange=e=>{ S.ui.evQ=e.target.value; renderDpoEvid(); };
+  $$('[data-ev]').forEach(b=>b.onclick=async()=>{ const k=b.dataset.ev; const ok=await confirmBox(`<b>Nova evidência · ${esc(k.replace('|',' V.').replace(/V\.(\d+)/,(m,x)=>'V.'+(+x+1)))}</b><div style="display:grid;gap:8px;margin-top:10px;text-align:left">
+      <label>Tipo <select id="evT">${['Padrão / LUP','Ata de reunião','Foto / inspeção','Lista de presença / treinamento','Relatório / indicador','Outro'].map(x=>`<option>${x}</option>`).join('')}</select></label>
+      <label>Descrição <input id="evD" style="width:100%" placeholder="ex.: Ata da RLP de 05/12 com as ações de escoamento"></label><label>Link (Drive, SharePoint, foto…) <input id="evL" style="width:100%" placeholder="https://…"></label>
+      <label>Data <input type="date" id="evDt" value="${todayStr()}"></label><label>Responsável <input id="evR" value="${esc((ME&&ME.nome)||'')}"></label><label>Validade <select id="evV"><option value="">não vence</option><option value="1">mensal</option><option value="3">trimestral</option><option value="6">semestral</option><option value="12">anual</option></select></label></div>`);
+    if(!ok) return; const x={tipo:$('#evT').value,desc:$('#evD').value,link:$('#evL').value,dt:$('#evDt').value,resp:$('#evR').value,val:$('#evV').value,at:new Date().toISOString()}; let cur={e:{}}; try{ cur=(await Store.get('dpo/evid/armazem'))||cur; }catch(e){} (cur.e[k]=cur.e[k]||[]).push(x);
+    try{ await Store.set('dpo/evid/armazem',cur); toast('Evidência registrada'); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } renderDpoEvid(); }); }
+
+/* ---------- linhas em construção ---------- */
+const DPO_WIP={
+ 'w-quebra':['💥 Quebras e avarias','3.2 Qualidade no armazém (V.1–V.6) · 3.1 · 4.3 V.3–V.4','App de celular para registrar cada quebra (produto, quantidade, local, operador/ajudante, motivo, foto) · KPI WQI · quebra por operador, ajudante, motivo e área · top 10 SKUs · custo total · plano de ação','Como registram hoje (rotina do Promax com motivo, ou planilha?) e a lista de motivos usada; meta do WQI'],
+ 'w-avrec':['🚛 Avaria no recebimento','4.3 Gestão de qualidade da puxada (V.1–V.2)','Registro no recebimento (carreta, fábrica, produto, paletes avariados, foto) · KPI palete avariado ÷ palete recebido (recebidos vêm do Promax) · alertas de qualidade para a fábrica · reunião mensal com a cervejaria','Como é feito o registro de avaria da puxada hoje e a meta do KPI'],
+ 'w-pnc':['🚫 PNC e bloqueio','2.4 Políticas de bloqueio (V.1, V.2, V.5) · 2.5 V.2','Entrada e saída de produto não conforme com natureza, data de bloqueio/liberação, selo, responsável e destino · KPI Falha de bloqueio · alerta de destruição em até 30 dias · conciliação com os depósitos de bloqueio','Quais depósitos do Promax são PNC/bloqueio e se a transferência entre depósitos aparece com data em alguma rotina'],
+ 'w-temp':['🌡️ Temperatura armazém e câmara fria','2.2 Padrões globais de qualidade (V.4)','Registro diário pelo celular (armazém e câmara fria) com faixa permitida, alerta fora da especificação e ação tomada · gráfico do mês','Faixas de temperatura do padrão e quem faz a leitura (horário)'],
+ 'w-repack':['📦 Produção do repack','4.2 Repack (V.4–V.6)','Registro diário da produção (embalagens repackadas, horas, pessoas) · KPI repack/hora diário · meta visível para a equipe · plano de ação','Como controlam hoje (planilha?) e a meta de produtividade'],
+ 'w-despejo':['🗑️ Despejo e descarte','4.1 Política de descarte (V.3)','Registro do despejo (produto, quantidade, motivo, destino, documento da empresa) · produtividade do despejo · IV mensal','Como é feito o controle do despejo hoje'],
+ 'w-check':['✅ Checklists de inspeção','2.2 (pragas quinzenal, limpeza) · 2.3 V.1/V.3 (NRI, sinalização FEFO) · 2.5 V.3 (lacre de barris)','Checklists pelo celular com foto e não conformidades, frequência (diária/quinzenal) e alerta quando atrasa','Os itens de cada checklist (podem vir dos padrões) e a frequência'],
+ 'w-tma':['⏱️ Ciclo das carretas (TMA)','5.4 Ciclo das carretas (V.2–V.8)','TMA revenda e fábrica, ANS de chegada, TMA/TMV/TMR, faixas horárias × capacidade de recebimento, tendência','Mapear no botão do WMS o relatório de Recebimento (Gerente / Conferência de documentos) e saber onde fica o horário de chegada da carreta (portaria?)'],
+ 'w-pavg':['🍺 Ativos de giro (PAVG) e refugo','3.4 Gestão de ativos (V.2, V.4, V.7–V.9)','% de aderência ao plano de devolução de ativos (PAVG) · refugo por colaborador (% sorteados) com meta de 1% · plano de ação','Mapear no botão do Atlas as telas Carta de Saldo › Assinatura / Farol de assinaturas e Refugo (com você logado)']};
+function renderDpoWip(v){ const el=$('#v-'+v); const W=DPO_WIP[v]; if(!W) return; el.innerHTML=`<div class="toolbar"><h2 style="margin:0">${W[0]} <span class="tag st-warning">🚧 em construção</span></h2></div>
+  <div class="card"><h3>📘 Itens do Book DPO que esta tela atende</h3><p>${esc(W[1])}</p><h3>O que vai ter</h3><p>${esc(W[2])}</p><h3>O que falta para construir</h3><p class="bad">${esc(W[3])}</p></div>`; }
+
+/* histórico da puxada (puxada/atual guarda só 15 dias) · um doc por mês */
+async function fpArchive(rows){ const M={}; (rows||[]).forEach(r=>{ if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])) (M[r[0].slice(0,7)]=M[r[0].slice(0,7)]||[]).push(r); });
+  for(const [m,L] of Object.entries(M)){ let h=null; try{ h=await Store.get('puxada/hist/'+m); }catch(e){} const K={}; ((h&&h.rows)||[]).forEach(r=>K[r[0]+'|'+r[2]+'|'+r[5]]=r); L.forEach(r=>K[r[0]+'|'+r[2]+'|'+r[5]]=r); await Store.set('puxada/hist/'+m,{m,at:new Date().toISOString(),rows:Object.values(K)}); } }
+
 async function renderLayRes(){ const el=$('#v-lay-res'); if(!el.innerHTML) el.innerHTML='<div class="empty"><b>Calculando reabastecimento e ressuprimento…</b></div>';
   let D, CF={metaRess:3,metaReab:60,capT:null}, AC={a:[]}; try{ await kpLoad().catch(()=>{}); D=S.lrD||(S.lrD=await layResData()); try{ Object.assign(CF,(await Store.get('layout/res-cfg'))||{}); }catch(e){} try{ AC=(await Store.get('layout/res-acoes'))||AC; }catch(e){} }
   catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='lay-res') return;
@@ -7082,7 +7263,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','cs','bal','icc','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users','lay-dem','lay-aloc','lay-res','lay-cont','pd'].includes(h)) go(h); else if(!ACL.admin) go(curView());
+  const h=(location.hash||'').slice(1); if(['dpo-abc','dpo-furo','dpo-wlp','dpo-tv','dpo-evid','dpo-prej','w-quebra','w-avrec','w-pnc','w-temp','w-repack','w-despejo','w-check','w-tma','w-pavg','cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','cs','bal','icc','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users','lay-dem','lay-aloc','lay-res','lay-cont','pd'].includes(h)) go(h); else if(!ACL.admin) go(curView());
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
@@ -7330,7 +7511,7 @@ const AC_CEL=[['cel-icc','Duplo check (reconferência)'],['cel-rec','Recontagem 
 const AC_SENS=['gp-adv','rm-var','rm-ppr','rm-premios','users','carga'];
 const AC_ADM=['users','carga'];
 const AC_COL=['#2563eb','#16a34a','#9333ea','#f97316','#059669','#7c3aed','#0ea5e9','#ea580c'];
-const AC_WP={'lay-dem':['layout/'],'lay-aloc':['layout/'],'lay-res':['layout/'],'lay-cont':['layout/'],geral:['hist/','snaps/'],sku:['hist/','snaps/'],hist:['hist/','snaps/'],hs:['mov/','movs/'],crit:['config/criticos'],aging:['aging/'],farol:['puxada/','config/farol','config/transito','config/sla'],vld:['valid/'],vlc:['valid/'],vls:['valid/'],vlh:['valid/'],vla:['valid/'],pzc:['config/pzc'],icc:['est/recsess'],escala:['pessoas/escala'],'gp-fer':['pessoas/ferias'],'gp-vag':['pessoas/vagas'],'gp-adv':['pessoas/medidas'],dpo:['dpo/'],pd:['pd/'],ce:['est/cont','est/just','est/cecfg','est/cehist','est/saldo','est/agmap','est/rec/','est/rec-idx'],cs:['cs/','bal/'],bal:['bal/'],'ce-rec':['est/recsess'],cad:['est/prodcad'],vales:['vales/'],vga:['vales/'],palet:['master/pal'],arm:['config/armazem','master/cap'],expurgo:['config/expurgo'],'cel-icc':['est/recsess'],'cel-rec':['est/recsess']};
+const AC_WP={'dpo-abc':['dpo/acoes/'],'dpo-furo':['dpo/acoes/','puxada/'],'dpo-wlp':['dpo/acoes/','kpi/wlp-cfg'],'dpo-prej':['dpo/acoes/'],'dpo-evid':['dpo/evid/'],'lay-dem':['layout/'],'lay-aloc':['layout/'],'lay-res':['layout/'],'lay-cont':['layout/'],geral:['hist/','snaps/'],sku:['hist/','snaps/'],hist:['hist/','snaps/'],hs:['mov/','movs/'],crit:['config/criticos'],aging:['aging/'],farol:['puxada/','config/farol','config/transito','config/sla'],vld:['valid/'],vlc:['valid/'],vls:['valid/'],vlh:['valid/'],vla:['valid/'],pzc:['config/pzc'],icc:['est/recsess'],escala:['pessoas/escala'],'gp-fer':['pessoas/ferias'],'gp-vag':['pessoas/vagas'],'gp-adv':['pessoas/medidas'],dpo:['dpo/'],pd:['pd/'],ce:['est/cont','est/just','est/cecfg','est/cehist','est/saldo','est/agmap','est/rec/','est/rec-idx'],cs:['cs/','bal/'],bal:['bal/'],'ce-rec':['est/recsess'],cad:['est/prodcad'],vales:['vales/'],vga:['vales/'],palet:['master/pal'],arm:['config/armazem','master/cap'],expurgo:['config/expurgo'],'cel-icc':['est/recsess'],'cel-rec':['est/recsess']};
 let _acA=null;
 function acAreas(){ if(_acA) return _acA; const m=new Map(); $$('#tabs a[data-v]').forEach(a=>{ const g=a.dataset.g; if(!m.has(g)) m.set(g,[]); m.get(g).push([a.dataset.v,a.title.replace(/\s*\(admin\)$/,'')]); }); m.set('Celular',AC_CEL); return _acA=[...m].map(([g,vs])=>({g,cat:AC_CAT[g]||'Operacional',vs})); }
 const acViews=()=>acAreas().flatMap(a=>a.vs.map(x=>x[0]));
