@@ -112,7 +112,7 @@ header{padding-bottom:0}
 <div class="hrow"><h2>Histórico de validações</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="bRef">Atualizar</button><button class="pri2" id="bNew2">+ Nova validação</button></span></div>
 <div class="filters">
 <label>Buscar<input id="q" type="search" placeholder="Mapa, placa, motorista, cliente"></label>
-<label>Conclusão<select id="fSt"><option value="">Todas</option><option value="cobrar">Cobrar prestador / motorista</option><option value="procedente">Procedente (falha do armazém)</option><option value="parcial">Parcialmente procedente</option><option value="inconclusivo">Inconclusivo</option></select></label>
+<label>Conclusão<select id="fSt"><option value="">Todas</option><option value="cobrar">Cobrar prestador / motorista</option><option value="procedente">Procedente (falha do armazém)</option><option value="parcial">Parcialmente procedente</option><option value="inconclusivo">Inconclusivo</option><option value="pendente">⏳ Não validado</option></select></label>
 <label>Mês da análise<input id="fMes" type="month"></label>
 </div>
 <div class="scroll"><table class="hist stack"><thead><tr><th>Análise</th><th>Mapa</th><th>Placa</th><th>Motorista</th><th>Cliente</th><th>Conclusão</th><th class="r">Cobrar</th><th>Analista</th></tr></thead><tbody id="hBody"></tbody></table></div>
@@ -123,6 +123,7 @@ header{padding-bottom:0}
 <main id="vCaso">
 <div class="bar2">
 <button class="pri2" id="bSave">Salvar no banco</button>
+<button id="bConc" class="primary" title="Confere se todos os itens foram definidos e se há foto, e salva como validado">✓ Concluir validação</button>
 <button id="bRep">Gerar relatório (PDF)</button>
 <button id="bCopy">Copiar texto p/ WhatsApp</button>
 <button id="bNew">Novo caso</button>
@@ -190,6 +191,7 @@ if(new URLSearchParams(location.search).has("embed"))document.body.classList.add
 const SB=supabase.createClient('https://qakaijyjbrrgmepwghmr.supabase.co','sb_publishable_rzHdLJk_X4WgbOPJOgvw3w_IhPEG2R9');
 const BUCKET="validacoes-cameras",TABLE="validacoes_cameras";
 const ST=[
+ {v:"naovalidado",t:"Não validado (aguardando imagens)"},
  {v:"carregado",t:"Montado e carregado (cobrar)"},
  {v:"retornou",t:"Retornou no veículo"},
  {v:"faltou",t:"Não foi carregado (falha do armazém)"},
@@ -246,8 +248,10 @@ async function signPaths(paths){
 function calc(st=S){
  const g=s=>st.itens.filter(i=>i.status===s&&String(i.produto).trim());
  const car=g("carregado"),ret=g("retornou"),fal=g("faltou"),inc=g("inconclusivo");
+const nv=g("naovalidado");
  let v,cls="",key="";
- if(!car.length&&!ret.length&&!fal.length&&!inc.length)v="Preencha os itens";
+ if(nv.length){v="Não validado: aguardando imagens";key="pendente"}
+ else if(!car.length&&!ret.length&&!fal.length&&!inc.length)v="Preencha os itens";
  else if(fal.length&&(car.length||ret.length)){v="Parcialmente procedente";key="parcial"}
  else if(fal.length){v="Procedente: falha do armazém";key="procedente"}
  else if(inc.length){v="Inconclusivo em parte dos itens";key="inconclusivo"}
@@ -278,7 +282,7 @@ function renderStat(){
  else if(curId){el.classList.add("ok");el.textContent="Salvo no banco"+(meta.atualizadoEm?" · "+fmtTs(meta.atualizadoEm):"")+(meta.nome?" por "+meta.nome:"")}
  else el.textContent="";
  $("#bDel").hidden=!curId||!canDel;
- $("#bSave").hidden=!canWrite;$("#bNew").hidden=!canWrite;$("#bNew2").hidden=!canWrite;
+ $("#bSave").hidden=!canWrite;$("#bConc").hidden=!canWrite;$("#bNew").hidden=!canWrite;$("#bNew2").hidden=!canWrite;
  $("#vCaso").classList.toggle("ro",!canWrite);
 }
 function allCaso(){fillFields();renderItems();renderEv();renderVerdict();renderStat()}
@@ -411,6 +415,14 @@ $("#bSave").onclick=async()=>{
   toast(err&&err.code==="foto"?"Não foi possível enviar uma foto. Tente de novo.":/row-level|permission/i.test(err&&err.msg||"")?"Seu usuário não tem permissão para salvar.":"Não foi possível salvar agora. Tente de novo.");
   renderEv();persist();
  }finally{saving=false;btn.disabled=false;btn.textContent="Salvar no banco"}
+};
+$("#bConc").onclick=()=>{
+ if(saving||!canWrite)return;
+ const it=S.itens.filter(i=>String(i.produto||"").trim());
+ if(!it.length)return toast("Inclua os itens do caso");
+ if(it.some(i=>i.status==="naovalidado"))return toast("Ainda há item “Não validado”: defina a situação de cada item pelas imagens");
+ if(!S.evid.some(e=>e.path||e.img))return toast("Anexe ao menos uma foto de evidência");
+ S.f.validadoEm=today();S.f.validadoPor=(ME&&(ME.nome||ME.email))||"";touch();$("#bSave").click();
 };
 $("#bDel").onclick=async()=>{
  if(!curId||!canDel)return;
