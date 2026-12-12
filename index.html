@@ -5900,7 +5900,7 @@ function kpLoginGuess(l){ const L=String(l||'').toUpperCase().replace(/[^A-Z]/g,
 function kpUsrNome(l){ const u=S.kpUsr&&S.kpUsr.u&&S.kpUsr.u[String(l||'').trim().toUpperCase()]; return u?u[0]:null; }
 function kpLoginName(l){ const pid=S.kpCfg.login[l]; const p=pid&&S.esDoc&&S.esDoc.pessoas.find(x=>x.id===pid); if(p) return p.nome; const un=kpUsrNome(l); if(un){ const e=S.esDoc&&S.esDoc.pessoas.find(x=>advNU(x.nome)===advNU(un)); return e?e.nome:un; } const g=kpLoginGuess(l); return g?g.nome:l; }
 /* ===== Erros de montagem · análise mês a mês ===== */
-async function keAnaRender(R){ const el=$('#keAna'); const exE=kpExp('erro'); const meta=S.kpCfg.meta.erro/100;
+async function keAnaRender(R){ const el=$('#keAna'); const exE=kpExp('erro'); const meta=S.kpCfg.meta.erro/100; const DSP={}; const cn=x=>{ const v=String(x||'Não informado').replace(/\s+/g,' ').trim(), k=norm(v).toUpperCase(); return DSP[k]=DSP[k]||v.toUpperCase(); };
   const E=R.filter(o=>!o.x&&exE[o.login]==null); const M=[...new Set([...E.map(o=>o.d.slice(0,7)),...(S.kpPal||[]).map(d=>d.mes)])].sort().slice(-12);
   const pc=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%', nf=v=>(v||0).toLocaleString('pt-BR');
   /* montados por mês e por login */ const MON={}, MONL={}; (S.kpPal||[]).forEach(d=>d.rows.forEach(a=>{ if(exE[a[1]]!=null) return; const m=String(a[0]).slice(0,7); MON[m]=(MON[m]||0)+(+a[2]||0); const k=a[1]+'|'+m; MONL[k]=(MONL[k]||0)+(+a[2]||0); }));
@@ -5916,17 +5916,17 @@ async function keAnaRender(R){ const el=$('#keAna'); const exE=kpExp('erro'); co
   const mat=(tit,sub,lin,cel,tot,ord)=>{ const L=Object.entries(lin).map(([k,o])=>({k,o,t:tot(o)})).sort(ord||((a,b)=>b.t-a.t)); if(!L.length) return `<div class="card"><h3>${tit}</h3><div class="note">Sem dados.</div></div>`; const mx=Math.max(1,...L.flatMap(x=>M.map(m=>(x.o[m]&&x.o[m].n)||0)));
     return `<div class="card"><h3>${tit} <small>${sub}</small></h3><div class="tablewrap" style="max-height:460px"><table class="ceAnT keMat"><thead><tr><th class="l">Nome</th>${M.map(m=>`<th>${kpMl(m)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
       ${L.map(x=>`<tr><td class="l">${esc(x.k)}</td>${M.map(m=>{ const c=x.o[m]; return c&&c.n?`<td class="mono" style="background:rgba(239,68,68,${(.08+.5*c.n/mx).toFixed(2)})">${cel(c)}</td>`:`<td class="mono note">${c&&c.z!=null?cel(c):'·'}</td>`; }).join('')}<td class="mono"><b>${x.t.toLocaleString('pt-BR')}</b></td></tr>`).join('')}</tbody></table></div></div>`; };
-  /* montadores: paletes com erro (e % sobre o que montou) */ const MT={}; E.forEach(o=>{ const nm=kpLoginName(o.login)||o.login, m=o.d.slice(0,7); const c=((MT[nm]=MT[nm]||{})[m]=(MT[nm]||{})[m]||{s:new Set(),n:0,mt:0,lg:new Set()}); c.s.add(o.mapa+'|'+o.pal); c.lg.add(o.login); });
+  /* montadores: paletes com erro (e % sobre o que montou) */ const MT={}; E.forEach(o=>{ const nm=cn(kpLoginName(o.login)||o.login), m=o.d.slice(0,7); const c=((MT[nm]=MT[nm]||{})[m]=(MT[nm]||{})[m]||{s:new Set(),n:0,mt:0,lg:new Set()}); c.s.add(o.mapa+'|'+o.pal); c.lg.add(o.login); });
   Object.values(MT).forEach(o=>Object.entries(o).forEach(([m,c])=>{ c.n=c.s.size; c.mt=[...c.lg].reduce((t,l)=>t+(MONL[l+'|'+m]||0),0); }));
   const tMont=mat('Erros por montador','paletes com erro por mês (e % sobre os paletes que ele montou)',MT,c=>`${c.n}${c.mt?` <small>${pc(c.n/c.mt)}</small>`:''}`,o=>Object.values(o).reduce((t,c)=>t+c.n,0));
-  /* conferentes que apontaram (1ª conferência no WMS) */ const CF={}; E.forEach(o=>{ const nm=(o.conf||'Não informado').replace(/\s+/g,' ').trim(), m=o.d.slice(0,7); const c=((CF[nm]=CF[nm]||{})[m]=(CF[nm]||{})[m]||{n:0}); c.n++; });
+  /* conferentes que apontaram (1ª conferência no WMS) */ const CF={}; E.forEach(o=>{ const nm=cn(o.conf), m=o.d.slice(0,7); const c=((CF[nm]=CF[nm]||{})[m]=(CF[nm]||{})[m]||{n:0}); c.n++; });
   const tConf=mat('Erros apontados pelos conferentes','ocorrências registradas na 1ª conferência do WMS, por mês',CF,c=>String(c.n),o=>Object.values(o).reduce((t,c)=>t+c.n,0));
   el.innerHTML=`<div class="note" style="margin:0 0 8px">Últimos ${M.length} meses · expurgos e lançamentos desconsiderados já saem da conta · clique de novo em "📊 Análise mês a mês" para voltar</div>${tM}<div class="keAnaG">${tMont}${tConf}</div><div id="keAnaIcc"><div class="card"><h3>Reconferência (ICC) por conferente</h3><div class="note">carregando o duplo check dos meses…</div></div></div>`;
   /* ICC: o que a reconferência pegou de cada conferente da 1ª conferência, por mês */
   try{ const ds=(await iccIdx()).filter(d=>M.includes(d.slice(0,7))); const IC={}, IR={};
     for(const d of ds){ const MP=await iccMap(d); if(!MP) continue; const CFd=await iccConfs(d); const m=d.slice(0,7);
-      Object.entries(MP.m).forEach(([mp,Mx])=>{ const cf=iccCfAuto(CFd[mp],mp), st=iccStats(Mx,CFd[mp]); if(!st.itC) return; const k=((cf&&cf.conf1)||'Não informado').replace(/\s+/g,' ').trim(); const c=((IC[k]=IC[k]||{})[m]=(IC[k]||{})[m]||{it:0,ok:0,n:0,car:0}); c.it+=st.itC; c.ok+=st.itOk; c.n=c.it-c.ok; c.car++;
-        const rb=((cf&&cf.by)||'—'); const r=((IR[rb]=IR[rb]||{})[m]=(IR[rb]||{})[m]||{n:0,z:0,car:0}); r.n+=st.itC-st.itOk; r.car++; r.z=0; }); }
+      Object.entries(MP.m).forEach(([mp,Mx])=>{ const cf=iccCfAuto(CFd[mp],mp), st=iccStats(Mx,CFd[mp]); if(!st.itC) return; const k=cn(cf&&cf.conf1); const c=((IC[k]=IC[k]||{})[m]=(IC[k]||{})[m]||{it:0,ok:0,n:0,car:0}); c.it+=st.itC; c.ok+=st.itOk; c.n=c.it-c.ok; c.car++;
+        const rb=cn(cf&&cf.by); const r=((IR[rb]=IR[rb]||{})[m]=(IR[rb]||{})[m]||{n:0,z:0,car:0}); r.n+=st.itC-st.itOk; r.car++; r.z=0; }); }
     const icc=c=>c.it?c.ok/c.it:null;
     const tIcc=mat('Reconferência (ICC) por conferente da 1ª conferência','erros que a reconferência pegou · ICC = itens certos ÷ itens reconferidos',IC,c=>`${c.n} <small class="${icc(c)!=null&&icc(c)<.98?'bad':''}">${pc(icc(c))}</small>`,o=>Object.values(o).reduce((t,c)=>t+c.n,0));
     const tRec=mat('Erros encontrados por quem reconferiu','itens com erro achados no duplo check, por mês',IR,c=>`${c.n} <small>${c.car} carros</small>`,o=>Object.values(o).reduce((t,c)=>t+c.n,0));
