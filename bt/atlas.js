@@ -21,4 +21,11 @@
   const et=await (await fetch(API+'/'+it.id+'?fileType=Invoice',{headers:H})).text(); const ne=et.split('\n').filter(l=>l.trim()).length-1;
   files.push({q:'ext',name:'AG_ExtratoCC_'+B.iso(h)+'.csv',text:et}); localStorage.setItem('lt_ext_ult',B.iso(h)); res+=`\n✓ Extrato CC: ${ne} lançamentos (${ini.toLocaleDateString('pt-BR')} a ${h.toLocaleDateString('pt-BR')})`; }
  catch(e){ res+='\n✕ Extrato CC: '+e.message; }
+ /* Refugo: aferições de garrafa e garrafeira + documentos de cobrança (API do Atlas Refugo, mesma autorização da tela) */
+ try{ const H=window.__ltAH; if(!H||!H.Authorization) throw new Error('sem autorização da tela'); const R='https://apim.ambevdevs.com.br/atlas-refugo/v1/api/';
+  let wid='2b1264f6-b32d-49dd-8541-264c1b6eb41c'; try{ const w=await (await fetch(R+'wholesalers',{headers:H})).json(); const L=Array.isArray(w)?w:(w.data||w.items||[]); const t=L.find(x=>/029537|TEMAR\/PALMAS/i.test(JSON.stringify(x))); if(t&&t.id) wid=t.id; }catch(e){}
+  const lim=new Date(h.getFullYear()-1,h.getMonth(),1).toISOString().slice(0,10); const pega=async(ep,ord)=>{ const out=[]; for(let pg=1;pg<=60;pg++){ const r=await fetch(`${R}${ep}?wholesalerId=${wid}&_size=100&_page=${pg}&_order=${ord}&_sort=desc`,{headers:H}); if(!r.ok) throw new Error(ep+' HTTP '+r.status); const j=await r.json(); const L=Array.isArray(j)?j:(j.data||j.items||j.content||j.results||[]); out.push(...L); const ds=L.map(x=>String(x.date||x.issueDate||x.data||'')).filter(Boolean).sort(); if(L.length<100||(ds[0]&&ds[0].slice(0,10)<lim)) break; } return out; };
+  B.msg(`${res}\n⏳ Refugo: aferições e documentos de cobrança…`); const ga=await pega('measurement:paginated','date'), gf=await pega('bottle-holder-measurement:paginated','date'), dc=await pega('billing-documents-issued:paginated','issueDate');
+  files.push({q:'ref',name:'atlas_refugo_'+B.iso(h)+'.json',text:JSON.stringify({at:new Date().toISOString(),garrafa:ga,garrafeira:gf,docs:dc})}); res+=`\n✓ Refugo: ${ga.length} aferições de garrafa, ${gf.length} de garrafeira, ${dc.length} documentos de cobrança`; }
+ catch(e){ res+='\n✕ Refugo: '+e.message; }
  await B.enviar('atlas',files,res); })();
