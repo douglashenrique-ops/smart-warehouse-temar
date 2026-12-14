@@ -504,7 +504,7 @@ async function start(){
  if(!session)return showLogin();
  const {data:p,error}=await SB.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
  if(error||!p||!p.ativo){await SB.auth.signOut();return showLogin("Seu acesso não está liberado. Fale com o administrador.")}
- ME=p;canWrite=["admin","operador","cam_registro"].includes(p.papel);canDel=p.papel==="admin";
+ ME=p;canWrite=["admin","operador","cam_registro"].includes(p.papel);if(!canWrite){try{const r=await SB.rpc("pode_validar");canWrite=r.data===true}catch(e){}}canDel=p.papel==="admin";
  const papel={admin:"Administrador",operador:"Operador",consulta:"Consulta",cam_registro:"Câmeras · registra",cam_consulta:"Câmeras · consulta"}[p.papel]||p.papel;
  $("#who").innerHTML=`<span><b>${esc((p.nome||p.email).split(" ").slice(0,2).join(" "))}</b></span><span class="rtag">${esc(papel)}</span>${String(p.papel).startsWith("cam_")?"":`<a href="../">Voltar ao LogTower</a>`}<button id="bOut" type="button">Sair</button>`;
  $("#bOut").onclick=async()=>{await SB.auth.signOut();location.hash="";location.reload()};
