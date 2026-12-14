@@ -1259,7 +1259,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
       <select id="esTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
       <select id="esSt"><option value="">Situação: todas</option><option value="ativo">Ativos</option><option value="vaga">Vagas em aberto</option><option value="contratar">Contratar</option><option value="afastado">Afastados</option><option value="ferias">Férias</option><option value="alerta">⚠ Com alerta</option></select>
       <input type="search" id="esSearch" placeholder="Buscar nome…" style="min-width:170px">
-      <div class="seg" id="esVis"><button data-v="grade" class="on">Grade</button><button data-v="cob">Cobertura por horário</button><button data-v="vig" class="esVigBtn">📋 Escalas vigentes</button></div>
+      <div class="seg" id="esVis"><button data-v="grade" class="on">Grade</button><button data-v="cob">Cobertura por horário</button><button data-v="vig" class="esVigBtn">📋 Escalas vigentes</button><button data-v="mur">🖨️ Mural</button></div>
       <button id="esPrint" title="Copiar a escala como imagem">📋 Print</button>
       <button id="esAdd" class="adminonly">+ Pessoa</button>
       <button id="esQlpBtn" class="adminonly" title="Importar a planilha do QLP (Cadastro, Nome, Admissão, Cargo, Turno)">⬆ Importar QLP</button><input type="file" id="esQlpFile" accept=".xlsx,.xls,.csv" style="display:none">
@@ -1274,6 +1274,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
       <div class="grid kpis" id="esKpis"></div>
       <div id="esGrade" style="margin-top:12px"></div>
       <div id="esVig" style="display:none;margin-top:12px"></div>
+      <div id="esMur" style="display:none;margin-top:12px"></div>
  <div id="esCob" style="display:none;margin-top:12px">
         <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas trabalhando por horário <small id="esCobSub"></small></h3><div class="seg" id="esCobDia" style="margin-left:auto"></div></div>
           <div class="chartbox" style="height:280px"><canvas id="chEs"></canvas></div><div id="esLg" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
@@ -3597,7 +3598,7 @@ async function renderEscala(){
   { const s=$('#esFun'), cur=s.value; s.innerHTML='<option value="">Função: todas</option>'+F.map(f=>`<option>${esc(f)}</option>`).join(''); s.value=F.includes(cur)?cur:''; }
   $('#esFunList').innerHTML=F.map(f=>`<option value="${esc(f)}">`).join('');
   const vis=S.ui.esVis||'grade'; $$('#esVis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vis));
-  $('#esGrade').style.display=vis==='grade'?'':'none'; $('#esCob').style.display=vis==='cob'?'':'none'; $('#esVig').style.display=vis==='vig'?'':'none'; S._esEsc=null; if(vis==='vig'){ $('#esVig').innerHTML=esVigHtml(); esVigBind(); }
+  $('#esGrade').style.display=vis==='grade'?'':'none'; $('#esCob').style.display=vis==='cob'?'':'none'; $('#esVig').style.display=vis==='vig'?'':'none'; $('#esMur').style.display=vis==='mur'?'':'none'; if(vis==='mur'){ $('#esMur').innerHTML=esMurHtml(); esMurBind(); } S._esEsc=null; if(vis==='vig'){ $('#esVig').innerHTML=esVigHtml(); esVigBind(); }
   const all=D.pessoas, rows=esFiltered(), cnt=k=>all.filter(p=>p.st===k).length, at=all.filter(p=>p.st==='ativo');
   const alP=all.filter(p=>esAlerts(p,w).length); const hrs=at.reduce((a,p)=>a+esWeekTot(p,w),0);
   const kp=[['Quadro (posições)',all.length,`${F.length} funções`],['Ativos',at.length,`${at.filter(p=>esTurno(p)==='N').length} no turno da noite`,'good'],['Vagas em aberto',cnt('vaga'),'substituições e QLP',cnt('vaga')?'alert':''],
@@ -3619,13 +3620,35 @@ async function renderEscala(){
         <div class="tablewrap"><table data-nosort><thead><tr><th>#</th>${esTh(f,'cad','Cad.')}${esTh(f,'nome','Nome','l')}${esTh(f,'carga','Carga')}${esTh(f,'esc','Escala')}${esTh(f,'folgas','Folgas')}${ES_DL.map((d,i)=>esTh(f,'d'+i,d)).join('')}${esTh(f,'sem','Semana')}${esTh(f,'al','⚠')}</tr></thead><tbody>${body}</tbody></table></div></div>`; }).join('')||'<div class="empty"><b>Nenhuma pessoa no filtro</b>Ajuste os filtros acima.</div>';
     if(adm) $$('#esGrade tr.esEdit').forEach(tr=>tr.onclick=()=>esOpen(tr.dataset.id));
     $$('#esGrade th[data-k]').forEach(th=>th.onclick=()=>{ const k=th.dataset.k, f=th.closest('.esF').dataset.f, M=S.ui.esSort=S.ui.esSort||{}, c=M[f]; M[f]=!c||c.k!==k?{k,d:['sem','al','carga'].includes(k)?-1:1}:c.d===(['sem','al','carga'].includes(k)?-1:1)?{k,d:-c.d}:null; renderEscala(); });
-  } else esCob(rows,w,F);
+  } else if(vis==='cob') esCob(rows,w,F);
   $('#tblEsVag tbody').innerHTML=all.filter(p=>p.st!=='ativo').map(p=>{ const t=esTurno(p), fd=ES_D.find((d,i)=>esWorks(p,w,i)&&esDur(p.h[d])); const h=fd&&p.h[fd];
     return `<tr><td class="l">${esc(p.funcao)}</td><td class="l"><b>${esc(p.nome)}</b></td><td class="l"><span class="tag ${ES_ST[p.st][1]}">${ES_ST[p.st][0]}</span></td><td class="l">${t?ES_TL[t]:''}${h?' · '+h[0]+'–'+(h[3]||h[1]):''} · ${p.carga}h</td><td class="l">${esc(p.obs||'')}</td></tr>`; }).join('')||'<tr><td colspan="5" class="note">Nenhuma vaga ou afastamento.</td></tr>';
   const AL=[]; all.forEach(p=>[0,1,2,3,4].forEach(k=>esAlerts(p,k).forEach(a=>AL.push([p,k,a]))));
   $('#tblEsAl tbody').innerHTML=AL.sort((a,b)=>(a[1]===w?-1:0)-(b[1]===w?-1:0)).map(([p,k,a])=>`<tr><td class="l"><b>${esc(p.nome)}</b></td><td class="l">${esc(p.funcao)}</td><td class="l">${k+1}ª</td><td class="l" style="color:var(--neg2);white-space:normal;min-width:180px">${esc(a)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">✔ Nenhum alerta nas 5 semanas do ciclo.</td></tr>';
   esQlpRender();
 }
+/* Mural: escala para imprimir e pregar · 1ª semana do ciclo, só ativos, uma folha para Dia e outra para Noite */
+function esMurSheets(){ const D=S.esDoc, fu=$('#esFun').value, w=0, F=esFuncs(); const at=D.pessoas.filter(p=>p.st==='ativo'&&(!fu||p.funcao===fu));
+  const ent=p=>{ const d=ES_D.find((x,i)=>esWorks(p,w,i)&&esDur(p.h[x])); return d?esM(p.h[d][0]):9999; };
+  return [['D','Dia'],['N','Noite']].map(([k,l])=>{ const ps=at.filter(p=>{ const t=esTurno(p); return k==='N'?t==='N':t&&t!=='N'; });
+    const G=F.map(f=>[f,ps.filter(p=>p.funcao===f).sort((a,b)=>ent(a)-ent(b)||a.nome.localeCompare(b.nome,'pt-BR'))]).filter(g=>g[1].length); return {k,l,n:ps.length,G}; }).filter(x=>x.n); }
+function esMurSheetHtml(sh){ const w=0, r=esWeekRange(0);
+  const cell=(p,i)=>{ const d=ES_D[i], h=p.h[d]; if(!esWorks(p,w,i)) return '<td class="mf">FOLGA</td>'; if(!esDur(h)) return '<td>—</td>'; const it=esInt(h)!=null?`<small>intervalo ${h[1]}–${h[2]}</small>`:''; return `<td><b>${h[0]} – ${h[3]||h[1]}</b>${it}</td>`; };
+  const rows=sh.G.map(([f,ps])=>`<tr class="mg"><td colspan="11">${esc(f)} · ${ps.length} ${ps.length===1?'pessoa':'pessoas'}</td></tr>`+ps.map(p=>`<tr><td class="mn">${esc(p.nome)}</td><td>${sh.l}</td><td>${p.carga}h</td><td>${(p.dsr[w]||[]).join(' e ')||'—'}</td>${ES_D.map((d,i)=>cell(p,i)).join('')}</tr>`).join('')).join('');
+  return `<div class="msheet"><div class="mhd"><div><div class="mt">Escala de trabalho · Armazém · Turno ${sh.l}</div><div class="ms">Revenda TEMAR · vigente a partir de ${r[0].toLocaleDateString('pt-BR')}</div></div><div class="ms" style="text-align:right">${sh.n} pessoas</div></div>
+    <table class="mtab"><thead><tr><th class="mn">Nome</th><th>Turno</th><th>Carga</th><th>Folgas</th>${ES_DL.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+    <div class="mft"><span>Dúvidas sobre o seu horário? Procure o seu supervisor.</span><span>Supervisor: ______________________________</span></div></div>`; }
+const ES_MUR_CSS=`.msheet{background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;padding:18px 20px;border-radius:8px;margin-bottom:16px}
+.mhd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1e3a5f;padding-bottom:8px;margin-bottom:10px}.mt{font-size:20px;font-weight:700;color:#1e3a5f}.ms{font-size:12px;color:#555}
+.mtab{width:100%;border-collapse:collapse;font-size:12px}.mtab th{background:#1e3a5f;color:#fff;padding:6px 4px;font-weight:600;border:1px solid #1e3a5f}.mtab td{border:1px solid #c9d1dc;padding:5px 4px;text-align:center;vertical-align:middle}
+.mtab td b{display:block;font-size:13px;white-space:nowrap}.mtab td small{display:block;font-size:10px;color:#555;white-space:nowrap}.mtab .mn{text-align:left;font-weight:700;font-size:12px}
+.mtab td.mf{background:#e8eef6;color:#1e3a5f;font-weight:700;letter-spacing:.5px}.mtab tr.mg td{background:#f1f4f8;text-align:left;font-weight:700;color:#1e3a5f;font-size:12px;text-transform:uppercase}
+.mtab tbody tr{break-inside:avoid}.mft{display:flex;justify-content:space-between;margin-top:14px;font-size:11px;color:#444}`;
+function esMurHtml(){ const SH=esMurSheets();
+  return `<style>${ES_MUR_CSS}</style><div class="card" style="margin-bottom:12px"><div class="toolbar" style="margin:0"><b>🖨️ Mural da escala</b><span class="note">1ª semana do ciclo · só ativos · uma folha para Dia e outra para Noite · filtro de função do topo vale aqui</span><span style="flex:1"></span>${SH.map(x=>`<button data-mp="${x.k}">🖨️ Imprimir ${x.l}</button>`).join('')}<button class="primary" data-mp="">🖨️ Imprimir as duas</button></div></div>
+    ${SH.map(esMurSheetHtml).join('')||'<div class="empty"><b>Nenhum ativo no filtro</b></div>'}`; }
+function esMurBind(){ $$('[data-mp]').forEach(b=>b.onclick=()=>{ const k=b.dataset.mp, SH=esMurSheets().filter(x=>!k||x.k===k); const wn=window.open('','_blank'); if(!wn) return toast('Libere pop-ups para imprimir');
+  wn.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Escala · Mural</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}${ES_MUR_CSS}.msheet{border-radius:0;margin:0;padding:0}.msheet+.msheet{break-before:page}</style></head><body>${SH.map(esMurSheetHtml).join('')}<script>onload=()=>{print();}<\/script></body></html>`); wn.document.close(); }); }
 function esPresence(ps,w){ /* minutos ocupados por hora (7 dias × 24h) na semana w, incluindo virada da semana anterior */
   const M=ps.map(()=>Array.from({length:7},()=>new Array(24).fill(0)));
   ps.forEach((p,pi)=>[[w,0],[(w+4)%5,-7]].forEach(([wk,off])=>{ ES_D.forEach((d,i)=>{ if(!esWorks(p,wk,i)||!esDur(p.h[d])) return; esPeriods(p.h[d]).forEach(([a,b])=>{ const base=(i+off)*1440;
