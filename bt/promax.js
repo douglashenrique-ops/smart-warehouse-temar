@@ -36,14 +36,15 @@
    if(!aberto) throw comDbg(al[0]?'Promax: '+al[0]:'o Csv não abriu (tempo esgotado)',raioX(D()));
    return compact(await(await fetch(new URL(aberto,ifr.contentWindow.location.href),{credentials:'include'})).arrayBuffer());
   } finally{ ifr.remove(); } }
- /* 03.03.12 (raio-X 15/12): Processar = opcao 9, Csv = opcao 7; data de emissão 00/00/0000 (todas), Ambev e Metalfrio marcados */
- async function mapas312(){ const R=await raw('030312000000'); const DOC=R.f.ownerDocument; const p=new URLSearchParams(); [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p.set(e.name,e.value||''); });
-  p.set('dataEmissao','00/00/0000'); p.set('idAmbev','S'); p.set('idMetalfrio','S');
-  p.set('opcao','9'); const t9=await post(R.act,p); let al=(t9.match(/alert\s*\(\s*["']([^"']{0,150})/)||[])[1]; if(al) throw comDbg('Promax (processar): '+al,raioX(DOC,'--- RESPOSTA 9:\n'+t9.replace(/\s+/g,' ').slice(0,5000)));
-  p.set('opcao','7'); const t7=await post(R.act,p); al=(t7.match(/alert\s*\(\s*["']([^"']{0,150})/)||[])[1];
-  const m=t7.match(/(?:\.\.\/)?tmp\/rels\/[^"'\s<>)]+/i)||t7.match(/[\w./-]+\.csv(?:\.inf)?/i);
-  if(!m) throw comDbg(al?'Promax (csv): '+al:'o Csv não veio',raioX(DOC,'--- RESPOSTA 9:\n'+t9.replace(/\s+/g,' ').slice(0,3000)+'\n--- RESPOSTA 7:\n'+t7.replace(/\s+/g,' ').slice(0,6000)));
-  return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
+ /* 03.03.12 (raio-X 15/12): a lista que aparece após "Processar" vem de PW02126C (ppopcao=6, opcao=1) · lê essa tabela e monta o CSV com as mesmas colunas */
+ async function mapas312(){ const R=await raw('030312000000'); const DOC=R.f.ownerDocument; const s=await sid(); const subs=(DOC.querySelector('input[name=SubSessionID]')||{}).value||sub();
+  const H=['Mapa','Orig','Dep','Vend','Emissão','Liberação','Qtde NFs','Valor Total','Tipos Mov','Situação'];
+  const lista=async extra=>{ const t=await get(base+'?SessionID='+s+'&SubSessionID='+subs+'&ppopcao=6&call=PW02126C&frame=0&opcao=1&dataEmissao=00/00/0000'+(extra||'')); const d=new DOMParser().parseFromString(t,'text/html');
+    const rows=[...d.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent.replace(/\s+/g,' ').trim())).filter(c=>c.length>=10&&/^\d[\d.]*$/.test(c[0])); return {t,rows}; };
+  let L=await lista(''); if(!L.rows.length) L=await lista('&idAmbev=S&idMetalfrio=S');
+  if(!L.rows.length){ const p=new URLSearchParams(); [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p.set(e.name,e.value||''); }); p.set('dataEmissao','00/00/0000'); p.set('idAmbev','S'); p.set('idMetalfrio','S'); p.set('opcao','9'); try{ await post(R.act,p); }catch(e){} L=await lista('&idAmbev=S&idMetalfrio=S'); }
+  if(!L.rows.length) throw comDbg('a lista de mapas veio vazia',raioX(DOC,'--- LISTA PW02126C:\n'+L.t.replace(/\s+/g,' ').slice(0,6000)));
+  return '\uFEFF'+[H.join(';')].concat(L.rows.map(c=>c.slice(0,10).join(';'))).join('\r\n'); }
  const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); const iso=B.iso; const espera=ms=>new Promise(r=>setTimeout(r,ms));
  async function pcd(a,b){const s=await sid();const t=await abre(s,'031149020000');if(!/PH050158/.test(t))throw new Error('tela PH050158 não veio');
   window.__ltpAl=[];window.__ltpOpen=null;document.getElementById('ltpFr')?.remove();const fr=document.createElement('iframe');fr.id='ltpFr';fr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px';document.body.appendChild(fr);
@@ -66,13 +67,14 @@
  async function consig(){ const R=await raw('030310130000'); const DOC=R.f.ownerDocument; const html=DOC.documentElement.outerHTML; const base0=new URLSearchParams();
   [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; base0.set(e.name,e.value||''); });
   const fix={opcaoRel:'1',opcaoRel2:'T',idListarItens:'S',dataInicial:'01/01/'+hoje.getFullYear(),dataFinal:br(hoje),campo1Inicial:'0',campo1Final:'9999',clienteInicial:'0',clienteFinal:'99999',idVisaoMultiCdd:'C',idSelecaoMultiCdd:'T',opcao:'1'};
-  const sel=DOC.querySelector('select[name=grupoPerfil]'); const op=sel&&[...sel.options].find(o=>/segmentad/i.test(o.text)); const gps=op?[op.value]:['5','05','05 ',''];
+  const cc=[...html.matchAll(/CCmbgrupoPerfil\s*\(\s*['"]?([^,'"]*)['"]?\s*,\s*['"]([^'"]*)['"]/gi)].map(m=>[m[1].trim(),m[2].trim()]); const seg=cc.find(([,t])=>/segmentad/i.test(t));
+  const sel=DOC.querySelector('select[name=grupoPerfil]'); const op=sel&&[...sel.options].find(o=>/segmentad/i.test(o.text)); const gps=seg?[seg[0]]:op?[op.value]:['5','05','99'];
   let ult=''; for(const gp of gps){ const p=new URLSearchParams(base0); for(const k in fix) p.set(k,fix[k]); p.set('grupoPerfil',gp); const hg=DOC.querySelector('#hiddengrupoPerfil,[name=hiddengrupoPerfil]'); if(hg&&hg.name) p.set(hg.name,gp);
    let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')];
    if(al||!ins.some(e=>e.name==='paginaatual')){ ult=(al||(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado'))+' (grupo perfil "'+gp+'")'; continue; }
    const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m){ ult='sem CSV (grupo perfil "'+gp+'")'; continue; }
    return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
-  throw comDbg(ult,raioX(DOC,'TENTADO grupoPerfil: '+gps.join(' | ')+'\n--- TRECHOS grupoPerfil:\n'+trecho(html,/grupoPerfil|Segmentad|PerfilVend/,10))); }
+  throw comDbg(ult,raioX(DOC,'TENTADO grupoPerfil: '+gps.join(' | ')+'\nOPÇÕES achadas (CCmbgrupoPerfil): '+(cc.map(x=>x.join('=')).join(' | ')||'nenhuma')+'\n--- TRECHOS:\n'+trecho(html,/CCmbgrupoPerfil\(|Segmentad/,12))); }
  /* 03.02.37 completa (saídas e entradas) resumida por mapa: notas, cliente, situação e itens · só o período novo (3 dias de folga); a 1ª vez pega 25 dias */
  async function mpdNotas(){ const ult=localStorage.getItem('ltp_nf_ult'); let a=new Date(Date.now()-25*864e5); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-3); if(u>a) a=u; }
   const P=nt=>({quebra1:'14',quebra1Inicial:'0',quebra1Final:'9999',dataInicial:br(a),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'9999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:nt,visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
