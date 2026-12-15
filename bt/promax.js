@@ -30,10 +30,24 @@
  const iniV=new Date(hoje.getFullYear(),hoje.getMonth()-(hoje.getDate()<=10?1:0),1);
  const K20=['Mapa','Fase','Placa','Frota Cadastro','Tipo Mapa','Emissao','DtOper','HrOper','Motorista','Conferente','Frota Mapa','Cx Carregadas'];
  const P20=(a,b)=>({opcaoRel:'1',dataInicial:br(a),dataFinal:br(b),veiculoInicial:'0',veiculoFinal:'999',cdCampoInicial:'0',cdCampoFinal:'999999',rtInicialh:'00000000000000000000',rtFinalh:'99999999999999999999',filaimpressao:'1'});
+ /* 03.03.10.13: classificação Comercial, data de 01/01 até hoje, grupo perfil 05 - Segmentada, tipo Todos, listar itens (acha os campos pela tela) */
+ async function consig(){ const R=await raw('030310130000'); const p=new URLSearchParams(); const els=[...R.f.elements]; const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0;
+  els.forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; let v=e.value||'';
+   if(e.tagName==='SELECT'){ const o=[...e.options]; const seg=o.find(x=>/segmentad/i.test(x.text)), com=o.find(x=>/^\s*comercial/i.test(x.text)); if(seg) v=seg.value; else if(com) v=com.value; }
+   else if(dataRe.test(v)){ v=nd++===0?'01/01/'+hoje.getFullYear():br(hoje); }
+   if(e.type==='checkbox'&&/list|iten/i.test(e.name)) v=e.value||'S';
+   p.set(e.name,v); });
+  els.filter(e=>e.type==='checkbox'&&/list|iten/i.test(e.name)&&!e.checked).forEach(e=>p.set(e.name,e.value||'S'));
+  const tr=els.find(e=>e.type==='radio'&&/todos/i.test((e.parentElement&&e.parentElement.textContent)||'')); if(tr) p.set(tr.name,tr.value);
+  if(!nd) throw new Error('não achei os campos de data da 03.03.10.13');
+  p.set('opcao','1'); let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error(al);
+  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
+  const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
+  return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
  const JOBS=[
   ['03.11.20','kpmpd','promax_031120_'+iso(hoje)+'.csv',()=>gen('031120000000',P20(ini,fim),K20)],
   ...(hoje.getDate()<=3?[['03.11.20 mês anterior','kpmpd','promax_031120_ant_'+iso(new Date(hoje.getFullYear(),hoje.getMonth()-1,1)).slice(0,7)+'.csv',()=>gen('031120000000',P20(new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),0)),K20)]]:[]),
-  ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>gen('030310130000',{})],
+  ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
   ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>gen('030312000000',{})],
   ['03.11.49.02','kpmpd','promax_031149_'+iso(hoje)+'.csv',()=>pcd(ini,amanha)],
   ['02.05.02','stock','promax_020502_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'1',cdDepositoFinal:'1'})],
