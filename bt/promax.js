@@ -28,7 +28,7 @@
    return compact(await(await fetch(new URL(window.__ltpOpen,base),{credentials:'include'})).arrayBuffer())} finally{fr.remove()}}
  const hoje=new Date(),ontem=new Date(Date.now()-864e5),amanha=new Date(Date.now()+864e5),ini=new Date(hoje.getFullYear(),hoje.getMonth(),1),fim=new Date(hoje.getFullYear(),hoje.getMonth()+1,0);
  const iniV=new Date(hoje.getFullYear(),hoje.getMonth()-(hoje.getDate()<=10?1:0),1);
- const K20=['Mapa','Fase','Placa','Frota Cadastro','Tipo Mapa','Emissao','DtOper','HrOper','Motorista','Conferente','Frota Mapa','Cx Carregadas'];
+ const K20=['Mapa','Fase','Placa','Frota Cadastro','Tipo Mapa','Emissao','DtOper','HrOper','Motorista','Conferente','Frota Mapa','Cx Carregadas','Usuario'];
  const P20=(a,b)=>({opcaoRel:'1',dataInicial:br(a),dataFinal:br(b),veiculoInicial:'0',veiculoFinal:'999',cdCampoInicial:'0',cdCampoFinal:'999999',rtInicialh:'00000000000000000000',rtFinalh:'99999999999999999999',filaimpressao:'1'});
  /* 03.03.10.13: classificação Comercial, data de 01/01 até hoje, grupo perfil 05 - Segmentada, tipo Todos, listar itens (acha os campos pela tela) */
  async function consig(){ const R=await raw('030310130000'); const p=new URLSearchParams(); const els=[...R.f.elements]; const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0;
