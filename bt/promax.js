@@ -36,6 +36,14 @@
    if(!aberto) throw comDbg(al[0]?'Promax: '+al[0]:'o Csv não abriu (tempo esgotado)',raioX(D()));
    return compact(await(await fetch(new URL(aberto,ifr.contentWindow.location.href),{credentials:'include'})).arrayBuffer());
   } finally{ ifr.remove(); } }
+ /* 03.03.12 (raio-X 15/12): Processar = opcao 9, Csv = opcao 7; data de emissão 00/00/0000 (todas), Ambev e Metalfrio marcados */
+ async function mapas312(){ const R=await raw('030312000000'); const DOC=R.f.ownerDocument; const p=new URLSearchParams(); [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p.set(e.name,e.value||''); });
+  p.set('dataEmissao','00/00/0000'); p.set('idAmbev','S'); p.set('idMetalfrio','S');
+  p.set('opcao','9'); const t9=await post(R.act,p); let al=(t9.match(/alert\s*\(\s*["']([^"']{0,150})/)||[])[1]; if(al) throw comDbg('Promax (processar): '+al,raioX(DOC,'--- RESPOSTA 9:\n'+t9.replace(/\s+/g,' ').slice(0,5000)));
+  p.set('opcao','7'); const t7=await post(R.act,p); al=(t7.match(/alert\s*\(\s*["']([^"']{0,150})/)||[])[1];
+  const m=t7.match(/(?:\.\.\/)?tmp\/rels\/[^"'\s<>)]+/i)||t7.match(/[\w./-]+\.csv(?:\.inf)?/i);
+  if(!m) throw comDbg(al?'Promax (csv): '+al:'o Csv não veio',raioX(DOC,'--- RESPOSTA 9:\n'+t9.replace(/\s+/g,' ').slice(0,3000)+'\n--- RESPOSTA 7:\n'+t7.replace(/\s+/g,' ').slice(0,6000)));
+  return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
  const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); const iso=B.iso; const espera=ms=>new Promise(r=>setTimeout(r,ms));
  async function pcd(a,b){const s=await sid();const t=await abre(s,'031149020000');if(!/PH050158/.test(t))throw new Error('tela PH050158 não veio');
   window.__ltpAl=[];window.__ltpOpen=null;document.getElementById('ltpFr')?.remove();const fr=document.createElement('iframe');fr.id='ltpFr';fr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px';document.body.appendChild(fr);
@@ -53,20 +61,18 @@
  const iniV=new Date(hoje.getFullYear(),hoje.getMonth()-(hoje.getDate()<=10?1:0),1);
  const K20=['Mapa','Fase','Placa','Frota Cadastro','Tipo Mapa','Emissao','DtOper','HrOper','Motorista','Conferente','Frota Mapa','Cx Carregadas','Usuario'];
  const P20=(a,b)=>({opcaoRel:'1',dataInicial:br(a),dataFinal:br(b),veiculoInicial:'0',veiculoFinal:'999',cdCampoInicial:'0',cdCampoFinal:'999999',rtInicialh:'00000000000000000000',rtFinalh:'99999999999999999999',filaimpressao:'1'});
- /* 03.03.10.13: classificação Comercial, data de 01/01 até hoje, grupo perfil 05 - Segmentada, tipo Todos, listar itens (acha os campos pela tela) */
- async function consig(){ const R=await raw('030310130000'); const p=new URLSearchParams(); const els=[...R.f.elements]; const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0;
-  els.forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; let v=e.value||'';
-   if(e.tagName==='SELECT'){ const o=[...e.options]; const seg=o.find(x=>/segmentad/i.test(x.text)), com=o.find(x=>/^\s*comercial/i.test(x.text)); if(seg) v=seg.value; else if(com) v=com.value; }
-   else if(dataRe.test(v)){ v=nd++===0?'01/01/'+hoje.getFullYear():br(hoje); }
-   if(e.type==='checkbox'&&/list|iten/i.test(e.name)) v=e.value||'S';
-   p.set(e.name,v); });
-  els.filter(e=>e.type==='checkbox'&&/list|iten/i.test(e.name)&&!e.checked).forEach(e=>p.set(e.name,e.value||'S'));
-  const tr=els.find(e=>e.type==='radio'&&/^todos$/i.test(labTxt(e)))||els.find(e=>e.type==='radio'&&/^t$/i.test(e.value)); if(tr) p.set(tr.name,tr.value);
-  const DOC=R.f.ownerDocument; if(!nd) throw comDbg('não achei os campos de data da 03.03.10.13',raioX(DOC));
-  p.set('opcao','1'); let t=await post(R.act,p); const env='ENVIADO: '+[...p].map(([k,v])=>k+'='+v).join('&'); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw comDbg(al,raioX(DOC,env));
-  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw comDbg(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado',raioX(DOC,env+'\n--- RESPOSTA:\n'+t.replace(/\s+/g,' ').slice(0,4000)));
-  const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
-  return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
+ /* 03.03.10.13 (raio-X 15/12): Classificação Comercial (opcaoRel=1), Tipo Todos (opcaoRel2=T), Listar itens, data 01/01 até hoje (os campos vêm vazios), Comercial 0–9999, Cliente 0–99999, Grupo Perfil 05 - Segmentada, Visão Multi CDD Contábil */
+ const trecho=(html,re,n)=>{ const out=[]; let m; const R=new RegExp(re.source,'gi'); while((m=R.exec(html))&&out.length<(n||6)) out.push(html.slice(Math.max(0,m.index-300),m.index+500).replace(/\s+/g,' ')); return out.join('\n…\n'); };
+ async function consig(){ const R=await raw('030310130000'); const DOC=R.f.ownerDocument; const html=DOC.documentElement.outerHTML; const base0=new URLSearchParams();
+  [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; base0.set(e.name,e.value||''); });
+  const fix={opcaoRel:'1',opcaoRel2:'T',idListarItens:'S',dataInicial:'01/01/'+hoje.getFullYear(),dataFinal:br(hoje),campo1Inicial:'0',campo1Final:'9999',clienteInicial:'0',clienteFinal:'99999',idVisaoMultiCdd:'C',idSelecaoMultiCdd:'T',opcao:'1'};
+  const sel=DOC.querySelector('select[name=grupoPerfil]'); const op=sel&&[...sel.options].find(o=>/segmentad/i.test(o.text)); const gps=op?[op.value]:['5','05','05 ',''];
+  let ult=''; for(const gp of gps){ const p=new URLSearchParams(base0); for(const k in fix) p.set(k,fix[k]); p.set('grupoPerfil',gp); const hg=DOC.querySelector('#hiddengrupoPerfil,[name=hiddengrupoPerfil]'); if(hg&&hg.name) p.set(hg.name,gp);
+   let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')];
+   if(al||!ins.some(e=>e.name==='paginaatual')){ ult=(al||(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado'))+' (grupo perfil "'+gp+'")'; continue; }
+   const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m){ ult='sem CSV (grupo perfil "'+gp+'")'; continue; }
+   return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
+  throw comDbg(ult,raioX(DOC,'TENTADO grupoPerfil: '+gps.join(' | ')+'\n--- TRECHOS grupoPerfil:\n'+trecho(html,/grupoPerfil|Segmentad|PerfilVend/,10))); }
  /* 03.02.37 completa (saídas e entradas) resumida por mapa: notas, cliente, situação e itens · só o período novo (3 dias de folga); a 1ª vez pega 25 dias */
  async function mpdNotas(){ const ult=localStorage.getItem('ltp_nf_ult'); let a=new Date(Date.now()-25*864e5); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-3); if(u>a) a=u; }
   const P=nt=>({quebra1:'14',quebra1Inicial:'0',quebra1Final:'9999',dataInicial:br(a),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'9999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:nt,visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
@@ -104,7 +110,7 @@
   ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
   ['03.02.37 Notas dos mapas','mpdnf','promax_030237_mapas_'+iso(hoje)+'.json',()=>mpdNotas()],
   ['030237 Vasilhames (compra e venda)','vas','promax_030237_vasilhames_'+iso(hoje)+'.csv',()=>vasNotas()],
-  ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>consulta('030312000000')],
+  ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>mapas312()],
   ['03.11.49.02','kpmpd','promax_031149_'+iso(hoje)+'.csv',()=>pcd(ini,amanha)],
   ['02.05.02','stock','promax_020502_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'1',cdDepositoFinal:'1'})],
   ['02.05.02 todos os depósitos','ce','promax_020502_todos_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',idListarVasGarraf:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'0',cdDepositoFinal:'99'},['Armazem','Deposito','Produto','Descricao','Unidade','Saldo Atual','Transito','Disponivel','Valorizacao','Tipo','Fator','Custo Médio','Inventario'])],
