@@ -58,7 +58,7 @@
   if(!ok) throw new Error('nenhuma nota no período'); localStorage.setItem('ltp_nf_ult',iso(hoje)); return JSON.stringify({de:iso(a),ate:iso(hoje),m:M,n}); }
 
  /* 030237 vasilhames (compra e venda): entradas com "Lista NFs de Compra" + saídas, com itens · só linhas de vasilhame · desde a última vez (3 dias de folga); a 1ª vez pega o mês */
- const VAS_RE=/^(GFA |GARRAFA|VASILH|CASCO)|GARRAFEIRA|CHAPATEX|PALETE|\bPBR\b|BARRIL|CAIXA PLAST|CX PLAST|ENGRADADO/i;
+ const VAS_RE=/^(GFA |GARRAFA|VASILH|CASCO)|GARRAFEIRA|CHAPATEX|PALETE(?!IRA)|\bPBR\b|BARRIL|CAIXA PLAST|CX PLAST|ENGRADADO/i;
  const VAS_K=['Operacao .','Dt. Operacao','Emissao','Nota','Serie','Status','Cliente','Nome','Produto','Unidade','Descrição','Qtde','Total'];
  async function genChk(call,params,chk,keep){ const R=await raw(call); const p=new URLSearchParams(); const els=[...R.f.elements];
   els.forEach(e=>{ if(!e.name||e.type==='checkbox'||e.type==='radio'||e.type==='button'||e.type==='submit') return; p.set(e.name,e.value||''); }); for(const k in params) p.set(k,params[k]);
