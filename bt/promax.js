@@ -36,15 +36,18 @@
    if(!aberto) throw comDbg(al[0]?'Promax: '+al[0]:'o Csv não abriu (tempo esgotado)',raioX(D()));
    return compact(await(await fetch(new URL(aberto,ifr.contentWindow.location.href),{credentials:'include'})).arrayBuffer());
   } finally{ ifr.remove(); } }
- /* 03.03.12 (raio-X 15/12): a lista que aparece após "Processar" vem de PW02126C (ppopcao=6, opcao=1) · lê essa tabela e monta o CSV com as mesmas colunas */
+ /* 03.03.12: clicar direto em Csv gera o relatório (Douglas, 15/12) · Csv = opcao 7 (GeraCsv), data 00/00/0000, Ambev e Metalfrio = S */
  async function mapas312(){ const R=await raw('030312000000'); const DOC=R.f.ownerDocument; const s=await sid(); const subs=(DOC.querySelector('input[name=SubSessionID]')||{}).value||sub();
-  const H=['Mapa','Orig','Dep','Vend','Emissão','Liberação','Qtde NFs','Valor Total','Tipos Mov','Situação'];
-  const lista=async extra=>{ const t=await get(base+'?SessionID='+s+'&SubSessionID='+subs+'&ppopcao=6&call=PW02126C&frame=0&opcao=1&dataEmissao=00/00/0000'+(extra||'')); const d=new DOMParser().parseFromString(t,'text/html');
-    const rows=[...d.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent.replace(/\s+/g,' ').trim())).filter(c=>c.length>=10&&/^\d[\d.]*$/.test(c[0])); return {t,rows}; };
-  let L=await lista(''); if(!L.rows.length) L=await lista('&idAmbev=S&idMetalfrio=S');
-  if(!L.rows.length){ const p=new URLSearchParams(); [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p.set(e.name,e.value||''); }); p.set('dataEmissao','00/00/0000'); p.set('idAmbev','S'); p.set('idMetalfrio','S'); p.set('opcao','9'); try{ await post(R.act,p); }catch(e){} L=await lista('&idAmbev=S&idMetalfrio=S'); }
-  if(!L.rows.length) throw comDbg('a lista de mapas veio vazia',raioX(DOC,'--- LISTA PW02126C:\n'+L.t.replace(/\s+/g,' ').slice(0,6000)));
-  return '\uFEFF'+[H.join(';')].concat(L.rows.map(c=>c.slice(0,10).join(';'))).join('\r\n'); }
+  const p0=new URLSearchParams(); [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p0.set(e.name,e.value||''); });
+  p0.set('dataEmissao','00/00/0000'); p0.set('idAmbev','S'); p0.set('idMetalfrio','S'); p0.set('opcao','7');
+  const urlq=pp=>base+'?SessionID='+s+'&SubSessionID='+subs+'&ppopcao='+pp+'&call=PW02126C&frame=0';
+  const VAR=[['form',R.act,{}],['ppopcao 6',urlq('6'),{ppopcao:'6'}],['ppopcao 00',urlq('00'),{}],['opcao 07',R.act,{opcao:'07'}]]; const log=[];
+  for(const [vn,u,vx] of VAR){ const p=new URLSearchParams(p0); for(const k in vx) p.set(k,vx[k]); let t=''; try{ t=await post(u,p); }catch(e){ t='ERRO '+e.message; }
+   const al=(t.match(/alert\s*\(\s*['"]([^'"]{0,150})/)||[])[1]||''; const m=t.match(/(?:\.\.\/)?tmp\/rels\/[^"'\s<>)]+/i)||t.match(/["']([^"'\s<>]+\.csv(?:\.inf)?)["']/i);
+   if(m){ const href=m[1]&&!/^tmp|^\.\./.test(m[0])?m[1]:m[0]; const csv=compact(await(await fetch(new URL(href,u),{credentials:'include'})).arrayBuffer()); if(/mapa/i.test(csv.slice(0,300))){ if(vn!=='form') localStorage.setItem('ltp_312_var',vn); return csv; } log.push('['+vn+'] arquivo sem coluna Mapa: '+csv.slice(0,200)); continue; }
+   log.push('['+vn+'] '+(al?'alerta: '+al:'sem link de CSV')+' · URL: '+u.replace(/SessionID=[^&]+/g,'SessionID=…')+'\nRESPOSTA: '+t.replace(/\s+/g,' ').replace(/^.*?<FORM/i,'<FORM').slice(0,1500)); }
+  let ef=''; try{ const js=await get('../scripts/funcoes.js'); const i=js.search(/function\s+EnviarFormulario/); ef=i>=0?js.slice(i,i+2500):'EnviarFormulario não achada ('+js.length+' chars)'; }catch(e){ ef='funcoes.js: '+e.message; }
+  throw comDbg('o Csv não veio',raioX(DOC,'TENTATIVAS:\n'+log.join('\n\n')+'\n--- EnviarFormulario:\n'+ef)); }
  const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); const iso=B.iso; const espera=ms=>new Promise(r=>setTimeout(r,ms));
  async function pcd(a,b){const s=await sid();const t=await abre(s,'031149020000');if(!/PH050158/.test(t))throw new Error('tela PH050158 não veio');
   window.__ltpAl=[];window.__ltpOpen=null;document.getElementById('ltpFr')?.remove();const fr=document.createElement('iframe');fr.id='ltpFr';fr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px';document.body.appendChild(fr);
@@ -69,12 +72,15 @@
   const fix={opcaoRel:'1',opcaoRel2:'T',idListarItens:'S',dataInicial:'01/01/'+hoje.getFullYear(),dataFinal:br(hoje),campo1Inicial:'0',campo1Final:'9999',clienteInicial:'0',clienteFinal:'99999',idVisaoMultiCdd:'C',idSelecaoMultiCdd:'T',opcao:'1'};
   const cc=[...html.matchAll(/CCmbgrupoPerfil\s*\(\s*['"]?([^,'"]*)['"]?\s*,\s*['"]([^'"]*)['"]/gi)].map(m=>[m[1].trim(),m[2].trim()]); const seg=cc.find(([,t])=>/segmentad/i.test(t));
   const sel=DOC.querySelector('select[name=grupoPerfil]'); const op=sel&&[...sel.options].find(o=>/segmentad/i.test(o.text)); const gps=seg?[seg[0]]:op?[op.value]:['5','05','99'];
-  let ult=''; for(const gp of gps){ const p=new URLSearchParams(base0); for(const k in fix) p.set(k,fix[k]); p.set('grupoPerfil',gp); const hg=DOC.querySelector('#hiddengrupoPerfil,[name=hiddengrupoPerfil]'); if(hg&&hg.name) p.set(hg.name,gp);
-   let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')];
-   if(al||!ins.some(e=>e.name==='paginaatual')){ ult=(al||(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado'))+' (grupo perfil "'+gp+'")'; continue; }
-   const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m){ ult='sem CSV (grupo perfil "'+gp+'")'; continue; }
+  const VAR=[['padrão',{}],['sem Comercial/Cliente',{campo1Inicial:'',campo1Final:'',clienteInicial:'',clienteFinal:''}],['data 6 meses',{dataInicial:br(new Date(hoje.getFullYear(),hoje.getMonth()-6,1))}],['Gerencial',{idVisaoMultiCdd:'G'}],['grupo 99 Todos',{grupoPerfil:'99'}]];
+  const log=[]; let ult='';
+  for(const gp of gps) for(const [vn,vx] of VAR){ const p=new URLSearchParams(base0); for(const k in fix) p.set(k,fix[k]); p.set('grupoPerfil',gp); for(const k in vx) p.set(k,vx[k]);
+   let t=await post(R.act,p); const al=(t.match(/alert\s*\(\s*['"]([^'"]{0,150})/)||[])[1]; const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')];
+   if(al||!ins.some(e=>e.name==='paginaatual')){ ult=(al||(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado'))+' (grupo perfil "'+p.get('grupoPerfil')+'")'; log.push('['+vn+'] '+ult+'\nENVIADO: '+[...p].map(([k,v])=>k+'='+v).join('&')+'\nRESPOSTA: '+t.replace(/\s+/g,' ').replace(/^.*?<BODY/i,'<BODY').slice(0,1500)); continue; }
+   const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m){ ult='sem CSV'; log.push('['+vn+'] sem CSV'); continue; }
+   if(vn!=='padrão') localStorage.setItem('ltp_consig_var',vn);
    return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
-  throw comDbg(ult,raioX(DOC,'TENTADO grupoPerfil: '+gps.join(' | ')+'\nOPÇÕES achadas (CCmbgrupoPerfil): '+(cc.map(x=>x.join('=')).join(' | ')||'nenhuma')+'\n--- TRECHOS:\n'+trecho(html,/CCmbgrupoPerfil\(|Segmentad/,12))); }
+  throw comDbg(ult,raioX(DOC,'TENTATIVAS:\n'+log.join('\n\n')+'\nOPÇÕES achadas (CCmbgrupoPerfil): '+(cc.map(x=>x.join('=')).join(' | ')||'nenhuma')+'\n--- TRECHOS:\n'+trecho(html,/CCmbgrupoPerfil\(|Segmentad/,12))); }
  /* 03.02.37 completa (saídas e entradas) resumida por mapa: notas, cliente, situação e itens · só o período novo (3 dias de folga); a 1ª vez pega 25 dias */
  async function mpdNotas(){ const ult=localStorage.getItem('ltp_nf_ult'); let a=new Date(Date.now()-25*864e5); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-3); if(u>a) a=u; }
   const P=nt=>({quebra1:'14',quebra1Inicial:'0',quebra1Final:'9999',dataInicial:br(a),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'9999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:nt,visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
