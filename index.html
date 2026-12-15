@@ -7333,7 +7333,11 @@ async function vasImport(files){ let cfg=null; try{ cfg=await Store.get('vas/cfg
 async function vasLoad(force){ if(S.vasD&&!force) return S.vasD; let cfg=null, M=[]; try{ cfg=await Store.get('vas/cfg'); }catch(e){} try{ M=await Store.list('vas/m'); }catch(e){}
   cfg=cfg||{}; cfg.ops=cfg.ops||{E:{},S:{}}; cfg.ops.E=cfg.ops.E||{}; cfg.ops.S=cfg.ops.S||{}; cfg.cad=cfg.cad||{};
   const P={}, R=[]; M.sort((a,b)=>a.m<b.m?-1:1).forEach(doc=>{ Object.assign(P,doc.P||{}); for(const dir of ['E','S']){ const N=doc[dir]||{}; for(const k in N){ const h=N[k]; for(const it of h[8]) R.push({dir,m:doc.m,k:dir+'|'+k,op:h[0],nf:h[1],se:h[2],st:h[3],dt:h[4],em:h[5],cli:h[6],nome:h[7],cod:it[0],q:it[1],v:it[2]}); } } });
-  S.vasD={cfg,P,R,meses:M.map(d=>d.m)}; return S.vasD; }
+  /* saídas que já estão no LogTower: 030237 da Carta de Saldo (cs/sai · remessa de vasilhame para a fábrica) · entra como saída se a mesma NF não veio pela importação */
+  let CS=null; try{ CS=await Store.get('cs/sai'); }catch(e){} const ja=new Set(R.filter(r=>r.dir==='S').map(r=>r.op+'|'+r.nf)), ms=new Set(M.map(d=>d.m));
+  if(CS&&CS.rows) for(const x of Object.values(CS.rows)){ const op=String(x[2]||'').replace(/^0+/,'')||'0', nf=String(x[1]||'').replace(/^0+/,''), cod=String(x[6]||'').replace(/^0+/,''), dt=String(x[0]||''); if(!nf||!cod||!/^\d{4}-\d{2}/.test(dt)||ja.has(op+'|'+nf)) continue;
+    if(!P[cod]) P[cod]=[String(x[7]||''),'']; R.push({dir:'S',m:dt.slice(0,7),k:'S|'+op+'|'+nf+'|cs',op,nf,se:'',st:String(x[3]||''),dt,em:dt,cli:String(x[4]||''),nome:String(x[5]||''),cod,q:+x[8]||0,v:+x[9]||0,cs:1}); ms.add(dt.slice(0,7)); }
+  S.vasD={cfg,P,R,meses:[...ms].sort()}; return S.vasD; }
 async function vasSaveCfg(cfg){ await Store.set('vas/cfg',{ops:cfg.ops,cad:cfg.cad,at:new Date().toISOString(),by:(typeof ME!=='undefined'&&ME&&ME.email)||''}); }
 async function renderCeVas(){ const el=$('#v-ce-vas'); if(!el.innerHTML) el.innerHTML='<div class="empty"><b>Carregando vasilhames…</b></div>';
   let D; try{ D=await vasLoad(); }catch(e){ el.innerHTML='<div class="empty"><b>Erro ao carregar</b>'+esc(e.message||e)+'</div>'; return; } if(curView()!=='ce-vas') return;
