@@ -36,18 +36,19 @@
    if(!aberto) throw comDbg(al[0]?'Promax: '+al[0]:'o Csv não abriu (tempo esgotado)',raioX(D()));
    return compact(await(await fetch(new URL(aberto,ifr.contentWindow.location.href),{credentials:'include'})).arrayBuffer());
   } finally{ ifr.remove(); } }
- /* 03.03.12: clicar direto em Csv gera o relatório (Douglas, 15/12) · Csv = opcao 7 (GeraCsv), data 00/00/0000, Ambev e Metalfrio = S */
- async function mapas312(){ const R=await raw('030312000000'); const DOC=R.f.ownerDocument; const s=await sid(); const subs=(DOC.querySelector('input[name=SubSessionID]')||{}).value||sub();
-  const p0=new URLSearchParams(); [...R.f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p0.set(e.name,e.value||''); });
+ /* 03.03.12: o Csv do Promax (GeraCsv → EnviarFormulario) copia os campos para o quadro escondido "bottom_rotina" (ocultoSubmit) e envia de lá · opcao 7, data 00/00/0000, Ambev/Metalfrio = S */
+ async function mapas312(){ const s=await sid(); const t0=await abre(s,'030312000000'); const dp=new DOMParser().parseFromString(t0,'text/html'); const frs=[...dp.querySelectorAll('frame')].map(f=>({n:(f.getAttribute('name')||'').toLowerCase(),src:f.getAttribute('src')}));
+  if(frs.length<2) throw new Error('rotina não abriu'); const top=frs.find(f=>/top/.test(f.n))||frs[0], rot=frs.find(f=>f.n==='rotina')||frs[1], bot=frs.find(f=>/bottom/.test(f.n))||frs[2];
+  await get(top.src); const urlR=new URL(rot.src,base).href; const hR=await get(rot.src); const DOC=new DOMParser().parseFromString(hR,'text/html'); const f=DOC.querySelector('form');
+  const p0=new URLSearchParams(); [...f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p0.set(e.name,e.value||''); });
   p0.set('dataEmissao','00/00/0000'); p0.set('idAmbev','S'); p0.set('idMetalfrio','S'); p0.set('opcao','7');
-  const urlq=pp=>base+'?SessionID='+s+'&SubSessionID='+subs+'&ppopcao='+pp+'&call=PW02126C&frame=0';
-  const VAR=[['form',R.act,{}],['ppopcao 6',urlq('6'),{ppopcao:'6'}],['ppopcao 00',urlq('00'),{}],['opcao 07',R.act,{opcao:'07'}]]; const log=[];
-  for(const [vn,u,vx] of VAR){ const p=new URLSearchParams(p0); for(const k in vx) p.set(k,vx[k]); let t=''; try{ t=await post(u,p); }catch(e){ t='ERRO '+e.message; }
+  let hB='', urlB='', actB=''; if(bot&&bot.src){ urlB=new URL(bot.src,base).href; hB=await get(bot.src); const fb=new DOMParser().parseFromString(hB,'text/html').querySelector('form'); actB=fb?new URL(fb.getAttribute('action')||urlB,urlB).href:urlB; }
+  const VAR=[['quadro bottom',actB],['quadro bottom (url)',urlB],['quadro rotina',new URL(f.getAttribute('action')||urlR,urlR).href]].filter(v=>v[1]); const log=['QUADROS: '+frs.map(x=>x.n+'='+String(x.src).replace(/SessionID=[^&]+/g,'SessionID=…')).join(' | ')];
+  for(const [vn,u] of VAR){ let t=''; try{ t=await post(u,new URLSearchParams(p0)); }catch(e){ t='ERRO '+e.message; }
    const al=(t.match(/alert\s*\(\s*['"]([^'"]{0,150})/)||[])[1]||''; const m=t.match(/(?:\.\.\/)?tmp\/rels\/[^"'\s<>)]+/i)||t.match(/["']([^"'\s<>]+\.csv(?:\.inf)?)["']/i);
-   if(m){ const href=m[1]&&!/^tmp|^\.\./.test(m[0])?m[1]:m[0]; const csv=compact(await(await fetch(new URL(href,u),{credentials:'include'})).arrayBuffer()); if(/mapa/i.test(csv.slice(0,300))){ if(vn!=='form') localStorage.setItem('ltp_312_var',vn); return csv; } log.push('['+vn+'] arquivo sem coluna Mapa: '+csv.slice(0,200)); continue; }
-   log.push('['+vn+'] '+(al?'alerta: '+al:'sem link de CSV')+' · URL: '+u.replace(/SessionID=[^&]+/g,'SessionID=…')+'\nRESPOSTA: '+t.replace(/\s+/g,' ').replace(/^.*?<FORM/i,'<FORM').slice(0,1500)); }
-  let ef=''; try{ const js=await get('../scripts/funcoes.js'); const i=js.search(/function\s+EnviarFormulario/); ef=i>=0?js.slice(i,i+2500):'EnviarFormulario não achada ('+js.length+' chars)'; }catch(e){ ef='funcoes.js: '+e.message; }
-  throw comDbg('o Csv não veio',raioX(DOC,'TENTATIVAS:\n'+log.join('\n\n')+'\n--- EnviarFormulario:\n'+ef)); }
+   if(m){ const href=m[1]&&!/^tmp|^\.\./.test(m[0])?m[1]:m[0]; const csv=compact(await(await fetch(new URL(href,u),{credentials:'include'})).arrayBuffer()); if(/mapa/i.test(csv.slice(0,300))) return csv; log.push('['+vn+'] arquivo sem coluna Mapa: '+csv.slice(0,200)); continue; }
+   log.push('['+vn+'] '+(al?'alerta: '+al:'sem link de CSV')+' · URL: '+u.replace(/SessionID=[^&]+/g,'SessionID=…')+'\nRESPOSTA: '+t.replace(/\s+/g,' ').replace(/^.*?<BODY/i,'<BODY').slice(0,2500)); }
+  throw comDbg('o Csv não veio',raioX(DOC,'TENTATIVAS:\n'+log.join('\n\n')+'\n--- QUADRO BOTTOM:\n'+hB.replace(/\s+/g,' ').slice(0,4000))); }
  const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); const iso=B.iso; const espera=ms=>new Promise(r=>setTimeout(r,ms));
  async function pcd(a,b){const s=await sid();const t=await abre(s,'031149020000');if(!/PH050158/.test(t))throw new Error('tela PH050158 não veio');
   window.__ltpAl=[];window.__ltpOpen=null;document.getElementById('ltpFr')?.remove();const fr=document.createElement('iframe');fr.id='ltpFr';fr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px';document.body.appendChild(fr);
