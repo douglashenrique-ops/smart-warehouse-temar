@@ -13,6 +13,29 @@
  async function form(call){const R=await raw(call);const p=new URLSearchParams();[...R.f.elements].forEach(e=>{if(!e.name||e.type==='checkbox'||e.type==='radio'||e.type==='button'||e.type==='submit')return;p.set(e.name,e.value||'')});return{act:R.act,p}}
  function compact(b,keep){const t=dec(b);const L=t.split(/\r?\n/).filter(l=>l.trim());const H=L[0].split(';').map(s=>s.trim());const ix=keep?keep.map(k=>H.indexOf(k)).filter(i=>i>=0):H.map((_,i)=>i);return '﻿'+L.map(l=>{const c=l.split(';');return ix.map(i=>(c[i]||'').trim()).join(';')}).join('\r\n')}
  async function gen(call,params,keep){const F=await form(call);for(const k in params)F.p.set(k,params[k]);F.p.set('opcao','1');let t=await post(F.act,F.p);const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1];if(al)throw new Error(al);const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')];if(!ins.some(e=>e.name==='paginaatual'))throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');const p2=new URLSearchParams(ins.map(e=>[e.name,e.value]));p2.set('opcao','88');p2.set('opcaorelat','3');t=await post(F.act,p2);const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/);if(!m)throw new Error('sem CSV');const b=await(await fetch(new URL(m[0],F.act),{credentials:'include'})).arrayBuffer();return compact(b,keep)}
+
+ /* raio-X da tela: campos, botões e funções JS · vai para o LogTower quando uma rotina falha (promax/dbg/…) */
+ const labTxt=e=>{ let s=''; try{ if(e.id){ const l=e.ownerDocument.querySelector('label[for="'+e.id+'"]'); if(l) s+=l.textContent; } let n=e; for(let i=0;i<6&&s.trim().length<3;i++){ n=n.nextSibling||(n.parentNode&&n.parentNode.tagName!=='FORM'?n.parentNode.nextSibling:null); if(!n) break; if(n.nodeType===1&&(n.tagName==='INPUT'||(n.querySelector&&n.querySelector('input,select')))) break; s+=n.textContent||''; } }catch(x){} return s.replace(/\s+/g,' ').trim().slice(0,60); };
+ function raioX(doc,extra){ try{ const L=[...doc.querySelectorAll('input,select,button,textarea,a[onclick],img[onclick],a[href^="javascript"]')].map(e=>[e.tagName,e.type||'',e.name||'',e.id||'',String(e.value||'').slice(0,40),e.checked?'✓':'',e.disabled?'desab.':'',e.tagName==='SELECT'?[...e.options].map(o=>(o.selected?'*':'')+o.value+'='+o.text.trim()).join('|').slice(0,400):'',(e.getAttribute('onclick')||e.getAttribute('href')||'').slice(0,200),labTxt(e)].join(' ¦ '));
+   const js=[...doc.querySelectorAll('script')].map(x=>x.src?'':x.textContent).join('\n'); const fn=(js.match(/function\s+[\w.]+\s*\([^)]*\)\s*\{[\s\S]{0,600}/g)||[]).filter(x=>/csv|process|submit|opcao|gerar|consult|visualiz/i.test(x));
+   return (extra?extra+'\n':'')+'URL/action: '+((doc.querySelector('form')||{}).action||'')+'\n'+L.join('\n')+'\n--- scripts ('+js.length+' chars):\n'+[...doc.querySelectorAll('script[src]')].map(x=>'SRC '+x.getAttribute('src')).join('\n')+'\n'+fn.join('\n\n').slice(0,30000)+'\n--- texto:\n'+String((doc.body&&(doc.body.innerText||doc.body.textContent))||'').replace(/\s+/g,' ').slice(0,3000); }catch(e){ return 'raio-X falhou: '+e.message; } }
+ const comDbg=(e,txt)=>{ const x=e instanceof Error?e:new Error(String(e)); x.dbg=txt; return x; };
+ /* tela de consulta (ex.: 03.03.12): abre num quadro escondido de verdade, clica Processar e depois Csv, como você faz na mão */
+ async function consulta(call,prep){ const s=await sid(); const t=await abre(s,call); const dp=new DOMParser().parseFromString(t,'text/html'); const fr=[...dp.querySelectorAll('frame')].map(f=>f.getAttribute('src')); if(fr.length<2) throw new Error('rotina não abriu'); await get(fr[0]);
+  document.getElementById('ltpFr2')?.remove(); const ifr=document.createElement('iframe'); ifr.id='ltpFr2'; ifr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px'; document.body.appendChild(ifr);
+  const al=[]; let aberto=null; const guarda=()=>{ try{ const W=ifr.contentWindow; if(W.__ltg) return; W.__ltg=1; W.alert=m=>al.push(String(m)); W.confirm=()=>true; W.prompt=()=>null; W.open=u=>{ aberto=String(u); return null; }; }catch(e){} };
+  const D=()=>ifr.contentDocument; const btn=re=>[...D().querySelectorAll('input[type=button],input[type=submit],button,a,img[onclick]')].find(e=>re.test((e.value||e.textContent||e.title||e.alt||'').trim()));
+  try{ await new Promise((ok,ko)=>{ ifr.onload=ok; setTimeout(()=>ko(new Error('tela não carregou')),30000); ifr.src=new URL(fr[1],base).href; }); ifr.onload=()=>guarda(); guarda();
+   if(prep) prep(D());
+   const bp=btn(/^processar$/i); if(!bp) throw comDbg('não achei o botão Processar',raioX(D()));
+   const n0=D().querySelectorAll('tr').length; bp.click();
+   let pronto=false; for(let i=0;i<240;i++){ await espera(500); guarda(); if(al.length) throw comDbg('Promax: '+al[0],raioX(D())); const bc=btn(/^csv$/i); if(bc&&!bc.disabled&&D().querySelectorAll('tr').length>n0+2){ pronto=true; break; } }
+   if(!pronto) throw comDbg('a consulta não terminou (2 min)',raioX(D()));
+   await espera(800); guarda(); btn(/^csv$/i).click();
+   for(let i=0;i<120&&!aberto&&!al.length;i++){ await espera(500); guarda(); const a=D().querySelector('a[href*=".csv"],a[href*="tmp/rels"]'); if(a){ aberto=a.getAttribute('href'); break; } }
+   if(!aberto) throw comDbg(al[0]?'Promax: '+al[0]:'o Csv não abriu (tempo esgotado)',raioX(D()));
+   return compact(await(await fetch(new URL(aberto,ifr.contentWindow.location.href),{credentials:'include'})).arrayBuffer());
+  } finally{ ifr.remove(); } }
  const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); const iso=B.iso; const espera=ms=>new Promise(r=>setTimeout(r,ms));
  async function pcd(a,b){const s=await sid();const t=await abre(s,'031149020000');if(!/PH050158/.test(t))throw new Error('tela PH050158 não veio');
   window.__ltpAl=[];window.__ltpOpen=null;document.getElementById('ltpFr')?.remove();const fr=document.createElement('iframe');fr.id='ltpFr';fr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px';document.body.appendChild(fr);
@@ -38,10 +61,10 @@
    if(e.type==='checkbox'&&/list|iten/i.test(e.name)) v=e.value||'S';
    p.set(e.name,v); });
   els.filter(e=>e.type==='checkbox'&&/list|iten/i.test(e.name)&&!e.checked).forEach(e=>p.set(e.name,e.value||'S'));
-  const tr=els.find(e=>e.type==='radio'&&/todos/i.test((e.parentElement&&e.parentElement.textContent)||'')); if(tr) p.set(tr.name,tr.value);
-  if(!nd) throw new Error('não achei os campos de data da 03.03.10.13');
-  p.set('opcao','1'); let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error(al);
-  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
+  const tr=els.find(e=>e.type==='radio'&&/^todos$/i.test(labTxt(e)))||els.find(e=>e.type==='radio'&&/^t$/i.test(e.value)); if(tr) p.set(tr.name,tr.value);
+  const DOC=R.f.ownerDocument; if(!nd) throw comDbg('não achei os campos de data da 03.03.10.13',raioX(DOC));
+  p.set('opcao','1'); let t=await post(R.act,p); const env='ENVIADO: '+[...p].map(([k,v])=>k+'='+v).join('&'); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw comDbg(al,raioX(DOC,env));
+  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw comDbg(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado',raioX(DOC,env+'\n--- RESPOSTA:\n'+t.replace(/\s+/g,' ').slice(0,4000)));
   const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
   return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
  /* 03.02.37 completa (saídas e entradas) resumida por mapa: notas, cliente, situação e itens · só o período novo (3 dias de folga); a 1ª vez pega 25 dias */
@@ -81,7 +104,7 @@
   ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
   ['03.02.37 Notas dos mapas','mpdnf','promax_030237_mapas_'+iso(hoje)+'.json',()=>mpdNotas()],
   ['030237 Vasilhames (compra e venda)','vas','promax_030237_vasilhames_'+iso(hoje)+'.csv',()=>vasNotas()],
-  ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>gen('030312000000',{})],
+  ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>consulta('030312000000')],
   ['03.11.49.02','kpmpd','promax_031149_'+iso(hoje)+'.csv',()=>pcd(ini,amanha)],
   ['02.05.02','stock','promax_020502_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'1',cdDepositoFinal:'1'})],
   ['02.05.02 todos os depósitos','ce','promax_020502_todos_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',idListarVasGarraf:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'0',cdDepositoFinal:'99'},['Armazem','Deposito','Produto','Descricao','Unidade','Saldo Atual','Transito','Disponivel','Valorizacao','Tipo','Fator','Custo Médio','Inventario'])],
@@ -103,6 +126,6 @@
  try{ await sid(); }catch(e){ B.msg('⚠ O Promax não aceitou a sessão desta aba ('+(window.__ltCands||0)+' sessão(ões) encontrada(s), '+window.frames.length+' quadros). Se você já está logado: abra qualquer rotina no menu do Promax, volte à tela inicial e clique de novo no favorito.','#ef4444'); return; }
  const files=[], lin=[];
  for(let i=0;i<JOBS.length;i++){ const [nome,q,fn,run]=JOBS[i]; B.msg(`Gerando relatórios do Promax… (${i+1}/${JOBS.length})\n${lin.join('\n')}\n⏳ ${nome}`);
-  try{ const text=await run(); files.push({q,name:fn,text}); lin.push(`✓ ${nome}: ${(text.split('\n').length-1).toLocaleString('pt-BR')} linhas`); }catch(e){ lin.push(`✕ ${nome}: ${e.message}`); } }
- if(!files.length){ B.msg('⚠ Nenhum relatório foi gerado:\n'+lin.join('\n'),'#ef4444'); return; }
+  try{ const text=await run(); files.push({q,name:fn,text}); lin.push(`✓ ${nome}: ${(text.split('\n').length-1).toLocaleString('pt-BR')} linhas`); }catch(e){ lin.push(`✕ ${nome}: ${e.message}`); if(e.dbg) files.push({q:'dbg',name:nome.replace(/[^\w.]+/g,'_'),text:'['+new Date().toISOString()+'] '+nome+' · erro: '+e.message+'\n'+e.dbg}); } }
+ if(!files.some(f=>f.q!=='dbg')){ B.msg('⚠ Nenhum relatório foi gerado:\n'+lin.join('\n'),'#ef4444'); return; }
  await B.enviar('promax',files,'Promax:\n'+lin.join('\n')); })();

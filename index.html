@@ -8417,6 +8417,7 @@ authStart();
         for(let i=0;i<20&&$('#btnProc').disabled;i++) await dorme(500); if(!$('#btnProc').disabled){ $('#btnProc').click(); await aguarda(); await dorme(3000); out.push('Saldo e movimentações: '+[...document.querySelectorAll('#procLog li')].map(l=>l.innerText).slice(-2).join(' · ')); } }
       if(by('ce').length){ cache('bt_ce',by('ce')[0]); const ct=cache('bt_cont'); await feed('#dz-ce',ct?[ct,...by('ce')]:by('ce')); out.push('Conciliação (02.05.02 todos'+(ct?' + contagem do WMS':'')+'): '+st('#dz-ce')); }
       if(by('mpdnf').length){ try{ out.push('Notas dos mapas (03.02.37): '+await mpdNfImport(by('mpdnf')[0].text)); }catch(e){ out.push('Notas dos mapas (03.02.37): erro '+(e.message||e)); } }
+      for(const f of by('dbg')){ try{ await Store.set('promax/dbg/'+f.name,{at:new Date().toISOString(),text:String(f.text).slice(0,200000)}); }catch(e){} }
       if(by('vas').length){ try{ out.push('Vasilhames (030237): '+await vasImport(by('vas').map(x=>({text:x.text})))); }catch(e){ out.push('Vasilhames (030237): erro '+(e.message||e)); } }
       if(by('consig').length){ try{ out.push('Consignação (03.03.10.13): '+await csgImport(by('consig').map(x=>({text:x.text})))); }catch(e){ out.push('Consignação (03.03.10.13): erro '+(e.message||e)); } }
       if(by('mapas').length){ try{ out.push('Mapas (03.03.12): '+await mpdImport(by('mapas'))); }catch(e){ out.push('Mapas (03.03.12): erro '+(e.message||e)); } }
