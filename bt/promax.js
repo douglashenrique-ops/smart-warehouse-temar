@@ -44,10 +44,23 @@
   const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
   const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
   return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer()); }
+ /* 03.02.37 completa (saídas e entradas) resumida por mapa: notas, cliente, situação e itens · só o período novo (3 dias de folga); a 1ª vez pega 25 dias */
+ async function mpdNotas(){ const ult=localStorage.getItem('ltp_nf_ult'); let a=new Date(Date.now()-25*864e5); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-3); if(u>a) a=u; }
+  const P=nt=>({quebra1:'14',quebra1Inicial:'0',quebra1Final:'9999',dataInicial:br(a),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'9999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:nt,visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
+  const M={}; let n=0, ok=0; const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); const dt=x=>{ const m=String(x||'').match(/(\d{2})\/(\d{2})\/(\d{4})/); return m?m[3]+'-'+m[2]+'-'+m[1]:''; }; const num=x=>{ const t=String(x||'').trim().replace(/\./g,'').replace(',','.'); const v=parseFloat(t.replace(/-$/,'')); return isNaN(v)?0:(/-$/.test(t)?-v:v); };
+  for(const [nt,tp] of [['NS','S'],['NE','E']]){ let t; try{ t=await gen('030237000000',P(nt)); }catch(e){ if(/nenhuma|não há/i.test(e.message)) continue; if(tp==='E') continue; throw e; } ok++;
+   const L=t.replace(/^﻿/,'').split(/\r?\n/); const H=(L[0]||'').split(';').map(nz); const c=re=>H.findIndex(h=>re.test(h));
+   const iM=c(/^mapa$/), iN=c(/^nota$/), iSe=c(/^serie$/), iS=c(/^status$/), iC=c(/^cliente$/), iNm=c(/^nome$/), iP=c(/^produto$/), iD=c(/^descri/), iU=c(/^unidade$/), iQ=c(/^qtde$/), iT=c(/^total$/), iE=c(/^emissao/), iO=c(/opera/);
+   if(iM<0||iN<0) throw new Error('030237 sem as colunas Mapa/Nota');
+   for(let k=1;k<L.length;k++){ const r=L[k].split(';'); const m=String(r[iM]||'').replace(/\D/g,'').replace(/^0+/,''), nf=String(r[iN]||'').replace(/\D/g,'').replace(/^0+/,''); if(!m||!nf) continue; n++;
+    const mm=M[m]=M[m]||{}; const key=tp+nf; const o=mm[key]=mm[key]||{t:tp,nf,se:String(r[iSe]||'').trim(),st:String(r[iS]||'').trim(),cli:String(r[iC]||'').trim(),nome:String(r[iNm]||'').trim(),em:dt(r[iE]),op:iO>=0?String(r[iO]||'').trim():'',v:0,it:[]};
+    const tot=num(r[iT]); o.v+=tot; if(iP>=0&&String(r[iP]||'').trim()) o.it.push([String(r[iP]).replace(/\D/g,''),String(r[iD]||'').trim(),String(r[iU]||'').trim(),num(r[iQ]),tot]); } }
+  if(!ok) throw new Error('nenhuma nota no período'); localStorage.setItem('ltp_nf_ult',iso(hoje)); return JSON.stringify({de:iso(a),ate:iso(hoje),m:M,n}); }
  const JOBS=[
   ['03.11.20','kpmpd','promax_031120_'+iso(hoje)+'.csv',()=>gen('031120000000',P20(ini,fim),K20)],
   ...(hoje.getDate()<=3?[['03.11.20 mês anterior','kpmpd','promax_031120_ant_'+iso(new Date(hoje.getFullYear(),hoje.getMonth()-1,1)).slice(0,7)+'.csv',()=>gen('031120000000',P20(new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),0)),K20)]]:[]),
   ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
+  ['03.02.37 Notas dos mapas','mpdnf','promax_030237_mapas_'+iso(hoje)+'.json',()=>mpdNotas()],
   ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>gen('030312000000',{})],
   ['03.11.49.02','kpmpd','promax_031149_'+iso(hoje)+'.csv',()=>pcd(ini,amanha)],
   ['02.05.02','stock','promax_020502_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'1',cdDepositoFinal:'1'})],
