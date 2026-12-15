@@ -7312,20 +7312,25 @@ const vasNum=x=>{ const t=String(x||'').trim().replace(/\./g,'').replace(',','.'
 const vasDt=x=>{ const m=String(x||'').match(/(\d{2})\/(\d{2})\/(\d{2,4})/); if(!m) return ''; return (m[3].length===2?'20'+m[3]:m[3])+'-'+m[2]+'-'+m[1]; };
 const vasMes=m=>{ const n=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']; return m?n[+m.slice(5,7)-1]+'/'+m.slice(2,4):''; };
 /* lê a 030237 (arquivo completo do Promax ou o resumido do botão, que traz a coluna Dir) e guarda só as linhas de vasilhame */
-function vasParse(text,dirDef,cad){ const L=String(text||'').replace(/^﻿/,'').split(/\r?\n/); const H=(L[0]||'').split(';').map(norm); const c=re=>H.findIndex(h=>re.test(h));
-  const iDir=c(/^dir$/), iO=c(/^operacao/), iDt=c(/^dt\.? ?operacao/), iE=c(/^emissao$/), iN=c(/^nota$/), iSe=c(/^serie$/), iS=c(/^status$/), iC=c(/^cliente$/), iNm=c(/^nome$/), iP=c(/^produto$/), iU=c(/^unidade$/), iD=c(/^descri/), iQ=c(/^qtde$/), iT=c(/^total$/);
-  if(iO<0||iN<0||iP<0||iQ<0||iT<0) throw new Error('não parece a 030237 com itens (faltam as colunas Operação, Nota, Produto, Qtde ou Total)');
-  if(iDir<0&&!dirDef) throw new Error('diga se o arquivo é de entrada ou de saída');
-  const M={}; let n=0, mn='', mx='';
-  for(let k=1;k<L.length;k++){ const r=L[k].split(';'); if(r.length<=iT) continue; const cod=String(r[iP]||'').replace(/\D/g,'').replace(/^0+/,''), d=String(r[iD]||'').trim(); if(!cod) continue;
-    if(!(cad[cod]||VAS_RE.test(d))) continue;
-    const dir=iDir>=0?(String(r[iDir]).trim()==='S'?'S':'E'):dirDef; const op=String(r[iO]||'').replace(/\D/g,'').replace(/^0+/,'')||'0', nf=String(r[iN]||'').replace(/\D/g,'').replace(/^0+/,''), se=String(r[iSe]||'').trim();
-    const dt=vasDt(r[iDt]), em=vasDt(r[iE]), m=(dt||em).slice(0,7); if(!nf||!/^\d{4}-\d{2}$/.test(m)) continue;
-    const o=M[m]=M[m]||{P:{},E:{},S:{}}; const key=op+'|'+nf+'|'+se; const h=o[dir][key]=o[dir][key]||[op,nf,se,String(r[iS]||'').trim(),dt||em,em||dt,String(r[iC]||'').trim(),String(r[iNm]||'').trim(),[]];
-    h[8].push([cod,vasNum(r[iQ]),Math.round(vasNum(r[iT])*100)/100]); o.P[cod]=[d,String(r[iU]||'').trim()]; n++; const dd=dt||em; if(!mn||dd<mn) mn=dd; if(!mx||dd>mx) mx=dd; }
-  return {M,n,mn,mx}; }
+function vasParser(dirDef,cad){ let H=null, I=null; const M={}; let n=0, mn='', mx='';
+  const head=l=>{ H=l.replace(/^﻿/,'').split(';').map(norm); const c=re=>H.findIndex(h=>re.test(h));
+    I={dir:c(/^dir$/),o:c(/^operacao/),dt:c(/^dt\.? ?operacao/),e:c(/^emissao$/),n:c(/^nota$/),se:c(/^serie$/),s:c(/^status$/),c:c(/^cliente$/),nm:c(/^nome$/),p:c(/^produto$/),u:c(/^unidade$/),d:c(/^descri/),q:c(/^qtde$/),t:c(/^total$/)};
+    if(I.o<0||I.n<0||I.p<0||I.q<0||I.t<0) throw new Error('não parece a 030237 com itens (faltam as colunas Operação, Nota, Produto, Qtde ou Total)');
+    if(I.dir<0&&!dirDef) throw new Error('diga se o arquivo é de entrada ou de saída'); };
+  const line=l=>{ if(!H){ if(l.trim()) head(l); return; } const r=l.split(';'); if(r.length<=I.t) return; const cod=String(r[I.p]||'').replace(/\D/g,'').replace(/^0+/,''), d=String(r[I.d]||'').trim(); if(!cod) return;
+    if(!(cad[cod]||VAS_RE.test(d))) return;
+    const dir=I.dir>=0?(String(r[I.dir]).trim()==='S'?'S':'E'):dirDef; const op=String(r[I.o]||'').replace(/\D/g,'').replace(/^0+/,'')||'0', nf=String(r[I.n]||'').replace(/\D/g,'').replace(/^0+/,''), se=String(r[I.se]||'').trim();
+    const dt=vasDt(r[I.dt]), em=vasDt(r[I.e]), m=(dt||em).slice(0,7); if(!nf||!/^\d{4}-\d{2}$/.test(m)) return;
+    const o=M[m]=M[m]||{P:{},E:{},S:{}}; const key=op+'|'+nf+'|'+se; const h=o[dir][key]=o[dir][key]||[op,nf,se,String(r[I.s]||'').trim(),dt||em,em||dt,String(r[I.c]||'').trim(),String(r[I.nm]||'').trim(),[]];
+    h[8].push([cod,vasNum(r[I.q]),Math.round(vasNum(r[I.t])*100)/100]); o.P[cod]=[d,String(r[I.u]||'').trim()]; n++; const dd=dt||em; if(!mn||dd<mn) mn=dd; if(!mx||dd>mx) mx=dd; };
+  return {line,end:()=>{ if(!H) throw new Error('arquivo vazio'); return {M,n,mn,mx}; }}; }
+function vasParse(text,dirDef,cad){ const p=vasParser(dirDef,cad); String(text||'').split(/\r?\n/).forEach(p.line); return p.end(); }
+/* arquivo grande (saídas da 030237 passam de 100 MB): lê em pedaços de 8 MB sem montar o texto inteiro */
+async function vasParseFile(file,dirDef,cad,prog){ const p=vasParser(dirDef,cad); const dec=new TextDecoder('windows-1252'); const CH=8<<20; let rest='';
+  for(let i=0;i<file.size;i+=CH){ const t=rest+dec.decode(await file.slice(i,i+CH).arrayBuffer(),{stream:i+CH<file.size}); const L=t.split(/\r?\n/); rest=L.pop(); L.forEach(p.line); if(prog) prog(Math.min(1,(i+CH)/file.size)); await new Promise(r=>setTimeout(r,0)); }
+  if(rest) p.line(rest); return p.end(); }
 async function vasImport(files){ let cfg=null; try{ cfg=await Store.get('vas/cfg'); }catch(e){} const cad=(cfg&&cfg.cad)||{}; const at=new Date().toISOString(); const msgs=[]; const ALL={};
-  for(const f of files){ const text=f.text!=null?f.text:new TextDecoder('windows-1252').decode(await f.file.arrayBuffer()); const R=vasParse(text,f.dir,cad);
+  for(const [fi,f] of files.entries()){ const R=f.text!=null?vasParse(f.text,f.dir,cad):await vasParseFile(f.file,f.dir,cad,x=>toast('Lendo '+f.file.name+' ('+(fi+1)+'/'+files.length+') · '+Math.round(x*100)+'%',60000));
     for(const [m,o] of Object.entries(R.M)){ const A=ALL[m]=ALL[m]||{P:{},E:{},S:{}}; Object.assign(A.P,o.P); Object.assign(A.E,o.E); Object.assign(A.S,o.S); }
     msgs.push((f.file?f.file.name+': ':'')+R.n.toLocaleString('pt-BR')+' itens de vasilhame'+(R.mn?' · '+brDate(R.mn)+' a '+brDate(R.mx):'')); }
   for(const [m,A] of Object.entries(ALL)){ let d=null; try{ d=await Store.get('vas/m/'+m); }catch(e){} d=d||{m,P:{},E:{},S:{}}; Object.assign(d.P,A.P); Object.assign(d.E,A.E); Object.assign(d.S,A.S); d.at=at; await Store.set('vas/m/'+m,d); }
