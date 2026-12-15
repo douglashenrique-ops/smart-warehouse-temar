@@ -6862,9 +6862,25 @@ function sheetsFor(v){ if(v==='gp-equipe') return eqSheets(); if(v==='ce') retur
     return [{name:'Capacidade',title:'Capacidade do armazém',sub,rows:ind,legend:[['r','Acima de 100%'],['y','85–100%'],['g','Abaixo de 85%']],cols:[C('Indicador',x=>x[0],{w:34}),C('Valor',x=>x[1],{w:16,rf:x=>x[2],c:x=>x[3],bold:true})]}]; }
   return null;
 }
+/* Excel genérico: abas sem formato próprio exportam as tabelas que estão na tela (com o filtro atual) · campos digitados (justificativas, selects) vão como texto */
+async function xlsxDaTela(v){ const sec=document.getElementById('v-'+v); if(!sec) return false;
+  const tabs=[...sec.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table')&&t.offsetParent!==null&&t.querySelectorAll('tbody tr').length); if(!tabs.length) return false;
+  const btn=$('#btnXlsx'); btn.disabled=true; const old=btn.textContent; btn.textContent='Gerando…';
+  try{ const wb=XLSX.utils.book_new(); const usados=new Set();
+    tabs.forEach((t,i)=>{ const c=t.cloneNode(true); c.querySelectorAll('tr').forEach(tr=>{ if(tr.querySelector(':scope > td > table')) tr.remove(); });
+      const orig=[...t.querySelectorAll('input,select,textarea')], cl=[...c.querySelectorAll('input,select,textarea')];
+      cl.forEach((e,k)=>{ const src=orig[k]; let txt=''; if(src){ if(src.type==='checkbox'||src.type==='radio') txt=src.checked?'sim':''; else if(src.tagName==='SELECT') txt=(src.options[src.selectedIndex]||{}).text||''; else txt=src.value||''; } e.replaceWith(document.createTextNode(txt)); });
+      c.querySelectorAll('button,script,style').forEach(e=>e.remove()); c.querySelectorAll('br').forEach(b=>b.replaceWith(document.createTextNode(' · ')));
+      const ws=XLSX.utils.table_to_sheet(c,{raw:true}); const rg=XLSX.utils.decode_range(ws['!ref']||'A1');
+      for(let R=rg.s.r;R<=rg.e.r;R++) for(let C=rg.s.c;C<=rg.e.c;C++){ const x=ws[XLSX.utils.encode_cell({r:R,c:C})]; if(!x||x.v==null) continue; const t0=String(x.v).trim(); const m=t0.match(/^([+-]?)(R\$\s?)?(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?\s?(%)?$/);
+        if(m&&!/^0\d/.test(m[3])){ let n=parseFloat((m[3].replace(/\./g,''))+(m[4]?'.'+m[4].slice(1):'')); if(m[1]==='-') n=-n; if(m[5]){ n=n/100; x.z='0.0%'; } else if(m[2]){ x.z='"R$" #,##0.00'; } else if(m[4]) x.z='#,##0.00'; else x.z='#,##0'; x.t='n'; x.v=n; delete x.w; } else { x.t='s'; x.v=t0; } } const larg=[]; for(let C=rg.s.c;C<=rg.e.c;C++){ let w=8; for(let R=rg.s.r;R<=Math.min(rg.e.r,300);R++){ const x=ws[XLSX.utils.encode_cell({r:R,c:C})]; if(x&&x.v!=null) w=Math.max(w,Math.min(60,String(x.v).length+2)); } larg.push({wch:w}); } ws['!cols']=larg;
+      let nome=((t.closest('.card')&&(t.closest('.card').querySelector('h3,h2,b')||{}).textContent)||'').replace(/[\\/?*\[\]:]/g,' ').trim().slice(0,28)||('Tabela '+(i+1)); while(usados.has(nome)) nome=nome.slice(0,25)+' '+(i+1); usados.add(nome); XLSX.utils.book_append_sheet(wb,ws,nome); });
+    const titulo=((sec.querySelector('h2')||{}).textContent||v).replace(/[^\p{L}\p{N} ]+/gu,'').trim().replace(/\s+/g,'_')||v;
+    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}); await saveFile(`${titulo}_${(S.date||todayStr()).split('-').reverse().join('-')}.xlsx`,buf); return true;
+  }catch(e){ toast('Erro ao gerar o Excel: '+(e.message||e)); return true; } finally{ btn.disabled=false; btn.textContent=old; } }
 $('#btnXlsx').onclick=async()=>{
   const v=curView(); if(v==='escala'&&S.ui.esVis==='vig'&&$('#esVigX')){ $('#esVigX').click(); return; } let sh=sheetsFor(v);
-  if(!sh){ toast(v==='carga'?'Nesta aba não há tabela para exportar.':'Sem dados para exportar nesta aba.'); return; }
+  if(!sh){ if(v!=='carga'&&await xlsxDaTela(v)) return; toast(v==='carga'?'Nesta aba não há tabela para exportar.':'Sem dados para exportar nesta aba.'); return; }
   const btn=$('#btnXlsx'); btn.disabled=true; const old=btn.textContent; btn.textContent='Gerando…';
   try{ const buf=await buildXlsx(sh);
     const names={vlc:'Validade_criticos',vld:'Validade',pzc:'PZC',crit:'SKUs_criticos',hs:'Historico_saida',geral:'Visao_geral',sku:'Ocupacao_x_Politica',disp:'Dispersoes',pareto:'Pareto',hist:'Historico',val:'Valorizacao',aging:'Aging_estoque_parado',palet:'Paletizacao',expurgo:'Expurgo',arm:'Capacidade_armazem'};
