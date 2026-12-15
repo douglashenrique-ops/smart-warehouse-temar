@@ -73,10 +73,11 @@
   const fix={opcaoRel:'1',opcaoRel2:'T',idListarItens:'S',dataInicial:'01/01/'+hoje.getFullYear(),dataFinal:br(hoje),campo1Inicial:'0',campo1Final:'9999',clienteInicial:'0',clienteFinal:'99999',idVisaoMultiCdd:'C',idSelecaoMultiCdd:'T',opcao:'1'};
   const cc=[...html.matchAll(/CCmbgrupoPerfil\s*\(\s*['"]?([^,'"]*)['"]?\s*,\s*['"]([^'"]*)['"]/gi)].map(m=>[m[1].trim(),m[2].trim()]); const seg=cc.find(([,t])=>/segmentad/i.test(t));
   const sel=DOC.querySelector('select[name=grupoPerfil]'); const op=sel&&[...sel.options].find(o=>/segmentad/i.test(o.text)); const gps=seg?[seg[0]]:op?[op.value]:['5','05','99'];
-  const VAR=[['padrão',{}],['sem Comercial/Cliente',{campo1Inicial:'',campo1Final:'',clienteInicial:'',clienteFinal:''}],['data 6 meses',{dataInicial:br(new Date(hoje.getFullYear(),hoje.getMonth()-6,1))}],['Gerencial',{idVisaoMultiCdd:'G'}],['grupo 99 Todos',{grupoPerfil:'99'}]];
+  const VAR=[['padrão',{}]]; /* "Nenhuma informação" = não há consignação em aberto (tudo devolvido/faturado) · Douglas, 15/12 */
   const log=[]; let ult='';
   for(const gp of gps) for(const [vn,vx] of VAR){ const p=new URLSearchParams(base0); for(const k in fix) p.set(k,fix[k]); p.set('grupoPerfil',gp); for(const k in vx) p.set(k,vx[k]);
    let t=await post(R.act,p); const al=(t.match(/alert\s*\(\s*['"]([^'"]{0,150})/)||[])[1]; const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')];
+   if(/Nenhuma informa/i.test(al||'')||(!al&&/Nenhuma informa/i.test(t))) return '\uFEFFSEM_CONSIGNACAO;'+br(hoje);
    if(al||!ins.some(e=>e.name==='paginaatual')){ ult=(al||(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado'))+' (grupo perfil "'+p.get('grupoPerfil')+'")'; log.push('['+vn+'] '+ult+'\nENVIADO: '+[...p].map(([k,v])=>k+'='+v).join('&')+'\nRESPOSTA: '+t.replace(/\s+/g,' ').replace(/^.*?<BODY/i,'<BODY').slice(0,1500)); continue; }
    const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m){ ult='sem CSV'; log.push('['+vn+'] sem CSV'); continue; }
    if(vn!=='padrão') localStorage.setItem('ltp_consig_var',vn);
