@@ -56,11 +56,31 @@
     const mm=M[m]=M[m]||{}; const key=tp+nf; const o=mm[key]=mm[key]||{t:tp,nf,se:String(r[iSe]||'').trim(),st:String(r[iS]||'').trim(),cli:String(r[iC]||'').trim(),nome:String(r[iNm]||'').trim(),em:dt(r[iE]),op:iO>=0?String(r[iO]||'').trim():'',v:0,it:[]};
     const tot=num(r[iT]); o.v+=tot; if(iP>=0&&String(r[iP]||'').trim()) o.it.push([String(r[iP]).replace(/\D/g,''),String(r[iD]||'').trim(),String(r[iU]||'').trim(),num(r[iQ]),tot]); } }
   if(!ok) throw new Error('nenhuma nota no período'); localStorage.setItem('ltp_nf_ult',iso(hoje)); return JSON.stringify({de:iso(a),ate:iso(hoje),m:M,n}); }
+
+ /* 030237 vasilhames (compra e venda): entradas com "Lista NFs de Compra" + saídas, com itens · só linhas de vasilhame · desde a última vez (3 dias de folga); a 1ª vez pega o mês */
+ const VAS_RE=/^(GFA |GARRAFA|VASILH|CASCO)|GARRAFEIRA|CHAPATEX|PALETE|\bPBR\b|BARRIL|CAIXA PLAST|CX PLAST|ENGRADADO/i;
+ const VAS_K=['Operacao .','Dt. Operacao','Emissao','Nota','Serie','Status','Cliente','Nome','Produto','Unidade','Descrição','Qtde','Total'];
+ async function genChk(call,params,chk,keep){ const R=await raw(call); const p=new URLSearchParams(); const els=[...R.f.elements];
+  els.forEach(e=>{ if(!e.name||e.type==='checkbox'||e.type==='radio'||e.type==='button'||e.type==='submit') return; p.set(e.name,e.value||''); }); for(const k in params) p.set(k,params[k]);
+  const lab=e=>{ let s=''; if(e.id){ const l=R.f.ownerDocument.querySelector('label[for="'+e.id+'"]'); if(l) s+=l.textContent; } let n=e; for(let i=0;i<6&&s.trim().length<4;i++){ n=n.nextSibling||(n.parentNode&&n.parentNode!==R.f?n.parentNode.nextSibling:null); if(!n) break; if(n.nodeType===1&&(n.tagName==='INPUT'||(n.querySelector&&n.querySelector('input')))) break; s+=n.textContent||''; } return s; };
+  let achou=0; els.filter(e=>e.type==='checkbox').forEach(e=>{ if(chk.some(re=>re.test(lab(e)))){ p.set(e.name,e.value||'S'); achou++; } });
+  if(chk.length&&!achou) throw new Error('não achei a opção "'+chk[0].source+'" na tela');
+  p.set('opcao','1'); let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error(al);
+  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
+  const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
+  return compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer(),keep); }
+ async function vasNotas(){ const ult=localStorage.getItem('ltp_vas_ult'); const a=ult?new Date(new Date(ult+'T12:00:00').getTime()-3*864e5):new Date(hoje.getFullYear(),hoje.getMonth(),1);
+  const P=nt=>({quebra1:'14',quebra1Inicial:'0',quebra1Final:'99999999',dataInicial:br(a),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'99999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'S',notas:nt,visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'});
+  const out=['Dir;'+VAS_K.join(';')]; let ok=0, err='';
+  for(const [nt,d,chk] of [['NE','E',[/NFs de Compra/i]],['NS','S',[]]]){ let t; try{ t=await genChk('030237000000',P(nt),chk,VAS_K); }catch(e){ if(/nenhuma|não há/i.test(e.message)){ ok++; continue; } err+=(d==='E'?' entradas: ':' saídas: ')+e.message; continue; } ok++;
+   const L=t.replace(/^﻿/,'').split(/\r?\n/); const iD=L[0].split(';').findIndex(h=>/^Descri/i.test(h)); for(let k=1;k<L.length;k++){ const c=L[k].split(';'); if(VAS_RE.test(c[iD]||'')) out.push(d+';'+L[k]); } }
+  if(!ok) throw new Error(err||'sem notas'); if(err) throw new Error(err); localStorage.setItem('ltp_vas_ult',iso(hoje)); return '﻿'+out.join('\r\n'); }
  const JOBS=[
   ['03.11.20','kpmpd','promax_031120_'+iso(hoje)+'.csv',()=>gen('031120000000',P20(ini,fim),K20)],
   ...(hoje.getDate()<=3?[['03.11.20 mês anterior','kpmpd','promax_031120_ant_'+iso(new Date(hoje.getFullYear(),hoje.getMonth()-1,1)).slice(0,7)+'.csv',()=>gen('031120000000',P20(new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),0)),K20)]]:[]),
   ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
   ['03.02.37 Notas dos mapas','mpdnf','promax_030237_mapas_'+iso(hoje)+'.json',()=>mpdNotas()],
+  ['030237 Vasilhames (compra e venda)','vas','promax_030237_vasilhames_'+iso(hoje)+'.csv',()=>vasNotas()],
   ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>gen('030312000000',{})],
   ['03.11.49.02','kpmpd','promax_031149_'+iso(hoje)+'.csv',()=>pcd(ini,amanha)],
   ['02.05.02','stock','promax_020502_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'1',cdDepositoFinal:'1'})],
