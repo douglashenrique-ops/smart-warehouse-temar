@@ -1416,6 +1416,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
         <span class="note">Converter em</span>
         <div class="seg" id="hsMed"><button data-v="un" class="on">Caixa</button><button data-v="pal">Palete</button></div>
         <span style="flex:1"></span>
+        <span class="note">Shelf</span><div class="seg" id="hsShelf" title="Prazo de validade do estoque (última contagem de validade)"><button data-v="" class="on">Todos</button><button data-v="30">até 30 dias</button><button data-v="60">31 a 60 dias</button><button data-v="61">acima de 60 dias</button></div>
         <button id="hsVZ" title="Mostra só os produtos com saldo e sem nenhuma saída no período">⛔ Venda zero</button>
         <span class="note" id="hsInfo"></span>
       </div>
@@ -2580,7 +2581,7 @@ function renderPalet(){
   const nf=v=>v==null?'':String(v).replace('.',',');
   $('#tblPal tbody').innerHTML=rows.map(r=>{ const sit=!r.cp?'<span class="tag st-critical">Sem paletização</span>':(r.ocp||r.ofh)?'<span class="tag st-warning">Ajustado</span>':'<span class="tag st-good">01.11</span>';
     const ce=PAL.edits[r.c]||{};
-    return `<tr><td class="l">${r.c}</td><td class="l wrap">${esc(r.d)}</td><td class="l wrapS">${esc(r.emb)}</td><td>${esc(r.un)}</td><td class="num">${f0(r.f)}</td>
+    return `<tr><td class="l">${r.c}</td><td class="l wrap">${esc(r.d)}${!grp&&SH&&SH[String(r.c)]?(()=>{ const o=SH[String(r.c)]; const cl=o.min<=30?'st-critical':o.min<=60?'st-warning':'st-ok'; return ` <span class="tag ${cl}" title="Vencimento mais próximo ${brDate(o.venc)} · até 30 d: ${o.b[30]} cx · 31–60 d: ${o.b[60]} cx · +60 d: ${o.b[61]} cx">⏳ ${o.min<0?'vencido':o.min+' d'}${shF?' · '+o.b[shF]+' cx':''}</span>`; })():''}</td><td class="l wrapS">${esc(r.emb)}</td><td>${esc(r.un)}</td><td class="num">${f0(r.f)}</td>
     <td class="num">${f0(r.cp01)}</td><td><input class="cell${ce.cp!==undefined?' chg':''}" data-c="${r.c}" data-f="cp" inputmode="decimal" value="${nf(r.ocp)}" placeholder="—"></td><td class="num"><b>${f0(r.cp)}</b></td>
     <td class="num">${r.fh01?r.fh01.toLocaleString('pt-BR',{maximumFractionDigits:5}):'–'}</td><td><input class="cell${ce.fh!==undefined?' chg':''}" data-c="${r.c}" data-f="fh" inputmode="decimal" value="${nf(r.ofh)}" placeholder="—"></td><td class="num"><b>${r.fh?r.fh.toLocaleString('pt-BR',{maximumFractionDigits:5}):'–'}</b></td>
     <td class="l">${sit}</td><td class="l note">${brDate(r.first)}</td><td class="l note">${brDate(r.last)}</td></tr>`; }).join('')||'<tr><td class="l" colspan="14">Nenhum SKU ainda — processe um dia na aba Carregar dados.</td></tr>';
@@ -6419,6 +6420,10 @@ function hsData(){
   return {rows,days,dayTot,start,end,ops:[...ops]};
 }
 function hsFmt(v){ const m=S.ui.hsMet; if(!v) return '–'; if(S.ui.hsMed==='pal') return nf1.format(v); return m==='rs'?(Math.abs(v)>=1e6?'R$ '+nf1.format(v/1e6)+' mi':Math.abs(v)>=1e3?'R$ '+nf1.format(v/1e3)+' mil':fR(v)):m==='hl'?nf1.format(v):f0(v); }
+/* shelf do estoque por produto, da última contagem de validade: dias até vencer por faixa (≤30, 31–60, >60) */
+function hsShelfIdx(){ const ds=(S.vlDates||[]).slice().sort(); const d=ds[ds.length-1]; if(!d) return null; if(S.hsShelf&&S.hsShelf.d===d) return S.hsShelf.m;
+  if(!S.hsShelfReq){ S.hsShelfReq=true; getCont(d).then(doc=>{ const m={}, hoje=todayStr(); ((doc&&doc.rows)||[]).forEach(r=>{ const c=String(r[0]), v=String(r[1]||'').slice(0,10); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return; const q=(+r[2]||0)+(+r[3]||0)/1e6; const dd=Math.round((new Date(v+'T12:00:00')-new Date(hoje+'T12:00:00'))/864e5); const o=m[c]=m[c]||{min:1e9,venc:'',b:{30:0,60:0,61:0}}; const k=dd<=30?30:dd<=60?60:61; o.b[k]+=+r[2]||0; if(dd<o.min){ o.min=dd; o.venc=v; } }); S.hsShelf={d,m}; S.hsShelfReq=false; if(curView()==='hs') renderHs(); }).catch(()=>{ S.hsShelfReq=false; S.hsShelf={d,m:{}}; }); }
+  return null; }
 function renderHs(){
   const has=!!S.agMeta; $('#hsEmpty').style.display=has?'none':''; $('#hsBody').style.display=has?'':'none'; if(!has) return;
   if(!S.agData){ $('#hsInfo').textContent='Carregando movimentações…'; loadAgData().then(renderHs).catch(e=>{ $('#hsInfo').textContent='Erro ao carregar: '+(e.message||e.code); }); return; }
@@ -6449,7 +6454,7 @@ function renderHs(){
   const u=k=>[...new Set(HR.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   fillSelect('hsClass',u('cls'),'Classificação: todas'); fillSelect('hsEmb',u('emb'),'Família: todas'); if(S.ui.hsCat) $('#hsClass').value=S.ui.hsCat;
   const q=norm($('#hsSearch').value), fc=$('#hsClass').value, fe=$('#hsEmb').value;
-  S.hsLastHR=HR; const SK=typeof HS_SK!=='undefined'?HS_SK.get():new Set(); let rows=HR.filter(r=>(!SK.size||SK.has(String(r.c)))&&(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
+  S.hsLastHR=HR; const SH=hsShelfIdx(), shF=S.ui.hsShelf||''; $$('#hsShelf button').forEach(b=>b.classList.toggle('on',b.dataset.v===shF)); const SK=typeof HS_SK!=='undefined'?HS_SK.get():new Set(); let rows=HR.filter(r=>(!shF||(SH&&SH[String(r.c)]&&SH[String(r.c)].b[shF]>0))&&(!SK.size||SK.has(String(r.c)))&&(!q||norm(r.c+' '+r.d).includes(q))&&(!fc||r.cls===fc)&&(!fe||r.emb===fe)&&(!S.ui.hsVZ||r.t===0));
   const vzN=HR.filter(r=>r.t===0).length;
   $('#hsVZ').innerHTML=S.ui.hsVZ?`⛔ Venda zero <b>(${rows.length})</b> ✕`:'⛔ Venda zero';
   $('#hsVZ').style.cssText=S.ui.hsVZ?'background:rgba(208,59,59,.15);border-color:var(--critical);color:var(--text-primary)':'';
@@ -6480,6 +6485,7 @@ function renderHs(){
   $$('#hsMet button').forEach(b=>b.style.opacity=S.ui.hsMed==='pal'?'.45':'');
 }
 $('#hsVZ').onclick=()=>{ S.ui.hsVZ=!S.ui.hsVZ; renderHs(); };
+$$('#hsShelf button').forEach(b=>b.onclick=()=>{ S.ui.hsShelf=b.dataset.v; if(b.dataset.v&&!(S.vlDates||[]).length) toast('Sem contagem de validade salva ainda'); renderHs(); });
 $('#hsOpsTg').onclick=()=>{ S.ui.hsOpsOpen=!S.ui.hsOpsOpen; try{ localStorage.setItem('ocup:hsOpsOpen',S.ui.hsOpsOpen?'1':'0'); }catch(e){} renderHs(); };
 seg('hsPer','hsPer',renderHs); seg('hsMed','hsMed',renderHs); seg('hsMet','hsMet',renderHs); seg('hsGrp','hsGrp',()=>{ S.ui.tsort.tblHs=null; renderHs(); });
 ['hsSearch','hsEmb','hsZero','hsDe','hsAte','hsVol'].forEach(id=>$('#'+id).addEventListener('input',renderHs));
@@ -6487,7 +6493,7 @@ $('#hsMarca').addEventListener('input',()=>{ $('#hsVol').value=''; renderHs(); }
 function hsMV(rows){ const hm=$('#hsMarca').value, hv=$('#hsVol').value; return !hm&&!hv?rows:rows.filter(r=>(!hm||eoMarcaOf(r)===hm)&&(!hv||eoVolOf(r)===hv)); }
 $('#hsClass').addEventListener('input',()=>{ S.ui.hsCat=$('#hsClass').value; renderHs(); });
 var HS_SK=skPicker({wrap:$('#hsSkW'),key:'ocup:hsSk',onChange:()=>renderHs(),list:()=>{ const m=new Map(); (S.hsLastHR||[]).forEach(r=>m.set(String(r.c),{c:r.c,d:r.d})); S.rows.filter(r=>r.cx>0).forEach(r=>{ if(!m.has(String(r.c))) m.set(String(r.c),{c:r.c,d:r.d}); }); return [...m.values()]; }});
-$('#hsClear').onclick=()=>{ ['hsSearch','hsClass','hsEmb','hsMarca','hsVol'].forEach(id=>$('#'+id).value=''); $('#hsZero').checked=false; S.ui.hsCat=''; S.ui.hsVZ=false; HS_SK.clear(); renderHs(); };
+$('#hsClear').onclick=()=>{ ['hsSearch','hsClass','hsEmb','hsMarca','hsVol'].forEach(id=>$('#'+id).value=''); $('#hsZero').checked=false; S.ui.hsCat=''; S.ui.hsVZ=false; S.ui.hsShelf=''; HS_SK.clear(); renderHs(); };
 
 /* ===================== VENDIDO POR DIA (02.05.01) ===================== */
 async function renderVend(){
