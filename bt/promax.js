@@ -114,12 +114,27 @@
   for(const [nt,d,chk] of [['NE','E',[/NFs de Compra/i]],['NS','S',[]]]){ let t; try{ t=await genChk('030237000000',P(nt),chk,VAS_K); }catch(e){ if(/nenhuma|não há/i.test(e.message)){ ok++; continue; } err+=(d==='E'?' entradas: ':' saídas: ')+e.message; continue; } ok++;
    const L=t.replace(/^﻿/,'').split(/\r?\n/); const iD=L[0].split(';').findIndex(h=>/^Descri/i.test(h)); for(let k=1;k<L.length;k++){ const c=L[k].split(';'); if(VAS_RE.test(c[iD]||'')) out.push(d+';'+L[k]); } }
   if(!ok) throw new Error(err||'sem notas'); if(err) throw new Error(err); localStorage.setItem('ltp_vas_ult',iso(hoje)); return '﻿'+out.join('\r\n'); }
+ /* 03.18.05 Relatório de Reposição: classificação Todas, pendentes/aprovadas/reprovadas, NF emitida e pendente; data de reposição a partir de 01/01 (1ª vez) ou últimos 60 dias */
+ async function trocas(){ const ult=localStorage.getItem('ltp_trc_ult'); let a=new Date(hoje.getFullYear(),0,1); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-60); if(u>a) a=u; }
+  const R=await raw('031805000000'); const p=new URLSearchParams(); const els=[...R.f.elements]; const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0; const lb=e=>((e.closest('td,tr,label')||e.parentElement||{}).textContent||'');
+  els.forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit') return; if(e.type==='radio'&&!e.checked) return; let v=e.value||'';
+   if(e.type==='checkbox'){ if(/hecto|qlik|z[eé] seller/i.test(lb(e))) return; p.set(e.name,e.value||'S'); return; }
+   if(e.tagName==='SELECT'){ const o=[...e.options].find(x=>/^\s*todas/i.test(x.text)); if(o) v=o.value; }
+   else if(dataRe.test(v)&&nd++===0) v=br(a);
+   p.set(e.name,v); });
+  if(!nd) throw new Error('não achei o campo Data de Reposição');
+  p.set('opcao','1'); let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error(al);
+  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
+  const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await post(R.act,p2); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
+  const out=compact(await(await fetch(new URL(m[0],R.act),{credentials:'include'})).arrayBuffer(),['Código Cliente','Nome Cliente','Solicitação Reposição','Tipo Solicitação','Data Solicitação','Hora','Status Solicitação','Data Ação','Usuario Ação','Mapa Reposição','Nota Fiscal/Serie','Status NF','Produto','Descrição Produto','Quantidade','U.M.','Valor','Justificativa','Mapa Origem','NF Origem','Placa','Nome Motorista','Nome Ajudante - Entrega','Sistema Origem','Opção de Reposição','Observação']);
+  localStorage.setItem('ltp_trc_ult',iso(hoje)); return out; }
  const JOBS=[
   ['03.11.20','kpmpd','promax_031120_'+iso(hoje)+'.csv',()=>gen('031120000000',P20(ini,fim),K20)],
   ...(hoje.getDate()<=3?[['03.11.20 mês anterior','kpmpd','promax_031120_ant_'+iso(new Date(hoje.getFullYear(),hoje.getMonth()-1,1)).slice(0,7)+'.csv',()=>gen('031120000000',P20(new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),0)),K20)]]:[]),
   ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
   ['03.02.37 Notas dos mapas','mpdnf','promax_030237_mapas_'+iso(hoje)+'.json',()=>mpdNotas()],
   ['030237 Vasilhames (compra e venda)','vas','promax_030237_vasilhames_'+iso(hoje)+'.csv',()=>vasNotas()],
+  ['03.18.05 Trocas e reposições','trc','promax_031805_'+iso(hoje)+'.csv',()=>trocas()],
   ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>mapas312()],
   ['03.11.49.02','kpmpd','promax_031149_'+iso(hoje)+'.csv',()=>pcd(ini,amanha)],
   ['02.05.02','stock','promax_020502_'+iso(hoje)+'.csv',()=>gen('020502000000',{opcaoRel:'1',idListarProdutos:'S',tpData:'E',periodoInicial:br(hoje),periodoFinal:br(hoje),cdMercadoriaInicial:'0',cdMercadoriaFinal:'9999999',cdArmazemInicial:'0',cdArmazemFinal:'99',cdDepositoInicial:'1',cdDepositoFinal:'1'})],
