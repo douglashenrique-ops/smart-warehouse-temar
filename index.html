@@ -8184,7 +8184,8 @@ async function appInit(){
 }
 
 /* ===================== login e acesso ===================== */
-async function ufn(action,payload){ const {data,error}=await SB.functions.invoke('admin-users',{body:Object.assign({action},payload||{})});
+async function ufn(action,payload,_r){ const {data,error}=await SB.functions.invoke('admin-users',{body:Object.assign({action},payload||{})});
+  if(error&&!_r&&error.context&&error.context.status===401){ try{ await SB.auth.refreshSession(); }catch(e){} return ufn(action,payload,1); }
   if(error){ let m=error.message; try{ const j=await error.context.json(); m=j.error||m; }catch(e){} throw new Error(m); } if(data&&data.error) throw new Error(data.error); return data; }
 function loginMail(v){ v=String(v||'').trim().toLowerCase().replace(/\s+/g,'.'); return v.includes('@')?v:v+'@usuario.logtower.app'; }
 async function authStart(){
