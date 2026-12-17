@@ -18,6 +18,14 @@
    L.slice(1).forEach(l=>{ const c=l.split(';'); if(iE<0||String(c[iE]||'').replace(/\D/g,'')===CNPJ){ linhas.push(l); n++; } }); }
   if(!head) throw new Error('o HBNFE não devolveu nenhuma nota no período');
   localStorage.setItem('ltp_hb_ult',B.iso(hoje));
-  await B.enviar('hbnfe',[{q:'hb',name:'hbnfe_recebidas_'+B.iso(hoje)+'.csv',text:[head].concat(linhas).join('\r\n')}],`HBNFE · ${n} NF-e recebidas da Revenda TEMAR (${br(a)} a ${br(hoje)})`);
+  const espera=tipo=>new Promise(res=>{ const f=e=>{ if(e.origin!==B.LT||!e.data||e.data.lt!==tipo) return; window.removeEventListener('message',f); res(e.data); }; window.addEventListener('message',f); setTimeout(()=>{ window.removeEventListener('message',f); res(null); },180000); });
+  const done1=espera('done'); await B.enviar('hbnfe',[{q:'hb',name:'hbnfe_recebidas_'+B.iso(hoje)+'.csv',text:[head].concat(linhas).join('\r\n')}],`HBNFE · ${n} NF-e recebidas da Revenda TEMAR (${br(a)} a ${br(hoje)})`); await done1;
+  /* produtos: o LogTower devolve as notas pendentes (fora, em trânsito, tratadas) que ainda não têm itens; baixa o XML de cada uma pela tela do HBNFE */
+  const w=window.__ltw; if(!w||w.closed) return; const pp=espera('nfpend'); w.postMessage({lt:'nfpend'},B.LT); const P=await pp; const L=(P&&P.L)||[]; if(!L.length) return;
+  const IT={}; let k=0, fal=0; const tick={}; linhas.forEach(l=>{ const c=l.split(';').map(x=>x.replace(/^"|"$/g,'').replace(/^'/,'')); const hh=head.split(';').map(x=>x.replace(/"/g,'')); const iC=hh.indexOf('chave'), iT=hh.indexOf('ticket'); if(iC>=0&&iT>=0) tick[c[iC]]=c[iT]; });
+  for(const [ch,tk0,m] of L){ k++; if(k%10===1) B.msg(`HBNFE · baixando os produtos das notas pendentes… ${k} de ${L.length}`); const tk=tk0||tick[ch]; if(!tk){ fal++; continue; }
+   try{ const r=await R.one('nfe').one('recebimento').one('xml',String(tk)).one(ch).get(); const d=new DOMParser().parseFromString(r.content,'text/xml'); const g=(p,t)=>((p.getElementsByTagName(t)[0]||{}).textContent||'').trim();
+    IT[ch]={m,it:[...d.getElementsByTagName('prod')].map(p=>[g(p,'cProd'),g(p,'xProd'),+g(p,'qCom')||0,g(p,'uCom'),+g(p,'vProd')||0])}; }catch(e){ fal++; } }
+  if(Object.keys(IT).length){ const done2=espera('done'); await B.enviar('hbnfe',[{q:'hbit',name:'hbnfe_itens_'+B.iso(hoje)+'.json',text:JSON.stringify(IT)}],`HBNFE · produtos de ${Object.keys(IT).length} NF-e pendentes${fal?` (${fal} sem XML)`:''}`); await done2; }
  }catch(e){ B.msg('⚠ HBNFE: '+((e&&e.data&&(e.data.message||e.data.error))||e.message||e.status||e)+'\nSe a sessão expirou, faça login no HBNFE e clique de novo.','#ef4444'); }
 })();
