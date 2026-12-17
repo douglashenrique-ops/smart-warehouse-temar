@@ -7855,7 +7855,8 @@ function nfRows(D){ const hoje=todayStr(), dd=(a,b)=>Math.round((new Date(b+'T12
     return {ch,cnpj,nome,num,se,cfop,em,emh,v,td,rec,g,tp,p,t,lt,dias,sit,li:p?dd(em,p[2]):null,ped:pd[0],mot:pd[1]}; });
   /* carga = notas da Ambev com o mesmo pedido de compra (produto + vasilhame/palete saem juntos) */
   const K={}; A.forEach(x=>{ if(x.g==='amb'&&x.ped&&x.tp!=='eq'&&x.sit!=='canc') (K[x.ped]=K[x.ped]||[]).push(x); });
-  A.forEach(x=>{ const k=x.g==='amb'&&x.ped&&K[x.ped]; if(!k||k.length<2) return; x.carga=k.filter(y=>y!==x); x.cinc=k.some(y=>y.sit==='imp')&&k.some(y=>y.sit!=='imp'); if(!x.mot) x.mot=(k.find(y=>y.mot)||{}).mot||''; }); return A; }
+  const dd1=(a,b)=>Math.abs(new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5; /* mesmo pedido, mesma filial, emitidas com até 1 dia de diferença e (se tiver) mesmo motorista: há pedidos que a Ambev usa em várias cargas */
+  A.forEach(x=>{ const k0=x.g==='amb'&&x.ped&&K[x.ped]; if(!k0) return; const k=k0.filter(y=>y===x||(y.cnpj===x.cnpj&&dd1(y.em,x.em)<=1&&(!x.mot||!y.mot||norm(x.mot)===norm(y.mot)))); if(k.length<2) return; x.carga=k.filter(y=>y!==x); x.cinc=k.some(y=>y.sit==='imp')&&k.some(y=>y.sit!=='imp'); if(!x.mot) x.mot=(k.find(y=>y.mot)||{}).mot||''; }); return A; }
 function nfItRow(D,x,brl){ const it=(D.IT||{})[x.ch];
   if(!it) return `<tr><td colspan="9" style="background:rgba(255,255,255,.03);padding:10px 14px" class="note">Produtos desta nota ainda não baixados. Clique no favorito <b>⚡ LogTower: atualizar HBNFE</b> com o HBNFE aberto: ele baixa o XML das notas pendentes (fora, em trânsito e tratadas).</td></tr>`;
   const tq=it.reduce((t,i)=>t+(+i[2]||0),0);
