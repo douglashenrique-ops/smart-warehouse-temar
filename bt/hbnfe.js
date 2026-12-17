@@ -26,10 +26,11 @@
   /* produtos: o LogTower devolve as notas pendentes (fora, em trânsito, tratadas) que ainda não têm itens; baixa o XML de cada uma pela tela do HBNFE */
   const w=window.__ltw; if(!w||w.closed) return; const pp=espera('nfpend'); w.postMessage({lt:'nfpend'},B.LT); const P=await pp; const L=(P&&P.L)||[]; if(!L.length) return;
   const IT={}; let k=0, fal=0; const tick={}; linhas.forEach(l=>{ const c=l.split(';').map(x=>x.replace(/^"|"$/g,'').replace(/^'/,'')); const hh=head.split(';').map(x=>x.replace(/"/g,'')); const iC=hh.indexOf('chave'), iT=hh.indexOf('ticket'); if(iC>=0&&iT>=0) tick[c[iC]]=c[iT]; });
-  for(const [ch,tk0,m] of L){ k++; if(k%10===1) B.msg(`HBNFE · baixando os produtos das notas pendentes… ${k} de ${L.length}`); const tk=tk0||tick[ch]; if(!tk){ fal++; continue; }
+  for(const [ch,tk0,m] of L){ k++; if(k%10===1) B.msg(`HBNFE · baixando o XML das notas (produtos, motorista e paletes)… ${k} de ${L.length}`); const tk=tk0||tick[ch]; if(!tk){ fal++; continue; }
    try{ const r=await R.one('nfe').one('recebimento').one('xml',String(tk)).one(ch).get(); const d=new DOMParser().parseFromString(r.content,'text/xml'); const g=(p,t)=>((p.getElementsByTagName(t)[0]||{}).textContent||'').trim();
     const inf=[...d.getElementsByTagName('infCpl')].map(x=>x.textContent).join(' '); const mot=((inf.match(/Motorista:\s*([^/|;]{2,40})/i)||[])[1]||'').trim(); const xp=((d.getElementsByTagName('xPed')[0]||{}).textContent||'').trim();
-    IT[ch]={m,mot,ped:xp,it:[...d.getElementsByTagName('prod')].map(p=>[g(p,'cProd'),g(p,'xProd'),+g(p,'qCom')||0,g(p,'uCom'),+g(p,'vProd')||0])}; }catch(e){ fal++; } }
+    const pla=((inf.match(/PLACA[^A-Z0-9]{0,4}([A-Z]{3}-?\d[A-Z0-9]\d{2})/i)||[])[1]||((d.getElementsByTagName('veicTransp')[0]||{}).textContent||'').match(/[A-Z]{3}-?\d[A-Z0-9]\d{2}/)||[''])[0]; const pal=[...d.getElementsByTagName('vol')].reduce((t,v)=>{ const e=((v.getElementsByTagName('esp')[0]||{}).textContent||''); return /PAL/i.test(e)?t+(+((v.getElementsByTagName('qVol')[0]||{}).textContent)||0):t; },0);
+    IT[ch]={m,mot,ped:xp,pla:String(pla||'').toUpperCase().replace('-',''),pal,it:[...d.getElementsByTagName('prod')].map(p=>[g(p,'cProd'),g(p,'xProd'),+g(p,'qCom')||0,g(p,'uCom'),+g(p,'vProd')||0])}; }catch(e){ fal++; } }
   if(Object.keys(IT).length){ const done2=espera('done'); await B.enviar('hbnfe',[{q:'hbit',name:'hbnfe_itens_'+B.iso(hoje)+'.json',text:JSON.stringify(IT)}],`HBNFE · produtos de ${Object.keys(IT).length} NF-e pendentes${fal?` (${fal} sem XML)`:''}`); await done2; }
  }catch(e){ B.msg('⚠ HBNFE: '+((e&&e.data&&(e.data.message||e.data.error))||e.message||e.status||e)+'\nSe a sessão expirou, faça login no HBNFE e clique de novo.','#ef4444'); }
 })();
