@@ -5195,6 +5195,10 @@ function ceBar(D,extra){ return `<div class="toolbar" style="margin-bottom:12px"
 function ceBind(){ $('#ceBack').onclick=()=>{ S.ui.ceT=null; renderCe(); }; $('#ceImpB').onclick=()=>$('#ceImpF').click(); $('#ceImpF').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) ceImport(f); }; $('#cePr').onclick=()=>copyNodeImg($('#ceCap')); }
 function ceNear(dates,d){ if(!dates.length) return null; if(dates.includes(d)) return d; const after=dates.filter(x=>x>d); return after[0]||dates[dates.length-1]; }
 /* diferença ajustada de cada item numa conciliação anterior (depósito 1), mesma regra da tela */
+/* conciliação da planilha (Excel da Ana): quando existe est/cexl/<dia>, a contagem do dia = disponível + diferença da planilha (em caixas) */
+async function ceXl(d){ if(!d) return null; return await ceDoc('cexl',d); }
+function ceXlApply(M,XL,sal){ if(!XL||!XL.itens) return false; Object.values(M).forEach(o=>{ const f=o.f>1?o.f:1, v=XL.itens[o.c]; o.cont=(o.disp||0)+(v?Math.round(v*f):0); o.rec=0; o.rc=null; o.xl=1; });
+  Object.entries(XL.itens).forEach(([k,v])=>{ if(M[k]||!v) return; const r0=(sal&&sal.rows.find(r=>r[1]===k))||[]; const f=cePB(k,r0[4]||(XL.f&&XL.f[k])||1); M[k]={c:k,d:r0[2]||(XL.desc&&XL.desc[k])||'',u:r0[3]||'',f,fP:r0[4]||1,disp:0,cu:r0[8]||(XL.cu&&XL.cu[k])||0,inv:null,cont:Math.round(v*(f>1?f:1)),en:[],xl:1}; }); return true; }
 async function ceDiaCalc(dC){ const [ci,si]=await Promise.all([ceIdx('cont'),ceIdx('saldo')]); const dS=ceNear(si,dC); if(!dS) return null;
   const [contW,sal]=await Promise.all([ci.includes(dC)?ceDoc('cont',dC):null,ceDoc('saldo',dS)]); if(!sal) return null;
   const invRows=sal.d===dC?sal.rows.filter(r=>r[0]==='1'&&r[5]!=='AG'&&r[9]>0):[]; const src=invRows.length?'inv':contW?'wms':null; if(!src) return null;
@@ -5203,7 +5207,7 @@ async function ceDiaCalc(dC){ const [ci,si]=await Promise.all([ceIdx('cont'),ceI
   const rx=await ceIdx('rec'); const t=new Date(dC+'T12:00:00'); t.setDate(t.getDate()+1); const nx=t.toISOString().slice(0,10); const recs=await Promise.all(rx.filter(x=>x===dC||x===nx).map(x=>ceDoc('rec',x))); const REC={}; recs.forEach(r=>r&&Object.assign(REC,r.itens));
   Object.entries(cont.itens).forEach(([k,[cx,un]])=>{ const r0=sal.rows.find(r=>r[1]===k)||[]; const o=M[k]=M[k]||{c:k,f:cePB(k,r0[4]||1),disp:0,cu:r0[8]||0,cont:0}; o.cont=(o.cont||0)+cx*(o.f>1?o.f:1)+un; });
   Object.values(M).forEach(o=>{ if(o.cont==null) o.cont=0; const r=REC[o.c]; if(r){ o.cont=/cx|caixa/i.test(r[1])?r[0]*(o.f>1?o.f:1):r[0]; } });
-  const [SS,J]=await Promise.all([ceSessFor(dC),ceJust(dC)]); ceApplySess(M,SS);
+  const [SS,J,XL]=await Promise.all([ceSessFor(dC),ceJust(dC),ceXl(dC)]); if(!ceXlApply(M,XL,sal)) ceApplySess(M,SS);
   const by={}; Object.values(M).filter(o=>o.disp||o.cont).forEach(o=>{ o.dif=o.cont-o.disp; ceAj(o,J); by[o.c]={dif:o.dif,difAj:o.difAj,f:o.f,cu:o.cu,js:o.js}; });
   return {d:dC,by}; }
 function ceHCell(o,h){ const x=h.by[o.c]; if(!x) return `<td class="note" title="${brDate(h.d)}: item não contado">—</td>`;
@@ -5227,7 +5231,7 @@ async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all
   const lblC=src==='inv'?'Contagem<br>Inv. ou WMS':'Contagem<br>WMS', lblI=src==='inv'?'Contagem<br>WMS':'Inventário<br>02.05.02';
   const rx=temCont&&dC?await ceIdx('rec'):[]; const nx=dC?(()=>{ const t=new Date(dC+'T12:00:00'); t.setDate(t.getDate()+1); return t.toISOString().slice(0,10); })():''; const recs=await Promise.all(rx.filter(x=>x===dC||x===nx).map(x=>ceDoc('rec',x))); const REC={}; recs.forEach(r=>r&&Object.assign(REC,r.itens));
   if(temCont&&cont){ Object.entries(cont.itens).forEach(([k,[cx,un]])=>{ const o=M[k]=M[k]||{c:k,d:cont.desc[k]||'',u:'',inv:src==='inv'&&contW?0:null,f:cePB(k,(sal.rows.find(r=>r[1]===k)||[])[4]||1),disp:0,cu:(sal.rows.find(r=>r[1]===k)||[])[8]||0,cont:0}; o.cont=(o.cont||0)+cx*(o.f>1?o.f:1)+un; }); Object.values(M).forEach(o=>{ if(o.cont==null) o.cont=0; const r=REC[o.c]; if(r){ o.rc=/cx|caixa/i.test(r[1])?r[0]*(o.f>1?o.f:1):r[0]; o.rec=1; } o.en=(cont.en||{})[o.c]||[]; }); }
-  const SS=temCont&&dC?await ceSessFor(dC):[]; const J=temCont&&dC?await ceJust(dC):{itens:{}}; if(temCont&&cont) ceApplySess(M,SS);
+  const SS=temCont&&dC?await ceSessFor(dC):[]; const J=temCont&&dC?await ceJust(dC):{itens:{}}; const XL=temCont&&cont&&dC?await ceXl(dC):null; const isXl=XL?ceXlApply(M,XL,sal):false; if(temCont&&cont&&!isXl) ceApplySess(M,SS);
   let L=Object.values(M).filter(o=>o.disp||o.cont); const F=S.ui.ceF||(temCont&&cont?'div':'all'), q=norm(S.ui.ceQ||'');
   L.forEach(o=>{ o.dif=o.cont==null?null:o.cont-o.disp; o.val=o.dif==null?0:o.dif*o.cu; ceAj(o,J); });
   await cadLoad(); L.forEach(o=>{ const t=cadGet(o.c,'tipo'); o.tp=t?(t==='Marketplace'?'mkt':'amb'):cadGet(o.c,'cnm')==='MKT'||(!/BEATS|LEBRINHA/.test(norm(o.d||'').toUpperCase())&&CAD_MKT_MARCA.some(m=>norm(o.d||'').toUpperCase().includes(m)))?'mkt':'amb'; }); const TP=S.ui.ceTp||'';
@@ -5267,7 +5271,7 @@ async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all
   const ncol=isC?(11+(hasInv?1:0)+(adm?1:0)+(HD.length?HD.length+1:0)):4;
   const recLbl=o=>o.rec===2?' <span class="dpoMand" style="background:rgba(34,197,94,.15);color:#22c55e" title="recontado pelo conferente no LogTower">recontado</span>':o.rec?' <span class="dpoMand" style="background:rgba(59,130,246,.15);color:#3b82f6">recontado</span>':'';
   const selCell=o=>!adm?'':!o.difAj?'<td></td>':o.inSess?'<td><span class="dpoMand" style="background:rgba(245,158,11,.15);color:#f59e0b">em recontagem</span></td>':`<td><input type="checkbox" data-sel="${o.c}" ${S.ceSel[o.c]?'checked':''} style="width:18px;height:18px"></td>`;
-  const V=temCont?(S.ui.ceV||'conf'):'conf'; if(isC) ceHistSave(L,dC,src);
+  const V=temCont?(S.ui.ceV||'conf'):'conf'; if(isC) ceHistSave(L,dC,isXl?'xl':src);
   if(V!=='conf'){ cap.innerHTML=`${kH}<div id="ceAn" style="margin-top:12px"><div class="note" style="padding:10px">Carregando…</div></div>`; $$('#ceCap .ceKs .kpi').forEach(c=>c.title=c.innerText.replace(/\s*\n+\s*/g,' · ')); S.ceLast={dep,D,dC,dS,temCont:isC,L:vis};
     if(V==='hi') await ceRenderHi(); else if(isC) await ceRenderAn(L,dC); else $('#ceAn').innerHTML='<div class="empty"><b>Sem contagem para este dia</b>As análises precisam da contagem do dia.</div>'; return; }
   const detRow=o=>(o.en&&o.en.length)?`<tr class="ceDet"><td></td><td colspan="${ncol-1}" class="l">${o.en&&o.en.length?`<span class="note">Endereços contados:</span> ${o.en.map(e=>`<span class="mono" style="margin-right:12px">${esc(e[0])}: ${e[1]} cx${e[2]?' + '+e[2]+' un':''}</span>`).join('')}`:''}</td></tr>`:'';
@@ -5722,7 +5726,7 @@ async function ceFamMap(){ if(S.ceFam) return S.ceFam; let x=null; try{ x=await 
 const ceEmb=c=>{ const pd=S.masters&&S.masters.pal&&S.masters.pal.data; return (pd&&pd[c]&&pd[c][1])||'Sem cadastro'; };
 async function ceHistDoc(){ if(S.ceHist) return S.ceHist; let x=null; try{ x=await Store.get('est/cehist'); }catch(e){} S.ceHist=x&&x.dias?x:{dias:{}}; return S.ceHist; }
 function ceSumm(L,dC,src){ const div=L.filter(o=>o.dif), aj=L.filter(o=>o.difAj), f=o=>o.f>1?o.f:1;
-  const r=v=>Math.round(v); return {d:dC,src:src==='inv'?'02.05.02':'WMS',itens:L.length,dif:div.length,acc:L.length?Math.round((L.length-div.length)/L.length*10000)/10000:null,
+  const r=v=>Math.round(v); return {d:dC,src:src==='xl'?'Planilha':src==='inv'?'02.05.02':'WMS',itens:L.length,dif:div.length,acc:L.length?Math.round((L.length-div.length)/L.length*10000)/10000:null,
     sobra:r(div.filter(o=>o.dif>0).reduce((a,o)=>a+o.val,0)),falta:r(div.filter(o=>o.dif<0).reduce((a,o)=>a+o.val,0)),sobraCx:r(div.filter(o=>o.dif>0).reduce((a,o)=>a+o.dif/f(o),0)),faltaCx:r(div.filter(o=>o.dif<0).reduce((a,o)=>a+o.dif/f(o),0)),
     difAj:aj.length,liqAj:r(aj.reduce((a,o)=>a+o.difAj*o.cu,0)),just:L.filter(o=>o.jq).length,origem:'LogTower'}; }
 async function ceHistSave(L,dC,src){ if(Store.ro||!dC||!L.length) return; const H=await ceHistDoc(); const s=ceSumm(L,dC,src); const old=H.dias[dC];
