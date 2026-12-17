@@ -5197,8 +5197,8 @@ function ceNear(dates,d){ if(!dates.length) return null; if(dates.includes(d)) r
 /* diferença ajustada de cada item numa conciliação anterior (depósito 1), mesma regra da tela */
 /* conciliação da planilha (Excel da Ana): quando existe est/cexl/<dia>, a contagem do dia = disponível + diferença da planilha (em caixas) */
 async function ceXl(d){ if(!d) return null; return await ceDoc('cexl',d); }
-function ceXlApply(M,XL,sal){ if(!XL||!XL.itens) return false; Object.values(M).forEach(o=>{ const f=o.f>1?o.f:1, v=XL.itens[o.c]; o.cont=(o.disp||0)+(v?Math.round(v*f):0); o.rec=0; o.rc=null; o.xl=1; });
-  Object.entries(XL.itens).forEach(([k,v])=>{ if(M[k]||!v) return; const r0=(sal&&sal.rows.find(r=>r[1]===k))||[]; const f=cePB(k,r0[4]||(XL.f&&XL.f[k])||1); M[k]={c:k,d:r0[2]||(XL.desc&&XL.desc[k])||'',u:r0[3]||'',f,fP:r0[4]||1,disp:0,cu:r0[8]||(XL.cu&&XL.cu[k])||0,inv:null,cont:Math.round(v*(f>1?f:1)),en:[],xl:1}; }); return true; }
+function ceXlApply(M,XL,sal){ if(!XL||!XL.itens) return false; /* a planilha está em caixas do Promax (fator da 02.05.02) */ const fp={}; if(sal) sal.rows.forEach(r=>{ if(r[0]==='1') fp[r[1]]=r[4]; }); Object.values(M).forEach(o=>{ const f=(fp[o.c]||o.fP||o.f)>1?(fp[o.c]||o.fP||o.f):1, v=XL.itens[o.c]; o.cont=(o.disp||0)+(v?Math.round(v*f):0); o.rec=0; o.rc=null; o.xl=1; });
+  Object.entries(XL.itens).forEach(([k,v])=>{ if(M[k]||!v) return; const r0=(sal&&sal.rows.find(r=>r[1]===k))||[]; const f=cePB(k,r0[4]||(XL.f&&XL.f[k])||1); const fq=(r0[4]||1)>1?r0[4]:1; M[k]={c:k,d:r0[2]||(XL.desc&&XL.desc[k])||'',u:r0[3]||'',f,fP:r0[4]||1,disp:0,cu:r0[8]||(XL.cu&&XL.cu[k])||0,inv:null,cont:Math.round(v*fq),en:[],xl:1}; }); return true; }
 async function ceDiaCalc(dC){ const [ci,si]=await Promise.all([ceIdx('cont'),ceIdx('saldo')]); const dS=ceNear(si,dC); if(!dS) return null;
   const [contW,sal]=await Promise.all([ci.includes(dC)?ceDoc('cont',dC):null,ceDoc('saldo',dS)]); if(!sal) return null;
   const invRows=sal.d===dC?sal.rows.filter(r=>r[0]==='1'&&r[5]!=='AG'&&r[9]>0):[]; const src=invRows.length?'inv':contW?'wms':null; if(!src) return null;
