@@ -7626,7 +7626,7 @@ async function renderTrc(){ const el=$('#v-pj-trc'); if(!el.innerHTML) el.innerH
   const pDe=CU?U.tcDe:U.tcM+'-01', pAte=CU?U.tcAte:ldM(U.tcM); const nDias=Math.round((new Date(pAte+'T12:00:00')-new Date(pDe+'T12:00:00'))/864e5)+1;
   const pvAte=addDays(pDe,-1), pvDe=addDays(pvAte,-(nDias-1)), lyDe=(+pDe.slice(0,4)-1)+pDe.slice(4), lyAte=(+pAte.slice(0,4)-1)+pAte.slice(4);
   const M=CU?'__cur':U.tcM, ix=meses.indexOf(U.tcM), Mp=CU?'__prev':(meses[ix-1]||''), My=CU?'__ly':(+U.tcM.slice(0,4)-1)+U.tcM.slice(4);
-  const inP=x=>x.d>=pDe&&x.d<=pAte; const pY=CU?lyDe.slice(0,4):pY;
+  const inP=x=>x.d>=pDe&&x.d<=pAte; const pY=CU?lyDe.slice(0,4):String(My).slice(0,4);
   const pL=m=>m==='__cur'?brDate(pDe).slice(0,5)+' a '+brDate(pAte):m==='__prev'?'período anterior ('+brDate(pvDe).slice(0,5)+' a '+brDate(pvAte).slice(0,5)+')':m==='__ly'?brDate(lyDe).slice(0,5)+' a '+brDate(lyAte):kpMl(m);
   const F=U.tcF||''; const X0=U.tcX||null; const xv=(x,k)=>k==='d'?x.d:k==='wk'?(()=>{ const d=new Date(x.d+'T12:00:00'); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.toISOString().slice(0,10); })():k==='cli'?(x.nc?x.cli+' · '+x.nc:''):k==='prod'?x.it.map(i=>i[0]+' · '+i[1]).join('|'):String(x[k]||''); const fl=x=>(!F||x.tp===F)&&(!X0||(X0.k==='prod'?xv(x,'prod').split('|').includes(X0.v):xv(x,X0.k)===X0.v)); const LF=L.filter(fl); const BM={}; LF.forEach(x=>{ (BM[x.d.slice(0,7)]=BM[x.d.slice(0,7)]||[]).push(x); }); if(CU){ BM.__cur=LF.filter(inP); BM.__prev=LF.filter(x=>x.d>=pvDe&&x.d<=pvAte); BM.__ly=LF.filter(x=>x.d>=lyDe&&x.d<=lyAte); } const BA={}; L.forEach(x=>{ (BA[x.d.slice(0,7)]=BA[x.d.slice(0,7)]||[]).push(x); }); const inM=m=>BM[m]||[];
   const ag=A=>({n:A.length,v:A.reduce((t,x)=>t+x.v,0),t:A.filter(x=>x.tp==='T'),r:A.filter(x=>x.tp==='R')});
