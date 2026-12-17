@@ -2817,8 +2817,8 @@ function vgRows(V){ const MOT=(S.kpCfg&&S.kpCfg.mot)||{}; const ERR={}; (S.kpErr
     const TT=V.tit||{}, tDt=V.atT&&Object.keys(TT).length?String(V.atT).slice(0,10):''; let sit='aberto', vp=v.valor;
     if(real){ sit='dev'; vp=0; } else if(tDt&&v.tit&&(v.em||'')<=tDt){ const tt=TT[v.tit]; if(!tt||tt.vp<=0.005){ sit='baix'; vp=0; stR='ok'; } else if(tt.vp<(tt.vo||v.valor)-0.005){ sit='parc'; vp=tt.vp; } }
     /* 4ª alçada · Promax · Efetivação: confere se o decidido (cobrar/devolver) aconteceu — saiu da espécie 31 (12.06.01) ou 030237 D/C */
-    const exp=f.fin?(f.fin.res==='devolvido'?'dev':f.fin.res==='parcial'?'par':'cob'):f.ctrl?(f.ctrl.dec==='devolver'?'dev':f.ctrl.dec==='parcial'?'par':'cob'):null;
-    let px=null, pxT=''; if(exp){ if(sit==='dev'){ px=exp==='cob'?'div':'okD'; if(px==='div') pxT='Decidido cobrar, mas o 030237 mostra '+(real==='D'?'devolvido':'cancelado'); }
+    const exp=f.fin?(f.fin.res==='devolvido'?'dev':f.fin.res==='parcial'?'par':f.fin.res==='pago'?'pag':'cob'):f.ctrl?(f.ctrl.dec==='devolver'?'dev':f.ctrl.dec==='parcial'?'par':f.ctrl.dec==='pago'?'pag':'cob'):null; /* 'pag' = motorista já pagou: só baixar o vale · vale tanto a devolução/cancelamento no 030237 quanto o título sair da espécie 31 */
+    let px=null, pxT=''; if(exp){ if(sit==='dev'){ px=exp==='cob'?'div':exp==='pag'?'okC':'okD'; if(px==='div') pxT='Decidido cobrar, mas o 030237 mostra '+(real==='D'?'devolvido':'cancelado'); }
       else if(sit==='baix'){ px=exp==='dev'?'div':'okC'; if(px==='div') pxT='Decidido devolver, mas o título saiu da espécie 31 sem devolução no 030237 (conferir se foi cobrado)'; }
       else px='ag'; }
     if(px==='div') stR=st==='ok'?'prx':st; else if(st==='ok'&&px==='ag') stR='prx';
