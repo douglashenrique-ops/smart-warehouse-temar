@@ -114,6 +114,11 @@
   for(const [nt,d,chk] of [['NE','E',[/NFs de Compra/i]],['NS','S',[]]]){ let t; try{ t=await genChk('030237000000',P(nt),chk,VAS_K); }catch(e){ if(/nenhuma|não há/i.test(e.message)){ ok++; continue; } err+=(d==='E'?' entradas: ':' saídas: ')+e.message; continue; } ok++;
    const L=t.replace(/^﻿/,'').split(/\r?\n/); const iD=L[0].split(';').findIndex(h=>/^Descri/i.test(h)); for(let k=1;k<L.length;k++){ const c=L[k].split(';'); if(VAS_RE.test(c[iD]||'')) out.push(d+';'+L[k]); } }
   if(!ok) throw new Error(err||'sem notas'); if(err) throw new Error(err); localStorage.setItem('ltp_vas_ult',iso(hoje)); return '﻿'+out.join('\r\n'); }
+ /* Notas fora (HBNFE × Promax): 030237 notas de ENTRADA com "Lista NFs de Compra", só o cabeçalho com a chave · 1ª vez desde 01/10/2026, depois os últimos 45 dias */
+ const NFO_K=['Operacao .','Dt. Operacao','Emissao','Nota','Serie','Status','Cliente','Nome','Total','Chave de Acesso NF-e'];
+ async function nfEntradas(){ const ult=localStorage.getItem('ltp_nfo_ult'); let a=new Date(2026,9,1); if(ult){ const u=new Date(new Date(ult+'T12:00:00').getTime()-45*864e5); if(u>a) a=u; }
+  const P={quebra1:'14',quebra1Inicial:'0',quebra1Final:'99999999',dataInicial:br(a),dataFinal:br(hoje),valorInicial:'0',valorFinal:'999999999',embalagemInicial:'0',embalagemFinal:'99999',mercadoriaInicial:'0',mercadoriaFinal:'9999999',statusNota:'E',itens:'N',notas:'NE',visao:'E',idStTodos:'S',idVisaoMultiCdd:'G'};
+  const t=await genChk('030237000000',P,[/NFs de Compra/i],NFO_K); localStorage.setItem('ltp_nfo_ult',iso(hoje)); return t; }
  /* 03.18.05 Relatório de Reposição: classificação Todas, pendentes/aprovadas/reprovadas, NF emitida e pendente; data de reposição a partir de 01/01 (1ª vez) ou últimos 60 dias */
  async function trocas(){ const ult=localStorage.getItem('ltp_trc_ult'); let a=new Date(hoje.getFullYear(),0,1); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-60); if(u>a) a=u; }
   const R=await raw('031805000000'); const p=new URLSearchParams(); const els=[...R.f.elements]; const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0; const lb=e=>((e.closest('td,tr,label')||e.parentElement||{}).textContent||'');
@@ -133,6 +138,7 @@
   ...(hoje.getDate()<=3?[['03.11.20 mês anterior','kpmpd','promax_031120_ant_'+iso(new Date(hoje.getFullYear(),hoje.getMonth()-1,1)).slice(0,7)+'.csv',()=>gen('031120000000',P20(new Date(hoje.getFullYear(),hoje.getMonth()-1,1),new Date(hoje.getFullYear(),hoje.getMonth(),0)),K20)]]:[]),
   ['03.03.10.13 Consignação','consig','promax_03031013_'+iso(hoje)+'.csv',()=>consig()],
   ['03.02.37 Notas dos mapas','mpdnf','promax_030237_mapas_'+iso(hoje)+'.json',()=>mpdNotas()],
+  ['030237 Notas de entrada (notas fora)','nfora','promax_030237_entradas_'+iso(hoje)+'.csv',()=>nfEntradas()],
   ['030237 Vasilhames (compra e venda)','vas','promax_030237_vasilhames_'+iso(hoje)+'.csv',()=>vasNotas()],
   ['03.18.05 Trocas e reposições','trc','promax_031805_'+iso(hoje)+'.csv',()=>trocas()],
   ['03.03.12 Mapas (situação)','mapas','promax_030312_'+iso(hoje)+'.csv',()=>mapas312()],
