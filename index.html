@@ -1874,16 +1874,22 @@ function roWarn(){ if(Date.now()-_roWarned>4000){ _roWarned=Date.now(); toast('S
 const Store={mode:'init',ro:false,_ch:null,
   async init(){ this.mode='cloud'; },
   async get(path){ const {data,error}=await SB.from('docs').select('data').eq('key',path).maybeSingle(); if(error) throw error; return data?data.data:null; },
-  async set(path,obj){ if(this.ro&&!String(path).startsWith('vales/fluxo/')){ roWarn(); return; }
+  async set(path,obj){ if(this.ro&&!String(path).startsWith('vales/fluxo/')){ roWarn(); return; } this._lcDrop(path);
     let r=await SB.from('docs').upsert({key:path,data:obj});
     if(r.error){ await new Promise(x=>setTimeout(x,900)); r=await SB.from('docs').upsert({key:path,data:obj}); }
     if(r.error) throw r.error; },
-  async del(path){ if(this.ro){ roWarn(); return; } const {error}=await SB.from('docs').delete().eq('key',path); if(error) throw error; },
-  async list(coll){ const out=[]; for(let from=0;;from+=200){ const {data,error}=await SB.from('docs').select('data').like('key',coll+'/%').order('key').range(from,from+199); if(error) throw error; out.push(...data.map(r=>r.data)); if(data.length<200) break; } return out; },
+  async del(path){ if(this.ro){ roWarn(); return; } this._lcDrop(path); const {error}=await SB.from('docs').delete().eq('key',path); if(error) throw error; },
+  /* cache curto (90 s) das listas pesadas e só de leitura: trocar de tela não baixa tudo de novo · gravar algo no mesmo prefixo limpa o cache */
+  _lc:new Map(), _lcOk:/^(kpi\/|kpi$|trc$|trc\/|nfora\/|vas\/m|mpd\/|consig\/h|bal\/|cs\/|movs?$|snaps$|puxada\/hist|prej\/|valid$|pd\/|dpo\/)/,
+  _lcDrop(path){ const p=String(path); for(const k of [...this._lc.keys()]) if(p===k||p.startsWith(k+'/')) this._lc.delete(k); },
+  async list(coll){ if(this._lcOk.test(coll)){ const c=this._lc.get(coll); if(c&&Date.now()-c.at<90e3) return c.p; const p=this._list(coll); this._lc.set(coll,{at:Date.now(),p}); p.catch(()=>this._lc.delete(coll)); return p; } return this._list(coll); },
+  async _list(coll){ const out=[]; for(let from=0;;from+=200){ const {data,error}=await SB.from('docs').select('data').like('key',coll+'/%').order('key').range(from,from+199); if(error) throw error; out.push(...data.map(r=>r.data)); if(data.length<200) break; } return out; },
   watchHist(cb,onErr){
     const load=async()=>{ try{ cb(await this.list('hist'),{fromCache:false}); }catch(e){ onErr&&onErr(e); } };
     load(); this._localHist=load; let t=null;
-    this._ch=SB.channel('docs-watch').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{ const k=(p.new&&p.new.key)||(p.old&&p.old.key)||''; if(!k||k.startsWith('hist/')){ clearTimeout(t); t=setTimeout(load,700); } }).subscribe();
+    /* só o histórico de hoje: antes o canal recebia QUALQUER documento salvo por qualquer pessoa (alguns com MB), o que deixava a tela lenta */
+    const hk='hist/'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+    this._ch=SB.channel('docs-watch').on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'key=eq.'+hk},p=>{ const k=(p.new&&p.new.key)||(p.old&&p.old.key)||''; if(!k||k.startsWith('hist/')){ clearTimeout(t); t=setTimeout(load,700); } }).subscribe();
     return ()=>SB.removeChannel(this._ch);
   }
 };
@@ -5984,7 +5990,8 @@ function kpMaps(){ const L=S.kpCfg.lim, out=[]; (S.kpEfc||[]).forEach(d=>d.rows.
     if(ed){ /* EFD: PC física até o horário limite (21:00) do próprio dia; depois da meia-noite (antes das 05:00) conta como atraso do dia anterior */ const hm=ed.slice(11,16); const [h,mi]=hm.split(':').map(Number), [lh,lmi]=lm[1].split(':').map(Number); const t=h*60+mi, lt=lh*60+lmi; const madr=h<5; o.okD=!madr&&t<=lt; o.atrD=o.okD?0:(madr?t+1440-lt:t-lt); o.hD=hm; if(o.dn!=null&&o.dn>=1){ o.okD=null; o.atrD=null; o.semLim=1; } /* rotas D1+ (voltam em outro dia) não têm horário limite */ } }
   o.xC=kjX('efc',String(m),o.okC===false); o.xD=kjX('efd',String(m),o.okD===false); out.push(o); })); return out; }
 function kpDn(car,sai,pcf){ const ed=pcf&&kpIso(pcf), b=(sai&&kpIso(sai))||(car&&kpIso(car)); if(!ed||!b) return null; let r=new Date(ed.slice(0,10)+'T12:00:00'); if(+ed.slice(11,13)<5) r=new Date(r-864e5); return Math.max(0,Math.round((r-new Date(b.slice(0,10)+'T12:00:00'))/864e5)); }
-function kpIso(s){ const m=String(s).match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/); return m?`${m[1]} ${m[2].padStart(2,'0')}:${m[3]}`:null; }
+const _kpIsoC=new Map(); function kpIso(s){ const k=String(s); const c=_kpIsoC.get(k); if(c!==undefined) return c; const r=_kpIso0(k); if(_kpIsoC.size>200000) _kpIsoC.clear(); _kpIsoC.set(k,r); return r; }
+function _kpIso0(s){ const m=String(s).match(/^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/); return m?`${m[1]} ${m[2].padStart(2,'0')}:${m[3]}`:null; }
 /* --- tela EFC/EFD (mesma estrutura) --- */
 function kpShell(k){ const D=k==='efd'; return `<div class="toolbar" style="margin-bottom:8px">
     <div class="seg" id="kpPer_${k}"></div><label class="pill">De <input type="date" id="kpDe_${k}" style="background:transparent;color:inherit;border:0;font:inherit"></label><label class="pill">até <input type="date" id="kpAte_${k}" style="background:transparent;color:inherit;border:0;font:inherit"></label>
