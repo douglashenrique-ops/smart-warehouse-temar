@@ -3555,6 +3555,8 @@ async function esSave(quiet){ const d=S.esDoc; d.at=new Date().toISOString(); aw
 function esFuncs(){ const d=S.esDoc, f=[...(d.funcoes||[])]; d.pessoas.forEach(p=>{ if(p.funcao&&!f.includes(p.funcao)) f.push(p.funcao); }); return f; }
 /* ordem na escala: ativos (e férias/afastados) primeiro, depois vagas em aberto, por último os incrementos (contratar) */
 function esStOrd(p){ return p.st==='contratar'||/INCREMENTO/i.test(p.nome||'')?2:p.st==='vaga'?1:0; }
+/* início de jornada mais comum da pessoa (minutos), para ordenar os ativos do mais cedo ao mais tarde */
+function esIni(p){ const c={}; ES_D.forEach(d=>{ const h=p.h&&p.h[d], m=h&&esM(h[0]); if(m!=null) c[m]=(c[m]||0)+1; }); const k=Object.keys(c).sort((a,b)=>c[b]-c[a]||a-b)[0]; return k==null?9999:+k; }
 function esFiltered(){ const w=S.ui.esW, fu=$('#esFun').value, tu=$('#esTur').value, st=$('#esSt').value, q=norm($('#esSearch').value);
   return S.esDoc.pessoas.filter(p=>(!fu||p.funcao===fu)&&(!tu||esTurno(p)===tu)&&(!q||norm(p.nome+' '+(p.obs||'')+' '+(p.cad||'')+' '+(p.cargo||'')).includes(q))&&(!st||(st==='alerta'?esAlerts(p,w).length:p.st===st))); }
 function esCell(p,w,i){ const d=ES_D[i]; if(!esWorks(p,w,i)) return `<td class="esFo" title="Folga (DSR)"><span>FOLGA</span></td>`; const h=p.h[d]; if(!esDur(h)) return `<td class="esX">—</td>`;
@@ -3664,7 +3666,7 @@ async function renderEscala(){
   $('#esKpis').innerHTML=kp.map(k=>`<div class="card kpi ${k[3]||''}"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
   const r=esWeekRange(w); $('#esInfo').textContent=`${w+1}ª semana do ciclo · ${r[2]} · ${esHM(hrs).replace(/:00$/,'h')} planejadas (ativos)${D.at?' · atualizado em '+new Date(D.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}${S.esSeed?' · nenhuma escala salva ainda':''}`;
   if(vis==='grade'){
-    $('#esGrade').innerHTML=F.map((f,fi)=>{ const SO=(S.ui.esSort||{})[f]; let ps=rows.filter(p=>p.funcao===f).map(p=>[p,all.indexOf(p)]).sort((a,b)=>esStOrd(a[0])-esStOrd(b[0])||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]); if(!ps.length) return '';
+    $('#esGrade').innerHTML=F.map((f,fi)=>{ const SO=(S.ui.esSort||{})[f]; let ps=rows.filter(p=>p.funcao===f).map(p=>[p,all.indexOf(p)]).sort((a,b)=>esStOrd(a[0])-esStOrd(b[0])||(esStOrd(a[0])?0:esIni(a[0])-esIni(b[0]))||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]); if(!ps.length) return '';
       if(SO){ const kf=esSortKey(SO.k,w); ps=ps.map((p,i)=>[p,kf(p),i]).sort((a,b)=>{ const x=a[1],y=b[1]; if(x==null&&y==null) return a[2]-b[2]; if(x==null) return 1; if(y==null) return -1; const c=typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y; return c*SO.d||a[2]-b[2]; }).map(x=>x[0]); }
       const nA=ps.filter(p=>p.st==='ativo').length, nV=ps.filter(p=>p.st==='vaga'||p.st==='contratar').length; let lastB=null, n=0;
       const body=ps.map(p=>{ const b=SO?1:(p.bloco||1), nb=lastB!==null&&b!==lastB; if(b!==lastB) n=0; lastB=b; n++; const tot=esWeekTot(p,w), al=esAlerts(p,w);
@@ -6259,7 +6261,7 @@ function esQlpRender(){ const D=S.esDoc, Q=D&&D.qlp; $('#esQlpCard').style.displ
   ps.filter(p=>!hit.has(p.id)).forEach(p=>L.push(['Na escala, não está no QLP','st-info',{cad:p.cad,nome:p.nome,cargo:p.cargo||'',turno:''},`${ES_TL[esTurno(p)]||''} · ${esc(p.funcao)}`]));
   $('#esQlpSub').textContent=`${Q.file} · ${Q.rows.length} pessoas · importado em ${new Date(Q.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${L.length?L.length+' divergência(s)':'tudo batendo'}`;
   $('#tblEsQlp tbody').innerHTML=L.map(([s,c,q,e])=>`<tr><td class="l"><span class="tag ${c}">${s}</span></td><td class="mono">${q.cad||''}</td><td class="l"><b>${esc(q.nome)}</b></td><td class="l">${esc(q.cargo||'')}</td><td class="l">${esc(q.turno||'')}</td><td class="l">${e}</td></tr>`).join('')||'<tr><td colspan="6" class="note">✔ Escala e QLP batendo.</td></tr>'; }
-function esSheets(sub){ if(!S.esDoc) return null; const w=S.ui.esW, F=esFuncs(), rows=esFiltered().map(p=>[p,S.esDoc.pessoas.indexOf(p)]).sort((a,b)=>F.indexOf(a[0].funcao)-F.indexOf(b[0].funcao)||esStOrd(a[0])-esStOrd(b[0])||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]);
+function esSheets(sub){ if(!S.esDoc) return null; const w=S.ui.esW, F=esFuncs(), rows=esFiltered().map(p=>[p,S.esDoc.pessoas.indexOf(p)]).sort((a,b)=>F.indexOf(a[0].funcao)-F.indexOf(b[0].funcao)||esStOrd(a[0])-esStOrd(b[0])||(esStOrd(a[0])?0:esIni(a[0])-esIni(b[0]))||(a[0].bloco||1)-(b[0].bloco||1)||a[1]-b[1]).map(x=>x[0]);
   const C=(h,vf,o={})=>Object.assign({h,v:vf},o); const r=esWeekRange(w);
   const dc=[]; ES_D.forEach((d,i)=>{ const fo=p=>!esWorks(p,w,i); const g=k=>p=>fo(p)?(k===0?'FOLGA':''):(p.h[d]&&p.h[d][k])||'';
     dc.push(C(d+' entrada',g(0),{w:9,c:p=>fo(p)?'b':null}),C(d+' saída',g(1),{w:8,c:p=>fo(p)?'b':null}),C(d+' intervalo',g(2),{w:9,c:p=>fo(p)?'b':null}),C(d+' saída',g(3),{w:8,c:p=>fo(p)?'b':null}),C(d+' total',p=>fo(p)||!esDur(p.h[d])?'':esHM(esDur(p.h[d])),{w:8,bold:true,c:p=>fo(p)?'b':null})); });
