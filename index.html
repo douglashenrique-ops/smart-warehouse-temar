@@ -1292,6 +1292,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
       <button id="esPrint" title="Copiar a escala como imagem">📋 Print</button>
       <button id="esAdd" class="adminonly">+ Pessoa</button>
       <button id="esQlpBtn" class="adminonly" title="Importar a planilha do QLP (Cadastro, Nome, Admissão, Cargo, Turno)">⬆ Importar QLP</button><input type="file" id="esQlpFile" accept=".xlsx,.xls,.csv" style="display:none">
+      <button id="esDsHist" title="Histórico de pessoas que deixaram a equipe">🗂 Desligamentos</button>
       <button id="esCicloBtn" class="adminonly" title="Data de início da 1ª semana do ciclo de 5 semanas">⚙ Ciclo</button>
       <span class="note" id="esInfo"></span>
     </div>
@@ -1329,9 +1330,10 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
     </div>
     <div class="toolbar" style="margin-bottom:10px">
       <label class="pill">Carga <select id="esMCarga" style="border:0;padding:2px"><option value="42">42 h</option><option value="44">44 h</option><option value="40">40 h</option><option value="37">37 h</option><option value="36">36 h</option></select></label>
-      <label class="pill">Situação <select id="esMSt" style="border:0;padding:2px"><option value="ativo">Ativo</option><option value="vaga">Vaga em aberto</option><option value="contratar">Contratar</option><option value="afastado">Afastado</option><option value="ferias">Férias</option></select></label>
+      <label class="pill">Situação <select id="esMSt" style="border:0;padding:2px"><option value="ativo">Ativo</option><option value="vaga">Vaga em aberto</option><option value="contratar">Contratar</option><option value="afastado">Afastado</option><option value="ferias">Férias</option><option value="deslig_e">Desligado pela empresa</option><option value="deslig_p">Pediu desligamento</option></select></label>
       <label class="pill" title="Agrupa as linhas dentro da função, como os blocos da planilha">Bloco <input type="number" id="esMBloco" min="1" max="9" style="width:44px;background:transparent;color:inherit;border:0;font:inherit"></label>
       <input type="search" id="esMObs" placeholder="Observação (ex.: substitui Mathaus)" style="flex:1;min-width:200px">
+      <div id="esMDesl" style="display:none;width:100%;padding:8px 10px;border:1px solid var(--neg2);border-radius:10px;margin-top:4px"><b style="color:var(--neg2)">Desligamento</b> · data <input type="date" id="esMDsDt"> <input type="search" id="esMDsMot" placeholder="Motivo (opcional)" style="min-width:220px"><div class="note" id="esMDsN" style="margin-top:4px"></div></div>
     </div>
     <div class="grid row2b" style="gap:14px">
       <div><div class="note" style="margin-bottom:6px"><b>Horário por dia</b> · entrada, saída p/ intervalo, volta, saída</div><table class="esEd" id="esMHor"></table>
@@ -3536,6 +3538,12 @@ function esAlerts(p,w){ const A=[]; const ds=[...new Set(p.dsr[w]||[])];
 function esCycle(){ const c=(S.esDoc&&S.esDoc.ciclo)||'2026-11-30'; return new Date(c+'T12:00:00'); }
 /* segundas-feiras deste mês e do próximo que caem na semana k do ciclo (o ciclo de 5 semanas se repete sozinho) */
 function esCicDatas(k){ const t=new Date(), a=esMonday(new Date(t.getFullYear(),t.getMonth(),1)), out=[]; for(let i=0;i<10;i++){ const d=new Date(a); d.setDate(d.getDate()+7*i); if(esWeekOf(d)===k) out.push(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')); } return out.join(' · '); }
+/* nome da linha que fica em aberto quando alguém sai: VAGA EM ABERTO - SUBST. EDUARDO COSTA */
+function esVagaNome(n){ return 'VAGA EM ABERTO - SUBST. '+(nm2t(n)||String(n||'').trim()).toUpperCase(); }
+function esDsHistShow(){ const L=((S.esDoc&&S.esDoc.deslig)||[]).slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||''));
+  const tb=L.length?`<div style="max-height:60vh;overflow:auto;margin-top:8px"><table class="tbl"><thead><tr><th>Data</th><th class="l">Nome</th><th class="l">Função</th><th class="l">Tipo</th><th>Admissão</th><th>Tempo de casa</th><th class="l">Motivo</th><th class="l">Registrado por</th></tr></thead><tbody>${L.map(x=>{ const m=x.adm&&x.dt?Math.max(0,Math.round((new Date(x.dt)-new Date(x.adm))/864e5/30.44)):null; return `<tr><td>${brDate(x.dt)}</td><td class="l"><b>${esc(x.nome)}</b>${x.cad?` <small class="note">${x.cad}</small>`:''}</td><td class="l">${esc(x.funcao||'')}</td><td class="l"><span class="tag ${x.tipo==='Pediu desligamento'?'st-warning':'st-critical'}">${esc(x.tipo)}</span></td><td>${x.adm?brDate(x.adm):'—'}</td><td>${m==null?'—':m<12?m+' mes'+(m===1?'':'es'):(m/12).toFixed(1).replace('.',',')+' anos'}</td><td class="l">${esc(x.mot||'')}</td><td class="l"><small>${esc(String(x.by||'').split(/[\s@]/)[0])}</small></td></tr>`; }).join('')}</tbody></table></div>`:'<p class="note">Nenhum desligamento registrado ainda. Para registrar, abra a pessoa na escala e mude a Situação para "Desligado pela empresa" ou "Pediu desligamento".</p>';
+  const nE=L.filter(x=>x.tipo!=='Pediu desligamento').length;
+  confirmBox(`<b>🗂 Histórico de desligamentos</b> · ${L.length} pessoa${L.length===1?'':'s'}${L.length?` · ${nE} pela empresa · ${L.length-nE} pediram desligamento`:''}${tb}`); }
 function esMonday(d){ const x=new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
 function esWeekOf(d){ const n=Math.round((esMonday(d)-esCycle())/864e5/7); return n<0?0:n%5; }
 function esWeekRange(k){ const c=esCycle(), m=esMonday(new Date()); let n=Math.max(0,Math.floor(Math.round((m-c)/864e5/7)/5)); const st=new Date(c); st.setDate(st.getDate()+(n*5+k)*7); const en=new Date(st); en.setDate(en.getDate()+6); const f=x=>x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}); return [st,en,f(st)+'–'+f(en)]; }
@@ -3727,7 +3735,7 @@ function esOpen(id,copy){ const D=S.esDoc; let p=id?D.pessoas.find(x=>x.id===id)
   if(copy) p.nome=p.nome+' (cópia)'; S.esEd={p,id:isNew?null:id};
   $('#esMTit').textContent=isNew?(copy?'Duplicar pessoa':'Nova pessoa'):'Editar pessoa'; $('#esMDel').style.display=isNew?'none':'';  $('#esMDup').style.display=isNew?'none':'';
   $('#esMNome').value=p.nome; $('#esMFun').value=p.funcao; $('#esMCarga').value=String(p.carga); if($('#esMCarga').value!==String(p.carga)){ $('#esMCarga').insertAdjacentHTML('beforeend',`<option value="${p.carga}">${p.carga} h</option>`); $('#esMCarga').value=String(p.carga); }
-  $('#esMCad').value=p.cad||''; $('#esMCargo').value=p.cargo||''; $('#esMAdm').value=p.adm||''; $('#esMSt').value=p.st; $('#esMBloco').value=p.bloco||1; $('#esMObs').value=p.obs||'';
+  $('#esMCad').value=p.cad||''; $('#esMCargo').value=p.cargo||''; $('#esMAdm').value=p.adm||''; $('#esMSt').value=p.st; $('#esMDesl').style.display='none'; $('#esMDsDt').value=todayStr(); $('#esMDsMot').value=''; $('#esMBloco').value=p.bloco||1; $('#esMObs').value=p.obs||'';
   const ti=(d,k)=>`<input type="time" data-d="${d}" data-k="${k}" value="${(p.h[d]&&p.h[d][k])||''}">`;
   $('#esMHor').innerHTML=`<tr><th>Dia</th><th>Entrada</th><th>Saída</th><th>Volta</th><th>Saída</th><th>Total</th></tr>`+ES_D.map(d=>`<tr><th>${d}</th>${[0,1,2,3].map(k=>`<td>${ti(d,k)}</td>`).join('')}<td class="tt" data-tt="${d}"></td></tr>`).join('');
   const op=v=>ES_D.map(d=>`<option${d===v?' selected':''}>${d}</option>`).join('');
@@ -3784,7 +3792,14 @@ function esBind(){
   $('#esMAno').onclick=()=>esAnoOpen(Object.assign({},esRead()));
   $('#esMDsrAll').onclick=()=>{ [0,1].forEach(i=>{ const v=$(`#esMDsr select[data-w="0"][data-i="${i}"]`).value; [1,2,3,4].forEach(k=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value=v); }); esChk(); };
   $('#esMDup').onclick=()=>{ const id=S.esEd.id; esOpen(id,true); };
+  $('#esMSt').onchange=()=>{ const v=$('#esMSt').value, on=/^deslig/.test(v); $('#esMDesl').style.display=on?'':'none'; if(on) $('#esMDsN').textContent=`Ao salvar, ${$('#esMNome').value.trim()||'a pessoa'} vai para o histórico de desligamentos e esta linha vira "${esVagaNome($('#esMNome').value)}" (mesma função, horário e folgas).`; };
+  $('#esDsHist').onclick=esDsHistShow;
   $('#esMSave').onclick=async()=>{ const p=esRead(); if(!p.nome||!p.funcao){ toast('Informe nome e função'); return; } const D=S.esDoc;
+    if(/^deslig/.test(p.st)){ if(!S.esEd.id){ toast('Desligamento só vale para quem já está na escala'); return; } const dt=$('#esMDsDt').value; if(!dt){ toast('Informe a data do desligamento'); return; }
+      const tipo=p.st==='deslig_e'?'Desligado pela empresa':'Pediu desligamento', vn=esVagaNome(p.nome);
+      if(!await confirmBox(`<b>${esc(p.nome)}</b> · ${esc(p.funcao)}<br>${tipo} em ${brDate(dt)}.<br><br>A pessoa vai para o histórico de desligamentos e a linha fica como <b>${esc(vn)}</b>.`)) return;
+      (D.deslig=D.deslig||[]).push({nome:p.nome,cad:p.cad||null,funcao:p.funcao,cargo:p.cargo||'',adm:p.adm||null,dt,tipo,mot:$('#esMDsMot').value.trim(),by:(ME&&(ME.nome||ME.email))||'',at:new Date().toISOString()});
+      p.obs=`Vaga de ${p.nome} · ${tipo.toLowerCase()} em ${brDate(dt)}`; p.nome=vn; p.st='vaga'; p.cad=null; p.adm=null; }
     if(S.esEd.id){ const i=D.pessoas.findIndex(x=>x.id===S.esEd.id); D.pessoas[i]=Object.assign(p,{id:S.esEd.id}); } else { p.id='p'+Date.now().toString(36); D.pessoas.push(p); }
     if(!(D.funcoes||[]).includes(p.funcao)) (D.funcoes=D.funcoes||[]).push(p.funcao);
     $('#esModal').classList.remove('on'); await esSave(); renderEscala(); };
