@@ -3523,6 +3523,8 @@ function esWeekTot(p,w){ let t=0; ES_D.forEach((d,i)=>{ if(esWorks(p,w,i)) t+=es
 function esAlerts(p,w){ const A=[]; const ds=[...new Set(p.dsr[w]||[])];
   if(ds.length!==2) A.push(`${ds.length} folga${ds.length===1?'':'s'} na semana (5x2 pede 2)`);
   const miss=ES_D.filter((d,i)=>esWorks(p,w,i)&&!esDur(p.h[d])); if(miss.length) A.push('sem horário em '+miss.join(', '));
+  /* domingo: pode trabalhar no máximo 2 domingos seguidos; o 3º é folga (inverte com o sábado). O ciclo de 5 semanas se repete. */
+  if(esDur(p.h.DOM)&&esWorks(p,w,6)){ let n=0; for(let k=0;k<5&&esWorks(p,(w-k+5)%5,6);k++) n++; if(n>=3) A.push(n>=5?'trabalha todos os domingos (precisa folgar 1 a cada 3)':'3º domingo seguido trabalhado (folgar este domingo e trabalhar o sábado)'); }
   const tot=esWeekTot(p,w); if(!miss.length&&Math.abs(tot-p.carga*60)>1) A.push(`carga de ${esHM(tot)} (contrato ${p.carga}h)`);
   { const lg=ES_D.filter((d,i)=>esWorks(p,w,i)&&esAteInt(p.h[d])>240); if(lg.length) A.push(`mais de 4h até o intervalo em ${lg.join(', ')} (máx. 4h)`); }
   ES_D.forEach((d,i)=>{ if(!esWorks(p,w,i)||!p.h[d]) return; const du=esDur(p.h[d]), it=esInt(p.h[d]);
@@ -3733,7 +3735,7 @@ function esOpen(id,copy){ const D=S.esDoc; let p=id?D.pessoas.find(x=>x.id===id)
   $$('#esModal input,#esModal select').forEach(el=>el.oninput=esChk); /* horário e folgas são manuais: digitar o horário não mexe mais nas folgas nem no sábado */ if($('#esMAutoN')) $('#esMAutoN').textContent=''; if($('#esMCic')){ $('#esMCic').value=p.cicIni||esIso(esMonday(new Date())); $('#esMCic').oninput=esChk; } esChk(); $('#esModal').classList.add('on'); }
 function esRead(){ const p=S.esEd.p; p.nome=$('#esMNome').value.trim().toUpperCase(); p.funcao=$('#esMFun').value.trim(); p.carga=+$('#esMCarga').value; p.st=$('#esMSt').value; p.bloco=Math.max(1,+$('#esMBloco').value||1); p.obs=$('#esMObs').value.trim(); p.cad=+$('#esMCad').value||null; p.cargo=$('#esMCargo').value.trim(); p.adm=$('#esMAdm').value||null;
   ES_D.forEach(d=>{ const v=[0,1,2,3].map(k=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`).value||''); p.h[d]=v[0]&&v[1]?v:null; });
-  p.dsr=[0,1,2,3,4].map(k=>[0,1].map(i=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value)); if($('#esMCic')&&esDur(p.h.DOM)) p.cicIni=$('#esMCic').value||p.cicIni||null; return p; }
+  p.dsr=[0,1,2,3,4].map(k=>[0,1].map(i=>$(`#esMDsr select[data-w="${k}"][data-i="${i}"]`).value)); if($('#esMCic')&&esDur(p.h.DOM)) p.cicIni=$('#esMCic').value||p.cicIni||null; p.subDom=null; esNormDom({pessoas:[p]}); return p; }
 /* horário manda na folga: os dias sem horário viram a Folga 1/Folga 2 nas 5 semanas (só quando sobram 1 ou 2 dias sem horário).
    Quem trabalha domingo: folga no domingo na 3ª e 5ª semana (nunca mais de 2 domingos seguidos — Lei 10.101, art. 6º) e trabalha o sábado no lugar, com o horário do domingo */
 function esAutoDsr(){ const P=S.esEd.p, inp=(d,k)=>$(`#esMHor input[data-d="${d}"][data-k="${k}"]`), hasH=d=>!!(inp(d,0).value&&inp(d,1).value), n=$('#esMAutoN');
