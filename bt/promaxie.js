@@ -4,6 +4,8 @@
  if(!/promaxcloud\.com\.br/.test(location.host)){ alert('Use este favorito com o Promax aberto.'); return; }
  const SHIM=function(W){
   if(W.__ltVB) return; W.__ltVB=1;
+  /* document.parentWindow é do IE (no Chrome é document.defaultView): o Promax usa para achar o quadro que envia o formulário */
+  try{ const DP=W.Document&&W.Document.prototype; if(DP&&!('parentWindow' in DP)) Object.defineProperty(DP,'parentWindow',{get(){ return this.defaultView; },configurable:true}); }catch(e){}
   const isA=c=>/^[A-Za-z]$/.test(c), isN=c=>/^[0-9]$/.test(c);
   const undo=s=>String(s).toUpperCase().replace(/9/g,' ').replace(/A/g,' ').replace(/X/g,' ');
   const lixo=(str,cM,xM)=>{ str=String(str==null?'':str); let cR=String(xM||''); const cE=undo(cM);
