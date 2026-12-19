@@ -34,5 +34,8 @@
    for(let i=0;i<w.frames.length;i++) cobre(w.frames[i],n+1); }catch(e){} };
  if(window.__ltVBtimer) clearInterval(window.__ltVBtimer);
  window.__ltVBtimer=setInterval(()=>{ for(const j of janelas) cobre(j,0); },700); for(const j of janelas) cobre(j,0);
- const t=document.createElement('div'); t.textContent='✓ Promax no Chrome ativado nesta aba (vale para as rotinas abertas daqui)'; t.style.cssText='position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#14532d;color:#fff;padding:10px 14px;border-radius:10px;font:13px Arial;box-shadow:0 4px 18px rgba(0,0,0,.4)'; (document.body||document.documentElement).appendChild(t); setTimeout(()=>t.remove(),5000);
+ /* a tela do menu é um frameset: o aviso vai no quadro que tem conteúdo (o maior) */
+ let alvo=null, area=0; const acha=(w,n)=>{ if(n>4) return; try{ const b=w.document.body; if(b&&b.tagName==='BODY'){ const a=(w.innerWidth||0)*(w.innerHeight||0); if(a>area){ area=a; alvo=w; } } for(let i=0;i<w.frames.length;i++) acha(w.frames[i],n+1); }catch(e){} }; acha(window,0);
+ if(!alvo){ alert('✓ Promax no Chrome ativado nesta aba (vale para as rotinas abertas daqui)'); }
+ else { const D=alvo.document, t=D.createElement('div'); t.textContent='✓ Promax no Chrome ativado nesta aba (vale para as rotinas abertas daqui)'; t.style.cssText='position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#14532d;color:#fff;padding:12px 16px;border-radius:10px;font:bold 14px Arial;box-shadow:0 4px 18px rgba(0,0,0,.4)'; D.body.appendChild(t); setTimeout(()=>t.remove(),6000); }
 })();
