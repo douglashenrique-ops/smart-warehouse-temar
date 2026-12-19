@@ -67,7 +67,8 @@
    return {n:L.length,c:C}; }
  const pad2=n=>String(n).padStart(2,'0'); const H0=new Date(); let vaz=0, lote={}, tot=0; const out={m:{},disc};
  const manda=async fim=>{ const k=Object.keys(lote); if(!k.length&&!fim) return; await B.enviar('wmshist',[{q:'wmshist',name:'hist.json',text:JSON.stringify({m:lote,disc,fim:!!fim})}],`Histórico da montagem: ${tot} mês(es) lidos${fim?' · concluído':''}`); lote={}; await esp(3000); };
- for(let k=0;k<96&&vaz<3;k++){ const a=new Date(H0.getFullYear(),H0.getMonth()-k,1), b=k===0?new Date(H0.getFullYear(),H0.getMonth(),H0.getDate()):new Date(H0.getFullYear(),H0.getMonth()-k+1,0); const mk=a.getFullYear()+'-'+pad2(a.getMonth()+1);
+ const MAXK=window.__ltHist==='mes'?2:96; /* depois do histórico completo: só mês atual e anterior, 1x por dia */
+ for(let k=0;k<MAXK&&vaz<3;k++){ const a=new Date(H0.getFullYear(),H0.getMonth()-k,1), b=k===0?new Date(H0.getFullYear(),H0.getMonth(),H0.getDate()):new Date(H0.getFullYear(),H0.getMonth()-k+1,0); const mk=a.getFullYear()+'-'+pad2(a.getMonth()+1);
    B.msg(`📚 Histórico da montagem (pode continuar usando o computador)\nLendo ${pad2(a.getMonth()+1)}/${a.getFullYear()}… (${tot} meses prontos)\nNão feche esta aba do WMS.`);
    const o={}; try{ o.pi=await piMes(a,b); }catch(e){ o.piErr=String(e.message||e).slice(0,80); }
    o.rep={}; for(const id of IDS){ try{ o.rep[id]=await repMes(id,a,b); }catch(e){ o.rep[id]={err:String(e.message||e).slice(0,60)}; } }
