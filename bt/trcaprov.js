@@ -1,0 +1,58 @@
+/* Botão "LogTower: aprovar trocas" — roda no Promax (tela do menu, já logado).
+   1) lê a 03.18.05 da data escolhida e separa as TROCAS (justificativa Produto avariado / Quebra) pendentes;
+   2) abre a 03.18.04 escondida nesta aba, consulta a data, marca "A" só nessas solicitações e clica em Salvar;
+   3) mostra o resultado e registra no LogTower. Reposições e o resto ficam como estão. */
+(async()=>{ const B=window.LTB; const msg=(t,c)=>B.msg(t,c);
+ if(!/promaxcloud\.com\.br/.test(location.host)){ msg('⚠ Use este favorito com o Promax aberto (tela do menu).','#ef4444'); return; }
+ const esp=ms=>new Promise(r=>setTimeout(r,ms)), pad=n=>String(n).padStart(2,'0'), br=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+ const ontem=new Date(Date.now()-864e5); const dt=String(window.__ltDry?window.__ltDryDt:(prompt('Aprovar as TROCAS pendentes abertas em qual dia? (dd/mm/aaaa)',br(ontem))||'')).trim();
+ if(!/^\d{2}\/\d{2}\/\d{4}$/.test(dt)){ msg('Cancelado.'); return; }
+ const TROCA=/^(PRODUTO AVARIADO|QUEBRA)$/;
+ const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
+ /* sessão desta aba (a mesma que a tela usa) */
+ const sids=[]; const olha=(w,n)=>{ if(n>4) return; try{ [w.location.href,...[...w.document.querySelectorAll('frame,iframe,a,form')].map(e=>e.getAttribute('src')||e.getAttribute('href')||e.getAttribute('action')||'')].forEach(u=>{ const m=String(u).match(/SessionID=([^&"'#]+)/i); if(m) sids.push(decodeURIComponent(m[1])); }); w.document.querySelectorAll('input[name=SessionID]').forEach(i=>i.value&&sids.push(i.value)); for(let i=0;i<w.frames.length;i++) olha(w.frames[i],n+1); }catch(e){} }; olha(window,0);
+ const SID=sids[0]; if(!SID){ msg('⚠ Não achei a sessão do Promax nesta aba. Entre no Promax e clique no favorito na tela do menu.','#ef4444'); return; }
+ const base=new URL('/pw/cgi-bin/PP00100.exe',location.href).href, sub=()=>Math.random().toString(36).slice(2,10);
+ const dec=async r=>new TextDecoder('windows-1252').decode(await r.arrayBuffer()), get=async u=>dec(await fetch(new URL(u,base),{credentials:'include'}));
+ try{
+  /* 1) 03.18.05 do dia */
+  msg(`Aprovar trocas de ${dt}\n⏳ Lendo a 03.18.05…`);
+  const t0=await get(base+'?SessionID='+encodeURIComponent(SID)+'&ppopcao=7&call=031805000000&SubSessionID='+sub()); const fr=[...new DOMParser().parseFromString(t0,'text/html').querySelectorAll('frame')].map(f=>f.getAttribute('src')); if(fr.length<2) throw new Error('a 03.18.05 não abriu (sessão expirada?)');
+  await get(fr[0]); const h=await get(fr[1]); const f=new DOMParser().parseFromString(h,'text/html').querySelector('form'); const act=new URL(f.getAttribute('action')||fr[1],base).href;
+  const p=new URLSearchParams(); [...f.elements].forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p.set(e.name,e.value||''); });
+  p.set('dtReposicaoInicial',dt); p.set('dtReposicaoFinal',dt); p.set('cdSolicitacaoInicial','0'); p.set('cdSolicitacaoFinal','999999'); p.set('cdClienteInicial','0'); p.set('cdClienteFinal','99999999'); p.set('nrNotaFiscalInicial','0'); p.set('nrNotaFiscalFinal','999999999'); p.set('opcao','1');
+  let t=await dec(await fetch(act,{method:'POST',body:p,credentials:'include'})); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error('03.18.05: '+al);
+  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'a 03.18.05 não tem solicitações em '+dt:'a 03.18.05 não gerou o relatório');
+  const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await dec(await fetch(act,{method:'POST',body:p2,credentials:'include'})); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('03.18.05 sem CSV');
+  const csv=await dec(await fetch(new URL(m[0],act),{credentials:'include'})); const L=csv.replace(/^\ufeff/,'').split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(';')); const H=L[0].map(x=>nrm(x)); const ix=n=>H.indexOf(nrm(n));
+  const iS=ix('Solicitação Reposição'), iSt=ix('Status Solicitação'), iJ=ix('Justificativa'), iV=ix('Valor'), iC=ix('Nome Cliente'); if(iS<0||iJ<0) throw new Error('03.18.05 sem as colunas Solicitação/Justificativa');
+  const S={}; L.slice(1).forEach(r=>{ const s=String(+r[iS]||''); if(!s) return; const o=S[s]||(S[s]={s,st:nrm(r[iSt]),js:new Set(),v:0,cli:(r[iC]||'').trim()}); o.js.add(nrm(r[iJ])); o.v+=+String(r[iV]||'0').replace(/\./g,'').replace(',','.')||0; });
+  const TR={}; let nR=0; Object.values(S).forEach(o=>{ if(!/PENDENTE/.test(o.st)) return; const tudoTroca=[...o.js].every(j=>TROCA.test(j)); if(tudoTroca) TR[o.s]=o; else nR++; });
+  const nT=Object.keys(TR).length; if(!nT){ msg(`Aprovar trocas de ${dt}\nNenhuma TROCA pendente na 03.18.05 (${nR} reposições pendentes ficaram para você).`,'#f59e0b'); return; }
+  /* 2) 03.18.04 escondida nesta aba, com a correção do Promax no Chrome */
+  msg(`Aprovar trocas de ${dt}\n✓ 03.18.05: ${nT} trocas pendentes · ${nR} reposições ficam de fora\n⏳ Abrindo a 03.18.04…`);
+  const ifr=document.createElement('iframe'); ifr.style.cssText='position:fixed;left:-4000px;top:0;width:1400px;height:900px;border:0;visibility:hidden'; ifr.src=base+'?SessionID='+encodeURIComponent(SID)+'&ppopcao=7&call=031804000000&SubSessionID='+sub(); (document.body&&document.body.tagName==='BODY'?document.body:document.documentElement).appendChild(ifr);
+  const W=()=>ifr.contentWindow, rot=()=>{ try{ return W().frames['rotina']; }catch(e){ return null; } }, bot=()=>{ try{ return W().frames['bottom_rotina']; }catch(e){ return null; } };
+  const pronto=()=>{ const r=rot(), b=bot(); try{ return r&&r.__ltVB&&r.document.querySelector('[name=dtInicial]')&&b&&b.document.querySelector('#ocultoSubmit,[name=ocultoSubmit]'); }catch(e){ return false; } };
+  for(let i=0;i<60&&!pronto();i++) await esp(1000); if(!pronto()) throw new Error('a 03.18.04 não carregou (clique antes em "🧩 Promax no Chrome" nesta tela do menu)');
+  let r=rot(), d=r.document; d.querySelector('[name=dtInicial]').value=dt; d.querySelector('[name=dtFinal]').value=dt;
+  d.querySelector('[name=BotConsultar]').click();
+  let n=0; for(let i=0;i<60;i++){ await esp(1000); try{ r=rot(); d=r.document; n=parseInt(d.querySelector('[name=nrLinhas]').value,10)||0; if(n&&d.querySelector('[name=idAprovReprov'+n+']')) break; }catch(e){} }
+  if(!n) throw new Error('a 03.18.04 não listou solicitações pendentes em '+dt);
+  if(window.__ltDry){ /* teste sem marcar nada */ const L2=[]; for(let a=1;a<=n;a++){ const c=d.getElementById('cdSolicitacao'+a)||d.querySelector('[name=cdSolicitacao'+a+']'); L2.push(String(parseInt((c&&(c.innerText||c.value))||'',10)||'')); } window.__ltDryRes={dt,n,lista:L2,trocas:Object.keys(TR),reposicoes:nR,marcaria:L2.filter(x=>TR[x])}; ifr.remove(); msg('Teste (sem marcar nada): '+window.__ltDryRes.marcaria.length+' de '+n+' seriam marcadas'); return; }
+  /* 3) marca "A" só nas trocas */
+  const marc=[], fora=[]; for(let a=1;a<=n;a++){ const c=d.getElementById('cdSolicitacao'+a)||d.querySelector('[name=cdSolicitacao'+a+']'); const s=String(parseInt((c&&(c.innerText||c.value))||'',10)||''); const rads=d.querySelectorAll('[name=idAprovReprov'+a+']');
+    if(TR[s]&&rads[0]&&!rads[0].disabled){ rads[0].click(); marc.push(TR[s]); } else fora.push(s); }
+  if(!marc.length) throw new Error('nenhuma das '+nT+' trocas da 03.18.05 apareceu como pendente na 03.18.04');
+  const val=marc.reduce((t,o)=>t+o.v,0);
+  msg(`Aprovar trocas de ${dt}\n✓ ${marc.length} trocas marcadas com "A" (R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})})\n⏳ Salvando na 03.18.04…`);
+  r.Salvar();
+  /* 4) resultado do Promax */
+  let sel=null, err=null; for(let i=0;i<90;i++){ await esp(1000); try{ const dd=rot().document, tc=dd.getElementById('DivTelaConfirmacao'); if(tc&&tc.style.display!=='none'){ sel=dd.querySelector('[name=qtSolicitacoesSelecionadas]').value; err=dd.querySelector('[name=qtSelecionadasComErro]').value; break; } }catch(e){} }
+  const res={dt,at:new Date().toISOString(),trocas:marc.map(o=>[o.s,o.cli,Math.round(o.v*100)/100]),fora:fora.length,reposicoes:nR,promax:{sel,err}};
+  if(sel==null) throw new Error('marquei e cliquei em Salvar, mas a tela de resultado do Promax não apareceu em 90 s — confira na 03.18.04 se foram aprovadas');
+  const ok=!(+err>0); msg(`${ok?'✓':'⚠'} Trocas de ${dt}\nPromax: ${sel} solicitações salvas${+err>0?' · '+err+' com erro (abra a 03.18.04 e veja o log)':''}\nTrocas aprovadas: ${marc.length} · R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}\nFicaram para você: ${fora.length} (reposições e outras)\n\nRegistrando no LogTower…`,ok?'#22c55e':'#f59e0b');
+  setTimeout(()=>{ try{ ifr.remove(); }catch(e){} },3000);
+  await B.enviar('trcaprov',[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}],`Aprovação automática de trocas ${dt}: ${marc.length} aprovadas`);
+ }catch(e){ msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
+})();

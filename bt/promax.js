@@ -127,6 +127,8 @@
    if(e.tagName==='SELECT'){ const o=[...e.options].find(x=>/^\s*todas/i.test(x.text)); if(o) v=o.value; }
    else if(dataRe.test(v)&&nd++===0) v=br(a);
    p.set(e.name,v); });
+  /* a tela passou a abrir com as datas e faixas vazias: preenche pelo nome */ if(!nd&&R.f.querySelector('[name=dtReposicaoInicial]')){ p.set('dtReposicaoInicial',br(a)); p.set('dtReposicaoFinal',br(hoje)); nd=1; }
+  [['cdSolicitacaoInicial','0'],['cdSolicitacaoFinal','999999'],['cdClienteInicial','0'],['cdClienteFinal','99999999'],['nrNotaFiscalInicial','0'],['nrNotaFiscalFinal','999999999']].forEach(([k,v])=>{ if(R.f.querySelector('[name='+k+']')&&!p.get(k)) p.set(k,v); });
   if(!nd) throw new Error('não achei o campo Data de Reposição');
   p.set('opcao','1'); let t=await post(R.act,p); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error(al);
   const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
