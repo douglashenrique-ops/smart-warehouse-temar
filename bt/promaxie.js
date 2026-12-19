@@ -29,7 +29,7 @@
   if(typeof W.getNewSessionID!=='function') W.getNewSessionID=()=>Math.random().toString(36).slice(2,12);
  };
  const vistos=new Set(); const janelas=[window];
- const cobre=(w,n)=>{ if(n>6||!w) return; try{ if(w.closed) return; const d=w.document; if(d&&/promaxcloud/.test(w.location.host)){ SHIM(w);
+ const cobre=(w,n)=>{ if(n>6||!w) return; try{ if(w.closed) return; const d=w.document; if(d&&/promaxcloud/.test(w.location.host)){ SHIM(w); /* no IE (modo antigo) <button> sem type é botão comum; no Chrome vira 'submit' e manda o formulário duas vezes ("Opção inválida") */ d.querySelectorAll('button:not([type])').forEach(b=>{ b.type='button'; });
     if(!w.__ltOpen){ w.__ltOpen=1; const o=w.open; w.open=function(){ const x=o.apply(w,arguments); if(x) janelas.push(x); return x; }; } }
    for(let i=0;i<w.frames.length;i++) cobre(w.frames[i],n+1); }catch(e){} };
  if(window.__ltVBtimer) clearInterval(window.__ltVBtimer);
