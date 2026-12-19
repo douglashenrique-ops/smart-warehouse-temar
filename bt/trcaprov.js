@@ -35,8 +35,9 @@
   let mw=null; const ach=w=>{ try{ if(w.document.querySelector('input[name=atalho]')&&typeof w.AtalhoMenu==='function') mw=w; for(let i=0;i<w.frames.length;i++) ach(w.frames[i]); }catch(e){} }; ach(window); if(!mw) throw new Error('não achei o campo Atalho do menu do Promax');
   let pop=null; const o0=mw.open; const pre=window.__ltPop&&!window.__ltPop.closed?window.__ltPop:null;
   /* a janela já foi aberta no clique do favorito (o Chrome só deixa abrir janela no clique): o Promax usa ela no lugar de abrir outra */
-  mw.open=function(u,n){ if(pre&&!pop){ try{ if(n) pre.name=n; if(u) pre.location.href=new URL(u,mw.location.href).href; pop=pre; return pre; }catch(e){} } const x=o0.apply(mw,arguments); if(x&&!pop) pop=x; return x; }; mw.document.querySelector('input[name=atalho]').value='031804'; mw.AtalhoMenu(); mw.open=o0;
-  for(let i=0;i<20&&!pop;i++) await esp(500); if(!pop) throw new Error('a 03.18.04 não abriu: o Chrome bloqueou a janela. Clique no ícone de pop-up bloqueado na barra de endereço, escolha "Sempre permitir" para o Promax e clique no favorito de novo');
+  mw.open=function(u,n){ if(pre&&!pop){ try{ if(n) pre.name=n; if(u) pre.location.href=new URL(u,mw.location.href).href; pop=pre; return pre; }catch(e){} } const x=o0.apply(mw,arguments); if(x&&!pop) pop=x; return x; }; mw.document.querySelector('input[name=atalho]').value='031804'; mw.AtalhoMenu();
+  for(let i=0;i<30&&!pop;i++) await esp(500); if(!pop) throw new Error('a 03.18.04 não abriu: o Chrome bloqueou a janela. Clique no ícone de pop-up bloqueado na barra de endereço, escolha "Sempre permitir" para o Promax e clique no favorito de novo');
+  mw.open=o0; /* o menu abre a rotina um instante depois: só devolve o open original aqui */
   if(window.__ltJan&&!window.__ltJan.includes(pop)) window.__ltJan.push(pop);
   const ifr={remove(){ try{ pop.close(); }catch(e){} }};
   const W=()=>pop, rot=()=>{ try{ return W().frames['rotina']; }catch(e){ return null; } }, bot=()=>{ try{ return W().frames['bottom_rotina']; }catch(e){ return null; } };
