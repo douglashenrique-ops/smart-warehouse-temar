@@ -35,7 +35,7 @@
     Refaz SÓ esse passo, e só se o quadro de baixo ainda não estiver pronto (refazer outros scripts duplicaria as linhas da lista) */
     if(!d.__ltRerun&&d.readyState!=='loading'&&w.name==='rotina'){ d.__ltRerun=1; try{ const bt=w.parent&&w.parent.frames['bottom_rotina']; const pronto=bt&&bt.document&&bt.document.querySelector('#ocultoSubmit,[name=ocultoSubmit]');
       if(!pronto) d.querySelectorAll('script:not([src])').forEach(sc=>{ const t=sc.text||''; if(/bottom_rotina\.document\.location\.href\s*=/.test(t)&&t.length<600&&!/AdicionaLinha|innerHTML|\.write\(/.test(t)){ try{ w.eval(t); }catch(e){} } }); }catch(e){} }
-    if(!w.__ltOpen){ w.__ltOpen=1; const o=w.open; w.open=function(){ const x=o.apply(w,arguments); if(x) (window.__ltJan||janelas).push(x); return x; }; } }
+    if(w.__ltOpen!==3){ w.__ltOpen=3; /* versão nova sempre reembrulha (versões antigas guardavam as janelas em outra lista) */ const o=w.open; w.open=function(){ const x=o.apply(w,arguments); if(x) (window.__ltJan||janelas).push(x); return x; }; } }
    for(let i=0;i<w.frames.length;i++) cobre(w.frames[i],n+1); }catch(e){} };
  if(window.__ltVBtimer) clearInterval(window.__ltVBtimer);
  window.__ltVBtimer=setInterval(()=>{ for(const j of window.__ltJan) cobre(j,0); },700); for(const j of window.__ltJan) cobre(j,0);
