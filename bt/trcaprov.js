@@ -6,7 +6,7 @@
  if(!/promaxcloud\.com\.br/.test(location.host)){ msg('⚠ Use este favorito com o Promax aberto (tela do menu).','#ef4444'); return; }
  const esp=ms=>new Promise(r=>setTimeout(r,ms)), pad=n=>String(n).padStart(2,'0'), br=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
  const ontem=new Date(Date.now()-864e5); const dt=String(window.__ltDry?window.__ltDryDt:(prompt('Aprovar as TROCAS pendentes abertas em qual dia? (dd/mm/aaaa)',br(ontem))||'')).trim();
- if(!/^\d{2}\/\d{2}\/\d{4}$/.test(dt)){ msg('Cancelado.'); return; }
+ if(!/^\d{2}\/\d{2}\/\d{4}$/.test(dt)){ try{ window.__ltPop&&window.__ltPop.close(); }catch(e){} msg('Cancelado.'); return; }
  const TROCA=/^(PRODUTO AVARIADO|QUEBRA)$/;
  const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
  /* sessão desta aba (a mesma que a tela usa) */
@@ -62,5 +62,5 @@
   if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open('https://smart-warehouse-temar.vercel.app/#carga','lt_bt'); }catch(e){} }
   if(!(window.__ltw&&!window.__ltw.closed)){ msg(`${ok?'✓':'⚠'} Trocas de ${dt}: ${sel} solicitações salvas no Promax${+err>0?' · '+err+' com erro':''}\nAprovadas: ${marc.length} trocas · ficaram para você: ${fora.length}\n(o registro no LogTower não foi feito: o Chrome bloqueou a janela do LogTower)`,ok?'#22c55e':'#f59e0b'); return; }
   await B.enviar('trcaprov',[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}],`Aprovação automática de trocas ${dt}: ${marc.length} aprovadas`);
- }catch(e){ msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
+ }catch(e){ try{ const P=window.__ltPop; if(P&&!P.closed&&/about:blank/.test(P.location.href)) P.close(); }catch(_){} msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
 })();
