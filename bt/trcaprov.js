@@ -33,8 +33,10 @@
   msg(`Aprovar trocas de ${dt}\n✓ 03.18.05: ${nT} trocas pendentes · ${nR} reposições ficam de fora\n⏳ Abrindo a 03.18.04…`);
   /* abre pelo Atalho do próprio menu (mesmo caminho que você usa), pegando a janela que ele abre */
   let mw=null; const ach=w=>{ try{ if(w.document.querySelector('input[name=atalho]')&&typeof w.AtalhoMenu==='function') mw=w; for(let i=0;i<w.frames.length;i++) ach(w.frames[i]); }catch(e){} }; ach(window); if(!mw) throw new Error('não achei o campo Atalho do menu do Promax');
-  let pop=null; const o0=mw.open; mw.open=function(){ const x=o0.apply(mw,arguments); if(x&&!pop) pop=x; return x; }; mw.document.querySelector('input[name=atalho]').value='031804'; mw.AtalhoMenu(); mw.open=o0;
-  for(let i=0;i<20&&!pop;i++) await esp(500); if(!pop) throw new Error('a 03.18.04 não abriu (o Chrome bloqueou a janela? permita pop-ups do Promax)');
+  let pop=null; const o0=mw.open; const pre=window.__ltPop&&!window.__ltPop.closed?window.__ltPop:null;
+  /* a janela já foi aberta no clique do favorito (o Chrome só deixa abrir janela no clique): o Promax usa ela no lugar de abrir outra */
+  mw.open=function(u,n){ if(pre&&!pop){ try{ if(n) pre.name=n; if(u) pre.location.href=new URL(u,mw.location.href).href; pop=pre; return pre; }catch(e){} } const x=o0.apply(mw,arguments); if(x&&!pop) pop=x; return x; }; mw.document.querySelector('input[name=atalho]').value='031804'; mw.AtalhoMenu(); mw.open=o0;
+  for(let i=0;i<20&&!pop;i++) await esp(500); if(!pop) throw new Error('a 03.18.04 não abriu: o Chrome bloqueou a janela. Clique no ícone de pop-up bloqueado na barra de endereço, escolha "Sempre permitir" para o Promax e clique no favorito de novo');
   if(window.__ltJan&&!window.__ltJan.includes(pop)) window.__ltJan.push(pop);
   const ifr={remove(){ try{ pop.close(); }catch(e){} }};
   const W=()=>pop, rot=()=>{ try{ return W().frames['rotina']; }catch(e){ return null; } }, bot=()=>{ try{ return W().frames['bottom_rotina']; }catch(e){ return null; } };
@@ -57,6 +59,8 @@
   const res={dt,at:new Date().toISOString(),trocas:marc.map(o=>[o.s,o.cli,Math.round(o.v*100)/100]),fora:fora.length,reposicoes:nR,promax:{sel,err}};
   if(sel==null) throw new Error('marquei e cliquei em Salvar, mas a tela de resultado do Promax não apareceu em 90 s — confira na 03.18.04 se foram aprovadas');
   const ok=!(+err>0); msg(`${ok?'✓':'⚠'} Trocas de ${dt}\nPromax: ${sel} solicitações salvas${+err>0?' · '+err+' com erro (abra a 03.18.04 e veja o log)':''}\nTrocas aprovadas: ${marc.length} · R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}\nFicaram para você: ${fora.length} (reposições e outras)\n\nRegistrando no LogTower…`,ok?'#22c55e':'#f59e0b');
+  if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open('https://smart-warehouse-temar.vercel.app/#carga','lt_bt'); }catch(e){} }
+  if(!(window.__ltw&&!window.__ltw.closed)){ msg(`${ok?'✓':'⚠'} Trocas de ${dt}: ${sel} solicitações salvas no Promax${+err>0?' · '+err+' com erro':''}\nAprovadas: ${marc.length} trocas · ficaram para você: ${fora.length}\n(o registro no LogTower não foi feito: o Chrome bloqueou a janela do LogTower)`,ok?'#22c55e':'#f59e0b'); return; }
   await B.enviar('trcaprov',[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}],`Aprovação automática de trocas ${dt}: ${marc.length} aprovadas`);
  }catch(e){ msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
 })();
