@@ -31,8 +31,13 @@
   const nT=Object.keys(TR).length; if(!nT){ msg(`Aprovar trocas de ${dt}\nNenhuma TROCA pendente na 03.18.05 (${nR} reposições pendentes ficaram para você).`,'#f59e0b'); return; }
   /* 2) 03.18.04 escondida nesta aba, com a correção do Promax no Chrome */
   msg(`Aprovar trocas de ${dt}\n✓ 03.18.05: ${nT} trocas pendentes · ${nR} reposições ficam de fora\n⏳ Abrindo a 03.18.04…`);
-  const ifr=document.createElement('iframe'); ifr.style.cssText='position:fixed;left:-4000px;top:0;width:1400px;height:900px;border:0;visibility:hidden'; ifr.src=base+'?SessionID='+encodeURIComponent(SID)+'&ppopcao=7&call=031804000000&SubSessionID='+sub(); (document.body&&document.body.tagName==='BODY'?document.body:document.documentElement).appendChild(ifr);
-  const W=()=>ifr.contentWindow, rot=()=>{ try{ return W().frames['rotina']; }catch(e){ return null; } }, bot=()=>{ try{ return W().frames['bottom_rotina']; }catch(e){ return null; } };
+  /* abre pelo Atalho do próprio menu (mesmo caminho que você usa), pegando a janela que ele abre */
+  let mw=null; const ach=w=>{ try{ if(w.document.querySelector('input[name=atalho]')&&typeof w.AtalhoMenu==='function') mw=w; for(let i=0;i<w.frames.length;i++) ach(w.frames[i]); }catch(e){} }; ach(window); if(!mw) throw new Error('não achei o campo Atalho do menu do Promax');
+  let pop=null; const o0=mw.open; mw.open=function(){ const x=o0.apply(mw,arguments); if(x&&!pop) pop=x; return x; }; mw.document.querySelector('input[name=atalho]').value='031804'; mw.AtalhoMenu(); mw.open=o0;
+  for(let i=0;i<20&&!pop;i++) await esp(500); if(!pop) throw new Error('a 03.18.04 não abriu (o Chrome bloqueou a janela? permita pop-ups do Promax)');
+  if(window.__ltJan&&!window.__ltJan.includes(pop)) window.__ltJan.push(pop);
+  const ifr={remove(){ try{ pop.close(); }catch(e){} }};
+  const W=()=>pop, rot=()=>{ try{ return W().frames['rotina']; }catch(e){ return null; } }, bot=()=>{ try{ return W().frames['bottom_rotina']; }catch(e){ return null; } };
   const pronto=()=>{ const r=rot(), b=bot(); try{ return r&&r.__ltVB&&r.document.querySelector('[name=dtInicial]')&&b&&b.document.querySelector('#ocultoSubmit,[name=ocultoSubmit]'); }catch(e){ return false; } };
   for(let i=0;i<60&&!pronto();i++) await esp(1000); if(!pronto()) throw new Error('a 03.18.04 não carregou (clique antes em "🧩 Promax no Chrome" nesta tela do menu)');
   let r=rot(), d=r.document; d.querySelector('[name=dtInicial]').value=dt; d.querySelector('[name=dtFinal]').value=dt;
@@ -52,7 +57,6 @@
   const res={dt,at:new Date().toISOString(),trocas:marc.map(o=>[o.s,o.cli,Math.round(o.v*100)/100]),fora:fora.length,reposicoes:nR,promax:{sel,err}};
   if(sel==null) throw new Error('marquei e cliquei em Salvar, mas a tela de resultado do Promax não apareceu em 90 s — confira na 03.18.04 se foram aprovadas');
   const ok=!(+err>0); msg(`${ok?'✓':'⚠'} Trocas de ${dt}\nPromax: ${sel} solicitações salvas${+err>0?' · '+err+' com erro (abra a 03.18.04 e veja o log)':''}\nTrocas aprovadas: ${marc.length} · R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}\nFicaram para você: ${fora.length} (reposições e outras)\n\nRegistrando no LogTower…`,ok?'#22c55e':'#f59e0b');
-  setTimeout(()=>{ try{ ifr.remove(); }catch(e){} },3000);
   await B.enviar('trcaprov',[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}],`Aprovação automática de trocas ${dt}: ${marc.length} aprovadas`);
  }catch(e){ msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
 })();
