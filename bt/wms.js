@@ -58,15 +58,15 @@
        for(const it of its){ A.lin++; const k=it.documentNumber+'|'+it.palletDescription; const P=A.pal[k]||(A.pal[k]={s:new Set(),q:0,l:0}); P.s.add(it.itemCode); P.q+=+it.quantity||0; P.l++; A.maps.add(it.documentNumber); if(it.licensePlate) A.pl.add(it.licensePlate); const u=it.unitMeasureDescriptionType||it.unitOfMeasurementCode||'?'; A.un[u]=(A.un[u]||0)+(+it.quantity||0);
          for(const f in it){ if(/id$|Id$|sequence|code|Code|number|Number/.test(f)) continue; const v=it[f]; if(typeof v==='number') A.nk[f]=(A.nk[f]||0)+v; } }
        if(!its.length||pg*10000>=(j.totalItems||0)) break; } }
-   const P=Object.values(A.pal), n=P.length, hb={'1':0,'2-3':0,'4-6':0,'7-10':0,'11+':0}; let sk=0,q=0,mix=0; P.forEach(p=>{ const z=p.s.size; sk+=z; q+=p.q; if(z>1) mix++; hb[z<=1?'1':z<=3?'2-3':z<=6?'4-6':z<=10?'7-10':'11+']++; });
-   return {pal:n,lin:A.lin,maps:A.maps.size,placas:A.pl.size,skuPal:n?+(sk/n).toFixed(2):0,qPal:n?+(q/n).toFixed(1):0,qTot:Math.round(q),mistos:mix,hist:hb,un:A.un,num:A.nk,keys:A.keys}; }
+   const P=Object.values(A.pal), n=P.length, hb={'1':0,'2-3':0,'4-6':0,'7-10':0,'11+':0}, fx=v=>v<=5?'1-5':v<=10?'6-10':v<=15?'11-15':v<=20?'16-20':v<=25?'21-25':'26+', hi={}, hc={}; let sk=0,q=0,mix=0; P.forEach(p=>{ const z=p.s.size; sk+=z; q+=p.q; if(z>1) mix++; hb[z<=1?'1':z<=3?'2-3':z<=6?'4-6':z<=10?'7-10':'11+']++; hi[fx(z)]=(hi[fx(z)]||0)+1; const c=Math.round(p.q); hc[fx(c)]=(hc[fx(c)]||0)+1; });
+   return {pal:n,lin:A.lin,maps:A.maps.size,placas:A.pl.size,skuPal:n?+(sk/n).toFixed(2):0,qPal:n?+(q/n).toFixed(1):0,qTot:Math.round(q),mistos:mix,hist:hb,hi,hc,un:A.un,num:A.nk,keys:A.keys}; }
  async function repMes(id,a,b){ let L=[],cols=null; const get=async(x,y)=>getJ(id,x,y);
    try{ const j=await get(a,b); cols=j.columns||[]; L=j.lines||[]; }catch(e){ if(!/HTTP 5\d\d/.test(e.message)) throw e; for(let x=new Date(a); x<=b; x=new Date(x.getTime()+7*864e5)){ const y=new Date(Math.min(x.getTime()+6*864e5,b.getTime())); const j=await get(x,y); cols=cols||j.columns||[]; L.push(...(j.lines||[])); } }
    const C={}; (cols||[]).forEach(c=>{ const vs=L.map(l=>l[c.field]); const nums=vs.map(num).filter(v=>v!=null); const o={}; if(nums.length>=vs.length*0.8&&nums.length) o.sum=+nums.reduce((s,v)=>s+v,0).toFixed(2); const ds=new Set(vs.filter(v=>v!=null&&v!=='')); o.dist=ds.size;
      if(PESS.test(c.label)&&!o.sum){ const m={}; vs.forEach(v=>{ if(v) m[v]=(m[v]||0)+1; }); o.cnt=m; } C[c.label]=o; });
    return {n:L.length,c:C}; }
  const pad2=n=>String(n).padStart(2,'0'); const H0=new Date(); let vaz=0, lote={}, tot=0; const out={m:{},disc};
- const manda=async fim=>{ const k=Object.keys(lote); if(!k.length&&!fim) return; await B.enviar('wmshist',[{q:'wmshist',name:'hist.json',text:JSON.stringify({m:lote,disc,fim:!!fim})}],`Histórico da montagem: ${tot} mês(es) lidos${fim?' · concluído':''}`); lote={}; await esp(3000); };
+ const manda=async fim=>{ const k=Object.keys(lote); if(!k.length&&!fim) return; await B.enviar('wmshist',[{q:'wmshist',name:'hist.json',text:JSON.stringify({m:lote,disc,fim:!!fim,v:2})}],`Histórico da montagem: ${tot} mês(es) lidos${fim?' · concluído':''}`); lote={}; await esp(3000); };
  const MAXK=window.__ltHist==='mes'?2:96; /* depois do histórico completo: só mês atual e anterior, 1x por dia */
  for(let k=0;k<MAXK&&vaz<3;k++){ const a=new Date(H0.getFullYear(),H0.getMonth()-k,1), b=k===0?new Date(H0.getFullYear(),H0.getMonth(),H0.getDate()):new Date(H0.getFullYear(),H0.getMonth()-k+1,0); const mk=a.getFullYear()+'-'+pad2(a.getMonth()+1);
    B.msg(`📚 Histórico da montagem (pode continuar usando o computador)\nLendo ${pad2(a.getMonth()+1)}/${a.getFullYear()}… (${tot} meses prontos)\nNão feche esta aba do WMS.`);
