@@ -1,13 +1,14 @@
 /* Botão "LogTower: atualizar Atlas" — usa o próprio botão Exportar da tela e captura o CSV que ela baixa */
 (async()=>{ const B=window.LTB; const h=new Date(), f=new Date(Date.now()+5*864e5);
  const url=`https://atlasrevendas.ambev.com.br/marcacao/listagem?numero=&_order=descend&_page=1&_size=10&_sort=dataPuxada&dataInicio=${B.iso(h)}T03:00:00.000Z&dataFim=${B.iso(f)}T03:00:00.000Z`;
- if(!/\/marcacao\/listagem/.test(location.pathname)||!location.search.includes('dataInicio='+B.iso(h))){ B.msg('Abrindo a listagem de pedidos de hoje até '+f.toLocaleDateString('pt-BR')+'…\nQuando a lista carregar, clique de novo no favorito.'); location.href=url; return; }
+ let W=window; const temE=W=>[...W.document.querySelectorAll('button')].some(b=>b.innerText.trim()==='Exportar');
+ if(!/\/marcacao\/listagem/.test(location.pathname)||!location.search.includes('dataInicio='+B.iso(h))||!temE(window)){ B.msg('Abrindo a listagem de pedidos de hoje até '+f.toLocaleDateString('pt-BR')+' em segundo plano…'); W=await B.quadro(url,temE); if(!W){ B.msg('⚠ Não consegui abrir a listagem do Atlas. Confira se está logado e clique de novo.','#ef4444'); return; } }
  B.msg('Exportando os pedidos marcados…');
- const txt=await new Promise((res,rej)=>{ const op=XMLHttpRequest.prototype.open, sd=XMLHttpRequest.prototype.send; let feito=false;
-  const shh=XMLHttpRequest.prototype.setRequestHeader; XMLHttpRequest.prototype.setRequestHeader=function(k,v){ if(/apim\.ambevdevs/.test(this.__u||'')){ (this.__h=this.__h||{})[k]=v; } return shh.apply(this,arguments); };
-  XMLHttpRequest.prototype.open=function(m,u){ this.__u=String(u); return op.apply(this,arguments); };
-  XMLHttpRequest.prototype.send=function(){ if(/listagem-pedidos:exportar/.test(this.__u||'')) this.addEventListener('load',async()=>{ feito=true; window.__ltAH=this.__h||null; XMLHttpRequest.prototype.open=op; XMLHttpRequest.prototype.send=sd; XMLHttpRequest.prototype.setRequestHeader=shh; const r=this.response; res(r instanceof Blob?await r.text():typeof r==='string'?r:new TextDecoder().decode(r)); }); return sd.apply(this,arguments); };
-  const btn=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Exportar'); if(!btn){ rej(new Error('botão Exportar não encontrado')); return; }
+ const txt=await new Promise((res,rej)=>{ const op=W.XMLHttpRequest.prototype.open, sd=W.XMLHttpRequest.prototype.send; let feito=false;
+  const shh=W.XMLHttpRequest.prototype.setRequestHeader; W.XMLHttpRequest.prototype.setRequestHeader=function(k,v){ if(/apim\.ambevdevs/.test(this.__u||'')){ (this.__h=this.__h||{})[k]=v; } return shh.apply(this,arguments); };
+  W.XMLHttpRequest.prototype.open=function(m,u){ this.__u=String(u); return op.apply(this,arguments); };
+  W.XMLHttpRequest.prototype.send=function(){ if(/listagem-pedidos:exportar/.test(this.__u||'')) this.addEventListener('load',async()=>{ feito=true; window.__ltAH=this.__h||null; W.XMLHttpRequest.prototype.open=op; W.XMLHttpRequest.prototype.send=sd; W.XMLHttpRequest.prototype.setRequestHeader=shh; const r=this.response; res(r instanceof Blob?await r.text():typeof r==='string'?r:new TextDecoder().decode(r)); }); return sd.apply(this,arguments); };
+  const btn=[...W.document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Exportar'); if(!btn){ rej(new Error('botão Exportar não encontrado')); return; }
   let n=0; const tenta=()=>{ if(feito) return; if(!btn.disabled){ btn.click(); return; } if(++n>30) rej(new Error('o Exportar ficou desabilitado (a lista não carregou)')); else setTimeout(tenta,1000); }; tenta();
   setTimeout(()=>{ if(!feito) rej(new Error('tempo esgotado esperando o arquivo')); },60000); }).catch(e=>{ B.msg('⚠ '+e.message,'#ef4444'); return null; });
  if(!txt) return; const n=txt.split('\n').filter(l=>l.trim()).length-1; const files=[{q:'pux',name:'listagem_pedidos_'+B.iso(h)+'.csv',text:txt}]; let res=`Atlas: ${n} linhas de pedidos (${h.toLocaleDateString('pt-BR')} a ${f.toLocaleDateString('pt-BR')})`;

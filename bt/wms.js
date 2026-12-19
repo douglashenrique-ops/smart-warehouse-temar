@@ -1,14 +1,15 @@
 /* Botão "LogTower: atualizar WMS" — usa a sessão aberta do WMS (a mesma autorização que a própria tela usa) e manda os relatórios ao LogTower */
 (async()=>{ const B=window.LTB;
  if(!/wms-revendas\.ambevtech\.com\.br/.test(location.host)){ B.msg('⚠ Use este favorito com o WMS aberto.','#ef4444'); return; }
- if(!/\/wmsnew\/task-management/.test(location.pathname)){ B.msg('Abrindo "Monitorar tarefas" do WMS…\nQuando a tela carregar, clique de novo no favorito.'); location.href='https://wms-revendas.ambevtech.com.br/wmsnew/task-management'; return; }
  if(/\/login/.test(location.pathname)){ B.msg('⚠ Faça login no WMS e clique de novo.','#ef4444'); return; }
+ let W=window; const temC=W=>[...W.document.querySelectorAll('button')].some(b=>b.innerText.trim()==='Consultar');
+ if(!/\/wmsnew\/task-management/.test(location.pathname)||!temC(window)){ B.msg('Abrindo "Monitorar tarefas" do WMS em segundo plano…'); W=await B.quadro('https://wms-revendas.ambevtech.com.br/wmsnew/task-management',temC); if(!W){ B.msg('⚠ Não consegui abrir o Monitorar tarefas. Confira se o WMS está logado e clique de novo.','#ef4444'); return; } }
  B.msg('Conectando ao WMS…');
  /* pega a autorização da própria tela: clica em Consultar e lê o cabeçalho que ela envia (não sai do WMS) */
- const auth=await new Promise(res=>{ const sh=XMLHttpRequest.prototype.setRequestHeader, op=XMLHttpRequest.prototype.open; let a=null;
-  XMLHttpRequest.prototype.open=function(m,u){ this.__u=String(u); return op.apply(this,arguments); };
-  XMLHttpRequest.prototype.setRequestHeader=function(k,v){ if(!a&&/^authorization$/i.test(k)&&/\/api\//.test(this.__u||'')){ a=v; XMLHttpRequest.prototype.setRequestHeader=sh; XMLHttpRequest.prototype.open=op; res(a); } return sh.apply(this,arguments); };
-  const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Consultar'); if(b) b.click(); setTimeout(()=>{ if(!a){ XMLHttpRequest.prototype.setRequestHeader=sh; XMLHttpRequest.prototype.open=op; res(null); } },15000); });
+ const auth=await new Promise(res=>{ const sh=W.XMLHttpRequest.prototype.setRequestHeader, op=W.XMLHttpRequest.prototype.open; let a=null;
+  W.XMLHttpRequest.prototype.open=function(m,u){ this.__u=String(u); return op.apply(this,arguments); };
+  W.XMLHttpRequest.prototype.setRequestHeader=function(k,v){ if(!a&&/^authorization$/i.test(k)&&/\/api\//.test(this.__u||'')){ a=v; W.XMLHttpRequest.prototype.setRequestHeader=sh; W.XMLHttpRequest.prototype.open=op; res(a); } return sh.apply(this,arguments); };
+  const b=[...W.document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Consultar'); if(b) b.click(); setTimeout(()=>{ if(!a){ W.XMLHttpRequest.prototype.setRequestHeader=sh; W.XMLHttpRequest.prototype.open=op; res(null); } },15000); });
  if(!auth){ B.msg('⚠ Não consegui conectar ao WMS. Confira se está logado (tela Monitorar tarefas aberta) e clique de novo.','#ef4444'); return; }
  const H={Authorization:auth,Accept:'application/json, text/plain, */*'};
  const pad=n=>String(n).padStart(2,'0'), hoje=new Date(), ontem=new Date(Date.now()-864e5), amanha=new Date(Date.now()+864e5), ini=new Date(hoje.getFullYear(),hoje.getMonth(),1);
