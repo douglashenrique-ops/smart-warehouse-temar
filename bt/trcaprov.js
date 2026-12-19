@@ -2,7 +2,7 @@
    1) lê a 03.18.05 da data escolhida e separa as TROCAS (justificativa Produto avariado / Quebra) pendentes;
    2) abre a 03.18.04 escondida nesta aba, consulta a data, marca "A" só nessas solicitações e clica em Salvar;
    3) mostra o resultado e registra no LogTower. Reposições e o resto ficam como estão. */
-(async()=>{ const B=window.LTB; const msg=(t,c)=>B.msg(t,c);
+(async()=>{ const B=window.LTB; const msg=(t,c)=>{ B.msg(t,c); try{ const P=window.__ltPop, st=P&&!P.closed&&P.document.getElementById('st'); if(st){ st.style.whiteSpace='pre-line'; st.style.color=c||''; st.textContent=t+'\n\n('+new Date().toLocaleTimeString('pt-BR')+')'; } }catch(e){} };
  if(!/promaxcloud\.com\.br/.test(location.host)){ msg('⚠ Use este favorito com o Promax aberto (tela do menu).','#ef4444'); return; }
  const esp=ms=>new Promise(r=>setTimeout(r,ms)), pad=n=>String(n).padStart(2,'0'), br=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
  const ontem=new Date(Date.now()-864e5);
@@ -55,7 +55,7 @@
   for(let i=0;i<60&&!pronto();i++) await esp(1000); if(!pronto()) throw new Error('a 03.18.04 não carregou (clique antes em "🧩 Promax no Chrome" nesta tela do menu)');
   let r=rot(), d=r.document; d.querySelector('[name=dtInicial]').value=de; d.querySelector('[name=dtFinal]').value=ate;
   d.querySelector('[name=BotConsultar]').click();
-  let n=0; for(let i=0;i<60;i++){ await esp(1000); try{ r=rot(); d=r.document; n=parseInt(d.querySelector('[name=nrLinhas]').value,10)||0; if(n&&d.querySelector('[name=idAprovReprov'+n+']')) break; }catch(e){} }
+  let n=0; for(let i=0;i<240;i++){ await esp(1000); try{ r=rot(); d=r.document; n=parseInt(d.querySelector('[name=nrLinhas]').value,10)||0; if(n&&d.querySelector('[name=idAprovReprov'+n+']')) break; }catch(e){} }
   if(!n) throw new Error('a 03.18.04 não listou solicitações pendentes em '+per);
   if(window.__ltDry){ /* teste sem marcar nada */ const L2=[]; for(let a=1;a<=n;a++){ const c=d.getElementById('cdSolicitacao'+a)||d.querySelector('[name=cdSolicitacao'+a+']'); L2.push(String(parseInt((c&&(c.innerText||c.value))||'',10)||'')); } window.__ltDryRes={dt,n,lista:L2,trocas:Object.keys(TR),reposicoes:nR,marcaria:L2.filter(x=>TR[x])}; ifr.remove(); msg('Teste (sem marcar nada): '+window.__ltDryRes.marcaria.length+' de '+n+' seriam marcadas'); return; }
   /* 3) marca "A" só nas trocas */
@@ -66,9 +66,9 @@
   msg(`Aprovar trocas de ${per}\n✓ ${marc.length} trocas marcadas com "A" (R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})})\n⏳ Salvando na 03.18.04…`);
   r.Salvar();
   /* 4) resultado do Promax */
-  let sel=null, err=null; for(let i=0;i<90;i++){ await esp(1000); try{ const dd=rot().document, tc=dd.getElementById('DivTelaConfirmacao'); if(tc&&tc.style.display!=='none'){ sel=dd.querySelector('[name=qtSolicitacoesSelecionadas]').value; err=dd.querySelector('[name=qtSelecionadasComErro]').value; break; } }catch(e){} }
+  let sel=null, err=null; for(let i=0;i<300;i++){ await esp(1000); try{ const dd=rot().document, tc=dd.getElementById('DivTelaConfirmacao'); if(tc&&tc.style.display!=='none'){ sel=dd.querySelector('[name=qtSolicitacoesSelecionadas]').value; err=dd.querySelector('[name=qtSelecionadasComErro]').value; break; } }catch(e){} }
   const res={dt,de,ate,at:new Date().toISOString(),trocas:marc.map(o=>[o.s,o.cli,Math.round(o.v*100)/100]),fora:fora.length,reposicoes:nR,promax:{sel,err}};
-  if(sel==null) throw new Error('marquei e cliquei em Salvar, mas a tela de resultado do Promax não apareceu em 90 s — confira na 03.18.04 se foram aprovadas');
+  if(sel==null) throw new Error('marquei e cliquei em Salvar, mas a tela de resultado do Promax não apareceu em 5 min — confira na 03.18.04 se foram aprovadas');
   const ok=!(+err>0); msg(`${ok?'✓':'⚠'} Trocas de ${per}\nPromax: ${sel} solicitações salvas${+err>0?' · '+err+' com erro (abra a 03.18.04 e veja o log)':''}\nTrocas aprovadas: ${marc.length} · R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}\nFicaram para você: ${fora.length} (reposições e outras)\n\nRegistrando no LogTower…`,ok?'#22c55e':'#f59e0b');
   if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open('https://smart-warehouse-temar.vercel.app/#carga','lt_bt'); }catch(e){} }
   if(!(window.__ltw&&!window.__ltw.closed)){ msg(`${ok?'✓':'⚠'} Trocas de ${per}: ${sel} solicitações salvas no Promax${+err>0?' · '+err+' com erro':''}\nAprovadas: ${marc.length} trocas · ficaram para você: ${fora.length}\n(o registro no LogTower não foi feito: o Chrome bloqueou a janela do LogTower)`,ok?'#22c55e':'#f59e0b'); return; }
