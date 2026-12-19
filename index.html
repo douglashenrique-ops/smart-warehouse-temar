@@ -8892,7 +8892,10 @@ authStart();
   async function aguarda(){ const t0=Date.now(); let ult=Date.now(); const L=[]; while(Date.now()-t0<60000){ await dorme(500); const m=$('#modal'); if(m&&m.classList.contains('on')){ L.push(($('#modalTxt').innerText||'').replace(/\n+/g,' · ').slice(0,220)); $('#mYes').click(); ult=Date.now(); } else if(Date.now()-ult>4000) break; } return L; }
   async function feed(sel,files){ const inp=$(sel+' input')||$(sel); if(!inp||!files.length) return []; const dt=new DataTransfer(); files.forEach(f=>dt.items.add(new File([f.text],f.name,{type:'text/csv'}))); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true})); return aguarda(); }
   const st=sel=>(($(sel+' .s')||{}).innerText||'').split('\n')[0];
-  async function importa(d){ const F=d.files||[], by=q=>F.filter(f=>f.q===q), out=[]; go('carga'); await dorme(1500);
+  async function importa(d){ const F=d.files||[], by=q=>F.filter(f=>f.q===q), out=[];
+    if(d.src==='wmshist'){ /* histórico da montagem: resumos mensais do WMS, juntados mês a mês */ let n=0; for(const f of by('wmshist')){ const j=JSON.parse(f.text); const cur=(await Store.get('hist/montagem/wms'))||{m:{}}; cur.m=Object.assign(cur.m||{},j.m||{}); if(j.disc) cur.disc=j.disc; cur.at=new Date().toISOString(); if(j.fim) cur.fim=cur.at; await Store.set('hist/montagem/wms',cur); n+=Object.keys(j.m||{}).length; }
+      return {ok:true,msg:`Histórico da montagem: +${n} mês(es) gravados`}; }
+    go('carga'); await dorme(1500);
     if(d.src==='promax'){
       if(by('kpmpd').length){ await feed('#dz-kpmpd',by('kpmpd')); out.push('KPIs EFC/EFD: '+st('#dz-kpmpd')); }
       if(by('stock').length){ await feed('#dz-stock',by('stock')); if(by('mov').length) await feed('#dz-mov',by('mov'));

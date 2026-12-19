@@ -40,4 +40,35 @@
  for(let i=0;i<JOBS.length;i++){ const [nome,q,fn,run]=JOBS[i]; B.msg(`Gerando relatórios do WMS… (${i+1}/${JOBS.length})\n${lin.join('\n')}\n⏳ ${nome}`);
   try{ const [text,n]=await run(); files.push({q,name:fn,text}); lin.push(`✓ ${nome}: ${Number(n).toLocaleString('pt-BR')} linhas`); }catch(e){ lin.push(`${/sem contagem/.test(e.message)?'·':'✕'} ${nome}: ${e.message}`); } }
  if(!files.length){ B.msg('⚠ Nada foi gerado:\n'+lin.join('\n'),'#ef4444'); return; }
- await B.enviar('wms',files,'WMS:\n'+lin.join('\n')); })();
+ await B.enviar('wms',files,'WMS:\n'+lin.join('\n'));
+ /* ===== Histórico da montagem (uma vez por computador): mês a mês, do mais recente para trás, até não ter mais dado.
+    Só resumos (contagens e médias) vão para o LogTower; nada é baixado no computador. ===== */
+ const HK='lt_hist_mont_v1'; if(localStorage.getItem(HK)==='done') return;
+ await esp(4000);
+ const num=v=>{ if(typeof v==='number') return v; if(v==null||v==='') return null; const t=String(v).trim(); if(!/^-?[\d.]+(,\d+)?$|^-?\d+(\.\d+)?$/.test(t)) return null; return /,/.test(t)?+t.replace(/\./g,'').replace(',','.'):+t; };
+ const PESS=/usu|ajud|separad|operad|conferent|colab|funcion|respons/i;
+ const disc={}; B.msg('📚 Histórico da montagem: lendo os relatórios do WMS…');
+ for(let id=1;id<=45;id++){ try{ const r=await fetch(`/api/outbound-reports/report/${id}/GetData?initialDateTime=${ymd(ontem)}&finalDateTime=${ymd(ontem)}&userId=${UID}&warehouseId=${WH}`,{headers:H}); if(!r.ok){ disc[id]={st:r.status}; continue; } const j=await r.json(); disc[id]={cols:(j.columns||[]).map(c=>c.label),n:(j.lines||[]).length}; }catch(e){ disc[id]={st:String(e.message||e).slice(0,40)}; } }
+ const IDS=Object.keys(disc).map(Number).filter(id=>disc[id].cols&&id!==16&&(id===10||disc[id].cols.some(l=>/peso|ajudante|caixa|palete|pallet/i.test(l))));
+ async function piMes(a,b){ const A={pal:{},maps:new Set(),pl:new Set(),un:{},lin:0,nk:{},keys:null};
+   for(let x=new Date(a); x<=b; x=new Date(x.getTime()+7*864e5)){ const y=new Date(Math.min(x.getTime()+6*864e5,b.getTime()));
+     for(let pg=1;pg<60;pg++){ let j=null; for(let t=0;t<3&&!j;t++){ const r=await fetch(`/api/outbound-reports/api/PalletItem/get-all?initialDate=${ymd(x)}%2000%3A00%3A00&finalDate=${ymd(y)}%2023%3A59%3A59&pageIndex=${pg}&itemsByPage=10000&search=`,{headers:H}); if(r.ok) j=await r.json(); else if(r.status<500) throw new Error('PalletItem HTTP '+r.status); else await esp(4000*(t+1)); }
+       if(!j) throw new Error('PalletItem sem resposta'); const its=j.items||[]; if(its.length&&!A.keys) A.keys=Object.keys(its[0]);
+       for(const it of its){ A.lin++; const k=it.documentNumber+'|'+it.palletDescription; const P=A.pal[k]||(A.pal[k]={s:new Set(),q:0,l:0}); P.s.add(it.itemCode); P.q+=+it.quantity||0; P.l++; A.maps.add(it.documentNumber); if(it.licensePlate) A.pl.add(it.licensePlate); const u=it.unitMeasureDescriptionType||it.unitOfMeasurementCode||'?'; A.un[u]=(A.un[u]||0)+(+it.quantity||0);
+         for(const f in it){ if(/id$|Id$|sequence|code|Code|number|Number/.test(f)) continue; const v=it[f]; if(typeof v==='number') A.nk[f]=(A.nk[f]||0)+v; } }
+       if(!its.length||pg*10000>=(j.totalItems||0)) break; } }
+   const P=Object.values(A.pal), n=P.length, hb={'1':0,'2-3':0,'4-6':0,'7-10':0,'11+':0}; let sk=0,q=0,mix=0; P.forEach(p=>{ const z=p.s.size; sk+=z; q+=p.q; if(z>1) mix++; hb[z<=1?'1':z<=3?'2-3':z<=6?'4-6':z<=10?'7-10':'11+']++; });
+   return {pal:n,lin:A.lin,maps:A.maps.size,placas:A.pl.size,skuPal:n?+(sk/n).toFixed(2):0,qPal:n?+(q/n).toFixed(1):0,qTot:Math.round(q),mistos:mix,hist:hb,un:A.un,num:A.nk,keys:A.keys}; }
+ async function repMes(id,a,b){ let L=[],cols=null; const get=async(x,y)=>getJ(id,x,y);
+   try{ const j=await get(a,b); cols=j.columns||[]; L=j.lines||[]; }catch(e){ if(!/HTTP 5\d\d/.test(e.message)) throw e; for(let x=new Date(a); x<=b; x=new Date(x.getTime()+7*864e5)){ const y=new Date(Math.min(x.getTime()+6*864e5,b.getTime())); const j=await get(x,y); cols=cols||j.columns||[]; L.push(...(j.lines||[])); } }
+   const C={}; (cols||[]).forEach(c=>{ const vs=L.map(l=>l[c.field]); const nums=vs.map(num).filter(v=>v!=null); const o={}; if(nums.length>=vs.length*0.8&&nums.length) o.sum=+nums.reduce((s,v)=>s+v,0).toFixed(2); const ds=new Set(vs.filter(v=>v!=null&&v!=='')); o.dist=ds.size;
+     if(PESS.test(c.label)&&!o.sum){ const m={}; vs.forEach(v=>{ if(v) m[v]=(m[v]||0)+1; }); o.cnt=m; } C[c.label]=o; });
+   return {n:L.length,c:C}; }
+ const pad2=n=>String(n).padStart(2,'0'); const H0=new Date(); let vaz=0, lote={}, tot=0; const out={m:{},disc};
+ const manda=async fim=>{ const k=Object.keys(lote); if(!k.length&&!fim) return; await B.enviar('wmshist',[{q:'wmshist',name:'hist.json',text:JSON.stringify({m:lote,disc,fim:!!fim})}],`Histórico da montagem: ${tot} mês(es) lidos${fim?' · concluído':''}`); lote={}; await esp(3000); };
+ for(let k=0;k<96&&vaz<3;k++){ const a=new Date(H0.getFullYear(),H0.getMonth()-k,1), b=k===0?new Date(H0.getFullYear(),H0.getMonth(),H0.getDate()):new Date(H0.getFullYear(),H0.getMonth()-k+1,0); const mk=a.getFullYear()+'-'+pad2(a.getMonth()+1);
+   B.msg(`📚 Histórico da montagem (pode continuar usando o computador)\nLendo ${pad2(a.getMonth()+1)}/${a.getFullYear()}… (${tot} meses prontos)\nNão feche esta aba do WMS.`);
+   const o={}; try{ o.pi=await piMes(a,b); }catch(e){ o.piErr=String(e.message||e).slice(0,80); }
+   o.rep={}; for(const id of IDS){ try{ o.rep[id]=await repMes(id,a,b); }catch(e){ o.rep[id]={err:String(e.message||e).slice(0,60)}; } }
+   const temDado=(o.pi&&o.pi.pal)||Object.values(o.rep).some(r=>r.n); vaz=temDado?0:vaz+1; if(temDado){ lote[mk]=o; tot++; } if(Object.keys(lote).length>=4) await manda(false); }
+ await manda(true); localStorage.setItem(HK,'done'); B.msg(`✓ Histórico da montagem enviado ao LogTower: ${tot} meses.`,'#22c55e'); })();
