@@ -5,7 +5,13 @@
 (async()=>{ const B=window.LTB; const msg=(t,c)=>B.msg(t,c);
  if(!/promaxcloud\.com\.br/.test(location.host)){ msg('⚠ Use este favorito com o Promax aberto (tela do menu).','#ef4444'); return; }
  const esp=ms=>new Promise(r=>setTimeout(r,ms)), pad=n=>String(n).padStart(2,'0'), br=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
- const ontem=new Date(Date.now()-864e5); const dt=String(window.__ltDry?window.__ltDryDt:(prompt('Aprovar as TROCAS pendentes abertas em qual dia? (dd/mm/aaaa)',br(ontem))||'')).trim();
+ const ontem=new Date(Date.now()-864e5);
+ /* o dia é escolhido na própria janela que abriu no clique (um prompt ficaria escondido atrás dela) */
+ const pede=()=>new Promise(res=>{ const P=window.__ltPop; if(!P||P.closed) return res(prompt('Aprovar as TROCAS pendentes abertas em qual dia? (dd/mm/aaaa)',br(ontem))||'');
+   const D=P.document; D.open(); D.write(`<!doctype html><html><head><meta charset="utf-8"><title>Aprovar trocas · LogTower</title></head><body style="font:15px Arial;background:#0f1b2d;color:#e6edf7;padding:30px"><h2 style="margin:0 0 6px">🔁 Aprovar trocas (03.18.04)</h2><div style="opacity:.8;margin-bottom:18px">Marca "A" só nas TROCAS pendentes (justificativa Produto avariado ou Quebra, pela 03.18.05) e salva. Reposições ficam para você.</div><label>Dia das solicitações: <input id="d" value="${br(ontem)}" style="font:16px Arial;padding:6px;width:130px"></label> <button id="ok" style="font:bold 15px Arial;padding:8px 18px;background:#f59e0b;border:0;border-radius:8px;cursor:pointer">Aprovar trocas</button> <button id="no" style="font:15px Arial;padding:8px 14px;margin-left:6px">Cancelar</button><div id="st" style="margin-top:20px;opacity:.8"></div></body></html>`); D.close();
+   const go=()=>{ const v=D.getElementById('d').value.trim(); D.getElementById('st').textContent='Lendo a 03.18.05… (acompanhe o aviso no canto da tela do Promax)'; res(v); };
+   D.getElementById('ok').onclick=go; D.getElementById('d').onkeydown=e=>{ if(e.key==='Enter') go(); }; D.getElementById('no').onclick=()=>res(''); D.getElementById('d').focus(); });
+ const dt=String(window.__ltDry?window.__ltDryDt:await pede()).trim();
  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(dt)){ try{ window.__ltPop&&window.__ltPop.close(); }catch(e){} msg('Cancelado.'); return; }
  const TROCA=/^(PRODUTO AVARIADO|QUEBRA)$/;
  const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
