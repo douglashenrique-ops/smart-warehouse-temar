@@ -3563,14 +3563,15 @@ function esIni(p){ const c={}; ES_D.forEach(d=>{ const h=p.h&&p.h[d], m=h&&esM(h
 const ES_DN=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function esDiaData(){ const iso=S.ui.esDia||todayStr(), dt=new Date(iso+'T12:00:00'), w=esWeekOf(dt), i=(dt.getDay()+6)%7, d=ES_D[i], fu=$('#esFun')&&$('#esFun').value, F=esFuncs();
   const ps=S.esDoc.pessoas.filter(p=>!fu||p.funcao===fu), occ=ps.filter(p=>['ativo','ferias','afastado'].includes(p.st));
-  const tr=[], ds=[], fo=[]; occ.forEach(p=>{ if(p.st!=='ativo'){ fo.push(p); return; } const h=p.h&&p.h[d]; if(esWorks(p,w,i)&&esDur(h)) tr.push({p,h}); else ds.push(p); });
+  const tn=S.ui.esDiaT||'', noite=m=>m!=null&&m>=1140&&m<9999, inT=(p,h)=>!tn||(tn==='N')===noite(h?esM(h[0]):esIni(p)); /* noite = entra a partir das 19:00 */
+  const tr=[], ds=[], fo=[]; occ.forEach(p=>{ const h=p.h&&p.h[d], wk=p.st==='ativo'&&esWorks(p,w,i)&&esDur(h); if(!inT(p,wk?h:null)) return; if(p.st!=='ativo'){ fo.push(p); return; } if(wk) tr.push({p,h}); else ds.push(p); });
   const byF=(L,g)=>F.map(f=>[f,L.filter(x=>(g?g(x):x).funcao===f)]).filter(x=>x[1].length);
   tr.sort((a,b)=>esM(a.h[0])-esM(b.h[0])||a.p.nome.localeCompare(b.p.nome)); ds.sort((a,b)=>a.nome.localeCompare(b.nome));
-  return {iso,dt,d,tr:byF(tr,x=>x.p),ds:byF(ds),fo,nT:tr.length,nD:ds.length,vg:ps.filter(p=>p.st==='vaga'||p.st==='contratar').length}; }
-function esDiaTit(X){ return `${ES_DN[X.dt.getDay()]}, ${brDate(X.iso)}`; }
+  return {iso,dt,d,tn,tr:byF(tr,x=>x.p),ds:byF(ds),fo,nT:tr.length,nD:ds.length,vg:ps.filter(p=>(p.st==='vaga'||p.st==='contratar')&&inT(p,null)).length}; }
+function esDiaTit(X){ return `${ES_DN[X.dt.getDay()]}, ${brDate(X.iso)}${X.tn==='D'?' · Turno dia (manhã e tarde)':X.tn==='N'?' · Turno noite (a partir das 19h)':''}`; }
 function esDiaHtml(){ const X=esDiaData(), fu=$('#esFun').value;
   const hr=h=>`<b>${h[0]} – ${h[3]||h[1]}</b>${h[2]&&h[3]?` <small class="note">int. ${h[1]}–${h[2]}</small>`:''}`;
-  return `<div class="toolbar" style="margin-bottom:10px"><label class="pill">Dia <input type="date" id="esDiaDt" value="${X.iso}" style="background:transparent;color:inherit;border:0;font:inherit"></label><div class="seg"><button id="esDiaPrev" title="Dia anterior">◀</button><button id="esDiaHj">Hoje</button><button id="esDiaAm">Amanhã</button><button id="esDiaNx" title="Próximo dia">▶</button></div>
+  return `<div class="toolbar" style="margin-bottom:10px"><label class="pill">Dia <input type="date" id="esDiaDt" value="${X.iso}" style="background:transparent;color:inherit;border:0;font:inherit"></label><div class="seg"><button id="esDiaPrev" title="Dia anterior">◀</button><button id="esDiaHj">Hoje</button><button id="esDiaAm">Amanhã</button><button id="esDiaNx" title="Próximo dia">▶</button></div><div class="seg" id="esDiaT">${[['','Todos'],['D','☀️ Dia'],['N','🌙 Noite']].map(([k,l])=>`<button data-t="${k}" class="${(S.ui.esDiaT||'')===k?'on':''}" title="${k==='N'?'Entrada a partir das 19:00':k==='D'?'Entrada antes das 19:00 (manhã e tarde)':'Todos os turnos'}">${l}</button>`).join('')}</div>
     <button class="primary" id="esDiaWa" style="background:#25d366;border-color:#25d366;color:#05301a">📲 Enviar no WhatsApp</button><button id="esDiaImg" title="Copia a imagem para colar no WhatsApp">🖼 Copiar imagem</button><button id="esDiaTx">📋 Copiar texto</button></div>
   <div class="card" id="esDiaCap"><h3>📅 Resumo QLP do dia · ${esDiaTit(X)}${fu?` <small>${esc(fu)}</small>`:''}</h3>
     <div class="grid kpis" style="margin:8px 0 12px">${kpi('Trabalhando',X.nT,'programados no dia')}${kpi('DSR / folga',X.nD,'folga programada')}${kpi('Férias / afastados',X.fo.length,'fora da operação',X.fo.length?'alert':'')}${kpi('Vagas em aberto',X.vg,'posições sem pessoa',X.vg?'alert':'')}</div>
@@ -3589,7 +3590,7 @@ function esDiaTexto(){ const X=esDiaData(), fu=$('#esFun').value, nm=n=>nm2t(n)|
 function esDiaBind(){ const go=iso=>{ S.ui.esDia=iso; $('#esDia').innerHTML=esDiaHtml(); esDiaBind(); }, cur=()=>S.ui.esDia||todayStr();
   $('#esDiaDt').onchange=e=>e.target.value&&go(e.target.value); $('#esDiaPrev').onclick=()=>go(addDays(cur(),-1)); $('#esDiaNx').onclick=()=>go(addDays(cur(),1)); $('#esDiaHj').onclick=()=>go(todayStr()); $('#esDiaAm').onclick=()=>go(addDays(todayStr(),1));
   $('#esDiaTx').onclick=async()=>{ try{ await navigator.clipboard.writeText(esDiaTexto()); toast('Texto copiado · cole no WhatsApp'); }catch(e){ toast('Não consegui copiar'); } };
-  $('#esDiaImg').onclick=()=>copyNodeImg($('#esDiaCap'));
+  $('#esDiaImg').onclick=()=>copyNodeImg($('#esDiaCap')); $$('#esDiaT button').forEach(b=>b.onclick=()=>{ S.ui.esDiaT=b.dataset.t; go(cur()); });
   $('#esDiaWa').onclick=async()=>{ const t=esDiaTexto(); if(navigator.share&&matchMedia('(pointer:coarse)').matches){ try{ await navigator.share({text:t}); return; }catch(e){ if(e&&e.name==='AbortError') return; } } window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); }; }
 function esFiltered(){ const w=S.ui.esW, fu=$('#esFun').value, tu=$('#esTur').value, st=$('#esSt').value, q=norm($('#esSearch').value);
   return S.esDoc.pessoas.filter(p=>(!fu||p.funcao===fu)&&(!tu||esTurno(p)===tu)&&(!q||norm(p.nome+' '+(p.obs||'')+' '+(p.cad||'')+' '+(p.cargo||'')).includes(q))&&(!st||(st==='alerta'?esAlerts(p,w).length:p.st===st))); }
