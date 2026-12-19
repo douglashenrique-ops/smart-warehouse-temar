@@ -30,15 +30,15 @@
   W.VB_ValidaCNPJ=v=>{ v=String(v||'').replace(/\D/g,''); if(v.length!==14) return false; const c=(n)=>{ const w=n===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2]; let s=0; for(let i=0;i<n;i++) s+=+v[i]*w[i]; const r=s%11; return r<2?0:11-r; }; return c(12)===+v[12]&&c(13)===+v[13]; };
   if(typeof W.getNewSessionID!=='function') W.getNewSessionID=()=>Math.random().toString(36).slice(2,12);
  };
- const vistos=new Set(); const janelas=[window];
+ const janelas=window.__ltJan||(window.__ltJan=[window]); /* lista guardada na aba: clicar de novo no favorito continua cobrindo as rotinas já abertas */
  const cobre=(w,n)=>{ if(n>6||!w) return; try{ if(w.closed) return; const d=w.document; if(d&&/promaxcloud/.test(w.location.host)){ SHIM(w); /* no IE (modo antigo) <button> sem type é botão comum; no Chrome vira 'submit' e manda o formulário duas vezes ("Opção inválida") */ d.querySelectorAll('button:not([type])').forEach(b=>{ b.type='button'; }); /* a tela da rotina, ao carregar, aponta o quadro de baixo (bottom_rotina) para o envio; isso usa parentWindow e falha antes da correção.
     Refaz SÓ esse passo, e só se o quadro de baixo ainda não estiver pronto (refazer outros scripts duplicaria as linhas da lista) */
     if(!d.__ltRerun&&d.readyState!=='loading'&&w.name==='rotina'){ d.__ltRerun=1; try{ const bt=w.parent&&w.parent.frames['bottom_rotina']; const pronto=bt&&bt.document&&bt.document.querySelector('#ocultoSubmit,[name=ocultoSubmit]');
       if(!pronto) d.querySelectorAll('script:not([src])').forEach(sc=>{ const t=sc.text||''; if(/bottom_rotina\.document\.location\.href\s*=/.test(t)&&t.length<600&&!/AdicionaLinha|innerHTML|\.write\(/.test(t)){ try{ w.eval(t); }catch(e){} } }); }catch(e){} }
-    if(!w.__ltOpen){ w.__ltOpen=1; const o=w.open; w.open=function(){ const x=o.apply(w,arguments); if(x) janelas.push(x); return x; }; } }
+    if(!w.__ltOpen){ w.__ltOpen=1; const o=w.open; w.open=function(){ const x=o.apply(w,arguments); if(x) (window.__ltJan||janelas).push(x); return x; }; } }
    for(let i=0;i<w.frames.length;i++) cobre(w.frames[i],n+1); }catch(e){} };
  if(window.__ltVBtimer) clearInterval(window.__ltVBtimer);
- window.__ltVBtimer=setInterval(()=>{ for(const j of janelas) cobre(j,0); },700); for(const j of janelas) cobre(j,0);
+ window.__ltVBtimer=setInterval(()=>{ for(const j of window.__ltJan) cobre(j,0); },700); for(const j of window.__ltJan) cobre(j,0);
  /* a tela do menu é um frameset: o aviso vai no quadro que tem conteúdo (o maior) */
  let alvo=null, area=0; const acha=(w,n)=>{ if(n>4) return; try{ const b=w.document.body; if(b&&b.tagName==='BODY'){ const a=(w.innerWidth||0)*(w.innerHeight||0); if(a>area){ area=a; alvo=w; } } for(let i=0;i<w.frames.length;i++) acha(w.frames[i],n+1); }catch(e){} }; acha(window,0);
  if(!alvo){ alert('✓ Promax no Chrome ativado nesta aba (vale para as rotinas abertas daqui)'); }
