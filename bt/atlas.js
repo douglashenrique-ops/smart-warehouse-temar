@@ -6,11 +6,15 @@
  B.msg('Exportando os pedidos marcados…');
  const txt=await new Promise((res,rej)=>{ const op=W.XMLHttpRequest.prototype.open, sd=W.XMLHttpRequest.prototype.send; let feito=false;
   const shh=W.XMLHttpRequest.prototype.setRequestHeader; W.XMLHttpRequest.prototype.setRequestHeader=function(k,v){ if(/apim\.ambevdevs/.test(this.__u||'')){ (this.__h=this.__h||{})[k]=v; } return shh.apply(this,arguments); };
-  W.XMLHttpRequest.prototype.open=function(m,u){ this.__u=String(u); return op.apply(this,arguments); };
+  let iniciou=false; W.XMLHttpRequest.prototype.open=function(m,u){ this.__u=String(u); if(/listagem-pedidos:exportar/.test(this.__u)) iniciou=true; return op.apply(this,arguments); };
   W.XMLHttpRequest.prototype.send=function(){ if(/listagem-pedidos:exportar/.test(this.__u||'')) this.addEventListener('load',async()=>{ feito=true; window.__ltAH=this.__h||null; W.XMLHttpRequest.prototype.open=op; W.XMLHttpRequest.prototype.send=sd; W.XMLHttpRequest.prototype.setRequestHeader=shh; const r=this.response; res(r instanceof Blob?await r.text():typeof r==='string'?r:new TextDecoder().decode(r)); }); return sd.apply(this,arguments); };
   const btn=[...W.document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Exportar'); if(!btn){ rej(new Error('botão Exportar não encontrado')); return; }
-  let n=0; const tenta=()=>{ if(feito) return; if(!btn.disabled){ btn.click(); return; } if(++n>30) rej(new Error('o Exportar ficou desabilitado (a lista não carregou)')); else setTimeout(tenta,1000); }; tenta();
-  setTimeout(()=>{ if(!feito) rej(new Error('tempo esgotado esperando o arquivo')); },60000); }).catch(e=>{ B.msg('⚠ '+e.message,'#ef4444'); return null; });
+  /* clica quando a lista terminou de carregar; se o pedido do arquivo não começar em 8 s, clica de novo (até 6 vezes) */
+  const carregando=()=>!!W.document.querySelector('.ant-spin-spinning,.ant-table-placeholder .ant-spin,[aria-busy=true]');
+  let n=0, cliques=0; const tenta=()=>{ if(feito||iniciou) return; const b=[...W.document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Exportar')||btn;
+   if(!b.disabled&&!carregando()){ b.click(); cliques++; B.msg('Exportando os pedidos marcados…'+(cliques>1?' (tentativa '+cliques+')':'')); if(cliques<6) setTimeout(()=>{ if(!iniciou&&!feito) tenta(); },8000); else setTimeout(()=>{ if(!iniciou&&!feito) rej(new Error('o Atlas não respondeu ao Exportar (6 tentativas). Abra Marcação › Listagem de pedidos e clique no botão de novo')); },8000); return; }
+   if(++n>45) rej(new Error('a lista de pedidos não terminou de carregar')); else setTimeout(tenta,1000); }; tenta();
+  setTimeout(()=>{ if(!feito) rej(new Error('tempo esgotado esperando o arquivo (2 min)')); },120000); }).catch(e=>{ B.msg('⚠ '+e.message,'#ef4444'); return null; });
  if(!txt) return; const n=txt.split('\n').filter(l=>l.trim()).length-1; const files=[{q:'pux',name:'listagem_pedidos_'+B.iso(h)+'.csv',text:txt}]; let res=`Atlas: ${n} linhas de pedidos (${h.toLocaleDateString('pt-BR')} a ${f.toLocaleDateString('pt-BR')})`;
  /* Extrato CC (Carta de Saldo / Balanço de Ativos): pede o arquivo, espera ficar pronto e baixa — só o período novo desde o último clique (5 dias de folga) */
  try{ const H=window.__ltAH; if(!H||!H.Authorization) throw new Error('sem autorização da tela'); const API='https://apim.ambevdevs.com.br/beesrevenda-carta-saldo/v1/api/file-exports';
