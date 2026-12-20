@@ -37,18 +37,15 @@
    return compact(await(await fetch(new URL(aberto,ifr.contentWindow.location.href),{credentials:'include'})).arrayBuffer());
   } finally{ ifr.remove(); } }
  /* 03.03.12: o Csv do Promax (GeraCsv → EnviarFormulario) copia os campos para o quadro escondido "bottom_rotina" (ocultoSubmit) e envia de lá · opcao 7, data 00/00/0000, Ambev/Metalfrio = S */
- async function mapas312(){ const s=await sid(); const t0=await abre(s,'030312000000'); const dp=new DOMParser().parseFromString(t0,'text/html'); const frs=[...dp.querySelectorAll('frame')].map(f=>({n:(f.getAttribute('name')||'').toLowerCase(),src:f.getAttribute('src')}));
-  if(frs.length<2) throw new Error('rotina não abriu'); const top=frs.find(f=>/top/.test(f.n))||frs[0], rot=frs.find(f=>f.n==='rotina')||frs[1], bot=frs.find(f=>/bottom/.test(f.n))||frs[2];
-  await get(top.src); const urlR=new URL(rot.src,base).href; const hR=await get(rot.src); const DOC=new DOMParser().parseFromString(hR,'text/html'); const f=DOC.querySelector('form');
-  const p0=new URLSearchParams(); [...f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; if((e.type==='checkbox'||e.type==='radio')&&!e.checked) return; p0.set(e.name,e.value||''); });
-  p0.set('dataEmissao','00/00/0000'); p0.set('idAmbev','S'); p0.set('idMetalfrio','S'); p0.set('opcao','7');
-  let hB='', urlB='', actB=''; if(bot&&bot.src){ urlB=new URL(bot.src,base).href; hB=await get(bot.src); const fb=new DOMParser().parseFromString(hB,'text/html').querySelector('form'); actB=fb?new URL(fb.getAttribute('action')||urlB,urlB).href:urlB; }
-  const VAR=[['quadro bottom',actB],['quadro bottom (url)',urlB],['quadro rotina',new URL(f.getAttribute('action')||urlR,urlR).href]].filter(v=>v[1]); const log=['QUADROS: '+frs.map(x=>x.n+'='+String(x.src).replace(/SessionID=[^&]+/g,'SessionID=…')).join(' | ')];
-  for(const [vn,u] of VAR){ let t=''; try{ t=await post(u,new URLSearchParams(p0)); }catch(e){ t='ERRO '+e.message; }
-   const al=(t.match(/alert\s*\(\s*['"]([^'"]{0,150})/)||[])[1]||''; const m=t.match(/(?:\.\.\/)?tmp\/rels\/[^"'\s<>)]+/i)||t.match(/["']([^"'\s<>]+\.csv(?:\.inf)?)["']/i);
-   if(m){ const href=m[1]&&!/^tmp|^\.\./.test(m[0])?m[1]:m[0]; const csv=compact(await(await fetch(new URL(href,u),{credentials:'include'})).arrayBuffer()); if(/mapa/i.test(csv.slice(0,300))) return csv; log.push('['+vn+'] arquivo sem coluna Mapa: '+csv.slice(0,200)); continue; }
-   log.push('['+vn+'] '+(al?'alerta: '+al:'sem link de CSV')+' · URL: '+u.replace(/SessionID=[^&]+/g,'SessionID=…')+'\nRESPOSTA: '+t.replace(/\s+/g,' ').replace(/^.*?<BODY/i,'<BODY').slice(0,2500)); }
-  throw comDbg('o Csv não veio',raioX(DOC,'TENTATIVAS:\n'+log.join('\n\n')+'\n--- QUADRO BOTTOM:\n'+hB.replace(/\s+/g,' ').slice(0,4000))); }
+ async function mapas312(){ /* 03.03.12: o "Gera CSV" manda o formulário pelo quadro de baixo (bottom_rotina) com opcao 7; o arquivo sai em tmp/rels */
+  const s=await sid(); const t0=await abre(s,'030312000000'); const frs=[...new DOMParser().parseFromString(t0,'text/html').querySelectorAll('frame')].map(f=>f.getAttribute('src')); if(frs.length<2) throw new Error('rotina não abriu');
+  await get(frs[0]); const urlR=new URL(frs[1],base).href; const hR=await get(frs[1]); const DOC=new DOMParser().parseFromString(hR,'text/html'); const f=DOC.querySelector('form'); if(!f) throw new Error('tela da 03.03.12 sem formulário');
+  const js=[...DOC.querySelectorAll('script')].map(x=>x.textContent).join('\n'); const bm=js.match(/bottom_rotina\.document\.location\.href\s*=\s*["']([^"']+)["']/); const urlB=bm?new URL(bm[1],urlR).href:(frs[2]?new URL(frs[2],base).href:null); if(!urlB) throw new Error('não achei o quadro de envio da 03.03.12');
+  const hB=await get(urlB); const fb=new DOMParser().parseFromString(hB,'text/html').querySelector('form'); const p=new URLSearchParams(); if(fb) [...fb.querySelectorAll('input')].forEach(e=>e.name&&p.append(e.name,e.value||''));
+  [...f.elements].forEach(e=>{ if(!e.name||e.type==='submit'||e.tagName==='BUTTON') return; let v=e.value||''; if(e.name==='dataEmissao') v='00/00/0000'; if(e.name==='idAmbev'||e.name==='idMetalfrio') v='S'; if(e.name==='opcao') v='7'; p.append(e.name,v); });
+  const t=await post(urlB,p); const al=(t.match(/alert\s*\(\s*['"]([^'"]{0,150})/)||[])[1]; const m=t.match(/(?:\.\.\/)?tmp\/rels\/[^"'\s<>)]+/i); if(!m) throw new Error(al?'03.03.12: '+al:'o Csv não veio');
+  const href=/^\.\./.test(m[0])?m[0]:'../'+m[0]; const csv=compact(await(await fetch(new URL(href,base),{credentials:'include'})).arrayBuffer()); if(!/mapa/i.test(csv.slice(0,300))) throw new Error('arquivo da 03.03.12 sem coluna Mapa'); return csv; }
+
  const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); const iso=B.iso; const espera=ms=>new Promise(r=>setTimeout(r,ms));
  async function pcd(a,b){const s=await sid();const t=await abre(s,'031149020000');if(!/PH050158/.test(t))throw new Error('tela PH050158 não veio');
   window.__ltpAl=[];window.__ltpOpen=null;document.getElementById('ltpFr')?.remove();const fr=document.createElement('iframe');fr.id='ltpFr';fr.style.cssText='position:fixed;left:-3000px;top:0;width:1400px;height:900px';document.body.appendChild(fr);
