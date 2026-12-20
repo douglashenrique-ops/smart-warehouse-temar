@@ -123,7 +123,7 @@
  async function trocas(){ const ult=localStorage.getItem('ltp_trc_ult'); let a=new Date(hoje.getFullYear(),0,1); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-60); if(u>a) a=u; }
   const R=await raw('031805000000'); const p=new URLSearchParams(); const els=[...R.f.elements]; const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0; const lb=e=>((e.closest('td,tr,label')||e.parentElement||{}).textContent||'');
   els.forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit') return; if(e.type==='radio'&&!e.checked) return; let v=e.value||'';
-   if(e.type==='checkbox'){ if(/hecto|qlik|z[eé] seller/i.test(lb(e))) return; p.set(e.name,e.value||'S'); return; }
+   if(e.type==='checkbox'){ if(/hecto|qlik|z[eé] seller/i.test(lb(e))||/hecto|qlik|zeseller/i.test(e.name)) return; /* os rótulos sumiram da tela: filtra também pelo nome (idZeSeller marcado = só clientes Zé Seller = "Nenhuma informação") */ p.set(e.name,e.value||'S'); return; }
    if(e.tagName==='SELECT'){ const o=[...e.options].find(x=>/^\s*todas/i.test(x.text)); if(o) v=o.value; }
    else if(dataRe.test(v)&&nd++===0) v=br(a);
    p.set(e.name,v); });
