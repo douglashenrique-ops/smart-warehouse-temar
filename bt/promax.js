@@ -59,7 +59,10 @@
    W.PH050158.gerarCSV();for(let i=0;i<180&&!window.__ltpOpen&&!window.__ltpAl.length;i++)await espera(500);
    if(!window.__ltpOpen)throw new Error(window.__ltpAl[0]||'sem CSV (tempo esgotado)');
    return compact(await(await fetch(new URL(window.__ltpOpen,base),{credentials:'include'})).arrayBuffer())} finally{fr.remove()}}
- const hoje=new Date(),ontem=new Date(Date.now()-864e5),amanha=new Date(Date.now()+864e5),ini=new Date(hoje.getFullYear(),hoje.getMonth(),1),fim=new Date(hoje.getFullYear(),hoje.getMonth()+1,0);
+ /* data do PROMAX (topo do menu): no fim de semana ele já vira para segunda — relatórios e arquivos seguem a data do sistema, não a do computador */
+ const dtPromax=(()=>{ const achou=[]; const olha=(w,n)=>{ if(n>4) return; try{ const t=(w.document.body&&w.document.body.innerText)||''; if(/Promax\s+\d|Plant[aã]o/i.test(t)){ const m=t.match(/(\d{2})\/(\d{2})\/(\d{4})/g); if(m) achou.push(...m); } for(let i=0;i<w.frames.length;i++) olha(w.frames[i],n+1); }catch(e){} }; olha(window.top,0);
+   for(const x of achou){ const [d,mo,y]=x.split('/').map(Number); const dt=new Date(y,mo-1,d,12); const df=(dt-new Date())/864e5; if(df>-1.5&&df<3.5) return dt; } return null; })();
+ const hoje=dtPromax||new Date(),ontem=new Date(hoje.getTime()-864e5),amanha=new Date(hoje.getTime()+864e5),ini=new Date(hoje.getFullYear(),hoje.getMonth(),1),fim=new Date(hoje.getFullYear(),hoje.getMonth()+1,0);
  const iniV=new Date(hoje.getFullYear(),hoje.getMonth()-(hoje.getDate()<=10?1:0),1);
  const K20=['Mapa','Fase','Placa','Frota Cadastro','Tipo Mapa','Emissao','DtOper','HrOper','Motorista','Conferente','Frota Mapa','Cx Carregadas','Usuario'];
  const P20=(a,b)=>({opcaoRel:'1',dataInicial:br(a),dataFinal:br(b),veiculoInicial:'0',veiculoFinal:'999',cdCampoInicial:'0',cdCampoFinal:'999999',rtInicialh:'00000000000000000000',rtFinalh:'99999999999999999999',filaimpressao:'1'});
