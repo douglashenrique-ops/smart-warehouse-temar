@@ -858,6 +858,12 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
   <a data-v="vga" data-g="Prejuízo" title="Análise de vales"><span class="ic">📊</span><span class="lb">Análise de vales</span></a>
   </div>
   </div>
+  <div class="ng" data-g="Atendimento">
+  <button type="button" class="ngh" title="Atendimento"><span class="ngi" style="background:linear-gradient(135deg,#38bdf8,#0369a1)"><i class="ti ti-headset" aria-hidden="true"></i></span><span class="lb ngn">Atendimento</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
+  <div class="ngs">
+  <a data-v="w-devol" data-g="Atendimento" title="Devolução (em construção)"><span class="ic">↩️</span><span class="lb">Devolução 🚧</span></a>
+  </div>
+  </div>
   <div class="ng" data-g="Cadastros e config.">
   <button type="button" class="ngh" title="Cadastros e config."><span class="ngi" style="background:linear-gradient(135deg,#9fb2c4,#5d7489)"><i class="ti ti-settings" aria-hidden="true"></i></span><span class="lb ngn">Cadastros e config.</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
@@ -1463,6 +1469,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
   <section class="view" id="v-dpo-prej"></section>
   <section class="view" id="v-w-quebra"></section>
   <section class="view" id="v-w-avrec"></section>
+  <section class="view" id="v-w-devol"></section>
   <section class="view" id="v-w-pnc"></section>
   <section class="view" id="v-w-temp"></section>
   <section class="view" id="v-w-repack"></section>
@@ -8230,6 +8237,7 @@ async function renderDpoEvid(){ const el=$('#v-dpo-evid'); el.innerHTML='<div cl
 /* ---------- linhas em construção ---------- */
 const DPO_WIP={
  'w-quebra':['💥 Quebras e avarias','3.2 Qualidade no armazém (V.1–V.6) · 3.1 · 4.3 V.3–V.4','App de celular para registrar cada quebra (produto, quantidade, local, operador/ajudante, motivo, foto) · KPI WQI · quebra por operador, ajudante, motivo e área · top 10 SKUs · custo total · plano de ação','Como registram hoje (rotina do Promax com motivo, ou planilha?) e a lista de motivos usada; meta do WQI'],
+ 'w-devol':['↩️ Devolução','Atendimento · KPIs de atendimento ao cliente','Volume devolvido (caixas, hl e valor) por dia/mês, motivo, cliente, rota, motorista e produto, a partir das rotinas de devolução do Promax · % de devolução sobre o volume entregue · pareto de motivos e ofensores · plano de ação','Douglas vai passar as rotinas do Promax de devolução para acompanhar; depois mapear no botão do Promax e espelhar as linhas do BI de Atendimento'],
  'w-avrec':['🚛 Avaria no recebimento','4.3 Gestão de qualidade da puxada (V.1–V.2)','Registro no recebimento (carreta, fábrica, produto, paletes avariados, foto) · KPI palete avariado ÷ palete recebido (recebidos vêm do Promax) · alertas de qualidade para a fábrica · reunião mensal com a cervejaria','Como é feito o registro de avaria da puxada hoje e a meta do KPI'],
  'w-pnc':['🚫 PNC e bloqueio','2.4 Políticas de bloqueio (V.1, V.2, V.5) · 2.5 V.2','Entrada e saída de produto não conforme com natureza, data de bloqueio/liberação, selo, responsável e destino · KPI Falha de bloqueio · alerta de destruição em até 30 dias · conciliação com os depósitos de bloqueio','Quais depósitos do Promax são PNC/bloqueio e se a transferência entre depósitos aparece com data em alguma rotina'],
  'w-temp':['🌡️ Temperatura armazém e câmara fria','2.2 Padrões globais de qualidade (V.4)','Registro diário pelo celular (armazém e câmara fria) com faixa permitida, alerta fora da especificação e ação tomada · gráfico do mês','Faixas de temperatura do padrão e quem faz a leitura (horário)'],
@@ -8529,7 +8537,7 @@ $('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='li
 if(document.documentElement.dataset.theme==='light'){ $('#btnTheme').textContent='☀️'; $('#btnTheme').title='Voltar para o tema escuro'; }
 async function appInit(){
   renderCarga();
-  const h=(location.hash||'').slice(1); if(['kp-hm','pj-trc','ce-csg','ce-nf','ce-vas','ce-mpd','w-input','dpo-tf','vl-sai','dpo-pk','ce-gest','dpo-abc','dpo-furo','dpo-wlp','dpo-tv','dpo-evid','dpo-prej','w-quebra','w-avrec','w-pnc','w-temp','w-repack','w-despejo','w-check','w-tma','w-pavg','cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','cs','bal','icc','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users','lay-dem','lay-aloc','lay-res','lay-cont','pd'].includes(h)) go(h); else if(!ACL.admin) go(curView());
+  const h=(location.hash||'').slice(1); if(['kp-hm','pj-trc','ce-csg','ce-nf','ce-vas','ce-mpd','w-input','dpo-tf','vl-sai','dpo-pk','ce-gest','dpo-abc','dpo-furo','dpo-wlp','dpo-tv','dpo-evid','dpo-prej','w-quebra','w-avrec','w-devol','w-pnc','w-temp','w-repack','w-despejo','w-check','w-tma','w-pavg','cockpit','geral','sku','disp','pareto','hist','crit','vld','vlc','pzc','hs','val','aging','farol','escala','gp-painel','gp-equipe','gp-he','gp-abs','gp-fer','gp-adv','gp-vag','gp-mov','gp-trein','gp-feed','pj-obz','pj-perdas','pj-cam','cs','bal','icc','vales','vga','vlh','vla','rm-ppr','rm-premios','kp-efc','kp-efd','kp-efm','kp-cxh','kp-erros','kp-efo','kp-just','kp-an','dpo','ce','ce-rec','rm-var','expurgo','palet','cad','arm','carga','users','lay-dem','lay-aloc','lay-res','lay-cont','pd'].includes(h)) go(h); else if(!ACL.admin) go(curView());
   await Store.init();
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
@@ -8782,7 +8790,7 @@ function balDet(a,cols,val,cell){ const A=BAL_AT.find(x=>x[0]===a), ME=S.ui.balM
     <tr><td class="l note">Acumulado</td>${accs.map(v=>cell(v)).join('')}<td></td></tr></tbody></table></div><div style="height:220px;margin-top:10px"><canvas id="chBalD"></canvas></div></div>`; }
 
 /* ===================== Gestão de Acessos ===================== */
-const AC_CAT={'Cockpit':'Operacional','Estoque e ocupação':'Operacional','Layout do armazém':'Operacional','Giro e saídas':'Operacional','Abastecimento':'Operacional','Validade':'Operacional','KPIs do Armazém':'Gestão','Prejuízo':'Gestão','Remuneração':'Gestão','Gestão de Pessoas':'Administrativo','Cadastros e config.':'Administrativo','Conciliação estoque':'Controle','Book DPO':'Controle','Padrões':'Controle','Celular':'Celular'};
+const AC_CAT={'Cockpit':'Operacional','Estoque e ocupação':'Operacional','Layout do armazém':'Operacional','Giro e saídas':'Operacional','Abastecimento':'Operacional','Validade':'Operacional','KPIs do Armazém':'Gestão','Prejuízo':'Gestão','Atendimento':'Gestão','Remuneração':'Gestão','Gestão de Pessoas':'Administrativo','Cadastros e config.':'Administrativo','Conciliação estoque':'Controle','Book DPO':'Controle','Padrões':'Controle','Celular':'Celular'};
 const AC_CATS=[['Operacional','ti-settings-2'],['Gestão','ti-chart-bar'],['Administrativo','ti-users'],['Controle','ti-shield-check'],['Celular','ti-device-mobile']];
 const AC_CEL=[['cel-icc','Duplo check (reconferência)'],['cel-rec','Recontagem de estoque'],['cel-fm','Formando Motorista']];
 const AC_SENS=['gp-adv','rm-var','rm-ppr','rm-premios','users','carga'];
