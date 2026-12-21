@@ -77,6 +77,8 @@ body.navmini nav.tabs .grp:first-child{border-top:0;margin-top:0}
 body.navmini nav.tabs a{justify-content:center;padding:8px 0}
 body.navmini nav.tabs .nbadge{position:absolute;top:1px;right:1px;font-size:9px;padding:0 4px}
 .crumb{font-size:12px;color:var(--text-muted);margin:0 0 10px}
+.crumbRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}.crumbRow .crumb{margin:0}
+#tpBar{display:flex;align-items:center;gap:8px;margin-left:auto}#tpBar select{font-size:12px;padding:4px 8px}#tpBar select.on{border-color:var(--accent,#3b82f6);font-weight:700}#tpBar .note{font-size:11px}
 .crumb b{color:var(--text-secondary);font-weight:600}
 #btnMenu{display:none}
 #navBack{display:none}
@@ -898,7 +900,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
 <div class="banner warn" id="banner"></div>
 
 <main id="main">
-  <div class="crumb" id="crumb"></div>
+  <div class="crumbRow"><div class="crumb" id="crumb"></div><div id="tpBar" style="display:none"><select id="tpSel" title="Filtra todas as abas de Estoque e ocupação, Giro e saídas, Abastecimento e Validade pelo Tipo Prod"></select><span id="tpNote" class="note"></span><label id="tpUp" class="ghost" title="Atualizar a tabela Tipo Prod (Excel com Cód. e Tipo Prod)" style="display:none;cursor:pointer">📥<input type="file" accept=".xlsx,.xls,.csv" hidden></label></div></div>
   <!-- VISÃO GERAL -->
   <section class="view on" id="v-cockpit"></section>
   <section class="view" id="v-geral">
@@ -2000,7 +2002,26 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
-function renderView(v){ eoMount(v); if(v==='vlv') return renderVlv(); if(v==='kp-hm') return renderHm(); if(v==='pj-trc') return renderTrc(); if(v==='ce-csg') return renderCeCsg(); if(v==='ce-nf') return renderCeNf(); if(v==='ce-vas') return renderCeVas(); if(v==='dpo-abc') return renderDpoAbc(); if(v==='ce-gest') return renderCeGest(); if(v==='dpo-pk') return renderDpoPk(); if(v==='vl-sai') return renderVlSai(); if(v==='dpo-tf') return renderDpoTf(); if(v==='dpo-furo') return renderDpoFuro(); if(v==='dpo-wlp') return renderDpoWlp(); if(v==='dpo-tv') return renderDpoTv(); if(v==='dpo-evid') return renderDpoEvid(); if(v==='dpo-prej') return renderDpoPrej(); if(v==='w-quebra') return renderWQuebra(); if(v==='w-pavg') return renderWPavg(); if(v==='w-input') return renderWInput(); if(v==='ce-mpd') return renderCeMpd(); if(v.startsWith('w-')) return renderDpoWip(v); if(v==='lay-cont') return renderLayCont(); if(v==='lay-res') return renderLayRes(); if(v==='lay-dem'||v==='lay-aloc') return renderLay(v.slice(4)); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='pd') return renderPd(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
+/* ===================== FILTRO GLOBAL · TIPO PROD (Estoque e ocupação, Giro e saídas, Abastecimento, Validade) ===================== */
+const TP_G=['Estoque e ocupação','Giro e saídas','Abastecimento','Validade']; S.tp=(()=>{ try{ return localStorage.getItem('ocup:tp')||''; }catch(e){ return ''; } })(); S._tpOn=false;
+const TIPO=()=>(S.masters&&S.masters.tipo&&S.masters.tipo.data)||{};
+function tpView(v){ const a=document.querySelector(`#tabs a[data-v="${v}"]`); return !!a&&TP_G.includes(a.dataset.g); }
+function tpOk(c){ return !S._tpOn||TIPO()[String(c)]===S.tp; }
+function tpCont(cont){ return S._tpOn&&cont&&cont.rows?Object.assign({},cont,{rows:cont.rows.filter(r=>tpOk(r[0]))}):cont; }
+function tpSync(v){ v=v||curView(); if(S.rows!==S._tpRF) S._tpRA=S.rows; if(S.agData!==S._tpAF) S._tpAA=S.agData;
+  S._tpOn=!!S.tp&&tpView(v)&&Object.keys(TIPO()).length>0;
+  if(S._tpOn){ S.rows=S._tpRF=(S._tpRA||[]).filter(r=>tpOk(r.c)); const A=S._tpAA; if(A){ const f=o=>{ const x={}; for(const c in o) if(tpOk(c)) x[c]=o[c]; return x; }; S.agData=S._tpAF={compras:f(A.compras||{}),saidas:f(A.saidas||{}),opsOut:A.opsOut}; } else S._tpAF=null; }
+  else { if(S._tpRF) S.rows=S._tpRA; S._tpRF=null; if(S._tpAF) S.agData=S._tpAA; S._tpAF=null; } }
+function tpBar(v){ const b=$('#tpBar'); if(!b) return; const on=tpView(v); b.style.display=on?'':'none'; if(!on) return; const T=TIPO(); const tipos=[...new Set(Object.values(T))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const sel=$('#tpSel'); sel.innerHTML='<option value="">Tipo Prod: todos</option>'+tipos.map(t=>`<option ${t===S.tp?'selected':''}>${esc(t)}</option>`).join(''); sel.classList.toggle('on',!!S.tp);
+  $('#tpNote').textContent=S.tp?`${(S._tpRF||[]).filter(r=>r.cx>0).length} SKUs com saldo em ${S.tp}`:''; $('#tpUp').style.display=ACL&&ACL.admin?'':'none'; }
+$('#tpSel').onchange=e=>{ S.tp=e.target.value; try{ localStorage.setItem('ocup:tp',S.tp); }catch(x){} renderView(curView()); };
+$('#tpUp input').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}); const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const kc=Object.keys(rows[0]||{}).find(k=>/^c[oó]d/i.test(norm(k))||/^cod/i.test(norm(k))), kt=Object.keys(rows[0]||{}).find(k=>/tipo/i.test(norm(k)));
+    if(!kc||!kt) return toast('A planilha precisa das colunas "Cód." e "Tipo Prod"',4000); const data={}; rows.forEach(r=>{ const c=String(r[kc]).trim().replace(/\.0$/,''), t=String(r[kt]).trim(); if(c&&t) data[c]=t; });
+    const n=Object.keys(data).length; if(!n) return toast('Nenhuma linha válida',3000); if(!confirm(`Atualizar a tabela Tipo Prod com ${n} códigos? (substitui a atual)`)) return;
+    const doc={data,count:n,at:new Date().toISOString(),src:f.name}; await Store.set('master/tipoprod',doc); S.masters.tipo=doc; toast(`✓ Tipo Prod atualizado · ${n} códigos`); renderView(curView()); }catch(x){ toast('Não leu o arquivo: '+(x.message||x),4000); } };
+function renderView(v){ tpSync(v); tpBar(v); eoMount(v); if(v==='vlv') return renderVlv(); if(v==='kp-hm') return renderHm(); if(v==='pj-trc') return renderTrc(); if(v==='ce-csg') return renderCeCsg(); if(v==='ce-nf') return renderCeNf(); if(v==='ce-vas') return renderCeVas(); if(v==='dpo-abc') return renderDpoAbc(); if(v==='ce-gest') return renderCeGest(); if(v==='dpo-pk') return renderDpoPk(); if(v==='vl-sai') return renderVlSai(); if(v==='dpo-tf') return renderDpoTf(); if(v==='dpo-furo') return renderDpoFuro(); if(v==='dpo-wlp') return renderDpoWlp(); if(v==='dpo-tv') return renderDpoTv(); if(v==='dpo-evid') return renderDpoEvid(); if(v==='dpo-prej') return renderDpoPrej(); if(v==='w-quebra') return renderWQuebra(); if(v==='w-pavg') return renderWPavg(); if(v==='w-input') return renderWInput(); if(v==='ce-mpd') return renderCeMpd(); if(v.startsWith('w-')) return renderDpoWip(v); if(v==='lay-cont') return renderLayCont(); if(v==='lay-res') return renderLayRes(); if(v==='lay-dem'||v==='lay-aloc') return renderLay(v.slice(4)); if(v==='bal') return renderBal(); if(v==='icc') return renderIcc(); if(v==='cs') return renderCs(); if(v==='vales') return renderVales(); if(v==='vga') return renderVga(); if(v==='vlh') return renderVlh(); if(v==='vla') return renderVla(); if(v==='users') return renderUsers(); if(v==='cockpit') return renderCockpit(); if(v==='escala') return renderEscala(); if(v==='gp-adv') return renderAdv(); if(v==='gp-fer') return renderFer(); if(v==='gp-vag') return renderVag(); if(v==='gp-equipe') return renderEq(); if(v==='kp-efc'||v==='kp-efd') return renderKpMpd(v.slice(3)); if(v==='kp-erros') return renderKpErr(); if(v==='kp-efm') return renderKpEfm(); if(v==='kp-cxh') return renderKpCxh(); if(v==='kp-efo') return renderKpEfo(); if(v==='kp-just') return renderKpJust(); if(v==='kp-an') return renderKpAn(); if(v==='dpo') return renderDpo(); if(v==='pd') return renderPd(); if(v==='ce') return renderCe(); if(v==='cad') return renderCad(); if(v==='ce-rec'){ const f=$('#recFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='rm-var') return; if(v==='gp-fm'){ const f=$('#fmFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(v==='pj-cam'){ const f=$('#camFrame'); if(f&&!f.src) f.src=f.dataset.src; return; } if(/^(gp|pj|rm|kp)-/.test(v)) return renderGp(v); if(v==='farol') return renderFarol(); if(v==='vlc') return renderVlc(); if(v==='vls') return renderVls(); if(v==='vld') return renderVld(); if(v==='pzc') return renderPzc(); if(v==='crit') return renderCrit(); if(v==='hs') return renderHs(); if(v==='val') return renderVal(); if(v==='expurgo') return renderExp(); if(v==='aging') return renderAging(); if(v==='palet') return renderPalet(); if(v==='arm') return renderArm(); if(v==='geral') renderGeral(); else if(v==='sku') renderSku(); else if(v==='disp') renderDisp(); else if(v==='pareto') renderPareto(); else if(v==='hist') renderHist(); else if(v==='carga') renderCarga(); }
 function seg(id,key,cb){ $$('#'+id+' button').forEach(b=>b.onclick=()=>{ $$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b)); S.ui[key]=b.dataset.v; cb(); }); }
 
 /* ===================== ordenação genérica de tabelas ===================== */
@@ -2137,7 +2158,7 @@ function eoVolOf(r){ const s=norm((r.d||'')+' '+(r.emb||'')).toUpperCase();
   const v=cadVol(r.d,r.emb); if(!v) return '—'; return v<1000?Math.round(v)+'ml':String(Math.round(v/100)/10).replace('.',',')+'L'; }
 const eoVolN=s=>{ if(s==='—') return 1e12; const n=parseFloat(s.replace(',','.')); return /kg$/.test(s)?1e9+n*1000:/g$/.test(s)?1e9+n:/L$/.test(s)?n*1000:n; };
 const eoSel=()=>({m:$('#eoMarca').value,v:$('#eoVol').value,sk:[...(S.eoSk||[])]});
-const eoOn=()=>{ const s=eoSel(); return !!(s.m||s.v||s.sk.length); };
+const eoOn=()=>{ const s=eoSel(); return !!(s.m||s.v||s.sk.length||S._tpOn); };
 function eoRows(rows){ rows=rows||S.rows; const s=eoSel(); if(!s.m&&!s.v&&!s.sk.length) return rows; const K=new Set(s.sk); return rows.filter(r=>(!s.m||eoMarcaOf(r)===s.m)&&(!s.v||eoVolOf(r)===s.v)&&(!K.size||K.has(String(r.c)))); }
 function eoFill(){ const all=S.rows.filter(r=>r.cx>0||r.pp||r.vap); const s=eoSel();
   const ms=[...new Set(all.map(eoMarcaOf))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -2412,7 +2433,7 @@ async function loadAgData(){
     for(const op in d.saidas||{}) for(const it in d.saidas[op]) for(const dd in d.saidas[op][it]){ const dt=d.month+'-'+String(dd).padStart(2,'0'); const v=d.saidas[op][it][dd];
       ((saidas[it]=saidas[it]||{})[op]=saidas[it][op]||[]).push([dt,v]); opsOut[op]=(opsOut[op]||0)+v; } }
   for(const k in compras) compras[k].sort((a,b)=>b[1].localeCompare(a[1]));
-  S.agData={compras,saidas,opsOut}; return S.agData;
+  S.agData={compras,saidas,opsOut}; tpSync(); return S.agData;
 }
 const AG_FX=[['f1','Até 15 dias',0,15,'st-good'],['f2','16–30 dias',15,30,'st-good'],['f3','31–60 dias',30,60,'st-warning'],['f4','61–90 dias',60,90,'st-warning'],['f5','91–180 dias',90,180,'st-critical'],['f6','Acima de 180 dias',180,1e9,'st-critical'],['f7','Sem saída no período',null,null,'st-critical']];
 function agRows(){
@@ -3321,7 +3342,7 @@ async function renderVlh(){ const el=$('#v-vlh'); if(!(S.vlDates&&S.vlDates.leng
   await cadLoad(); const M=S.ui.vhM||3; const [H,F]=await Promise.all([vhLoad(M),vhFab()]); const W=H.weeks; const q=norm(S.ui.vhQ||''), ff=S.ui.vhF||'', FL=S.ui.vhFl||'';
   if(!W.length){ el.innerHTML='<div class="empty"><b>Sem coletas no período</b>Use ＋ 3 meses ou envie a contagem do WMS.</div>'; return; }
   const lastW=W[W.length-1], nm=p=>cadGet(p.c,'d')||p.d;
-  let L=Object.values(H.P).filter(p=>W.some(w=>p.w[w.k])).map(p=>{ const xs=W.map(w=>p.w[w.k]); const lx=p.w[lastW.k]; const vs=xs.filter(x=>x&&x.v).map(x=>x.v);
+  let L=Object.values(H.P).filter(p=>tpOk(p.c)&&W.some(w=>p.w[w.k])).map(p=>{ const xs=W.map(w=>p.w[w.k]); const lx=p.w[lastW.k]; const vs=xs.filter(x=>x&&x.v).map(x=>x.v);
     let run=1,mxRun=1; for(let i=1;i<vs.length;i++){ run=vs[i]===vs[i-1]?run+1:1; mxRun=Math.max(mxRun,run); }
     const dl=lx&&lx.v?dayDiff(lx.d,lx.v):null; return Object.assign(p,{xs,qLast:!!(lx&&lx.q),par:mxRun>=3,dlL:dl,v30:dl!=null&&dl<=30,vals:xs.map(x=>x&&x.v?dayDiff(x.d,x.v):null)}); });
   const fabs=[...new Set(L.map(p=>(F[p.c]||{}).p).filter(Boolean))].sort();
@@ -3346,7 +3367,7 @@ async function renderVlh(){ const el=$('#v-vlh'); if(!(S.vlDates&&S.vlDates.leng
   el.querySelectorAll('tr[data-vhp]').forEach(r=>r.onclick=e=>{ if(e.target.closest('.vhFab')) return; S.ui.vaP=r.dataset.vhp; go('vla'); }); vhPopBind(el,F); }
 async function renderVla(){ const el=$('#v-vla'); if(!(S.vlDates&&S.vlDates.length)){ el.innerHTML='<div class="empty"><b>Nenhuma contagem de validade carregada</b>Envie o relatório de contagens do WMS em <a class="lnk" data-go="carga">⬆ Carregar dados</a> (campo 6).</div>'; return; }
   if(!el.innerHTML) el.innerHTML='<div class="note" style="padding:10px">Carregando análises…</div>';
-  await cadLoad(); const M=S.ui.vaM||3; const [H,F]=await Promise.all([vhLoad(M),vhFab()]); const W=H.weeks, PP=Object.values(H.P); const nm=p=>cadGet(p.c,'d')||p.d, fb=c=>(F[c]||{}).p||'Sem fábrica';
+  await cadLoad(); const M=S.ui.vaM||3; const [H,F]=await Promise.all([vhLoad(M),vhFab()]); const W=H.weeks, PP=Object.values(H.P).filter(p=>tpOk(p.c)); const nm=p=>cadGet(p.c,'d')||p.d, fb=c=>(F[c]||{}).p||'Sem fábrica';
   if(!W.length){ el.innerHTML='<div class="empty"><b>Sem coletas no período</b>Use ＋ 3 meses ou envie a contagem do WMS.</div>'; return; }
   const Q=[]; PP.forEach(p=>W.forEach(w=>{ const x=p.w[w.k]; if(x&&x.q) Q.push({p,w,x,fab:fb(p.c),perda:dayDiff(x.v,x.q.antes)}); })); Q.sort((a,b)=>b.w.d.localeCompare(a.w.d)||b.perda-a.perda);
   const R=W.map(w=>{ let ven=0,a30=0,a60=0; PP.forEach(p=>{ const x=p.w[w.k]; if(!x) return; x.lots.forEach(([v,cx])=>{ if(!v) return; const dl=dayDiff(w.d,v); if(dl<=0) ven+=cx; else if(dl<=30) a30+=cx; else if(dl<=60) a60+=cx; }); }); return {w,ven,a30,a60}; });
@@ -3375,7 +3396,7 @@ async function renderVla(){ const el=$('#v-vla'); if(!(S.vlDates&&S.vlDates.leng
   $('#vaMais').onclick=()=>{ S.ui.vaM=M+3; renderVla(); }; const mn=$('#vaMenos'); if(mn) mn.onclick=()=>{ S.ui.vaM=3; renderVla(); };
   $('#vaP').onchange=e=>{ S.ui.vaP=e.target.value; renderVla(); }; el.querySelectorAll('tr[data-p]').forEach(r=>r.onclick=()=>{ S.ui.vaP=r.dataset.p; renderVla().then(()=>$('#chVaP')&&$('#chVaP').scrollIntoView({block:'center'})); }); }
 async function getCont(d){ if(S.vlCache[d]) return S.vlCache[d]; const x=await Store.get('valid/c-'+d); S.vlCache[d]=x; return x; }
-function vlCalc(cont){
+function vlCalc(cont){ cont=tpCont(cont);
   const today=todayStr(); const fab=fabMap(); const D=S.agData||{compras:{}};
   const byC={}; for(const r of S.rows) byC[r.c]=r;
   // média de saída/dia (mesma do Aging: janela em dias corridos)
@@ -3465,7 +3486,7 @@ const VC_FX=[['fa','Vence antes de vender','não vende até a validade no ritmo 
 S.ui.vcMed='un';
 /* ===================== JÁ VENCIDOS: histórico acumulado dos lotes que passaram da validade ===================== */
 const VLV_ST=['Pendente','Descartado','Devolvido à fábrica','Vendido / saiu','Recuperado / reprocessado','Contagem errada'];
-function vlvSku(c){ const r=(S.rows||[]).find(x=>x.c===c)||{}; const sk=((S.masters.skus&&S.masters.skus.data)||{})[c]||{}; return {d:r.d||sk.d||'',f:r.f||sk.f||1,vu:(r.cm||0)*(r.f||sk.f||1)}; }
+function vlvSku(c){ const r=(S._tpRA||S.rows||[]).find(x=>x.c===c)||{}; const sk=((S.masters.skus&&S.masters.skus.data)||{})[c]||{}; return {d:r.d||sk.d||'',f:r.f||sk.f||1,vu:(r.cm||0)*(r.f||sk.f||1)}; }
 /* Varre TODO o histórico de contagens de validade: cada lote (código + validade) que já venceu (validade ≤ hoje) entra uma vez.
    Quantidade = última contagem física em que o lote apareceu (o vencido não pode ser vendido; a crítica ajusta).
    Só fica fora se uma contagem completa posterior mostrou o SKU sem esse lote — antes de vencer (vendeu) ou junto com outro lote já vencido (troca de etiqueta). */
@@ -3486,7 +3507,7 @@ async function renderVlv(){ const el=$('#v-vlv'); if(!el.innerHTML) el.innerHTML
   const U=S.ui, ed=((ACL&&ACL.admin)||acLvl('vlv')>=2)&&!Store.ro, hoje=todayStr();
   const all=Object.entries(D.r||{}).map(([k,x])=>Object.assign({k,qc:x.q!=null?x.q:x.q0},x)).map(x=>Object.assign(x,{rv:x.qc*(x.vu||0),dvv:Math.round((new Date(hoje)-new Date(x.v))/864e5)}));
   const meses=[...new Set(all.map(x=>x.v.slice(0,7)))].sort(); const mn=m=>HM_MES[+m.slice(5)-1]+'/'+m.slice(2,4);
-  const L=all.filter(x=>(!U.vlvM||x.v.slice(0,7)===U.vlvM)&&(!U.vlvS||x.st===U.vlvS)&&(!U.vlvQ||norm(x.c+' '+x.d).includes(norm(U.vlvQ)))).sort((a,b)=>b.v.localeCompare(a.v)||a.d.localeCompare(b.d));
+  const L=all.filter(x=>tpOk(x.c)&&(!U.vlvM||x.v.slice(0,7)===U.vlvM)&&(!U.vlvS||x.st===U.vlvS)&&(!U.vlvQ||norm(x.c+' '+x.d).includes(norm(U.vlvQ)))).sort((a,b)=>b.v.localeCompare(a.v)||a.d.localeCompare(b.d));
   const tq=L.reduce((t,x)=>t+x.qc,0), tr=L.reduce((t,x)=>t+x.rv,0), pend=L.filter(x=>x.st==='Pendente').length, crit=L.filter(x=>x.q!=null&&x.q!==x.q0).length;
   const fR=v=>'R$ '+Math.round(v).toLocaleString('pt-BR'), f0=v=>Math.round(v).toLocaleString('pt-BR');
   el.innerHTML=`<div class="card" style="margin-bottom:12px"><h3>🗑️ Já vencidos <small>lotes que passaram da validade com saldo · acumula automaticamente a cada cálculo da validade · a quantidade pode ser criticada</small></h3>
@@ -3495,7 +3516,7 @@ async function renderVlv(){ const el=$('#v-vlv'); if(!el.innerHTML) el.innerHTML
    <div class="grid kpis">${kpi('Lotes vencidos',f0(L.length),`${new Set(L.map(x=>x.c)).size} SKUs`)}${kpi('Caixas vencidas',f0(tq),'quantidade considerada (com crítica)')}${kpi('Valor vencido',fR(tr),'custo do lote',tr?'alert':'')}${kpi('Pendentes de tratativa',f0(pend),`${crit} com quantidade criticada`,pend?'alert':'')}</div>
    <div class="card" style="margin-top:12px"><h3>Valor vencido por mês de validade <small>clique na barra para filtrar o mês</small></h3><div style="height:220px"><canvas id="vlvCh"></canvas></div></div>
    <div class="card" style="margin-top:12px">${L.length?`<div class="tablewrap" style="max-height:62vh"><table class="tbl"><thead><tr><th class="l">Cód</th><th class="l">Produto</th><th class="l">Fonte da quantidade</th><th>Validade</th><th>Vencido há</th><th title="Saldo do lote no dia em que entrou nesta lista">Qtde sistema (cx)</th><th title="Ajuste se a quantidade real for outra">Qtde considerada (cx)</th><th>R$</th><th class="l">Situação</th><th class="l">Observação</th><th class="l">Crítica por</th></tr></thead><tbody>${L.map(x=>`<tr${x.st==='Pendente'?'':' style="opacity:.75"'}><td class="l">${esc(x.c)}</td><td class="l">${esc(x.d)}</td><td class="l"><small>${x.man?'✍️ incluído manualmente':x.cont?(x.cont>=x.v?'contado em '+brDate(x.cont)+' (já vencido)':'última contagem '+brDate(x.cont)):esc(x.org||'')}</small></td><td>${brDate(x.v)}</td><td style="color:var(--neg)">${f0(x.dvv)} d</td><td>${f0(x.q0)}</td><td>${ed?`<input type="number" min="0" step="1" data-vlvq="${esc(x.k)}" value="${x.qc}" style="width:80px;text-align:right${x.q!=null&&x.q!==x.q0?';border-color:var(--warning)':''}">`:f0(x.qc)}</td><td>${fR(x.rv)}</td><td class="l">${ed?`<select data-vlvs="${esc(x.k)}">${VLV_ST.map(t=>`<option ${x.st===t?'selected':''}>${t}</option>`).join('')}</select>`:esc(x.st)}</td><td class="l">${ed?`<input data-vlvo="${esc(x.k)}" value="${esc(x.obs||'')}" placeholder="Motivo / tratativa" style="min-width:180px">`:esc(x.obs||'')}</td><td class="l"><small>${esc(x.by||'')}${x.ed?' · '+brDate(x.ed.slice(0,10)):''}</small>${ed?` <button class="ghost" data-vlvx="${esc(x.k)}" title="Remover da lista (lançado por engano)">✕</button>`:''}</td></tr>`).join('')}<tr style="font-weight:700"><td class="l" colspan="5">Total · ${L.length} lotes</td><td>${f0(L.reduce((t,x)=>t+x.q0,0))}</td><td>${f0(tq)}</td><td>${fR(tr)}</td><td colspan="3"></td></tr></tbody></table></div>`:'<p class="note">Nenhum lote vencido registrado'+(U.vlvM||U.vlvS||U.vlvQ?' com esses filtros':' ainda. Os lotes entram aqui sozinhos quando a validade de um lote com saldo passa.')+'</p>'}</div>`;
-  const byM=meses.map(m=>all.filter(x=>x.v.slice(0,7)===m).reduce((t,x)=>t+x.rv,0));
+  const byM=meses.map(m=>all.filter(x=>tpOk(x.c)&&x.v.slice(0,7)===m).reduce((t,x)=>t+x.rv,0));
   mkChart('vlvCh',{type:'bar',data:{labels:meses.map(mn),datasets:[{label:'R$ vencido',data:byM.map(v=>Math.round(v)),backgroundColor:meses.map(m=>!U.vlvM||U.vlvM===m?'#ef4444':'#ef444455'),borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fR(c.raw)}}},layout:{padding:{top:34}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grace:'12%'}},onClick:(e,els)=>{ if(els&&els[0]){ const m=meses[els[0].index]; U.vlvM=U.vlvM===m?'':m; renderVlv(); } }},
     plugins:[{id:'vlvLbl',afterDatasetsDraw(c){ const x=c.ctx; let ac=0; x.save(); x.textAlign='center'; x.textBaseline='bottom'; c.getDatasetMeta(0).data.forEach((bar,i)=>{ ac+=byM[i]; x.fillStyle=TXT(); x.font='700 12px Inter,sans-serif'; x.fillText(fR(byM[i]),bar.x,bar.y-16); x.font='500 10.5px Inter,sans-serif'; x.globalAlpha=.7; x.fillText('acum. '+fR(ac),bar.x,bar.y-3); x.globalAlpha=1; }); x.restore(); }}]});
   $('#vlvQ').onchange=e=>{ U.vlvQ=e.target.value.trim(); renderVlv(); }; $('#vlvM').onchange=e=>{ U.vlvM=e.target.value; renderVlv(); }; $('#vlvS').onchange=e=>{ U.vlvS=e.target.value; renderVlv(); }; if($('#vlvL')) $('#vlvL').onclick=()=>{ U.vlvM=U.vlvS=U.vlvQ=''; renderVlv(); };
@@ -6503,7 +6524,7 @@ async function fpCalc(){
   const doc=S.fpDoc; if(!doc) return null; const hoje=todayStr(), ref=S.date||hoje, lim=fpLim()/100;
   let valSet=new Set(), lots={}, contDate=null; try{ const ds=S.vlDates||[]; if(ds.length){ const cont=await getCont(ds[0]); if(cont){ contDate=cont.date; const L=vlCalc(cont); valSet=new Set(L.filter(x=>x.rk&&x.rk.k==='antes').map(x=>x.c)); for(const x of L){ if(!x.v) continue; (lots[x.c]=lots[x.c]||[]).push(x); } for(const c in lots) lots[c].sort((a,b)=>a.v.localeCompare(b.v)); } } }catch(e){}
   const semTr=new Set(); const ev={}; const groups={}; let transPal=0;
-  for(const x of doc.rows){ const [dt,fab,ov,rem,amb,c,ds,T,U]=x; const tr=fpTrOf(fab); if(!tr) semTr.add(fpFabName(fab));
+  for(const x of doc.rows){ const [dt,fab,ov,rem,amb,c,ds,T,U]=x; if(!tpOk(c)) continue; const tr=fpTrOf(fab); if(!tr) semTr.add(fpFabName(fab));
     const ch=addDays(dt,tr?Number(tr.d)||0:4); const fn=tr?fpSg(tr):fpFabName(fab);
     if(dt<hoje){ if(ch>ref&&T>0){ (ev[c]=ev[c]||[]).push({ch,T,trans:true}); transPal+=T; } continue; }
     const k=c+'|'+dt; const g=groups[k]=groups[k]||{c,amb,dt,ch,ds,T:0,U:0,fabs:[],ovs:[]};
@@ -6638,7 +6659,7 @@ const PZ={edits:{}};
 function renderPzc(){
   const data=(S.pzc&&S.pzc.data)||{}; const names={}; for(const r of S.rows) names[r.c]=r.d; const rg=(S.masters.skus&&S.masters.skus.data)||{}; for(const c in rg) if(!names[c]) names[c]=rg[c].d;
   const stock=new Set(S.rows.filter(r=>r.cx>0).map(r=>r.c));
-  const codes=[...new Set([...Object.keys(data),...stock])];
+  const codes=[...new Set([...Object.keys(data),...stock])].filter(tpOk);
   const q=norm($('#pzSearch').value), f=$('#pzF').value;
   const rows=codes.map(c=>({c,n:(data[c]&&data[c].n)||names[c]||'',d:PZ.edits[c]!==undefined?PZ.edits[c]:(data[c]&&data[c].d),st:stock.has(c)}))
     .filter(r=>(!q||norm(r.c+' '+r.n).includes(q))&&(!f||(f==='sem'?(r.st&&!r.d):!!r.d))).sort((a,b)=>((a.d?1:0)-(b.d?1:0))||a.c.localeCompare(b.c,'pt-BR',{numeric:true}));
@@ -7500,7 +7521,7 @@ async function renderVlSai(){ const el=$('#v-vl-sai'); if(!el.innerHTML) el.inne
   let K={}; try{ const D=await abcData(); const ms=Object.keys(D.M).sort(); const m=ms.filter(x=>x<U.saD.slice(0,7)).pop()||ms[ms.length-1]; K=abcCurva(D,m,'arm','hl').cls; }catch(e){}
   const RO={}; (S.rows||[]).forEach(r=>RO[r.c]=r);
   const lots=async d=>{ let doc=null; try{ doc=await Store.get('valid/c-'+d); }catch(e){} return ((doc&&doc.rows)||[]).map(r=>{ const c=String(r[0]), cx=+r[2]||0, dr=Math.round((new Date(r[1]+'T12:00:00')-new Date(d+'T12:00:00'))/864e5), pz=+PZV[c]||null; return {c,v:r[1],cx,hl:cx*fh(c),dr,pz,sl:pz?dr/pz:null,k:K[c]||'C',emb:(RO[c]||{}).emb||'—',ds:(doc.desc||{})[c]||prodName(c)||''}; }).filter(x=>x.cx>0); };
-  const L=await lots(U.saD); const W=L.filter(x=>x.sl!=null&&x.hl>0); const hl=W.reduce((t,x)=>t+x.hl,0); const sai=hl?W.reduce((t,x)=>t+x.hl*Math.max(0,x.sl),0)/hl:null; const lo=W.filter(x=>x.sl<U.saM/100); const hlLo=lo.reduce((t,x)=>t+x.hl,0);
+  const L=(await lots(U.saD)).filter(x=>tpOk(x.c)); const W=L.filter(x=>x.sl!=null&&x.hl>0); const hl=W.reduce((t,x)=>t+x.hl,0); const sai=hl?W.reduce((t,x)=>t+x.hl*Math.max(0,x.sl),0)/hl:null; const lo=W.filter(x=>x.sl<U.saM/100); const hlLo=lo.reduce((t,x)=>t+x.hl,0);
   const h30=L.filter(x=>x.dr<=30).reduce((t,x)=>t+x.hl,0), h45=L.filter(x=>x.dr<=45).reduce((t,x)=>t+x.hl,0); const semPz=[...new Set(L.filter(x=>!x.pz).map(x=>x.c))];
   const grp=f=>{ const g={}; W.forEach(x=>{ const o=g[f(x)]=g[f(x)]||{k:f(x),hl:0,w:0,lo:0}; o.hl+=x.hl; o.w+=x.hl*Math.max(0,x.sl); if(x.sl<U.saM/100) o.lo+=x.hl; }); return Object.values(g).map(o=>Object.assign(o,{sai:o.hl?o.w/o.hl:null})).sort((a,b)=>b.hl-a.hl); };
   const hist=[]; for(const d of dates.slice(-12)){ const X=(d===U.saD)?L:await lots(d); const Y=X.filter(x=>x.sl!=null&&x.hl>0); const h=Y.reduce((t,x)=>t+x.hl,0); hist.push({d,sai:h?Y.reduce((t,x)=>t+x.hl*Math.max(0,x.sl),0)/h:null,lo:h?Y.filter(x=>x.sl<U.saM/100).reduce((t,x)=>t+x.hl,0)/h:null}); }
@@ -8287,7 +8308,7 @@ async function renderDpoFuro(){ const el=$('#v-dpo-furo'); el.innerHTML='<div cl
   let G,H=[]; try{ await fpLoad(); G=await loadAgData(); H=await Store.list('puxada/hist').catch(()=>[]); }catch(e){ el.innerHTML=`<div class="empty"><b>Não carregou</b>${esc(e.message||String(e))}</div>`; return; } if(curView()!=='dpo-furo') return;
   const hoje=todayStr(), DJ=S.ui.furoJ||7; const R={}; [...(H||[]).flatMap(h=>h.rows||[]),...((S.fpDoc&&S.fpDoc.rows)||[])].forEach(r=>{ if(r[0]>=hoje) return; R[r[0]+'|'+r[2]+'|'+r[5]]=r; });
   const P={}; Object.values(R).forEach(r=>{ const k=r[5]+'|'+r[0]; const o=P[k]=P[k]||{c:r[5],d:r[0],fab:r[1],ds:r[6],ped:0}; o.ped+=+r[7]||0; });
-  const used={}; const L=Object.values(P).sort((a,b)=>a.d.localeCompare(b.d)).map(o=>{ const cp=cePalOf(o.c)||0; const C=(G.compras[o.c]||[]).filter(x=>x[1]>=o.d&&x[1]<=addDays(o.d,DJ)).sort((a,b)=>a[1].localeCompare(b[1])); let rc=0; C.forEach(x=>{ const id=x[3]+'|'+x[1]; const disp=(+x[4]||0)-(used[id+o.c]||0); if(disp<=0) return; const need=o.ped*cp-rc; if(need<=0) return; const t=Math.min(disp,need); rc+=t; used[id+o.c]=(used[id+o.c]||0)+t; });
+  const used={}; const L=Object.values(P).filter(o=>tpOk(o.c)).sort((a,b)=>a.d.localeCompare(b.d)).map(o=>{ const cp=cePalOf(o.c)||0; const C=(G.compras[o.c]||[]).filter(x=>x[1]>=o.d&&x[1]<=addDays(o.d,DJ)).sort((a,b)=>a[1].localeCompare(b[1])); let rc=0; C.forEach(x=>{ const id=x[3]+'|'+x[1]; const disp=(+x[4]||0)-(used[id+o.c]||0); if(disp<=0) return; const need=o.ped*cp-rc; if(need<=0) return; const t=Math.min(disp,need); rc+=t; used[id+o.c]=(used[id+o.c]||0)+t; });
     const rec=cp?rc/cp:null; const tr=o.d>addDays(hoje,-DJ)&&rec!=null&&rec<o.ped-0.01; return Object.assign(o,{cp,rec,tr,furo:rec==null||tr?null:Math.max(0,o.ped-rec)}); });
   const V=L.filter(o=>o.furo!=null); const tp=V.reduce((t,o)=>t+o.ped,0), tf=V.reduce((t,o)=>t+o.furo,0); const fr=tp?tf/tp:null;
   const by=(f)=>{ const g={}; V.forEach(o=>{ const k=f(o); const x=g[k]=g[k]||{k,ped:0,furo:0,n:0}; x.ped+=o.ped; x.furo+=o.furo; x.n++; }); return Object.values(g).map(x=>Object.assign(x,{p:x.ped?x.furo/x.ped:0})); };
@@ -8676,7 +8697,7 @@ async function appInit(){
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
   try{
-    for(const k of ['pal','pol','cap','skus']) S.masters[k]=await Store.get('master/'+k);
+    for(const k of ['pal','pol','cap','skus']) S.masters[k]=await Store.get('master/'+k); try{ S.masters.tipo=await Store.get('master/tipoprod'); }catch(e){}
     S.cfg=await Store.get('config/armazem');
     S.agMeta=await Store.get('aging/meta'); S.agCfg=await Store.get('aging/config'); S.agFab=await Store.get('aging/fabricas'); S.exp=await Store.get('config/expurgo'); S.crit=await Store.get('config/criticos'); S.pzc=await Store.get('config/pzc');
     try{ const vi=await Store.get('valid/index'); S.vlDates=(vi&&vi.dates)||[]; }catch(e){ S.vlDates=[]; }
