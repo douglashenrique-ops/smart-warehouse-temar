@@ -3477,7 +3477,7 @@ async function vlvCapture(){
     const D=(await Store.get('valid/vencidos'))||{r:{}}; D.r=D.r||{}; let n=0;
     for(const k in lots){ if(D.r[k]||(D.del&&D.del[k])) continue; const [c,v]=k.split('|'); const li=lots[k];
       let fora=false; for(let i=li+1;i<C.length;i++){ const x=C[i]; if(!x.full||!x.by[c]||x.by[c][v]) continue; if(x.d<v||Object.keys(x.by[c]).some(w=>w&&w<=x.d)){ fora=true; break; } }
-      if(fora) continue; const [qc,qu]=C[li].by[c][v]; const sk=vlvSku(c); const q=Math.round((+qc||0)+(+qu||0)/(sk.f||1)); if(q<1) continue;
+      if(fora) continue; const [qc,qu]=C[li].by[c][v]; const sk=vlvSku(c); if(/BARRIL|KEG|CHOPP/i.test(sk.d)) continue; const q=Math.round((+qc||0)+(+qu||0)/(sk.f||1)); if(q<1) continue;
       D.r[k]={c,d:sk.d,v,org:'',q0:q,vu:sk.vu,cap:hoje,cont:C[li].d,st:'Pendente'}; n++; }
     if(n){ D.at=new Date().toISOString(); await Store.set('valid/vencidos',D); } }catch(e){ console.warn('vlvCapture',e); } }
 async function renderVlv(){ const el=$('#v-vlv'); if(!el.innerHTML) el.innerHTML='<div class="empty"><b>Carregando…</b></div>';
