@@ -38,8 +38,12 @@
     /* só nome, login, ativo e funções: CPF, e-mail e nascimento não saem do WMS */ return ['\ufeff'+R.map(r=>ix.map(i=>i<0?'':csvCel(r[i])).join(';')).join('\r\n'),R.length-1]; }]]:[]),
   ['Contagem','cont','contagens.csv',async()=>{ const t=await bruto(`/api/stock-count-tracking/v1/stock-count/export-box?itemsByPage=100000&pageIndex=1&isValid=true&search=&stockCountDateStart=${encodeURIComponent(ysl(hoje))}&stockCountDateEnd=${encodeURIComponent(ysl(hoje)+' 23:59:59')}&stockCountType=&totalItems=0`); const n=t.split('\n').filter(l=>l.trim()).length-1; if(n<5) throw new Error('sem contagem hoje'); return [t,n]; }]];
  const files=[], lin=[];
- for(let i=0;i<JOBS.length;i++){ const [nome,q,fn,run]=JOBS[i]; B.msg(`Gerando relatórios do WMS… (${i+1}/${JOBS.length})\n${lin.join('\n')}\n⏳ ${nome}`);
-  try{ const [text,n]=await run(); files.push({q,name:fn,text}); lin.push(`✓ ${nome}: ${Number(n).toLocaleString('pt-BR')} linhas`); }catch(e){ lin.push(`${/sem contagem/.test(e.message)?'·':'✕'} ${nome}: ${e.message}`); } }
+ /* 3 relatórios ao mesmo tempo (antes era um por vez e demorava muito no fim do mês) — Douglas 21/12 */
+ const andam=new Set(), t0=Date.now(); let prox=0; const tick=()=>B.msg(`Gerando relatórios do WMS… (${lin.length}/${JOBS.length} prontos · ${Math.round((Date.now()-t0)/1000)} s)\n${lin.join('\n')}${andam.size?'\n⏳ '+[...andam].join(' · '):''}`);
+ const tmr=setInterval(tick,3000);
+ const worker=async()=>{ while(prox<JOBS.length){ const [nome,q,fn,run]=JOBS[prox++]; andam.add(nome); tick();
+   try{ const [text,n]=await run(); files.push({q,name:fn,text}); lin.push(`✓ ${nome}: ${Number(n).toLocaleString('pt-BR')} linhas`); }catch(e){ lin.push(`${/sem contagem/.test(e.message)?'·':'✕'} ${nome}: ${e.message}`); } andam.delete(nome); tick(); } };
+ await Promise.all([worker(),worker(),worker()]); clearInterval(tmr);
  if(!files.length){ B.msg('⚠ Nada foi gerado:\n'+lin.join('\n'),'#ef4444'); return; }
  await B.enviar('wms',files,'WMS:\n'+lin.join('\n'));
  /* ===== Histórico da montagem (uma vez por computador): mês a mês, do mais recente para trás, até não ter mais dado.
