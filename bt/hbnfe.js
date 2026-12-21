@@ -5,7 +5,8 @@
   const inj=angular.element(document.body).injector(), R=inj.get('Restangular'), H=inj.get('$http');
   const br=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
   const hoje=new Date(); const ult=localStorage.getItem('ltp_hb_ult');
-  let a=new Date(2026,7,1); if(ult){ const u=new Date(new Date(ult+'T12:00:00').getTime()-20*864e5); if(u>a) a=u; }
+  /* sem histórico neste navegador (ex.: aba anônima) → busca desde janeiro; com histórico, só os últimos 20 dias */
+  let a=new Date(2026,0,1); if(ult){ const u=new Date(new Date(ult+'T12:00:00').getTime()-20*864e5); if(u>a) a=u; }
   /* o HBNFE aceita no máximo ~31 dias por pesquisa: vai em janelas de 30 dias */
   const jan=[]; for(let i=new Date(a);i<=hoje;){ const f=new Date(Math.min(hoje.getTime(),i.getTime()+29*864e5)); jan.push([new Date(i),f]); i=new Date(f.getTime()+864e5); }
   let head='', linhas=[], n=0; const PED={};
