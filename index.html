@@ -2009,12 +2009,13 @@ function rvCsv(t){ t=String(t||'').replace(/^\uFEFF/,''); const sep=(t.split('\n
   for(let i=0;i<t.length;i++){ const ch=t[i]; if(q){ if(ch==='"'&&t[i+1]==='"'){ c+='"'; i++; } else if(ch==='"') q=false; else c+=ch; } else if(ch==='"') q=true; else if(ch===sep){ row.push(c.trim()); c=''; } else if(ch==='\n'){ row.push(c.trim()); out.push(row); row=[]; c=''; } else if(ch!=='\r') c+=ch; }
   row.push(c.trim()); out.push(row); return out.filter(r=>r.some(x=>x!=='')); }
 function rvDt(v){ const s=String(v||''); let m=s.match(/(\d{4})[-\/](\d{2})[-\/](\d{2})/); if(m) return m[1]+'-'+m[2]+'-'+m[3]; m=s.match(/(\d{2})[-\/](\d{2})[-\/](\d{4})/); return m?m[3]+'-'+m[2]+'-'+m[1]:null; }
+const rvU=u=>{ u=String(u||'').trim(); return /^\d+$/.test(u)?u.replace(/^0+(?=\d)/,''):u; }; /* login só com números: o cadastro da remuneração guarda sem o zero à esquerda (ex.: 04029441190 → 4029441190) */
 const rvHdr=r=>(r||[]).some(c=>/[a-zA-ZÀ-ÿ]{3,}/.test(c));
 async function rvWms(F){ const f10=F.find(f=>f.q==='kperr'&&/Palete/i.test(f.name)), f11=F.find(f=>f.q==='kperr'&&/Ocorr/i.test(f.name)), f16=F.find(f=>f.q==='rvit'); if(!f10&&!f11&&!f16) return null;
   const M={}; const mo=d=>(M[d.slice(0,7)]=M[d.slice(0,7)]||{res:{},err:{},np:{}});
-  if(f10){ const R=rvCsv(f10.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const u=(row[4]||'').trim(), sc=parseFloat(String(row[5]||'').replace(',','.').replace(/[^\d.]/g,''))||0; let d=null; for(const c of row){ d=rvDt(c); if(d) break; } if(!u||!d||sc===0) return;
+  if(f10){ const R=rvCsv(f10.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const u=rvU(row[4]), sc=parseFloat(String(row[5]||'').replace(',','.').replace(/[^\d.]/g,''))||0; let d=null; for(const c of row){ d=rvDt(c); if(d) break; } if(!u||!d||sc===0) return;
       const o=mo(d).res, k=u.toLowerCase()+'|'+d; const x=o[k]=o[k]||{user:u,data:d,paletes:0,pontuacao:0}; x.paletes++; x.pontuacao+=sc; }); }
-  if(f11){ const R=rvCsv(f11.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const cf=(row[8]||'').trim(), u=(row[9]||'').trim(), d=rvDt(row[12]); if(!cf||!u||!d) return; const o=mo(d).err, k=u.toLowerCase()+'|'+cf+'|'+d; const x=o[k]=o[k]||{u,conf:cf,data:d,n:0}; x.n++; }); }
+  if(f11){ const R=rvCsv(f11.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const cf=(row[8]||'').trim(), u=rvU(row[9]), d=rvDt(row[12]); if(!cf||!u||!d) return; const o=mo(d).err, k=u.toLowerCase()+'|'+cf+'|'+d; const x=o[k]=o[k]||{u,conf:cf,data:d,n:0}; x.n++; }); }
   if(f16){ const R=rvCsv(f16.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ if(!/NAO_PAL+ETIZADO/i.test(row[1]||'')) return; const mp=(row[0]||'').trim(), it=(row[5]||'').trim(), pl=(row[8]||'').trim(), d=rvDt(row[10]), nm=(row[14]||'').trim().toUpperCase().replace(/\s+/g,' '); if(!mp||!it||!pl||!d||!nm) return;
       const o=mo(d).np, k=nm+'|'+d+'|'+mp+'|'+pl; (o[k]=o[k]||{nome:nm,data:d,mapa:mp,palete_id:pl,it:{}}).it[it]=1; }); }
   const ms=Object.keys(M).sort(); if(!ms.length) return 'nada nos relatórios';
