@@ -2002,6 +2002,35 @@ $$('#tabs .ngh').forEach(h=>h.onclick=()=>{ const ng=h.closest('.ng'); if(docume
 { const a0=$('#tabs a.on'); if(a0) openNavGroup(a0.closest('.ng'),true); }
 async function updateVlBadge(){ try{ const ds=S.vlDates||[]; if(!ds.length) return setVlBadge(0); if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} } if(!S.agData) return setVlBadge(0); const cont=await getCont(ds[0]); setVlBadge(vcRows(cont).filter(x=>x.rk&&x.rk.k==='antes').length); }catch(e){} }
 function curView(){ const a=$('#tabs a.on'); return a?a.dataset.v:'geral'; }
+/* ===================== REMUNERAÇÃO VARIÁVEL · carga automática pelo botão do WMS =====================
+   Mesmos 3 arquivos e as mesmas regras do Painel admin da remuneração (Tempo de Separação por Palete, Ocorrências de Conferência, Tempo por Item — não paletizados).
+   modo 'conf' (padrão): só calcula e guarda em rv/wms/<mês> para conferir com o que foi subido à mão. modo 'grava': envia às mesmas rotas do Painel admin (precisa estar logado no /admin). */
+function rvCsv(t){ t=String(t||'').replace(/^\uFEFF/,''); const sep=(t.split('\n')[0]||'').includes(';')?';':','; const out=[]; let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){ const ch=t[i]; if(q){ if(ch==='"'&&t[i+1]==='"'){ c+='"'; i++; } else if(ch==='"') q=false; else c+=ch; } else if(ch==='"') q=true; else if(ch===sep){ row.push(c.trim()); c=''; } else if(ch==='\n'){ row.push(c.trim()); out.push(row); row=[]; c=''; } else if(ch!=='\r') c+=ch; }
+  row.push(c.trim()); out.push(row); return out.filter(r=>r.some(x=>x!=='')); }
+function rvDt(v){ const s=String(v||''); let m=s.match(/(\d{4})[-\/](\d{2})[-\/](\d{2})/); if(m) return m[1]+'-'+m[2]+'-'+m[3]; m=s.match(/(\d{2})[-\/](\d{2})[-\/](\d{4})/); return m?m[3]+'-'+m[2]+'-'+m[1]:null; }
+const rvHdr=r=>(r||[]).some(c=>/[a-zA-ZÀ-ÿ]{3,}/.test(c));
+async function rvWms(F){ const f10=F.find(f=>f.q==='kperr'&&/Palete/i.test(f.name)), f11=F.find(f=>f.q==='kperr'&&/Ocorr/i.test(f.name)), f16=F.find(f=>f.q==='rvit'); if(!f10&&!f11&&!f16) return null;
+  const M={}; const mo=d=>(M[d.slice(0,7)]=M[d.slice(0,7)]||{res:{},err:{},np:{}});
+  if(f10){ const R=rvCsv(f10.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const u=(row[4]||'').trim(), sc=parseFloat(String(row[5]||'').replace(',','.').replace(/[^\d.]/g,''))||0; let d=null; for(const c of row){ d=rvDt(c); if(d) break; } if(!u||!d||sc===0) return;
+      const o=mo(d).res, k=u.toLowerCase()+'|'+d; const x=o[k]=o[k]||{user:u,data:d,paletes:0,pontuacao:0}; x.paletes++; x.pontuacao+=sc; }); }
+  if(f11){ const R=rvCsv(f11.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const cf=(row[8]||'').trim(), u=(row[9]||'').trim(), d=rvDt(row[12]); if(!cf||!u||!d) return; const o=mo(d).err, k=u.toLowerCase()+'|'+cf+'|'+d; const x=o[k]=o[k]||{u,conf:cf,data:d,n:0}; x.n++; }); }
+  if(f16){ const R=rvCsv(f16.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ if(!/NAO_PAL+ETIZADO/i.test(row[1]||'')) return; const mp=(row[0]||'').trim(), it=(row[5]||'').trim(), pl=(row[8]||'').trim(), d=rvDt(row[10]), nm=(row[14]||'').trim().toUpperCase().replace(/\s+/g,' '); if(!mp||!it||!pl||!d||!nm) return;
+      const o=mo(d).np, k=nm+'|'+d+'|'+mp+'|'+pl; (o[k]=o[k]||{nome:nm,data:d,mapa:mp,palete_id:pl,it:{}}).it[it]=1; }); }
+  const ms=Object.keys(M).sort(); if(!ms.length) return 'nada nos relatórios';
+  let cfg={modo:'conf'}; try{ cfg=Object.assign(cfg,(await Store.get('rv/cfg'))||{}); }catch(e){}
+  const resAll=[], errAll=[], npAll=[]; for(const m of ms){ const o=M[m];
+    const res=Object.values(o.res).map(g=>({user:g.user,data:g.data,paletes:g.paletes,pontuacao:+g.pontuacao.toFixed(2)})), err=Object.values(o.err), np=Object.values(o.np).map(g=>({nome:g.nome,data:g.data,mapa:g.mapa,palete_id:g.palete_id,qtd_itens_distintos:Object.keys(g.it).length}));
+    resAll.push(...res); errAll.push(...err); npAll.push(...np); try{ await Store.set('rv/wms/'+m,{mes:m,at:new Date().toISOString(),modo:cfg.modo,res,err,np}); }catch(e){} }
+  const resumo=`${resAll.length} montador×dia, ${errAll.reduce((t,x)=>t+x.n,0)} ocorrências, ${npAll.length} paletes não paletizados`;
+  if(cfg.modo!=='grava') return resumo+' · modo conferência (calculado e guardado, nada enviado à folha)';
+  const post=async(url,body,form)=>{ const r=await fetch(url,form?{method:'POST',body}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); let j={}; try{ j=await r.json(); }catch(e){} if(r.status===401) throw new Error('entre no Painel admin da remuneração (LogTower › /admin) e clique de novo no botão do WMS'); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; };
+  const lin=[]; if(resAll.length){ const j=await post('/api/admin/upload',{resultados:resAll}); lin.push(j.warning?'paletes: '+j.warning:`paletes ✓ ${j.processados}`); }
+  if(errAll.length){ const L=['Armazem;Mapa;Palete;Item;Inv;Qtd;Un;Motivo;Conferente;Usuario;Status;Quantidade;Fim Palete']; errAll.forEach(x=>{ for(let i=0;i<x.n;i++) L.push(['','','','','','','','',x.conf.replace(/;/g,' '),x.u.replace(/;/g,' '),'','',x.data.split('-').reverse().join('/')].join(';')); });
+    const fd=new FormData(); fd.append('erros',new File([L.join('\n')],'ocorrencias.csv',{type:'text/csv'})); const j=await post('/api/admin/upload-erros',fd,true); lin.push(j.warning?'erros: '+j.warning:`erros ✓ ${j.processados}`); }
+  if(npAll.length){ const j=await post('/api/admin/upload-itens',{paletes:npAll}); lin.push(j.warning?'não paletizados: '+j.warning:`não paletizados ✓ ${j.processados}`); }
+  return resumo+' · gravado na remuneração: '+lin.join(' · '); }
+
 /* ===================== FILTRO GLOBAL · TIPO PROD (Estoque e ocupação, Giro e saídas, Abastecimento, Validade) ===================== */
 const TP_G=['Estoque e ocupação','Giro e saídas','Abastecimento','Validade']; S.tp=(()=>{ try{ return localStorage.getItem('ocup:tp')||''; }catch(e){ return ''; } })(); S._tpOn=false;
 const TIPO=()=>(S.masters&&S.masters.tipo&&S.masters.tipo.data)||{};
@@ -9180,6 +9209,7 @@ authStart();
       if(by('kperr').length){ await feed('#dz-kperr',by('kperr')); }
       if(by('kperr2').length){ await feed('#dz-kperr',by('kperr2')); }
       if(by('kperr').length||by('kperr2').length) out.push('Erros, EFM, caixas/hora e conferentes ICC: '+st('#dz-kperr'));
+      try{ const r=await rvWms(F); if(r) out.push('Remuneração variável: '+r); }catch(e){ out.push('Remuneração variável: erro '+(e.message||e)); }
       if(by('icc').length){ go('icc'); for(let i=0;i<20&&!($('#iccFile')&&$('#iccFile').onchange);i++) await dorme(500); const L=await feed('#iccFile',by('icc')); out.push('Detalhes da separação (ICC): '+((L[0]||'').replace(/^ICC · detalhe de separação · /,'')||'enviado')); go('carga'); await dorme(1200); }
       if(by('cont').length){ cache('bt_cont',by('cont')[0]); const ce=cache('bt_ce'); if(ce){ await feed('#dz-ce',[by('cont')[0],ce]); out.push('Conciliação de estoque: '+st('#dz-ce')); } else out.push('Contagem guardada: entra na conciliação quando você clicar no botão do Promax hoje');
         /* Validade (quadro 6): só grava quando aparece uma data de contagem nova com validade aferida */

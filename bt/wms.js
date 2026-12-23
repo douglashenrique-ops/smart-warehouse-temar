@@ -19,16 +19,20 @@
  /* o WMS às vezes demora e devolve 502/503/504: tenta de novo e, se o mês inteiro não sair, busca semana a semana e junta */
  const esp=ms=>new Promise(r=>setTimeout(r,ms));
  async function getJ(id,a,b){ let st=0; for(let t=0;t<3;t++){ const r=await fetch(`/api/outbound-reports/report/${id}/GetData?initialDateTime=${ymd(a)}&finalDateTime=${ymd(b)}&userId=${UID}&warehouseId=${WH}`,{headers:H}); if(r.ok) return r.json(); st=r.status; if(st<500) break; await esp(4000*(t+1)); } throw new Error('HTTP '+st); }
- async function rel(id,keep){ let j; try{ j=await getJ(id,ini,amanha); }catch(e){ if(!/HTTP 5\d\d/.test(e.message)) throw e;
-    j={columns:null,lines:[]}; for(let a=new Date(ini); a<=amanha; a=new Date(a.getTime()+7*864e5)){ const b=new Date(Math.min(a.getTime()+6*864e5,amanha.getTime())); const p=await getJ(id,a,b); j.columns=j.columns||p.columns; j.lines.push(...(p.lines||[])); } }
-  let cols=j.columns||[]; if(keep) cols=keep.map(l=>cols.find(c=>c.label===l)).filter(Boolean);
-  return {txt:'﻿'+[cols.map(c=>csvCel(c.label)).join(';'),...(j.lines||[]).map(l=>cols.map(c=>csvCel(l[c.field])).join(';'))].join('\r\n'),n:(j.lines||[]).length}; }
+ const RJ={}; /* cada relatório é buscado uma vez só, mesmo quando dois envios usam o mesmo (ex.: Tempo por Item para KPIs e para a remuneração) */
+ async function relJ(id){ let j; try{ j=await getJ(id,ini,amanha); }catch(e){ if(!/HTTP 5\d\d/.test(e.message)) throw e;
+    j={columns:null,lines:[]}; for(let a=new Date(ini); a<=amanha; a=new Date(a.getTime()+7*864e5)){ const b=new Date(Math.min(a.getTime()+6*864e5,amanha.getTime())); const p=await getJ(id,a,b); j.columns=j.columns||p.columns; j.lines.push(...(p.lines||[])); } } return j; }
+ async function rel(id,keep,filt){ const j=await (RJ[id]=RJ[id]||relJ(id));
+  let cols=j.columns||[]; const all=cols; if(keep) cols=keep.map(l=>cols.find(c=>c.label===l)).filter(Boolean); const L=(j.lines||[]).filter(l=>!filt||filt(l,all));
+  return {txt:'﻿'+[cols.map(c=>csvCel(c.label)).join(';'),...L.map(l=>cols.map(c=>csvCel(l[c.field])).join(';'))].join('\r\n'),n:L.length}; }
  async function bruto(u){ const r=await fetch(u,{headers:Object.assign({},H,{Accept:'*/*'})}); if(!r.ok) throw new Error('HTTP '+r.status); const b=await r.arrayBuffer(); let t=new TextDecoder('utf-8').decode(b); if(t.includes('�')) t=new TextDecoder('windows-1252').decode(b); return t; }
  const JOBS=[
   ['Ocorrências','kperr','Ocorrencias-de-Conferencia-'+ymd(hoje)+'.csv',async()=>{ const x=await rel(11); return [x.txt,x.n]; }],
   ['Tempo por Paleta','kperr','Tempo-de-Separacao-por-Palete-'+ymd(hoje)+'.csv',async()=>{ const x=await rel(10); return [x.txt,x.n]; }],
   ['Monitorar tarefas','kperr','Relatorio Monitorar Tarefas_'+ymd(hoje)+'.csv',async()=>{ const t=await bruto(`/api/task-management/taskmanager/csv?_Size=100000&_Page=1&documentNumber=&locationCode=&fromLocationCode=&trailerPlate=&startDate=${ymd(ontem)}%200%3A00%3A00&endDate=${ymd(hoje)}%2023%3A59%3A59`); return [t,t.split('\n').filter(l=>l.trim()).length-1]; }],
   ['Tempo por Item','kperr2','TempoItem_lt.csv',async()=>{ const x=await rel(16,['Inicio','Duração (s)','Quantidade','Usuário','Área de Separação']); return [x.txt,x.n]; }],
+  /* remuneração variável: só os itens de paletes NAO_PALETIZADO, com todas as colunas na ordem do relatório (mesmo arquivo que o admin sobe à mão) */
+  ['Remuneração · não paletizados','rvit','Tempo-de-Separacao-por-Item-'+ymd(hoje)+'.csv',async()=>{ const x=await rel(16,null,(l,cols)=>{ const c=cols[1]; return /NAO_PAL+ETIZADO/i.test(String(c?l[c.field]:'')); }); return [x.txt,x.n]; }],
   ['Detalhes da separação (ICC)','icc','csv-detalhes-da-separacao_'+ymd(hoje)+'.csv',async()=>{ const its=[]; for(let pg=1;pg<20;pg++){ const r=await fetch(`/api/outbound-reports/api/PalletItem/get-all?initialDate=${ymd(hoje)}%2000%3A00%3A00&finalDate=${ymd(amanha)}%2023%3A59%3A59&pageIndex=${pg}&itemsByPage=10000&search=`,{headers:H}); if(!r.ok) throw new Error('HTTP '+r.status); const j=await r.json(); const a=j.items||[]; its.push(...a); if(!a.length||its.length>=(j.totalItems||0)) break; }
     if(!its.length) throw new Error('sem separação para hoje/amanhã'); const br=s=>{ const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[3]+'/'+m[2]+'/'+m[1]:''; };
     const L=[['Mapas','Palete','Caixa','Sequência','Status','Código do Item','Item','Qtd','Unidade','Data de Entrega','Placa'].join(';'),...its.map(x=>[x.documentNumber,x.palletDescription,x.containerIdentification||'-',x.sequence,x.statusPalletItemDescription,x.itemCode,x.itemDescription,x.quantity,x.unitMeasureDescriptionType||x.unitOfMeasurementCode,br(x.deliveryDate),x.licensePlate].map(csvCel).join(';'))];
