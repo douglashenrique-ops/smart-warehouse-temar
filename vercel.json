@@ -3,13 +3,88 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()" },
-        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' blob: https://temar-remuneracao.vercel.app https://recontagem-estoque.vercel.app https://www.openstreetmap.org https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" }
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' blob: https://temar-remuneracao.vercel.app https://recontagem-estoque.vercel.app https://www.openstreetmap.org https://www.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/dashboard",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "session"
+        }
+      ],
+      "destination": "/remuneracao",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/remuneracao",
+      "destination": "https://temar-remuneracao.vercel.app/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "rsc"
+        }
+      ],
+      "destination": "https://temar-remuneracao.vercel.app/"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://temar-remuneracao.vercel.app/dashboard"
+    },
+    {
+      "source": "/admin",
+      "destination": "https://temar-remuneracao.vercel.app/admin"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://temar-remuneracao.vercel.app/api/:path*"
+    },
+    {
+      "source": "/_next/:path*",
+      "destination": "https://temar-remuneracao.vercel.app/_next/:path*"
+    },
+    {
+      "source": "/img/:path*",
+      "destination": "https://temar-remuneracao.vercel.app/img/:path*"
+    },
+    {
+      "source": "/template-folha.xlsx",
+      "destination": "https://temar-remuneracao.vercel.app/template-folha.xlsx"
+    },
+    {
+      "source": "/repack-fotos/:path*",
+      "destination": "https://temar-remuneracao.vercel.app/repack-fotos/:path*"
     }
   ]
 }
