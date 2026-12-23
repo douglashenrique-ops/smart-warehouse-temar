@@ -2025,11 +2025,11 @@ async function rvWms(F){ const f10=F.find(f=>f.q==='kperr'&&/Palete/i.test(f.nam
     resAll.push(...res); errAll.push(...err); npAll.push(...np); try{ await Store.set('rv/wms/'+m,{mes:m,at:new Date().toISOString(),modo:cfg.modo,res,err,np}); }catch(e){} }
   const resumo=`${resAll.length} montador×dia, ${errAll.reduce((t,x)=>t+x.n,0)} ocorrências, ${npAll.length} paletes não paletizados`;
   if(cfg.modo!=='grava') return resumo+' · modo conferência (calculado e guardado, nada enviado à folha)';
-  const post=async(url,body,form)=>{ const r=await fetch(url,form?{method:'POST',body}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); let j={}; try{ j=await r.json(); }catch(e){} if(r.status===401) throw new Error('entre no Painel admin da remuneração (LogTower › /admin) e clique de novo no botão do WMS'); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; };
-  const lin=[]; if(resAll.length){ const j=await post('/api/admin/upload',{resultados:resAll}); lin.push(j.warning?'paletes: '+j.warning:`paletes ✓ ${j.processados}`); }
-  if(errAll.length){ const L=['Armazem;Mapa;Palete;Item;Inv;Qtd;Un;Motivo;Conferente;Usuario;Status;Quantidade;Fim Palete']; errAll.forEach(x=>{ for(let i=0;i<x.n;i++) L.push(['','','','','','','','',x.conf.replace(/;/g,' '),x.u.replace(/;/g,' '),'','',x.data.split('-').reverse().join('/')].join(';')); });
-    const fd=new FormData(); fd.append('erros',new File([L.join('\n')],'ocorrencias.csv',{type:'text/csv'})); const j=await post('/api/admin/upload-erros',fd,true); lin.push(j.warning?'erros: '+j.warning:`erros ✓ ${j.processados}`); }
-  if(npAll.length){ const j=await post('/api/admin/upload-itens',{paletes:npAll}); lin.push(j.warning?'não paletizados: '+j.warning:`não paletizados ✓ ${j.processados}`); }
+  /* grava pela rota própria da remuneração, autenticada com o login do LogTower (admin) — não depende do Painel admin estar logado */
+  const tk=((await SB.auth.getSession()).data.session||{}).access_token; if(!tk) throw new Error('faça login no LogTower');
+  const r=await fetch('/api/logtower/ingest',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({resultados:resAll,erros:errAll,paletes:npAll})});
+  let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+  const f=(o,n)=>o?`${n} ✓ ${o.processados}${o.pulados?` (${o.pulados} sem cadastro)`:''}`:null; const lin=[f(j.resultados,'paletes'),f(j.erros,'erros'),f(j.paletes,'não paletizados')].filter(Boolean);
   return resumo+' · gravado na remuneração: '+lin.join(' · '); }
 
 /* ===================== FILTRO GLOBAL · TIPO PROD (Estoque e ocupação, Giro e saídas, Abastecimento, Validade) ===================== */
