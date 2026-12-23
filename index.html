@@ -2916,6 +2916,8 @@ function vgRows(V){ const MOT=(S.kpCfg&&S.kpCfg.mot)||{}; const ERR={}; (S.kpErr
     let px=null, pxT=''; if(exp){ if(sit==='dev'){ px=exp==='cob'?'div':exp==='pag'?'okP':'okD'; if(px==='div') pxT='Decidido cobrar, mas o 030237 mostra '+(real==='D'?'devolvido':'cancelado'); }
       else if(sit==='baix'){ px=exp==='dev'?'div':exp==='pag'?'okP':'okC'; if(px==='div') pxT='Decidido devolver, mas o título saiu da espécie 31 sem devolução no 030237 (conferir se foi cobrado)'; }
       else px='ag'; }
+    /* vale sem título no Promax (03.05.26 sem nº de título): nunca aparece na 12.06.01 — concluído pelo Financeiro = resolvido */
+    const semT=!v.tit&&!real; if(semT&&f.fin){ sit='baix'; vp=0; px=exp==='dev'?'okD':exp==='pag'?'okP':'okC'; pxT='Vale sem título no Promax: resolvido pela decisão do Financeiro'; }
     if(px==='div') stR=st==='ok'?'prx':st; else if(st==='ok'&&px==='ag') stR='prx';
     const trat=!!(f.dist||f.ctrl||f.fin), qtd=falt.reduce((a,x)=>a+Math.abs(x[4]||0),0), N=+((V.cfg||{}).alD)||2, dd=a=>a?Math.floor((Date.now()-new Date(a).getTime())/864e5):0, al=[];
     if(f.fin&&px==='ag'&&dd(f.fin.at)>N) al.push('Financeiro definiu há '+dd(f.fin.at)+' dias e o Promax ainda não efetivou (título na espécie 31)');
