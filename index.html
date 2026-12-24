@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>LogTower Warehouse – Revenda TEMAR</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icon-180.png"><meta name="theme-color" content="#0b1628"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LogTower"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,6 +29,10 @@
 html,body{margin:0;background:var(--bg);color:var(--text-primary);font-family:Inter,system-ui,sans-serif;font-size:14px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 header{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+/* atalho na tela inicial do celular (iPhone/Android): conteúdo abaixo da barra de status e do recorte da câmera */
+header{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+main,.main{padding-bottom:env(safe-area-inset-bottom,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hbar{display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
 .brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
 .brand b{font-size:16px;letter-spacing:.3px}
@@ -255,7 +259,7 @@ a.lnk{color:var(--pos);cursor:pointer;text-decoration:underline}
   .btxt{display:none}
   header button{padding:6px 10px}
   #btnMenu{display:inline-block;padding:5px 10px;font-size:16px}
-  nav.tabs,body.navmini nav.tabs{position:fixed;left:0;top:0;height:100vh;width:250px;z-index:60;transform:translateX(-102%);transition:transform .2s;padding:10px 8px 20px;box-shadow:4px 0 20px rgba(0,0,0,.35)}
+  nav.tabs,body.navmini nav.tabs{position:fixed;left:0;top:0;height:100vh;height:100dvh;width:250px;z-index:60;transform:translateX(-102%);transition:transform .2s;padding:calc(10px + env(safe-area-inset-top,0px)) 8px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:4px 0 20px rgba(0,0,0,.35)}
   body.navopen nav.tabs{transform:none}
   body.navopen #navBack{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
   body.navmini nav.tabs .lb{display:inline}
