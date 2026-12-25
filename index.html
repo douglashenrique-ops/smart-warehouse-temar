@@ -2036,6 +2036,8 @@ async function rvWms(F){ const f10=F.find(f=>f.q==='kperr'&&/Palete/i.test(f.nam
   const f=(o,n)=>o?`${n} ✓ ${o.processados}${o.pulados?` (${o.pulados} sem cadastro)`:''}`:null; const lin=[f(j.resultados,'paletes'),f(j.erros,'erros'),f(j.paletes,'não paletizados')].filter(Boolean);
   return resumo+' · gravado na remuneração: '+lin.join(' · '); }
 
+/* favoritos (botões de atualização) apontam para o endereço em que o LogTower está aberto: logtowerapp.com.br ou o antigo .vercel.app */
+try{ if(location.origin!=='https://smart-warehouse-temar.vercel.app'&&/^https:/.test(location.origin)) document.querySelectorAll('a.btBm').forEach(a=>{ a.href=a.getAttribute('href').split('https://smart-warehouse-temar.vercel.app').join(location.origin); }); }catch(e){}
 /* ===================== FILTRO GLOBAL · TIPO PROD (Estoque e ocupação, Giro e saídas, Abastecimento, Validade) ===================== */
 const TP_G=['Estoque e ocupação','Giro e saídas','Abastecimento','Validade']; S.tp=(()=>{ try{ return localStorage.getItem('ocup:tp')||''; }catch(e){ return ''; } })(); S._tpOn=false;
 const TIPO=()=>(S.masters&&S.masters.tipo&&S.masters.tipo.data)||{};

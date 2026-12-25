@@ -70,7 +70,7 @@
   const res={dt,de,ate,at:new Date().toISOString(),trocas:marc.map(o=>[o.s,o.cli,Math.round(o.v*100)/100]),fora:fora.length,reposicoes:nR,promax:{sel,err}};
   if(sel==null) throw new Error('marquei e cliquei em Salvar, mas a tela de resultado do Promax não apareceu em 5 min — confira na 03.18.04 se foram aprovadas');
   const ok=!(+err>0); msg(`${ok?'✓':'⚠'} Trocas de ${per}\nPromax: ${sel} solicitações salvas${+err>0?' · '+err+' com erro (abra a 03.18.04 e veja o log)':''}\nTrocas aprovadas: ${marc.length} · R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}\nFicaram para você: ${fora.length} (reposições e outras)\n\nRegistrando no LogTower…`,ok?'#22c55e':'#f59e0b');
-  if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open('https://smart-warehouse-temar.vercel.app/#carga','lt_bt'); }catch(e){} }
+  if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open(LTB.LT+'/#carga','lt_bt'); }catch(e){} }
   if(!(window.__ltw&&!window.__ltw.closed)){ msg(`${ok?'✓':'⚠'} Trocas de ${per}: ${sel} solicitações salvas no Promax${+err>0?' · '+err+' com erro':''}\nAprovadas: ${marc.length} trocas · ficaram para você: ${fora.length}\n(o registro no LogTower não foi feito: o Chrome bloqueou a janela do LogTower)`,ok?'#22c55e':'#f59e0b'); return; }
   await B.enviar('trcaprov',[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}],`Aprovação automática de trocas ${per}: ${marc.length} aprovadas`);
  }catch(e){ try{ const P=window.__ltPop; if(P&&!P.closed&&/about:blank/.test(P.location.href)) P.close(); }catch(_){} msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
