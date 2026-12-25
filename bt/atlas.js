@@ -23,7 +23,7 @@
    if(++n>45) rej(new Error('a lista de pedidos não terminou de carregar')); else setTimeout(tenta,1000); }; tenta();
   setTimeout(()=>{ if(!feito) rej(new Error('tempo esgotado esperando o arquivo (2 min)')); },120000); }).catch(e=>{ B.msg('⚠ '+e.message,'#ef4444'); return null; });
  if(!txt) return; const n=txt.split('\n').filter(l=>l.trim()).length-1; const files=[{q:'pux',name:'listagem_pedidos_'+B.iso(h)+'.csv',text:txt}]; let res=`Atlas: ${n} linhas de pedidos (${h.toLocaleDateString('pt-BR')} a ${f.toLocaleDateString('pt-BR')})`;
- /* Extrato CC e Refugo rodam ao mesmo tempo (antes um esperava o outro) — Douglas 21/12 */ const st={ext:'⏳ Extrato CC…',ref:'⏳ Refugo…'}, t00=Date.now(); const prog=()=>B.msg(`${res}\n${st.ext}\n${st.ref}\n(${Math.round((Date.now()-t00)/1000)} s)`); const tmr=setInterval(prog,3000);
+ /* Extrato CC e Refugo rodam ao mesmo tempo (antes um esperava o outro) — Douglas 21/12 */ const st={ext:'⏳ Extrato CC…',ref:'⏳ Refugo…',ass:'⏳ Assinatura mensal…'}, t00=Date.now(); const prog=()=>B.msg(`${res}\n${st.ext}\n${st.ref}\n${st.ass}\n(${Math.round((Date.now()-t00)/1000)} s)`); const tmr=setInterval(prog,3000);
  const pExt=(async()=>{
  /* Extrato CC (Carta de Saldo / Balanço de Ativos): pede o arquivo, espera ficar pronto e baixa — só o período novo desde o último clique (5 dias de folga) */
  try{ const H=window.__ltAH; if(!H||!H.Authorization) throw new Error('sem autorização da tela'); const API='https://apim.ambevdevs.com.br/beesrevenda-carta-saldo/v1/api/file-exports';
@@ -44,5 +44,12 @@
   st.ref='⏳ Refugo: aferições e documentos de cobrança…'; const [ga,gf,dc]=await Promise.all([pega('measurement:paginated','date'),pega('bottle-holder-measurement:paginated','date'),pega('billing-documents-issued:paginated','issueDate')]);
   files.push({q:'ref',name:'atlas_refugo_'+B.iso(h)+'.json',text:JSON.stringify({at:new Date().toISOString(),garrafa:ga,garrafeira:gf,docs:dc})}); st.ref=`✓ Refugo: ${ga.length} aferições de garrafa, ${gf.length} de garrafeira, ${dc.length} documentos de cobrança`; }
  catch(e){ st.ref='✕ Refugo: '+e.message; } })();
- await Promise.all([pExt,pRef]); clearInterval(tmr); res+='\n'+st.ext+'\n'+st.ref;
+ const pAss=(async()=>{
+ /* Assinatura mensal da carta de saldo (Ativo de giro): as 3 últimas cartas (carta do mês M = movimentos de 06/M a 05/M+1) — Douglas 25/12 */
+ try{ const H=window.__ltAH; if(!H||!H.Authorization) throw new Error('sem autorização da tela'); const API='https://apim.ambevdevs.com.br/beesrevenda-carta-saldo/v1/api/asset-balances/materials/monthly:export';
+  const ms=[1,2,3].map(i=>{ const d=new Date(h.getFullYear(),h.getMonth()-i,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }); let tot=0; const ok=[];
+  for(const m of ms){ st.ass=`⏳ Assinatura mensal: carta ${m.slice(5)}/${m.slice(0,4)}…`; const r=await fetch(API+'?referencePeriod='+m+'-01&materialType=Z005',{headers:H}); if(!r.ok) throw new Error('carta '+m+': HTTP '+r.status); const t=await r.text(); const n=t.split('\n').filter(l=>/temar/i.test(l)).length; if(!n) continue; tot+=n; ok.push(m.slice(5)+'/'+m.slice(2,4)); files.push({q:'ass',name:'AG_ExportacaoAssinaturaMensal_'+m+'.csv',text:t}); }
+  st.ass=`✓ Assinatura mensal: ${tot} linhas da TEMAR (cartas ${ok.join(', ')||'—'})`; }
+ catch(e){ st.ass='✕ Assinatura mensal: '+e.message; } })();
+ await Promise.all([pExt,pRef,pAss]); clearInterval(tmr); res+='\n'+st.ext+'\n'+st.ref+'\n'+st.ass;
  await B.enviar('atlas',files,res); })();
