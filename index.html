@@ -37,6 +37,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
 .brand b{font-size:16px;letter-spacing:.3px}
 .brand span{font-size:12px;color:var(--text-muted)}
+.brand b .brTw{font-size:inherit!important;display:inline!important;color:transparent!important;letter-spacing:inherit}
+.brand .brLogo{height:48px;width:auto;flex:none;filter:drop-shadow(0 2px 8px rgba(59,130,246,.35))}
+@media (max-width:760px){.brand .brLogo{height:40px}}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--text-secondary)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted)}
 select,input[type=date],input[type=search]{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
@@ -605,7 +608,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
   header .hbar{flex-wrap:wrap!important;row-gap:8px;padding:8px 10px!important}
   #btnMenu{order:0}
   header .brand{order:1;flex:1 1 calc(100% - 170px)!important;min-width:0;gap:8px!important}
-  header .brand img{height:28px!important}
+  header .brand img{height:38px!important}
   header .brand b{font-size:14.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
   #saveState{order:2}
   #btnOut{order:3;padding:6px 10px!important}
@@ -783,7 +786,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
 <header>
   <div class="hbar">
     <button id="btnMenu" title="Menu">☰</button>
-    <div class="brand" style="flex-direction:row;align-items:center;gap:10px"><img src="img/logtower-lt.svg" alt="" style="height:36px;width:auto"><div style="display:flex;flex-direction:column;line-height:1.15"><b>Log<span style="background:linear-gradient(90deg,#67e8f9,#6366f1 55%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent">Tower</span>App</b><span>Revenda TEMAR</span></div></div>
+    <div class="brand" style="flex-direction:row;align-items:center;gap:10px"><img src="img/logtower-lt.svg" alt="" class="brLogo"><div style="display:flex;flex-direction:column;line-height:1.15"><b>Log<span class="brTw" style="background:linear-gradient(90deg,#67e8f9,#6366f1 55%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent">Tower</span>App</b><span>Revenda TEMAR</span></div></div>
     <span class="pill" id="saveState"><i class="dot"></i><span>Conectando…</span></span>
     <label class="pill">Dia <select id="dateSel"><option value="">—</option></select></label>
     <span class="pill" id="whoPill"></span>
