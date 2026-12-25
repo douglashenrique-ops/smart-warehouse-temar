@@ -495,10 +495,6 @@ button.cfCard:active{transform:scale(.99)}.cfPill{font-size:13px;font-weight:700
 .kaChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px;min-height:26px}.kaChip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid rgba(59,130,246,.55);background:rgba(59,130,246,.14);color:inherit;cursor:pointer}.kaChip.clr{border-color:var(--line);background:transparent}
 tr.kaFr{cursor:pointer}tr.kaFr:hover td{background:rgba(59,130,246,.08)}tr.kaFr.on td{background:rgba(59,130,246,.22)}.kaLk{cursor:pointer;text-decoration:underline dotted;color:inherit}
 
-#auth{position:fixed;inset:0;z-index:200;background:#0a1f2e;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none}
-#auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#auth .abox{position:relative;z-index:3;width:100%;max-width:360px;background:rgba(12,36,54,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:26px;transition:opacity .6s,transform .6s}
-#auth.intro .abox{opacity:0;transform:scale(.96);pointer-events:none}
 #introTxt{position:absolute;z-index:2;left:clamp(18px,5vw,64px);top:clamp(18px,9vh,90px);max-width:440px;color:#f2f2ef;transition:opacity .5s;pointer-events:none}
 #introTxt .k{font-size:12px;letter-spacing:2px;color:#7fb3f0;font-weight:600}
 #introTxt .h{font-size:clamp(24px,3.4vw,40px);font-weight:600;line-height:1.15;margin-top:8px}
@@ -515,15 +511,84 @@ tr.kaFr{cursor:pointer}tr.kaFr:hover td{background:rgba(59,130,246,.08)}tr.kaFr.
 #introDots i.on{background:#3987e5;transform:scale(1.3)}
 #auth:not(.intro) #introSkip,#auth:not(.intro) #introHint{display:none}
 @media (max-width:760px){ #introG{top:auto;bottom:70px;right:16px;min-width:140px;padding:10px 14px} #introG .gv{font-size:24px} #introDots{display:none} }
-#auth .alogo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-#auth .alogo i{width:38px;height:38px;border-radius:10px;background:rgba(57,135,229,.18);display:flex;align-items:center;justify-content:center;font-size:20px;font-style:normal}
-#auth .alogo b{font-size:19px;letter-spacing:.3px;color:#f2f2ef}
-#auth .asub{color:#9a998f;font-size:12.5px;margin:0 0 20px 0}
-#auth .acred{margin-top:18px;text-align:center;font-size:10.5px;line-height:1.35;color:#85847d;letter-spacing:.3px}
-#auth label{display:block;font-size:12px;color:#b5b4ad;margin:12px 0 5px}
-#auth input{width:100%;background:rgba(255,255,255,.07);color:#f2f2ef;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px 12px;font:inherit}
-#auth button{width:100%;margin-top:18px;padding:11px}
-#auth .amsg{font-size:12.5px;margin-top:12px;min-height:18px;color:var(--neg)}
+/* ===================== TELA DE ENTRADA · LogTowerApp ===================== */
+@font-face{font-family:'Plus Jakarta Sans';font-weight:400;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:500;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+#auth{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden;touch-action:none;font-family:"Plus Jakarta Sans",Inter,system-ui,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#eef2ff;
+ background:radial-gradient(110% 80% at 12% 88%,rgba(14,165,233,.28),transparent 60%),radial-gradient(90% 70% at 88% 15%,rgba(59,130,246,.32),transparent 60%),radial-gradient(70% 60% at 50% 55%,rgba(249,115,22,.10),transparent 70%),linear-gradient(160deg,#050d1f,#0a1a3a 50%,#071430)}
+#auth #introCv{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .8s}
+#auth:not(.intro) #introCv{opacity:0;pointer-events:none}
+#auth.intro #ltGrid,#auth.intro .ahead,#auth.intro .acred{opacity:0}
+#auth:not(.intro) #introTxt,#auth:not(.intro) #introG,#auth:not(.intro) #introDots{display:none}
+#auth .ahead{position:relative;z-index:3;text-align:center;font-weight:800;font-size:clamp(24px,5vw,34px);line-height:1.12;margin:0 0 22px;letter-spacing:-.6px;transition:opacity .6s}
+#auth .ahead span{background:linear-gradient(90deg,#38bdf8,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth .abox{position:relative;z-index:3;width:100%;max-width:380px;padding:22px 26px 20px;border-radius:24px;transition:opacity .6s,transform .6s;
+ background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);
+ backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 30px 80px rgba(2,8,23,.6),inset 0 1px 0 rgba(255,255,255,.22)}
+#auth.intro .abox{opacity:0;transform:scale(.96);pointer-events:none}
+#auth #ltGrid{transition:opacity .8s}
+@media (max-height:700px){#auth .ahead{display:none}#auth .pad{height:140px}}
+#auth #ltGrid{position:absolute;inset:0;width:100%;height:100%}
+/* logo LT: plataforma de lançamento */
+#auth .pad{position:relative;height:170px;margin:-6px auto 6px;display:flex;align-items:flex-end;justify-content:center}
+#auth .pad .base{position:absolute;bottom:6px;width:120px;height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(103,232,249,.85),transparent);box-shadow:0 0 22px rgba(103,232,249,.7)}
+#auth .pad .glow{position:absolute;bottom:-10px;width:220px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.35),transparent);transition:all .4s}
+#ltRk{position:relative;width:96px;bottom:14px;z-index:2;animation:hover 3s ease-in-out infinite}
+#ltShip{display:block;width:96px;height:auto;filter:drop-shadow(0 8px 20px rgba(59,130,246,.5));position:relative;z-index:2}
+@keyframes hover{50%{transform:translateY(-6px)}}
+#ltFire{position:absolute;left:50%;top:100%;width:46px;height:0;margin-left:-23px;margin-top:-6px;transform-origin:top center;z-index:1;opacity:0;transition:height .5s,opacity .3s}
+#ltFire i{position:absolute;left:50%;top:0;border-radius:50% 50% 50% 50%/30% 30% 70% 70%;transform-origin:top center;animation:flick .09s ease-in-out infinite alternate}
+#ltFire .f1{width:46px;height:100%;margin-left:-23px;background:radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.9),#fde047 25%,#f97316 55%,rgba(239,68,68,.0) 75%);filter:blur(3px)}
+#ltFire .f2{width:30px;height:82%;margin-left:-15px;background:radial-gradient(ellipse at 50% 15%,#fff,#fef08a 35%,#fb923c 70%,transparent 80%);filter:blur(1.5px);animation-duration:.07s}
+#ltFire .f3{width:62px;height:115%;margin-left:-31px;background:radial-gradient(ellipse at 50% 20%,rgba(217,70,239,.55),rgba(99,102,241,.35) 45%,transparent 70%);filter:blur(8px);animation-duration:.12s}
+#ltFire .core{width:14px;height:40%;margin-left:-7px;background:linear-gradient(#fff,#bae6fd);filter:blur(2px);opacity:.95}
+@keyframes flick{from{transform:scaleY(.92) scaleX(1.04)}to{transform:scaleY(1.08) scaleX(.95)}}
+#ltFx{position:absolute;left:50%;bottom:-150px;width:420px;height:380px;margin-left:-210px;-webkit-mask:radial-gradient(closest-side,#000 60%,transparent);mask:radial-gradient(closest-side,#000 60%,transparent);pointer-events:none;z-index:1}
+#auth .abox.ign #ltFire{opacity:1;height:46px}
+#auth .abox.ign #ltRk{animation:shake .08s linear infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1.5px,1px)}75%{transform:translate(1px,1px)}100%{transform:translate(0,0)}}
+#auth .abox.launch #ltFire{height:120px}
+#auth .abox.launch #ltRk{animation:launch 1.8s cubic-bezier(.6,0,.8,.25) forwards}
+#auth .abox.launch #auth .pad .glow{background:radial-gradient(closest-side,rgba(249,115,22,.55),transparent);transform:scale(1.3)}
+@keyframes launch{0%{transform:translateY(0)}100%{transform:translateY(-130vh)}}
+/* botão Entrar enche conforme a senha é digitada; cheio = pronto para decolar */
+#auth #lBtn{position:relative;overflow:hidden;background:rgba(15,23,60,.6);border:1px solid rgba(125,211,252,.35);box-shadow:none;transition:box-shadow .3s,border-color .3s}
+#auth #lBtn .fill{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#0ea5e9,#6366f1 60%,#a855f7);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+#auth #lBtn .fill::after{content:"";position:absolute;top:0;right:0;width:40px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45));opacity:.0;transition:opacity .3s}
+#auth #lBtn .lbl{position:relative}
+#auth #lBtn.part .fill::after{opacity:1}
+#auth #lBtn.full{border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(139,92,246,.18),0 10px 30px rgba(99,102,241,.45)}
+#auth #lBtn.full .fill{animation:shine 2.2s linear infinite;background-size:200% 100%;background-image:linear-gradient(90deg,#0ea5e9,#6366f1,#a855f7,#6366f1,#0ea5e9)}
+@keyframes shine{to{background-position:-200% 0}}
+#auth .abox.ok #lBtn .fill{width:100%!important;background:linear-gradient(90deg,#22c55e,#16a34a)}
+/* erro: o botão se parte em cacos de vidro e se remonta */
+#auth #lBtn.hit{animation:bshake .4s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes bshake{15%{transform:translateX(-6px)}30%{transform:translateX(5px)}45%{transform:translateX(-4px)}60%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+#auth #lBtn.gone{opacity:0;transition:opacity .05s}
+#auth #lBtn.back{animation:reform .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes reform{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+#auth #lBtn.warn{border-color:rgba(251,146,160,.7)!important;box-shadow:0 0 0 3px rgba(251,113,133,.16)!important}
+#auth #lBtn.warn .fill{width:100%!important;animation:none!important;background:linear-gradient(90deg,rgba(251,113,133,.42),rgba(232,121,249,.38))!important}
+.ltShard{position:fixed;z-index:50;pointer-events:none;border-radius:16px;background:linear-gradient(90deg,rgba(251,113,133,.75),rgba(232,121,249,.7));
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);backdrop-filter:blur(4px);will-change:transform,opacity;transition:transform .85s cubic-bezier(.2,.7,.3,1),opacity .85s ease-in}
+#auth input.bad{border-color:rgba(251,146,160,.65)!important;box-shadow:0 0 0 3px rgba(251,113,133,.14)!important}
+#auth #lMsg.e{color:#fbcfe8}#auth #lMsg.e::before{content:"";display:inline-block;width:14px;height:14px;margin:0 6px -2px 0;border-radius:50%;background:radial-gradient(circle at 50% 70%,#fbcfe8 18%,transparent 20%),linear-gradient(#fbcfe8,#fbcfe8) 50% 30%/2px 6px no-repeat;box-shadow:inset 0 0 0 1.5px #fbcfe8}
+#auth h1 .tw{background:linear-gradient(90deg,#67e8f9,#6366f1 55%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth h1{margin:2px 0 0;text-align:center;font-size:28px;font-weight:800;letter-spacing:-.6px}
+#auth .awel{margin:10px 0 0;text-align:center;font-size:18px;font-weight:600;color:#e2e8f8}
+#auth .asub2{margin:3px 0 18px;text-align:center;font-size:13.5px;font-weight:500;color:#94a3c4}
+#auth label{display:block;font-size:12.5px;font-weight:600;color:#b9c4dc;margin:14px 0 7px}
+#auth input{width:100%;padding:14px 16px;border-radius:14px;font-weight:500;letter-spacing:.1px;border:1px solid rgba(255,255,255,.16);background:rgba(3,10,30,.55);color:#fff;font:inherit;font-size:15px;outline:none;transition:border .2s,box-shadow .2s}
+#auth input:focus{border-color:#7dd3fc;box-shadow:0 0 0 3px rgba(125,211,252,.22),0 0 22px rgba(125,211,252,.22)}
+#auth .abox button{width:100%;margin-top:20px;padding:15px;border-radius:16px;border:1px solid rgba(255,255,255,.25);font:inherit;font-weight:600;font-size:16px;letter-spacing:.1px;color:#fff;cursor:pointer;
+ background:linear-gradient(90deg,#0284c7,#2563eb);box-shadow:0 8px 24px rgba(37,99,235,.35);transition:transform .15s,filter .15s,background .3s}
+#auth .abox button:hover{filter:brightness(1.12)}#auth .abox button:active{transform:scale(.98)}
+#auth .amsg{min-height:18px;margin-top:10px;font-size:13px;font-weight:500;text-align:center;color:#bae6fd}
+#auth .acred{position:relative;z-index:2;margin-top:18px;text-align:center;font-size:11px;line-height:1.4;color:#93a8cc;letter-spacing:.3px}
+
+#introSkip{font-family:inherit}
 body.booting header,body.booting .shell{visibility:hidden}
 :root:not([data-theme="light"]){--bg:#0a1f2e;--surface-1:#112c40;--surface-2:#15344c;--surface-3:#1b3d57;--line:#1f4058;--hdr:rgba(10,31,46,.96);--sum:rgba(17,44,64,.94);--grid:#1d3a50;--text-muted:#8fa3b5}
 :root:not([data-theme="light"]) nav.tabs{background:#0c2436}
@@ -701,22 +766,24 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
   <div id="introDots"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="introHint">role para conhecer<b>⌄</b></div>
   <button type="button" id="introSkip">Entrar ›</button>
-  <div class="abox">
-    <div class="alogo"><img src="logo.png" alt="" style="height:42px;width:auto"><b>LogTowerApp</b></div>
-    <p class="asub">Revenda TEMAR</p>
-    <form id="fLogin">
-      <label>E-mail ou usuário</label><input type="text" id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-      <label>Senha</label><input type="password" id="lPass" autocomplete="current-password" required>
-      <button class="primary" id="lBtn">Entrar</button>
+  <canvas id="ltGrid"></canvas>
+  <div class="ahead">Sua operação pronta<br>para <span>decolar</span></div>
+  <div class="abox" id="ltBox">
+    <div class="pad"><div class="glow"></div><div class="base"></div><div id="ltRk"><div id="ltFire"><i class="f3"></i><i class="f1"></i><i class="f2"></i><i class="core"></i></div><svg id="ltShip" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-label="LogTowerApp"><defs><linearGradient id="ltgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><linearGradient id="ltgL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#3b82f6"/></linearGradient><linearGradient id="ltgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/></linearGradient></defs><path d="M50 2L61 28L50 22L39 28Z" fill="url(#ltgC)"/><path d="M36 36L50 28L64 36V44L50 36L36 44Z" fill="url(#ltgC)"/><path d="M45.5 40L50 37.5L54.5 40V112H45.5Z" fill="url(#ltgC)"/><path d="M24 54L37 47V102H48V112H24Z" fill="url(#ltgL)"/><path d="M57 50L80 62V112H71V68L57 61Z" fill="url(#ltgV)"/><path d="M57 67L66 72V112H57Z" fill="url(#ltgV)" opacity=".85"/></svg></div><canvas id="ltFx"></canvas></div>
+    <h1>Log<span class="tw">Tower</span>App</h1><div class="awel">Bem-vindo de volta!</div><div class="asub2">Entre na sua conta</div>
+    <form id="fLogin" novalidate>
+      <label>E-mail ou usuário</label><input type="text" id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label>Senha</label><input type="password" id="lPass" autocomplete="current-password">
+      <button id="lBtn"><span class="fill"></span><span class="lbl">Entrar</span></button>
       <div class="amsg" id="lMsg"></div>
     </form>
-    <div class="acred">Douglas Henrique<br>God</div>
   </div>
+  <div class="acred">Douglas Henrique<br>GOD</div>
 </div>
 <header>
   <div class="hbar">
     <button id="btnMenu" title="Menu">☰</button>
-    <div class="brand" style="flex-direction:row;align-items:center;gap:10px"><img src="logo.png" alt="" style="height:36px;width:auto"><div style="display:flex;flex-direction:column;line-height:1.15"><b>LogTowerApp</b><span>Revenda TEMAR</span></div></div>
+    <div class="brand" style="flex-direction:row;align-items:center;gap:10px"><img src="img/logtower-lt.svg" alt="" style="height:36px;width:auto"><div style="display:flex;flex-direction:column;line-height:1.15"><b>Log<span style="background:linear-gradient(90deg,#67e8f9,#6366f1 55%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent">Tower</span>App</b><span>Revenda TEMAR</span></div></div>
     <span class="pill" id="saveState"><i class="dot"></i><span>Conectando…</span></span>
     <label class="pill">Dia <select id="dateSel"><option value="">—</option></select></label>
     <span class="pill" id="whoPill"></span>
@@ -8775,10 +8842,52 @@ async function authStart(){
   appInit();
   if(!ACL.admin&&celAcc()&&isMob()) setTimeout(celOpen,600); /* no celular, quem tem duplo check já abre os apps */
 }
-$('#fLogin').onsubmit=async e=>{ e.preventDefault(); const b=$('#lBtn'); b.disabled=true; $('#lMsg').textContent='';
-  const {error}=await SB.auth.signInWithPassword({email:loginMail($('#lEmail').value),password:$('#lPass').value});
-  b.disabled=false; if(error){ $('#lMsg').textContent=/banned/i.test(error.message)?'Usuário bloqueado. Fale com o administrador.':'E-mail ou senha incorretos.'; return; }
-  location.reload(); };
+/* ===================== TELA DE ENTRADA · animações (fundo de rotas, botão que enche, decolagem e erro em cacos) ===================== */
+const LT=(()=>{ const A=$('#auth'), B=$('#lBtn'), FL=B.querySelector('.fill'), LB=B.querySelector('.lbl'), P=$('#lPass'), U=$('#lEmail'), M=$('#lMsg'), BOX=$('#ltBox');
+  const vis=()=>A.style.display!=='none'&&!document.hidden;
+  /* fundo: malha de rotas com caminhões (pontos) andando */
+  const cv=$('#ltGrid'), cx=cv.getContext('2d'); let N=[],T=[],dp=1;
+  const rs=()=>{ dp=Math.min(2,devicePixelRatio||1); cv.width=innerWidth*dp; cv.height=innerHeight*dp; N=Array.from({length:26},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height}));
+    const E=[]; N.forEach((a,i)=>{ N.map((b,j)=>[j,Math.hypot(a.x-b.x,a.y-b.y)]).filter(x=>x[0]!==i).sort((x,y)=>x[1]-y[1]).slice(0,2).forEach(([j])=>E.push([i,j])); }); T=E.map(e=>({e,t:Math.random(),s:.0015+Math.random()*.003})); };
+  rs(); addEventListener('resize',rs);
+  /* faíscas e fumaça da decolagem */
+  const fx=$('#ltFx'), fc=fx.getContext('2d'); fx.width=840; fx.height=760; let parts=[], fxOn=false;
+  const emit=()=>{ const rk=$('#ltRk').getBoundingClientRect(), cb=fx.getBoundingClientRect(); const x=(rk.left+rk.width/2-cb.left)*2, y=(rk.bottom-cb.top)*2+30;
+    for(let i=0;i<6;i++) parts.push({x:x+(Math.random()*30-15),y,vx:Math.random()*4-2,vy:2+Math.random()*4,l:1,s:Math.random()<.35?'smoke':'spark',r:Math.random()*3+1}); };
+  (function loop(){ if(vis()){ cx.clearRect(0,0,cv.width,cv.height); cx.lineWidth=dp; cx.strokeStyle='rgba(56,189,248,.10)';
+      T.forEach(({e})=>{ const a=N[e[0]],b=N[e[1]]; cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke(); });
+      N.forEach(n=>{ cx.fillStyle='rgba(56,189,248,.35)'; cx.beginPath(); cx.arc(n.x,n.y,2.2*dp,0,6.28); cx.fill(); });
+      T.forEach(o=>{ o.t+=o.s; if(o.t>1) o.t=0; const a=N[o.e[0]],b=N[o.e[1]]; cx.fillStyle='rgba(251,146,60,.85)'; cx.beginPath(); cx.arc(a.x+(b.x-a.x)*o.t,a.y+(b.y-a.y)*o.t,1.8*dp,0,6.28); cx.fill(); });
+      fc.clearRect(0,0,fx.width,fx.height); if(fxOn) emit();
+      parts.forEach(q=>{ q.x+=q.vx; q.y+=q.vy; q.l-=q.s==='smoke'?.012:.03; if(q.s==='smoke'){ q.vx*=1.02; q.vy*=.96; q.r+=.9; fc.fillStyle=`rgba(200,210,240,${Math.max(0,q.l*.2)})`; fc.beginPath(); fc.arc(q.x,q.y,q.r*2,0,6.28); fc.fill(); } else { q.vy+=.08; fc.fillStyle=`rgba(253,${150+Math.random()*80|0},60,${Math.max(0,q.l)})`; fc.fillRect(q.x,q.y,q.r,q.r*2); } });
+      parts=parts.filter(q=>q.l>0&&q.y<fx.height+40); }
+    requestAnimationFrame(loop); })();
+  /* botão enche conforme a senha */
+  const fill=()=>{ const r=Math.min(1,P.value.length/6); FL.style.width=(r*100)+'%'; B.classList.toggle('part',r>0&&r<1); B.classList.toggle('full',r>=1); };
+  P.addEventListener('input',fill); [U,P].forEach(i=>i.addEventListener('input',()=>{ i.classList.remove('bad'); if(M.classList.contains('e')&&!B.classList.contains('warn')){ M.textContent=''; M.classList.remove('e'); } }));
+  /* erro: botão treme, vira cacos de vidro e se remonta */
+  const erro=t=>{ M.textContent=t; M.classList.add('e'); B.classList.remove('hit','gone','back','warn'); void B.offsetWidth; B.classList.add('hit');
+    setTimeout(()=>{ const r=B.getBoundingClientRect(), C=7, R=3, pts=[]; for(let j=0;j<=R;j++){ pts[j]=[]; for(let i=0;i<=C;i++){ const ex=i>0&&i<C, ey=j>0&&j<R; pts[j][i]=[i/C*100+(ex?(Math.random()-.5)*9:0), j/R*100+(ey?(Math.random()-.5)*18:0)]; } }
+      const S=[]; for(let j=0;j<R;j++) for(let i=0;i<C;i++){ const a=pts[j][i],b=pts[j][i+1],c=pts[j+1][i+1],d=pts[j+1][i]; (Math.random()<.5?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]]).forEach(t3=>S.push(t3)); }
+      B.classList.add('gone');
+      S.forEach(t3=>{ const el=document.createElement('i'); el.className='ltShard'; const ccx=(t3[0][0]+t3[1][0]+t3[2][0])/3, ccy=(t3[0][1]+t3[1][1]+t3[2][1])/3;
+        el.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:polygon(${t3.map(q=>q[0]+'% '+q[1]+'%').join(',')});transform-origin:${ccx}% ${ccy}%;filter:brightness(${.85+Math.random()*.4})`;
+        A.appendChild(el); const dx=(ccx-50)*1.6+(Math.random()-.5)*30, dy=(ccy-50)*1.2+40+Math.random()*90;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transform=`translate(${dx}px,${dy}px) rotate(${(Math.random()-.5)*160}deg) scale(${.6+Math.random()*.3})`; el.style.opacity='0'; })); setTimeout(()=>el.remove(),950); });
+      setTimeout(()=>{ B.classList.remove('hit','gone'); B.classList.add('back','warn'); LB.textContent='Tentar de novo'; B.disabled=false; },700);
+      setTimeout(()=>{ B.classList.remove('warn','back'); LB.textContent='Entrar'; fill(); },2600); },380); };
+  /* sucesso: ignição e decolagem */
+  const decola=()=>new Promise(res=>{ BOX.classList.add('ign'); fxOn=true; LB.textContent='Ignição…';
+    setTimeout(()=>{ BOX.classList.add('launch','ok'); LB.textContent='✓ Acesso liberado'; M.classList.remove('e'); M.textContent='Decolando para o LogTowerApp…'; setTimeout(()=>{ fxOn=false; res(); },1700); },800); });
+  return {erro,decola,fill,LB,M,B};
+})();
+$('#fLogin').onsubmit=async e=>{ e.preventDefault(); const b=$('#lBtn'), U=$('#lEmail'), P=$('#lPass'); if(b.disabled) return; LT.M.textContent=''; LT.M.classList.remove('e');
+  U.classList.toggle('bad',!U.value.trim()); P.classList.toggle('bad',!P.value);
+  if(!U.value.trim()||!P.value){ LT.erro(!U.value.trim()&&!P.value?'Preencha usuário e senha.':!U.value.trim()?'Preencha o usuário.':'Digite a sua senha.'); return; }
+  b.disabled=true; LT.LB.textContent='Conferindo…';
+  const {error}=await SB.auth.signInWithPassword({email:loginMail(U.value),password:P.value});
+  if(error){ P.classList.add('bad'); P.value=''; LT.fill(); LT.erro(/banned/i.test(error.message)?'Usuário bloqueado. Fale com o administrador.':'Usuário ou senha incorretos.'); setTimeout(()=>P.focus(),900); return; }
+  await LT.decola(); location.reload(); };
 $('#btnOut').onclick=async()=>{ await SB.auth.signOut(); location.hash=''; location.reload(); };
 SB.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT'&&ME) location.reload(); });
 
@@ -9106,6 +9215,8 @@ $('#impDrop input').addEventListener('change',async e=>{ const f=e.target.files[
 function startIntro(){
   const A=$('#auth'); const seen=(()=>{ try{ return localStorage.getItem('sw:introSeen')==='1'; }catch(e){ return false; } })();
   const focusLogin=()=>setTimeout(()=>$('#lEmail').focus(),80);
+  /* nova tela de entrada (LogTowerApp): vai direto ao login, sem a abertura 3D antiga */
+  A.classList.remove('intro'); focusLogin(); return;
   if(!window.THREE){ A.classList.remove('intro'); focusLogin(); return; }
   A.classList.add('intro');
   const cv=$('#introCv'); let R;
