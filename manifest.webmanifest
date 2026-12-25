@@ -1,6 +1,6 @@
 {
- "name": "LogTower Warehouse – Revenda TEMAR",
- "short_name": "LogTower",
+ "name": "LogTowerApp – Revenda TEMAR",
+ "short_name": "LogTowerApp",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
