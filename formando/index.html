@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2235">
-<title>Formando Motorista · LogTower</title>
+<title>Formando Motorista · LogTowerApp</title>
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Formando Motorista — app de campo do formando (celular) + gestão do LogTower.
-   Mesmo login do LogTower. Dados: fm_formandos, fm_instrutores, fm_treinos; fotos no bucket privado formando-fotos. */
+/* Formando Motorista — app de campo do formando (celular) + gestão do LogTowerApp.
+   Mesmo login do LogTowerApp. Dados: fm_formandos, fm_instrutores, fm_treinos; fotos no bucket privado formando-fotos. */
 :root{color-scheme:dark;--bg:#0b2235;--bg2:#0f2a40;--card:#12324a;--card2:#173c58;--ink:#f0efec;--mut:#9fb3c4;--line:#22506f;--pri:#38bdf8;--yel:#facc15;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--org:#fb923c}
 :root[data-theme=light]{color-scheme:light;--bg:#eef2f6;--bg2:#e3e9ef;--card:#fff;--card2:#f4f7fa;--ink:#0d1b28;--mut:#52606d;--line:#d4dde6}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -523,7 +523,7 @@ function certificado(f,P){ const T=TIPOS[f.tipo]; $('#cert').innerHTML=`<img src
    ===================================================================== */
 let FORMS=[], ALLT=[], GT='painel', GFILT='';
 const isAdm=()=>ME&&(ME.papel==='admin'||ME.papel==='fm_gestor');
-async function startGestao(){ document.body.classList.add('gest'); $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTower · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
+async function startGestao(){ document.body.classList.add('gest'); $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTowerApp · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
 async function loadG(){ const [a,b,c]=await Promise.all([SB.from('fm_formandos').select('*').order('nome'),SB.from('fm_instrutores').select('*').order('nome'),SB.from('fm_treinos').select('*').order('ent_em',{ascending:false}).limit(5000)]);
   if(a.error) toast('Erro: '+a.error.message); FORMS=a.data||[]; INST=b.data||[]; ALLT=c.data||[]; }
 function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['evo','📈 Evolução'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];
@@ -644,7 +644,7 @@ async function gForm(){ const ad=isAdm(); await signed(FORMS.map(f=>f.foto));
       catch(err){ /* usuário já existe: se é um formando sem formação ligada (cadastro anterior que parou no meio), completa */
         if(!/cadastrad/i.test(err.message)) throw err;
         const {data:pr}=await SB.from('profiles').select('id,papel').eq('email',loginMail(user)).maybeSingle();
-        if(!pr||pr.papel!=='formando'||FORMS.some(f=>f.user_id===pr.id)) throw new Error('Esse usuário já existe no LogTower. Escolha outro nome de usuário.');
+        if(!pr||pr.papel!=='formando'||FORMS.some(f=>f.user_id===pr.id)) throw new Error('Esse usuário já existe no LogTowerApp. Escolha outro nome de usuário.');
         await ufn('password',{id:pr.id,password:$('#nPass').value}); r={id:pr.id}; }
       const {data:novo,error}=await SB.from('fm_formandos').insert({user_id:r.id||null,usuario:user,nome:$('#nNome').value.trim(),tipo:$('#nTipo').value,area:$('#nArea').value.trim()||null,funcao:$('#nFunc').value.trim()||null,admissao:$('#nAdm').value||null,inicio:$('#nIni').value||null,meta_horas:Number($('#nMeta').value)||80,whatsapp:$('#nWpp').value.trim()||null}).select('*').single(); if(error) throw error;
       const ff=$('#nFoto').files[0]; if(ff){ try{ await salvarFotoPerfil(novo,ff); }catch(e){ toast('Cadastrado, mas a foto não subiu: '+e.message,5000); } }

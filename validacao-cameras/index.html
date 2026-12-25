@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Validação de Câmeras · LogTower</title>
+<title>Validação de Câmeras · LogTowerApp</title>
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -94,7 +94,7 @@ header{padding-bottom:0}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="boot">
-<div id="auth"><form id="fLogin"><img src="../logo.png" alt="" style="height:44px;width:auto;justify-self:start" onerror="this.remove()"><h2>Validação de câmeras</h2><p>Entre com o mesmo e-mail e senha do LogTower Warehouse.</p><label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label><label>Senha<input id="lPass" type="password" autocomplete="current-password" required></label><button class="pri2" id="lBtn">Entrar</button><div id="lMsg"></div></form></div>
+<div id="auth"><form id="fLogin"><img src="../logo.png" alt="" style="height:44px;width:auto;justify-self:start" onerror="this.remove()"><h2>Validação de câmeras</h2><p>Entre com o mesmo e-mail e senha do LogTowerApp.</p><label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label><label>Senha<input id="lPass" type="password" autocomplete="current-password" required></label><button class="pri2" id="lBtn">Entrar</button><div id="lMsg"></div></form></div>
 <header><div class="top">
 <small>Revenda TEMAR · Armazém</small>
 <h1>Validação de câmeras: divergência na entrega</h1>
@@ -179,7 +179,7 @@ header{padding-bottom:0}
 <label>Validado por (gestor)<input data-f="assGestor"></label>
 </div>
 </section>
-<p class="note" id="foot">Rascunhos ficam neste aparelho até você clicar em "Salvar no banco". Depois de salvo, todos com acesso ao LogTower veem o caso no histórico.</p>
+<p class="note" id="foot">Rascunhos ficam neste aparelho até você clicar em "Salvar no banco". Depois de salvo, todos com acesso ao LogTowerApp veem o caso no histórico.</p>
 </main>
 <div class="toast" id="toast"></div>
 <input type="file" id="fImg" accept="image/*" hidden>
@@ -506,7 +506,7 @@ async function start(){
  if(error||!p||!p.ativo){await SB.auth.signOut();return showLogin("Seu acesso não está liberado. Fale com o administrador.")}
  ME=p;canWrite=["admin","operador","cam_registro"].includes(p.papel);if(!canWrite){try{const r=await SB.rpc("pode_validar");canWrite=r.data===true}catch(e){}}canDel=p.papel==="admin";
  const papel={admin:"Administrador",operador:"Operador",consulta:"Consulta",cam_registro:"Câmeras · registra",cam_consulta:"Câmeras · consulta"}[p.papel]||p.papel;
- $("#who").innerHTML=`<span><b>${esc((p.nome||p.email).split(" ").slice(0,2).join(" "))}</b></span><span class="rtag">${esc(papel)}</span>${String(p.papel).startsWith("cam_")?"":`<a href="../">Voltar ao LogTower</a>`}<button id="bOut" type="button">Sair</button>`;
+ $("#who").innerHTML=`<span><b>${esc((p.nome||p.email).split(" ").slice(0,2).join(" "))}</b></span><span class="rtag">${esc(papel)}</span>${String(p.papel).startsWith("cam_")?"":`<a href="../">Voltar ao LogTowerApp</a>`}<button id="bOut" type="button">Sair</button>`;
  $("#bOut").onclick=async()=>{await SB.auth.signOut();location.hash="";location.reload()};
  $("#auth").style.display="none";document.body.classList.remove("boot");
  if(!S){S=blank();dirty=false}

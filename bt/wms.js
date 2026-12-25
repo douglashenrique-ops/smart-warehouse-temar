@@ -1,4 +1,4 @@
-/* Botão "LogTower: atualizar WMS" — usa a sessão aberta do WMS (a mesma autorização que a própria tela usa) e manda os relatórios ao LogTower */
+/* Botão "LogTowerApp: atualizar WMS" — usa a sessão aberta do WMS (a mesma autorização que a própria tela usa) e manda os relatórios ao LogTowerApp */
 (async()=>{ const B=window.LTB;
  if(!/wms-revendas\.ambevtech\.com\.br/.test(location.host)){ B.msg('⚠ Use este favorito com o WMS aberto.','#ef4444'); return; }
  if(/\/login/.test(location.pathname)){ B.msg('⚠ Faça login no WMS e clique de novo.','#ef4444'); return; }
@@ -51,8 +51,8 @@
  if(!files.length){ B.msg('⚠ Nada foi gerado:\n'+lin.join('\n'),'#ef4444'); return; }
  await B.enviar('wms',files,'WMS:\n'+lin.join('\n'));
  /* ===== Histórico da montagem (uma vez por computador): mês a mês, do mais recente para trás, até não ter mais dado.
-    Só resumos (contagens e médias) vão para o LogTower; nada é baixado no computador. ===== */
- const HK='lt_hist_mont_v1'; if(!window.__ltHist) return; /* só roda quando o LogTower (usuário admin) pede e o histórico ainda não está completo */
+    Só resumos (contagens e médias) vão para o LogTowerApp; nada é baixado no computador. ===== */
+ const HK='lt_hist_mont_v1'; if(!window.__ltHist) return; /* só roda quando o LogTowerApp (usuário admin) pede e o histórico ainda não está completo */
  await esp(4000);
  const num=v=>{ if(typeof v==='number') return v; if(v==null||v==='') return null; const t=String(v).trim(); if(!/^-?[\d.]+(,\d+)?$|^-?\d+(\.\d+)?$/.test(t)) return null; return /,/.test(t)?+t.replace(/\./g,'').replace(',','.'):+t; };
  const PESS=/usu|ajud|separad|operad|conferent|colab|funcion|respons/i;
@@ -81,4 +81,4 @@
    const o={}; try{ o.pi=await piMes(a,b); }catch(e){ o.piErr=String(e.message||e).slice(0,80); }
    o.rep={}; for(const id of IDS){ try{ o.rep[id]=await repMes(id,a,b); }catch(e){ o.rep[id]={err:String(e.message||e).slice(0,60)}; } }
    const temDado=(o.pi&&o.pi.pal)||Object.values(o.rep).some(r=>r.n); vaz=temDado?0:vaz+1; if(temDado){ lote[mk]=o; tot++; } if(Object.keys(lote).length>=4) await manda(false); }
- await manda(true); B.msg(`✓ Histórico da montagem enviado ao LogTower: ${tot} meses.`,'#22c55e'); })();
+ await manda(true); B.msg(`✓ Histórico da montagem enviado ao LogTowerApp: ${tot} meses.`,'#22c55e'); })();

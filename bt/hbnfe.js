@@ -1,4 +1,4 @@
-/* Botão "LogTower: atualizar HBNFE" — roda dentro do HBNFE já logado: gera o CSV de NF-e Recebidas pela própria tela (mesmo caminho do botão Exportar CSV), só o CNPJ da Revenda TEMAR, e envia para a aba Notas fora */
+/* Botão "LogTowerApp: atualizar HBNFE" — roda dentro do HBNFE já logado: gera o CSV de NF-e Recebidas pela própria tela (mesmo caminho do botão Exportar CSV), só o CNPJ da Revenda TEMAR, e envia para a aba Notas fora */
 (async()=>{ const B=window.LTB, CNPJ='01279145000136';
  try{
   if(!window.angular||!angular.element(document.body).injector()){ B.msg('⚠ Abra o HBNFE (já logado) e clique de novo no favorito.','#ef4444'); return; }
@@ -24,7 +24,7 @@
   const espera=tipo=>new Promise(res=>{ const f=e=>{ if(e.origin!==B.LT||!e.data||e.data.lt!==tipo) return; window.removeEventListener('message',f); res(e.data); }; window.addEventListener('message',f); setTimeout(()=>{ window.removeEventListener('message',f); res(null); },180000); });
   const meus=new Set(linhas.map(l=>(l.split(';')[0]||'').replace(/\D/g,''))); Object.keys(PED).forEach(k=>{ if(!meus.has(k)) delete PED[k]; });
   const done1=espera('done'); await B.enviar('hbnfe',[{q:'hb',name:'hbnfe_recebidas_'+B.iso(hoje)+'.csv',text:[head].concat(linhas).join('\r\n')},{q:'hbped',name:'hbnfe_pedidos.json',text:JSON.stringify(PED)}],`HBNFE · ${n} NF-e recebidas da Revenda TEMAR (${br(a)} a ${br(hoje)})`); await done1;
-  /* produtos: o LogTower devolve as notas pendentes (fora, em trânsito, tratadas) que ainda não têm itens; baixa o XML de cada uma pela tela do HBNFE */
+  /* produtos: o LogTowerApp devolve as notas pendentes (fora, em trânsito, tratadas) que ainda não têm itens; baixa o XML de cada uma pela tela do HBNFE */
   const w=window.__ltw; if(!w||w.closed) return; const pp=espera('nfpend'); w.postMessage({lt:'nfpend'},B.LT); const P=await pp; const L=(P&&P.L)||[]; if(!L.length) return;
   const IT={}; let k=0, fal=0; const tick={}; linhas.forEach(l=>{ const c=l.split(';').map(x=>x.replace(/^"|"$/g,'').replace(/^'/,'')); const hh=head.split(';').map(x=>x.replace(/"/g,'')); const iC=hh.indexOf('chave'), iT=hh.indexOf('ticket'); if(iC>=0&&iT>=0) tick[c[iC]]=c[iT]; });
   for(const [ch,tk0,m] of L){ k++; if(k%10===1) B.msg(`HBNFE · baixando o XML das notas (produtos, motorista e paletes)… ${k} de ${L.length}`); const tk=tk0||tick[ch]; if(!tk){ fal++; continue; }

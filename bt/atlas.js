@@ -1,4 +1,4 @@
-/* Botão "LogTower: atualizar Atlas" — usa o próprio botão Exportar da tela e captura o CSV que ela baixa */
+/* Botão "LogTowerApp: atualizar Atlas" — usa o próprio botão Exportar da tela e captura o CSV que ela baixa */
 (async()=>{ const B=window.LTB; const h=new Date(), f=new Date(Date.now()+5*864e5);
  const url=`https://atlasrevendas.ambev.com.br/marcacao/listagem?numero=&_order=descend&_page=1&_size=10&_sort=dataPuxada&dataInicio=${B.iso(h)}T03:00:00.000Z&dataFim=${B.iso(f)}T03:00:00.000Z`;
  let W=window; const temE=W=>[...W.document.querySelectorAll('button')].some(b=>b.innerText.trim()==='Exportar');
@@ -6,7 +6,7 @@
  B.msg('Exportando os pedidos marcados…');
  const txt=await new Promise((res,rej)=>{ const op=W.XMLHttpRequest.prototype.open, sd=W.XMLHttpRequest.prototype.send; let feito=false;
   const shh=W.XMLHttpRequest.prototype.setRequestHeader; W.XMLHttpRequest.prototype.setRequestHeader=function(k,v){ if(/apim\.ambevdevs/.test(this.__u||'')){ (this.__h=this.__h||{})[k]=v; } return shh.apply(this,arguments); };
-  /* não deixa o Atlas baixar o arquivo no computador: o conteúdo vai direto para o LogTower */
+  /* não deixa o Atlas baixar o arquivo no computador: o conteúdo vai direto para o LogTowerApp */
   const ac=W.HTMLAnchorElement.prototype.click, ad=W.HTMLAnchorElement.prototype.dispatchEvent, of=W.fetch; const libera=()=>{ W.HTMLAnchorElement.prototype.click=ac; W.HTMLAnchorElement.prototype.dispatchEvent=ad; W.fetch=of; };
   W.HTMLAnchorElement.prototype.dispatchEvent=function(ev){ const h=this.getAttribute('href')||''; if(ev&&ev.type==='click'&&(this.hasAttribute('download')||/^blob:|^data:/.test(h))) return true; return ad.apply(this,arguments); };
   /* o Atlas pode pedir o arquivo por fetch em vez de XHR: pega por aqui também */
