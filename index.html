@@ -3288,7 +3288,7 @@ async function renderCs(){ const el=$('#csBody'); const C=await csLoad(); const 
 const CSA_PBR={'38632':'p1','38737':'p2','38736':'ch'};
 async function csaLoad(force){ if(S.csa&&!force) return S.csa; let L=[]; try{ L=await Store.list('cs/ass'); }catch(e){} const M={}; (L||[]).forEach(d=>{ if(d&&d.m&&d.rows) M[d.m]=d; }); return S.csa=M; }
 function csaWin(m){ const [y,mo]=m.split('-').map(Number); const ny=mo===12?y+1:y, nm=mo===12?1:mo+1; return [m+'-06',ny+'-'+String(nm).padStart(2,'0')+'-05']; }
-function csaCalc(C,doc,m){ const [d0,d1]=csaWin(m), ini='2026-07-01';
+function csaCalc(C,doc,m,win){ const [d0,d1]=win||csaWin(m), ini='2026-07-01';
   const rows=doc.rows.map(r=>({fc:String(r[3]||'').trim(),fn:String(r[4]||'').trim(),mat:csDg(r[5]),d:String(r[6]||'').trim(),sa:toNum(r[8])||0,acao:String(r[9]||'').trim(),srev:r[10],just:String(r[11]||'').trim(),dta:String(r[13]||'').trim(),usr:String(r[14]||'').trim()}));
   const n2c={}, c2n={}; C.ext.forEach(x=>{ if(x[5]){ n2c[norm(x[6])]=x[5]; c2n[x[5]]=x[6]; } }); rows.forEach(r=>{ n2c[norm(r.fn)]=r.fc; c2n[r.fc]=r.fn; });
   const fcOf=nome=>n2c[norm(nome)]||'';
@@ -3331,12 +3331,12 @@ function csaCalc(C,doc,m){ const [d0,d1]=csaWin(m), ini='2026-07-01';
   const ant=pend.filter(p=>p.ant&&p.falta>0&&!p.dl);
   return {d0,d1,pxLim,L,ant,semNf:Ra.semNf,extMax,saiMax,pxMax,assinada:rows.some(r=>r.acao),dta:rows.map(r=>r.dta).filter(Boolean).sort().pop()||''}; }
 async function renderCsa(){ const el=$('#csaBody'); if(!el.innerHTML.trim()) el.innerHTML='<div class="empty"><b>Carregando…</b></div>';
-  const [C,A]=await Promise.all([csLoad(),csaLoad()]); if(curView()!=='csa') return; const U=S.ui.csa=S.ui.csa||{};
+  const [C,A]=await Promise.all([csLoad(),csaLoad()]); if(curView()!=='csa') return; const U=S.ui.csa=S.ui.csa||{}; if(!U.win){ try{ U.win=JSON.parse(localStorage.getItem('lt_csa_win')||'{}'); }catch(e){ U.win={}; } }
   const imp=`<button class="primary adminonly" id="csaImpB">⬆ Importar AG_ExportacaoAssinaturaMensal</button>`;
   const ms=Object.keys(A).sort().reverse();
   const bind=()=>{ const b=$('#csaImpB'), inp=$('#csaFile'); if(b) b.onclick=()=>inp.click(); inp.onchange=async()=>{ const fs=[...inp.files]; inp.value=''; if(!fs.length) return; if(Store.ro) return roWarn(); toast('Lendo arquivos…',2000); try{ const m=await csImport(fs); S.csa=null; await confirmBox('<b>Assinatura da carta de saldo · importação</b><br>'+m.map(esc).join('<br>')); }catch(e){ toast('Erro: '+(e.message||e),5000); } renderCsa(); }; };
   if(!ms.length){ el.innerHTML=`<div class="empty"><b>Assinatura da carta de saldo · nada importado ainda</b>Clique no favorito <b>⚡ LogTowerApp: atualizar Atlas</b> (ele já baixa a assinatura mensal) ou importe o arquivo do Atlas: <i>Ativo de giro › Carta de saldo › Assinatura mensal › Exportar</i> (mês, Ativo de giro, todas as revendas e cervejarias).<div style="margin-top:12px">${imp}</div></div>`; bind(); return; }
-  const m=ms.includes(U.m)?U.m:ms[0]; U.m=m; const R=csaCalc(C,A[m],m); const FB=U.fb||'', F=U.f||'todos';
+  const m=ms.includes(U.m)?U.m:ms[0]; U.m=m; U.win=U.win||{}; const wP=csaWin(m), wU=U.win[m]; const win=wU&&wU[0]&&wU[1]&&wU[0]<=wU[1]?wU:wP; const wAlt=win[0]!==wP[0]||win[1]!==wP[1]; const R=csaCalc(C,A[m],m,win); const FB=U.fb||'', F=U.f||'todos';
   const fq=v=>v==null?'—':Math.round(v).toLocaleString('pt-BR'), sg=v=>v==null?'—':(v>0?'+':'')+Math.round(v).toLocaleString('pt-BR');
   const SIT={ok:['Pode assinar','good','#22c55e'],conf:['Conferir','amb','#f59e0b'],nao:['Não bate','neg','#ef4444']};
   const fabs=[...new Set(R.L.map(x=>x.fc))].sort((a,b)=>(R.L.find(x=>x.fc===a).fn||a).localeCompare(R.L.find(x=>x.fc===b).fn||b));
@@ -3355,7 +3355,9 @@ async function renderCsa(){ const el=$('#csaBody'); if(!el.innerHTML.trim()) el.
   el.innerHTML=`<div class="toolbar" style="margin:0 0 10px"><h3 style="margin:0">Assinatura da carta de saldo <small>Atlas · assinatura mensal (Ativo de giro) × notas de remessa e extrato do LogTowerApp</small></h3><span style="flex:1"></span>
       <select id="csaM">${ms.map(k=>{ const [a,b]=csaWin(k); return `<option value="${k}" ${k===m?'selected':''}>Carta ${kpMl(k)} · ${brDate(a).slice(0,5)} a ${brDate(b).slice(0,5)}${A[k].rows.some(r=>String(r[9]||'').trim())?' · assinada':''}</option>`; }).join('')}</select>
       <select id="csaFb"><option value="">Todas as fábricas</option>${fabs.map(c=>`<option value="${esc(c)}" ${c===FB?'selected':''}>${esc(fnm(c))}</option>`).join('')}</select>
+      <span style="display:inline-flex;align-items:center;gap:6px;border:1px solid ${wAlt?'#f59e0b':'var(--line)'};border-radius:10px;padding:3px 8px" title="Intervalo de datas do extrato usado na conferência. Padrão: 06 do mês até 05 do mês seguinte"><span class="note">Intervalo</span><input type="date" id="csaDe" value="${win[0]}" style="width:140px"><span class="note">a</span><input type="date" id="csaAte" value="${win[1]}" style="width:140px">${wAlt?'<button id="csaWr" title="Voltar para 06 a 05">↺ Padrão</button>':''}</span>
       <button id="csaXls">⬇ Excel</button>${imp}</div>
+    ${wAlt?`<div class="card" style="border-color:#f59e0b;margin-bottom:8px;padding:10px 12px">📅 Intervalo ajustado: <b>${brDate(R.d0)} a ${brDate(R.d1)}</b> (padrão da carta ${kpMl(m)}: ${brDate(wP[0])} a ${brDate(wP[1])}). O saldo do Atlas não muda; a coluna “Extrato LogTowerApp” mostra se esse intervalo bate com ele.</div>`:''}
     <div class="note" style="margin-bottom:10px">Carta ${kpMl(m)} = movimentos do extrato de <b>${brDate(R.d0)} a ${brDate(R.d1)}</b> · Saldo Ambev = crédito − débito (negativo = recebemos mais ativo do que devolvemos) · Arquivo do Atlas de ${A[m].at?new Date(A[m].at).toLocaleString('pt-BR').slice(0,16):'—'}</div>
     ${avisos.map(a=>`<div class="card" style="border-color:#f59e0b;margin-bottom:8px;padding:10px 12px">⚠ ${esc(a)}</div>`).join('')}
     <div class="ceKs">${[kpi('Pode assinar',`${nOk} de ${B.length}`,'linhas (fábrica × material) que batem'),kpi('Não bate',nNo,nNo?`${fq(falta)} un. sem crédito · ${nfP} nota(s)`:'nenhuma nota pendente',nNo?'alert':''),kpi('Conferir',nCf,'PBR/chapatex ou saldo diferente do extrato'),kpi('Situação no Atlas',stAtlas,R.assinada?`${ap} aprovadas · ${rj} rejeitadas`:`ação sugerida: ${nNo?'rejeitar '+nNo+' linha(s)':'aprovar tudo'}`)].join('')}</div>
@@ -3367,13 +3369,15 @@ async function renderCsa(){ const el=$('#csaBody'); if(!el.innerHTML.trim()) el.
   bind();
   mkChart('csaCh',{type:'bar',data:{labels:fabG.map(o=>o.n),datasets:[['Pode assinar','ok','#22c55e'],['Conferir','conf','#f59e0b'],['Não bate','nao','#ef4444']].map(([l,k,c])=>({label:l,data:fabG.map(o=>o[k]),backgroundColor:fabG.map(o=>!FB||FB===o.c?c:c+'40'),stack:'s',borderRadius:3,maxBarThickness:22}))},
     options:{indexAxis:'y',maintainAspectRatio:false,onClick:(e,els)=>{ if(!els.length) return; const c=fabG[els[0].index].c; U.fb=U.fb===c?'':c; renderCsa(); },plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true,beginAtZero:true,ticks:{precision:0},grid:{color:'rgba(148,163,184,.15)'}},y:{stacked:true,grid:{display:false}}}}});
+  const setW=()=>{ const a=$('#csaDe').value, b=$('#csaAte').value; if(!a||!b) return; if(a>b){ toast('A data inicial é depois da final.'); return; } if(a===wP[0]&&b===wP[1]) delete U.win[m]; else U.win[m]=[a,b]; try{ localStorage.setItem('lt_csa_win',JSON.stringify(U.win)); }catch(e){} renderCsa(); };
+  $('#csaDe').onchange=setW; $('#csaAte').onchange=setW; if($('#csaWr')) $('#csaWr').onclick=()=>{ delete U.win[m]; try{ localStorage.setItem('lt_csa_win',JSON.stringify(U.win)); }catch(e){} renderCsa(); };
   $('#csaM').onchange=e=>{ U.m=e.target.value; renderCsa(); }; $('#csaFb').onchange=e=>{ U.fb=e.target.value; renderCsa(); };
   el.querySelectorAll('[data-csaf]').forEach(b=>b.onclick=()=>{ U.f=b.dataset.csaf; renderCsa(); });
   el.querySelectorAll('.csaCp').forEach(b=>b.onclick=async()=>{ const x=R.L.find(y=>y.k===b.dataset.k); try{ await navigator.clipboard.writeText(x.jus); toast('Justificativa copiada — cole no Atlas.'); }catch(e){ toast('O navegador bloqueou a cópia: '+x.jus,8000); } });
   $('#csaXls').onclick=()=>{ const rows=R.L.map(x=>({'Mês de referência':kpMl(m),'Código da fábrica':x.fc,'Nome da fábrica':x.fn,'Código do material':x.mat,'Descrição do material':x.d,'Saldo Ambev':x.sa,'Extrato LogTowerApp':x.ext,'Sem crédito (un.)':x.falta,'Saldo revenda sugerido':x.sug,'Situação':SIT[x.st][0],'Ação sugerida':x.acaoS,'Justificativa':x.jus,'O que não bateu':x.why.join(' | '),'Ação no Atlas':x.acao||''}));
     const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Assinatura '+m);
     const nf=R.L.flatMap(x=>x.P.map(p=>({'Fábrica':p.fn,'Material':p.mat,'Nota':p.nf,'Data NF':brDate(p.dt),'Produto':p.pr+' '+p.d,'Enviado':p.q,['Creditado até '+brDate(R.d1)]:p.lan,'Falta':p.falta,'Creditada depois em':p.dl?brDate(p.dl):''}))).concat(R.ant.map(p=>({'Fábrica':p.fn,'Material':p.mat,'Nota':p.nf,'Data NF':brDate(p.dt),'Produto':p.pr+' '+p.d,'Enviado':p.q,['Creditado até '+brDate(R.d1)]:p.lan,'Falta':p.falta,'Creditada depois em':'(carta anterior)'})));
-    if(nf.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(nf),'Notas pendentes'); XLSX.writeFile(wb,'Assinatura_carta_de_saldo_'+m+'.xlsx'); }; }
+    if(nf.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(nf),'Notas pendentes'); XLSX.writeFile(wb,'Assinatura_carta_de_saldo_'+m+(wAlt?'_'+R.d0+'_a_'+R.d1:'')+'.xlsx'); }; }
 /* ===================== Análise de vales ===================== */
 async function renderVga(){ const el=$('#vgaBody'); const V=await vgLoad(); await kpLoad(); const all=vgRows(V);
   if(!all.length){ el.innerHTML='<div class="empty"><b>Nenhum vale carregado ainda</b>Importe os vales em <a class="lnk" data-go="vales">Gestão de Vales</a>.</div>'; return; }
