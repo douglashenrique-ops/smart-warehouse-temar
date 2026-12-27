@@ -606,6 +606,7 @@ tr.csaSg td:first-child{box-shadow:inset 3px 0 0 #22c55e}tr.csaSg td{background:
 .csaFh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.csaFh b{font-size:14px}
 .csaBar{display:flex;gap:2px;height:8px;border-radius:6px;overflow:hidden;background:rgba(148,163,184,.15)}.csaBar i{display:block;height:100%}
 .csaFm{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--text-muted)}.csaFm b{color:var(--text-primary)}
+th[data-ts]:not([data-ts=''])::after{content:' ' attr(data-ts);font-size:9px;opacity:.8}
 body.booting header,body.booting .shell{visibility:hidden}
 :root:not([data-theme="light"]){--bg:#0a1f2e;--surface-1:#112c40;--surface-2:#15344c;--surface-3:#1b3d57;--line:#1f4058;--hdr:rgba(10,31,46,.96);--sum:rgba(17,44,64,.94);--grid:#1d3a50;--text-muted:#8fa3b5}
 :root:not([data-theme="light"]) nav.tabs{background:#0c2436}
@@ -3470,7 +3471,7 @@ async function renderCsa(){ const el=$('#csaBody'); if(!el.innerHTML.trim()) el.
     ${antH}
     <div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Histórico de assinaturas no Atlas</h3><div class="tablewrap" style="max-height:none"><table class="ceAnT"><thead><tr><th class="l">Carta</th><th class="l">Período</th><th class="l">Situação</th><th>Linhas</th><th>Aprovadas</th><th>Com ressalva</th><th class="l">Assinado por</th><th class="l">Última assinatura</th></tr></thead><tbody>${ms.map(k=>{ const H=csaAss(A[k].rows.map(r=>({acao:String(r[9]||'').trim(),dta:String(r[13]||'').trim(),usr:String(r[14]||'').trim()}))); const [a,b]=csaWin(k); const c={pend:'mut',parc:'amb',ress:'neg',tot:'good'}[H.st]; return `<tr data-csam="${k}" style="cursor:pointer${k===m?';background:rgba(59,130,246,.12)':''}"><td class="l"><b>${kpMl(k)}</b></td><td class="l">${brDate(a).slice(0,5)} a ${brDate(b).slice(0,5)}</td><td class="l"><span class="csS ${c}">${esc(H.lbl)}</span></td><td class="mono">${H.n}</td><td class="mono">${H.ap}</td><td class="mono"${H.rej?' style="color:#f87171;font-weight:700"':''}>${H.rej}</td><td class="l">${esc(H.us.join(', ')||'—')}</td><td class="l">${H.ult||'—'}</td></tr>`; }).join('')}</tbody></table></div><div class="note" style="margin-top:6px">Clique numa carta para abrir. O favorito do Atlas atualiza as 3 últimas cartas a cada clique.</div></div>
     ${R.semNf.length?`<div class="note" style="margin-top:10px">ℹ ${R.semNf.length} crédito(s) da fábrica (Z90) no período sem nota de remessa nossa: veja na aba Extrato CC.</div>`:''}`}`;
-  bind();
+  bind(); tblSort(el,'csa'+T);
   const fV=fabG.filter(o=>o.val);
   if(T==='ass'&&fV.length) mkChart('csaCh',{type:'bar',data:{labels:fV.map(o=>o.n),datasets:[{label:'R$ sem crédito',data:fV.map(o=>Math.round(o.val)),backgroundColor:fV.map(o=>!FB||FB===o.c?'#ef4444':'#ef444440'),borderRadius:6,maxBarThickness:26}]},
     options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:70}},onClick:(e,els)=>{ if(!els.length) return; const c=fV[els[0].index].c; U.fb=U.fb===c?'':c; renderCsa(); },plugins:{legend:{display:false},barLabels:{fmt:v=>fR(v),skipZero:true},tooltip:{callbacks:{label:c=>' '+fR(c.raw)+' · '+fV[c.dataIndex].nfs+' NF(s)'}}},scales:{x:{beginAtZero:true,grid:{color:'rgba(148,163,184,.12)'},ticks:{callback:v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?'R$ '+Math.round(v/1e3)+' mil':'R$ '+v}},y:{grid:{display:false}}}}});
@@ -4331,6 +4332,16 @@ function renderGp(v){ const g=GP_PAGES[v]||PJ_PAGES[v]||RM_PAGES[v]||KP_PAGES[v]
   el.innerHTML=`<div class="card gpEmpty"><div class="gpIc"${v.startsWith('pj-')?' style="background:linear-gradient(135deg,#fb923c,#c2410c)"':v.startsWith('rm-')?' style="background:linear-gradient(135deg,#b39dff,#6e54d6)"':v.startsWith('kp-')?' style="background:linear-gradient(135deg,#f472b6,#be185d)"':v.startsWith('pd-')?' style="background:linear-gradient(135deg,#38bdf8,#0369a1)"':''}>${g.ic}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">${g.t}</h2><span class="tag st-warning">Em construção</span></div>
     <p style="color:var(--text-secondary);margin:6px 0 14px">${g.d}</p><div class="note" style="margin-bottom:6px;font-weight:600;color:var(--text-primary)">O que vai ter aqui</div>
     <ul class="gpList">${g.it.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="note" style="margin-top:12px">📥 Fonte dos dados: ${esc(g.src)}</div></div></div>`; }
+/* ===== Tabelas ordenáveis: clique no título da coluna (1º clique: maior→menor / Z→A conforme o tipo; 2º: inverte) — mantém a ordem ao atualizar a tela ===== */
+const tsVal=t=>{ t=String(t||'').replace(/\s+/g,' ').trim(); if(!t||t==='—'||t==='-') return null; let m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/); if(m) return {n:+(m[3]+m[2]+m[1])};
+  m=t.match(/^([+-]?)(\d+):(\d{2})\b/); if(m) return {n:(m[1]==='-'?-1:1)*(+m[2]*60+ +m[3])};
+  const c=t.replace(/^R\$\s*/,'').replace(/%$/,'').replace(/\s*(dias?|un\.?|h|d)$/i,''); if(/^[+-]?[\d.]+(,\d+)?$/.test(c)) return {n:+c.replace(/\./g,'').replace(',','.')}; return {s:t.toLowerCase()}; };
+function tblSort(root,key){ const ST=S.ui.tsort=S.ui.tsort||{}; root.querySelectorAll('table').forEach((tb,ti)=>{ const th=[...tb.querySelectorAll('thead th')], body=tb.tBodies[0]; if(!th.length||!body) return; const k=key+'#'+ti;
+  const apply=(i,dir)=>{ const rows=[...body.rows]; if(rows.length<2||rows.some(r=>r.cells.length===1&&r.cells[0].colSpan>1)) return; const vs=rows.map(r=>[tsVal(r.cells[i]&&r.cells[i].innerText),r]);
+    vs.sort((a,b)=>{ const x=a[0], y=b[0]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; const r=(x.n!=null&&y.n!=null)?x.n-y.n:String(x.s??x.n).localeCompare(String(y.s??y.n),'pt-BR',{numeric:true}); return dir*r; });
+    vs.forEach(v=>body.appendChild(v[1])); th.forEach((h,j)=>{ h.dataset.ts=j===i?(dir>0?'▲':'▼'):''; }); };
+  th.forEach((h,i)=>{ h.style.cursor='pointer'; h.title='Clique para ordenar'; h.onclick=()=>{ const cur=ST[k]; let dir; if(cur&&cur.i===i) dir=-cur.dir; else { const v=[...body.rows].map(r=>tsVal(r.cells[i]&&r.cells[i].innerText)).find(x=>x); dir=v&&v.n!=null?-1:1; } ST[k]={i,dir}; apply(i,dir); }; });
+  if(ST[k]) apply(ST[k].i,ST[k].dir); }); }
 /* ===================== Gestão de Pessoas · Ponto (Gestão do Ponto Senior): horas extras, banco de horas e absenteísmo =====================
    Fonte: botão "⚡ LogTowerApp: atualizar Ponto" (desde 01/2026). Só entram as pessoas do cadastro do time (Escala de trabalho): casa pelo nº de cadastro e, se não tiver, pelo nome. */
 const ptMin=v=>{ if(v==null||v==='') return 0; if(typeof v==='number') return v; const s=String(v).trim(); const m=s.match(/^(-)?\s*(\d+):(\d{2})/); if(m) return (m[1]?-1:1)*(+m[2]*60+ +m[3]); const n=Number(s.replace(',','.')); return isFinite(n)?n:0; };
@@ -4406,7 +4417,7 @@ async function renderPonto(kind){ const v=kind==='he'?'gp-he':'gp-abs', el=$('#v
     xls=()=>O.map(o=>({'Início':fd(o.di),'Hora início':o.hi,'Fim':fd(o.df),'Hora fim':o.hf,'Dias no período':o.d,'Cadastro':o.cad,'Colaborador':o.nome,'Função':(o.w||{}).funcao||'','Turno':(o.w||{}).turno||'','Situação':o.sit,'Grupo':o.g}));
   }
   el.innerHTML=html+(P.avisos&&P.avisos.length?`<div class="note" style="margin-top:10px">⚠ Avisos da última leitura: ${esc(P.avisos.slice(0,6).join(' · '))}</div>`:'')+`<div class="note" style="margin-top:10px">${how}</div>`;
-  after();
+  after(); tblSort(el,'pt'+kind);
   $('#ptFn').onchange=e=>{ U.fn=e.target.value; renderPonto(kind); }; $('#ptTu').onchange=e=>{ U.tu=e.target.value; renderPonto(kind); };
   const q=$('#ptQ'); let t; q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ U.q=q.value; renderPonto(kind); setTimeout(()=>{ const n=$('#ptQ'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },0); },450); };
   $('#ptXls').onclick=()=>{ const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(xls()),kind==='he'?'Horas e banco':'Absenteísmo'); XLSX.writeFile(wb,(kind==='he'?'Horas_extras_banco_':'Absenteismo_')+(U.m||'')+'.xlsx'); }; }
