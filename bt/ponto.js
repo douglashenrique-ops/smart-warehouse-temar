@@ -1,5 +1,5 @@
 /* Botão "LogTowerApp: atualizar Ponto" — roda no Gestão do Ponto (Senior), já logado como gestor.
-   Lê, desde jan/2026 até o mês atual: totais do mês por colaborador (faltas, horas extras), saldo do banco de horas
+   Lê, desde jan/2026 até o mês atual: totais do mês por colaborador (faltas, horas extras), saldo do banco de horas (horas e valor em R$)
    e as ocorrências com data (faltas, atestados, suspensões, folgas…). Usa a mesma sessão da tela (o cabeçalho
    que a própria tela manda para o servidor) — nada de senha. O LogTowerApp guarda só quem está no cadastro do time. */
 (async()=>{ const B=window.LTB; const msg=(t,c)=>B.msg(t,c);
@@ -30,13 +30,19 @@
   for(const [i,m] of meses.entries()){ msg(`⏳ Ponto: mês ${m.slice(5)}/${m.slice(0,4)} (${i+1} de ${meses.length})…`);
    let cc=null; try{ const j=await g('codigos-calculo/buscar-codigo-calculo-competencia?competencia='+m+'-01&empresa=1&gestor=S&isTelaColaborador=N'); cc=j&&j.result&&j.result.codigoCalculo; }catch(e){ out.avisos.push(m+': '+e.message); }
    if(!cc||!cc.codigoCalculo){ out.avisos.push(m+': sem código de cálculo'); continue; }
-   const M=out.meses[m]={cc:cc.codigoCalculo,ini:cc.inicioApuracao,fim:cc.fimApuracao,tot:[],bh:[]}; const vistos=new Set(), vistosB=new Set();
+   const M=out.meses[m]={cc:cc.codigoCalculo,ini:cc.inicioApuracao,fim:cc.fimApuracao,tot:[],bh:[],vl:[]}; const vistos=new Set(), vistosB=new Set();
    for(const f of FS){
     try{ (await pag('empresas/1/acerto-ponto-gestor/totalizadores-colaboradores?codigoCalculo='+cc.codigoCalculo+fq(f)+'&gestor=S&q=')).forEach(x=>{ const c=x.colaborador||{}; if(vistos.has(c.id)) return; vistos.add(c.id);
       M.tot.push([c.numeroCadastro,c.nome,(x.totalizadores||[]).map(t=>[(t.totalizador||{}).codigo,(t.totalizador||{}).descricao,t.quantidadeHoras,t.quantidadeMinutos]),f.n]); }); }catch(e){ out.avisos.push(m+' totais '+f.n+': '+e.message); }
     try{ (await pag('contas-bancos-horas/resumo?codigoCalculo='+cc.codigoCalculo+'&empresa=1'+fq(f)+'&gestor=S&somenteAbertas=true')).forEach(x=>{ const c=x.colaborador||{}, s=x.saldo||{}, k=c.id+'|'+((x.bancoHoras||{}).codigo); if(vistosB.has(k)) return; vistosB.add(k);
       M.bh.push([c.numeroCadastro,c.nome,(x.bancoHoras||{}).descricao||'',s.saldoHorasInicial,s.horasPositivas,s.horasNegativas,s.saldoHorasFinal]); }); }catch(e){ out.avisos.push(m+' banco '+f.n+': '+e.message); }
-   } }
+   }
+   /* valor (R$) do banco de horas por pessoa: a mesma consulta do Analytics › Banco de Horas. Cada tipo traz uma parte das pessoas; junta por pessoa + banco */
+   const V={}; for(const tp of ['SALDO_POSITIVO','SALDO_NEGATIVO','CREDITO','DEBITO']){ try{ const vis=new Set(); for(let s=0;s<20000;){ const L=lista(await g('analytics/bancos-horas/projecoes/detalhes?competencia='+m+'-01&empresa=1&gestor=S&limit=50&orderBy=-totalHoras.saldo&q=&showFinancialValues=S&start='+s+'&tipo='+tp)); let novo=0;
+      L.forEach(x=>{ const c=x.colaborador||{}, h=x.totalHoras||{}, bc=(x.bancoHoras||{}).codigo, k=c.numeroCadastro+'|'+bc; if(vis.has(k)) return; vis.add(k); novo++; const o=V[k]=V[k]||[c.numeroCadastro,c.nome,bc,null,null,null]; [h.valorHorasPagar,h.valorHorasDescontar,h.valorHorasSaldo].forEach((v,i)=>{ if(v!=null&&o[3+i]==null) o[3+i]=v; }); });
+      if(!L.length||!novo) break; s+=L.length; } }catch(e){ out.avisos.push(m+' valor '+tp+': '+e.message); } }
+   M.vl=Object.values(V); if(M.vl.length&&!M.vl.some(x=>x[5]!=null)) out.avisos.push(m+': o Ponto não devolveu os valores em R$');
+  }
   /* ocorrências com data (afastamentos/situações): o período inteiro */
   msg('⏳ Ponto: ocorrências (faltas, atestados, suspensões…) desde 01/01…'); const vistosO=new Set();
   for(const f of FS){ try{ (await pag('historicos/afastamentos?gestor=S&empresa=1'+fq(f)+'&dataInicial=2026-01-01&dataFinal='+isoD(hoje))).forEach(x=>{ if(vistosO.has(x.id)) return; vistosO.add(x.id); const c=x.colaborador||{}, s=x.situacao||{};
