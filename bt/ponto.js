@@ -1,0 +1,49 @@
+/* Botão "LogTowerApp: atualizar Ponto" — roda no Gestão do Ponto (Senior), já logado como gestor.
+   Lê, desde jan/2026 até o mês atual: totais do mês por colaborador (faltas, horas extras), saldo do banco de horas
+   e as ocorrências com data (faltas, atestados, suspensões, folgas…). Usa a mesma sessão da tela (o cabeçalho
+   que a própria tela manda para o servidor) — nada de senha. O LogTowerApp guarda só quem está no cadastro do time. */
+(async()=>{ const B=window.LTB; const msg=(t,c)=>B.msg(t,c);
+ if(!/pontoeletronico\.tcemar\.com\.br/.test(location.host)){ msg('⚠ Use este favorito com o Gestão do Ponto aberto (já logado).','#ef4444'); return; }
+ if(/\/login/i.test(location.pathname)){ msg('⚠ Entre no Gestão do Ponto primeiro e clique no favorito de novo.','#ef4444'); return; }
+ const API='/gestaoponto-backend/api/', esp=ms=>new Promise(r=>setTimeout(r,ms)), pad=n=>String(n).padStart(2,'0');
+ /* 1) pega o cabeçalho de sessão que a própria tela usa nas chamadas ao servidor */
+ if(!window.__ltPH){ const sh=XMLHttpRequest.prototype.setRequestHeader, op=XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open=function(m,u){ this.__ltu=String(u); return op.apply(this,arguments); };
+  XMLHttpRequest.prototype.setRequestHeader=function(k,v){ try{ if(/gestaoponto-backend/.test(this.__ltu||'')&&!/^if-modified-since$/i.test(k)) (window.__ltPH=window.__ltPH||{})[k]=v; }catch(e){} return sh.apply(this,arguments); }; }
+ const temH=()=>window.__ltPH&&Object.keys(window.__ltPH).some(k=>/assertion|authorization/i.test(k));
+ if(!temH()){ msg('⏳ Ponto: preparando a leitura…');
+  try{ const a=[...document.querySelectorAll('.page-sidebar a, nav a, a')].find(x=>/^\s*Analytics\s*$/i.test(x.textContent||'')); if(a) a.click(); }catch(e){}
+  for(let i=0;i<8&&!temH();i++) await esp(500);
+  if(!temH()){ msg('👉 Ponto: clique em qualquer item do menu à esquerda (ex.: Analytics ou Acertos da minha equipe).\nAssim que a tela carregar, a leitura começa sozinha.','#f59e0b'); for(let i=0;i<120&&!temH();i++) await esp(500); }
+  if(!temH()){ msg('⚠ Ponto: não consegui ler a sessão desta tela. Recarregue a página (F5) e clique no favorito de novo.','#ef4444'); return; } }
+ const H=Object.assign({},window.__ltPH,{Accept:'application/json'});
+ const g=async u=>{ const r=await fetch(API+u,{headers:H}); const t=await r.text(); let j=null; try{ j=JSON.parse(t); }catch(e){} if(!r.ok) throw new Error((j&&j.mensagens&&j.mensagens[0])||('HTTP '+r.status)+' em '+u.split('?')[0]); return j; };
+ const lista=j=>Array.isArray(j)?j:(j&&Array.isArray(j.result)?j.result:(j&&j.result&&Array.isArray(j.result.data)?j.result.data:[]));
+ const pag=async u=>{ const out=[]; for(let s=0;s<20000;s+=50){ const L=lista(await g(u+(u.includes('?')?'&':'?')+'limit=50&start='+s)); out.push(...L); if(L.length<50) break; } return out; };
+ const hoje=new Date(), isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const meses=[]; for(let d=new Date(2026,0,1); d<=hoje; d=new Date(d.getFullYear(),d.getMonth()+1,1)) meses.push(d.getFullYear()+'-'+pad(d.getMonth()+1));
+ const t0=Date.now(); const out={v:1,at:new Date().toISOString(),de:'2026-01-01',ate:isoD(hoje),filtros:[],meses:{},oc:[],avisos:[]};
+ try{
+  /* filtros do gestor (ARMAZEM, ENTREGA…): lê todos; o LogTowerApp separa pelo cadastro do time */
+  let F=[]; try{ F=lista(await g('filtros-usuarios?gestor=S&limit=50&q=&start=0')).map(x=>({c:x.codigo,n:x.nome})); }catch(e){} out.filtros=F; const FS=F.length?F:[{c:'',n:'(sem filtro)'}];
+  const fq=f=>f.c!==''?'&filtroUsuario='+f.c:'';
+  for(const [i,m] of meses.entries()){ msg(`⏳ Ponto: mês ${m.slice(5)}/${m.slice(0,4)} (${i+1} de ${meses.length})…`);
+   let cc=null; try{ const j=await g('codigos-calculo/buscar-codigo-calculo-competencia?competencia='+m+'-01&empresa=1&gestor=S&isTelaColaborador=N'); cc=j&&j.result&&j.result.codigoCalculo; }catch(e){ out.avisos.push(m+': '+e.message); }
+   if(!cc||!cc.codigoCalculo){ out.avisos.push(m+': sem código de cálculo'); continue; }
+   const M=out.meses[m]={cc:cc.codigoCalculo,ini:cc.inicioApuracao,fim:cc.fimApuracao,tot:[],bh:[]}; const vistos=new Set(), vistosB=new Set();
+   for(const f of FS){
+    try{ (await pag('empresas/1/acerto-ponto-gestor/totalizadores-colaboradores?codigoCalculo='+cc.codigoCalculo+fq(f)+'&gestor=S&q=')).forEach(x=>{ const c=x.colaborador||{}; if(vistos.has(c.id)) return; vistos.add(c.id);
+      M.tot.push([c.numeroCadastro,c.nome,(x.totalizadores||[]).map(t=>[(t.totalizador||{}).codigo,(t.totalizador||{}).descricao,t.quantidadeHoras,t.quantidadeMinutos]),f.n]); }); }catch(e){ out.avisos.push(m+' totais '+f.n+': '+e.message); }
+    try{ (await pag('contas-bancos-horas/resumo?codigoCalculo='+cc.codigoCalculo+'&empresa=1'+fq(f)+'&gestor=S&somenteAbertas=true')).forEach(x=>{ const c=x.colaborador||{}, s=x.saldo||{}, k=c.id+'|'+((x.bancoHoras||{}).codigo); if(vistosB.has(k)) return; vistosB.add(k);
+      M.bh.push([c.numeroCadastro,c.nome,(x.bancoHoras||{}).descricao||'',s.saldoHorasInicial,s.horasPositivas,s.horasNegativas,s.saldoHorasFinal]); }); }catch(e){ out.avisos.push(m+' banco '+f.n+': '+e.message); }
+   } }
+  /* ocorrências com data (afastamentos/situações): o período inteiro */
+  msg('⏳ Ponto: ocorrências (faltas, atestados, suspensões…) desde 01/01…'); const vistosO=new Set();
+  for(const f of FS){ try{ (await pag('historicos/afastamentos?gestor=S&empresa=1'+fq(f)+'&dataInicial=2026-01-01&dataFinal='+isoD(hoje))).forEach(x=>{ if(vistosO.has(x.id)) return; vistosO.add(x.id); const c=x.colaborador||{}, s=x.situacao||{};
+     if((x.dataFinal||'9999')<'2026-01-01') return; out.oc.push([c.numeroCadastro,c.nome,s.codigo,String(s.descricao||'').trim(),x.dataInicial,x.dataFinal,x.horaInicial||'',x.horaFinal||'']); }); }catch(e){ out.avisos.push('ocorrências '+f.n+': '+e.message); } }
+ }catch(e){ msg('⚠ Ponto: '+(e.message||e),'#ef4444'); return; }
+ const nT=Object.values(out.meses).reduce((t,M)=>t+M.tot.length,0);
+ const res=`Ponto: ${Object.keys(out.meses).length} mês(es) · ${nT} totais de colaborador · ${out.oc.length} ocorrências (${Math.round((Date.now()-t0)/1000)} s)`+(out.avisos.length?'\n⚠ '+out.avisos.slice(0,4).join('\n⚠ '):'');
+ if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open(B.LT+'/#carga','lt_bt'); }catch(e){} }
+ await B.enviar('ponto',[{q:'ponto',name:'ponto_'+isoD(hoje)+'.json',text:JSON.stringify(out)}],res);
+})();
