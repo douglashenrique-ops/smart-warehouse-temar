@@ -24,6 +24,24 @@
  const SID=sids[0]; if(!SID){ msg('⚠ Não achei a sessão do Promax nesta aba. Entre no Promax e clique no favorito na tela do menu.','#ef4444'); return; }
  const base=new URL('/pw/cgi-bin/PP00100.exe',location.href).href, sub=()=>Math.random().toString(36).slice(2,10);
  const dec=async r=>new TextDecoder('windows-1252').decode(await r.arrayBuffer()), get=async u=>dec(await fetch(new URL(u,base),{credentials:'include'}));
+ /* 03.18.05 completa (mesma do botão do Promax): de 01/01 na 1ª vez ou últimos 60 dias — para o LogTowerApp ficar com os números atualizados depois da aprovação (Douglas 27/12) */
+ const exp1805=async()=>{ const hj=new Date(), isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); const ult=localStorage.getItem('ltp_trc_ult'); let a=new Date(hj.getFullYear(),0,1); if(ult){ const u=new Date(ult+'T12:00:00'); u.setDate(u.getDate()-60); if(u>a) a=u; }
+  const t0=await get(base+'?SessionID='+encodeURIComponent(SID)+'&ppopcao=7&call=031805000000&SubSessionID='+sub()); const fr=[...new DOMParser().parseFromString(t0,'text/html').querySelectorAll('frame')].map(f=>f.getAttribute('src')); if(fr.length<2) throw new Error('a 03.18.05 não abriu');
+  await get(fr[0]); const h=await get(fr[1]); const F=new DOMParser().parseFromString(h,'text/html').querySelector('form'); const act=new URL(F.getAttribute('action')||fr[1],base).href;
+  const p=new URLSearchParams(); const dataRe=/^\d{2}\/\d{2}\/\d{4}$/; let nd=0; const lb=e=>((e.closest('td,tr,label')||e.parentElement||{}).textContent||'');
+  [...F.elements].forEach(e=>{ if(!e.name||e.type==='button'||e.type==='submit') return; if(e.type==='radio'&&!e.checked) return; let v=e.value||'';
+   if(e.type==='checkbox'){ if(/hecto|qlik|z[eé] seller/i.test(lb(e))||/hecto|qlik|zeseller/i.test(e.name)) return; p.set(e.name,e.value||'S'); return; }
+   if(e.tagName==='SELECT'){ const o=[...e.options].find(x=>/^\s*todas/i.test(x.text)); if(o) v=o.value; } else if(dataRe.test(v)&&nd++===0) v=br(a);
+   p.set(e.name,v); });
+  p.set('dtReposicaoInicial',br(a)); p.set('dtReposicaoFinal',br(hj)); [['cdSolicitacaoInicial','0'],['cdSolicitacaoFinal','999999'],['cdClienteInicial','0'],['cdClienteFinal','99999999'],['nrNotaFiscalInicial','0'],['nrNotaFiscalFinal','999999999']].forEach(([k,v])=>p.set(k,v)); p.set('opcao','1');
+  let t=await dec(await fetch(act,{method:'POST',body:p,credentials:'include'})); const al=(t.match(/<script>\s*alert\s*\(\s*'([^']{0,150})/)||[])[1]; if(al) throw new Error(al);
+  const ins=[...new DOMParser().parseFromString(t,'text/html').querySelectorAll('form input')]; if(!ins.some(e=>e.name==='paginaatual')) throw new Error(/Nenhuma informa/i.test(t)?'Nenhuma informação':'relatório não gerado');
+  const p2=new URLSearchParams(ins.map(e=>[e.name,e.value])); p2.set('opcao','88'); p2.set('opcaorelat','3'); t=await dec(await fetch(act,{method:'POST',body:p2,credentials:'include'})); const m=t.match(/\.\.\/tmp\/rels\/[^"']+\.csv\.inf/); if(!m) throw new Error('sem CSV');
+  const tx=await dec(await fetch(new URL(m[0],act),{credentials:'include'})); const L=tx.split(/\r?\n/).filter(l=>l.trim()); const H=L[0].split(';').map(x=>x.trim());
+  const keep=['Código Cliente','Nome Cliente','Solicitação Reposição','Tipo Solicitação','Data Solicitação','Hora','Status Solicitação','Data Ação','Usuario Ação','Mapa Reposição','Nota Fiscal/Serie','Status NF','Produto','Descrição Produto','Quantidade','U.M.','Valor','Justificativa','Mapa Origem','NF Origem','Placa','Nome Motorista','Nome Ajudante - Entrega','Sistema Origem','Opção de Reposição','Observação'];
+  const ix=keep.map(k=>H.indexOf(k)).filter(i=>i>=0); const out='\ufeff'+L.map(l=>{ const c=l.split(';'); return ix.map(i=>(c[i]||'').trim()).join(';'); }).join('\r\n');
+  localStorage.setItem('ltp_trc_ult',isoD(hj)); return {q:'trc',name:'promax_031805_'+isoD(hj)+'.csv',text:out,n:L.length-1}; };
+ const comTrc=async(files,pre,cor)=>{ msg(pre+'\n⏳ Atualizando a 03.18.05 no LogTowerApp…',cor); try{ const f=await exp1805(); files.push(f); return '\n✓ 03.18.05 atualizada: '+f.n+' linhas'; }catch(e){ return '\n⚠ 03.18.05 não atualizou: '+(e.message||e); } };
  try{
   /* 1) 03.18.05 do dia */
   msg(`Aprovar trocas de ${per}\n⏳ Lendo a 03.18.05…`);
@@ -38,7 +56,9 @@
   const iS=ix('Solicitação Reposição'), iSt=ix('Status Solicitação'), iJ=ix('Justificativa'), iV=ix('Valor'), iC=ix('Nome Cliente'); if(iS<0||iJ<0) throw new Error('03.18.05 sem as colunas Solicitação/Justificativa');
   const S={}; L.slice(1).forEach(r=>{ const s=String(+r[iS]||''); if(!s) return; const o=S[s]||(S[s]={s,st:nrm(r[iSt]),js:new Set(),v:0,cli:(r[iC]||'').trim()}); o.js.add(nrm(r[iJ])); o.v+=+String(r[iV]||'0').replace(/\./g,'').replace(',','.')||0; });
   const TR={}; let nR=0; Object.values(S).forEach(o=>{ if(!/PENDENTE/.test(o.st)) return; const tudoTroca=[...o.js].every(j=>TROCA.test(j)); if(tudoTroca) TR[o.s]=o; else nR++; });
-  const nT=Object.keys(TR).length; if(!nT){ msg(`Aprovar trocas de ${per}\nNenhuma TROCA pendente na 03.18.05 (${nR} reposições pendentes ficaram para você).`,'#f59e0b'); return; }
+  const nT=Object.keys(TR).length; if(!nT){ const t1=`Aprovar trocas de ${per}\nNenhuma TROCA pendente na 03.18.05 (${nR} reposições pendentes ficaram para você).`; const fs=[]; const r1=await comTrc(fs,t1,'#f59e0b');
+    if(fs.length){ if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open(LTB.LT+'/#carga','lt_bt'); }catch(e){} } if(window.__ltw&&!window.__ltw.closed){ await B.enviar('trcaprov',fs,t1.replace('\n',' · ')+r1.replace('\n',' · ')); return; } }
+    msg(t1+r1+(fs.length?'\n(o Chrome bloqueou a janela do LogTowerApp)':''),'#f59e0b'); return; }
   /* 2) 03.18.04 escondida nesta aba, com a correção do Promax no Chrome */
   msg(`Aprovar trocas de ${per}\n✓ 03.18.05: ${nT} trocas pendentes · ${nR} reposições ficam de fora\n⏳ Abrindo a 03.18.04…`);
   /* abre pelo Atalho do próprio menu (mesmo caminho que você usa), pegando a janela que ele abre */
@@ -72,6 +92,7 @@
   const ok=!(+err>0); msg(`${ok?'✓':'⚠'} Trocas de ${per}\nPromax: ${sel} solicitações salvas${+err>0?' · '+err+' com erro (abra a 03.18.04 e veja o log)':''}\nTrocas aprovadas: ${marc.length} · R$ ${val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}\nFicaram para você: ${fora.length} (reposições e outras)\n\nRegistrando no LogTowerApp…`,ok?'#22c55e':'#f59e0b');
   if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open(LTB.LT+'/#carga','lt_bt'); }catch(e){} }
   if(!(window.__ltw&&!window.__ltw.closed)){ msg(`${ok?'✓':'⚠'} Trocas de ${per}: ${sel} solicitações salvas no Promax${+err>0?' · '+err+' com erro':''}\nAprovadas: ${marc.length} trocas · ficaram para você: ${fora.length}\n(o registro no LogTowerApp não foi feito: o Chrome bloqueou a janela do LogTowerApp)`,ok?'#22c55e':'#f59e0b'); return; }
-  await B.enviar('trcaprov',[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}],`Aprovação automática de trocas ${per}: ${marc.length} aprovadas`);
+  const fs=[{q:'trcaprov',name:'aprov_'+dt.replace(/\//g,'-')+'.json',text:JSON.stringify(res)}]; const r1=await comTrc(fs,`${ok?'✓':'⚠'} Trocas de ${per}: ${sel} solicitações salvas no Promax · ${marc.length} trocas aprovadas`,ok?'#22c55e':'#f59e0b');
+  await B.enviar('trcaprov',fs,`Aprovação automática de trocas ${per}: ${marc.length} aprovadas`+r1.replace('\n',' · '));
  }catch(e){ try{ const P=window.__ltPop; if(P&&!P.closed&&/about:blank/.test(P.location.href)) P.close(); }catch(_){} msg('⚠ Aprovar trocas: '+(e.message||e)+'\nNada foi salvo além do que a mensagem indicar.','#ef4444'); }
 })();
