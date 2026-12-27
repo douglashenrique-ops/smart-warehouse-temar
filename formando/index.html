@@ -8,6 +8,7 @@
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
 /* Formando Motorista — app de campo do formando (celular) + gestão do LogTowerApp.
    Mesmo login do LogTowerApp. Dados: fm_formandos, fm_instrutores, fm_treinos; fotos no bucket privado formando-fotos. */
@@ -162,7 +163,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 body.gest main{max-width:1280px;padding:6px 28px 48px;gap:16px}
 body.gest .top{padding-left:max(20px,calc((100% - 1280px)/2 + 28px));padding-right:max(20px,calc((100% - 1280px)/2 + 28px))}
 body.gest .gtabs{gap:8px;flex-wrap:wrap;align-items:center}
-body.gest .gtabs button{min-height:40px;font-size:14px;padding:0 14px;border-radius:10px}
+body.gest .gtabs button{min-height:46px;font-size:14px;font-weight:600;padding:0 18px;border-radius:999px;background:transparent}
+body.gest .gtabs button .ti{font-size:20px;vertical-align:-3px;color:#2dd4bf;margin-right:3px}
+body.gest .gtabs button.on .ti{color:#06231f}
+:root[data-theme=light] body.gest .gtabs button:not(.on) .ti{color:#0b7a70}
+body.gest .gtabs button.on{background:#2dd4bf;border-color:#2dd4bf;color:#06231f}
 body.gest .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 body.gest .kpi{padding:14px 16px;border-radius:14px}
 body.gest .kpi b{font-size:28px}
@@ -526,9 +531,9 @@ const isAdm=()=>ME&&(ME.papel==='admin'||ME.papel==='fm_gestor');
 async function startGestao(){ document.body.classList.add('gest'); $('#topSm').textContent=ME.papel==='fm_gestor'?'Gestor · '+(ME.nome||'').split(' ')[0]:'LogTowerApp · Gestão de Pessoas'; $('#topH').textContent='Formando Motorista'; await loadG(); renderG(); }
 async function loadG(){ const [a,b,c]=await Promise.all([SB.from('fm_formandos').select('*').order('nome'),SB.from('fm_instrutores').select('*').order('nome'),SB.from('fm_treinos').select('*').order('ent_em',{ascending:false}).limit(5000)]);
   if(a.error) toast('Erro: '+a.error.message); FORMS=a.data||[]; INST=b.data||[]; ALLT=c.data||[]; }
-function renderG(){ const tabs=[['painel','📊 Painel'],['lanc','🧾 Lançamentos'],['evo','📈 Evolução'],['form','👷 Formandos'],['inst','🧑‍🏫 Instrutores'],['prem','📋 Premissas']];
+function renderG(){ const tabs=[['painel','chart-bar','Painel'],['lanc','receipt','Lançamentos'],['evo','chart-line','Evolução'],['form','users','Formandos'],['inst','school','Instrutores'],['prem','checklist','Premissas']];
   const pend=ALLT.filter(t=>t.status==='fechado'&&!t.validado).length;
-  let h=`<div class="gtabs">${tabs.map(([k,n])=>`<button class="${GT===k?'on':''}" data-g="${k}">${n}${k==='lanc'&&pend?` <span class="tag t-warn" style="padding:1px 7px">${pend}</span>`:''}</button>`).join('')}<button class="sm" id="gRef" title="Atualizar">↻</button></div>`;
+  let h=`<div class="gtabs">${tabs.map(([k,ic,n])=>`<button class="${GT===k?'on':''}" data-g="${k}"><i class="ti ti-${ic}" aria-hidden="true"></i> ${n}${k==='lanc'&&pend?` <span class="tag t-warn" style="padding:1px 7px">${pend}</span>`:''}</button>`).join('')}<button class="sm" id="gRef" title="Atualizar">↻</button></div>`;
   h+=`<div id="gBody"></div>`; $('#main').innerHTML=h;
   $$('[data-g]').forEach(b=>b.onclick=()=>{ GT=b.dataset.g; renderG(); }); $('#gRef').onclick=async()=>{ await loadG(); renderG(); toast('Atualizado'); };
   ({painel:gPainel,lanc:gLanc,evo:gEvo,form:gForm,inst:gInst,prem:()=>$('#gBody').innerHTML=premHTML(null,false)})[GT](); }

@@ -748,7 +748,6 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 .balG2{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:12px}.balG2 .card{margin:0;min-width:0}
 @media(max-width:700px){.balG2{grid-template-columns:1fr}}
 .btBm{display:inline-block;padding:9px 14px;border-radius:10px;background:#16a34a;color:#fff!important;font-weight:700;text-decoration:none;cursor:grab;border:1px solid #22c55e}.btBm:active{cursor:grabbing}
-.esVigBtn{font-weight:700;color:#22c55e!important;border-color:rgba(34,197,94,.6)!important}.esVigBtn.on{background:#16a34a!important;color:#fff!important}
 .esEscC{white-space:nowrap;font-size:12px}.esEscDiv,.esEscDiv td{background:rgba(250,204,21,.22)!important}.esEscBad,.esEscBad td{background:rgba(239,68,68,.16)!important}tr.esEscBad td:first-child,td.esEscBad{box-shadow:inset 3px 0 0 #ef4444}tr.esEscDiv td:first-child,td.esEscDiv{box-shadow:inset 3px 0 0 #facc15}
 .esVigT td,.esVigT th{white-space:nowrap}.esVigT td.l:nth-child(2){white-space:normal;min-width:260px}.esVigTot td{border-top:2px solid var(--line);font-weight:700}.esVigNm{outline:none;border-bottom:1px dashed var(--text-muted);cursor:text}
 .esVigGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.esVigC{padding:0;overflow:hidden}.esVigC>*:not(.esVigH){margin-left:12px;margin-right:12px}.esVigC.bad{border-color:#ef4444}.esVigC.div{border-color:#facc15}
@@ -799,6 +798,23 @@ body.navcards nav.tabs .ng.open .ngb:not(:empty){display:inline-block}
 body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body.tvMode #hubBack{display:none!important}
 @media(max-width:1180px){.nvTop button span{display:none}}
 @media(max-width:760px){.nvTop{display:none}.nvBot{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding:10px 4px 0;border-top:1px solid var(--line)}.nvBot .nvM button{flex:1;justify-content:center;min-height:42px}.hubG{grid-template-columns:1fr 1fr;gap:10px}.hubB{min-height:128px;padding:16px 12px}.hubN{font-size:15.5px}.hubB>.ti{font-size:32px}}
+/* botões de análise (modelo 2: arredondados, na cor do grupo). .gpT = análises · .gpBar = filtros à esquerda e ações (.gpA) à direita. --gc = cor do grupo */
+.gpS{--gc:#2dd4bf;--gt:#06231f;--gi:#2dd4bf}:root[data-theme="light"] .gpS{--gc:#0b7a70;--gt:#fff;--gi:#0b7a70}
+.gpT{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.gpT button,.gpS .seg.gpP button,.gpS .dpoCh{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text-primary);font-weight:600;white-space:nowrap}
+:root:not([data-theme="light"]) .gpT button,:root:not([data-theme="light"]) .gpS .seg.gpP button,:root:not([data-theme="light"]) .gpS .dpoCh:not(.on){border-color:#2b5675}
+.gpT button{min-height:46px;padding:0 19px 0 15px;font-size:14px}.gpT button .ti{font-size:21px;color:var(--gi)}
+.gpT button:hover,.gpS .seg.gpP button:hover{border-color:var(--gc)!important;background:var(--surface-2)}
+.gpT button.on,.gpS .seg.gpP button.on,.gpS .dpoCh.on{background:var(--gc)!important;border-color:var(--gc)!important;color:var(--gt)!important}.gpT button.on .ti{color:var(--gt)}
+.gpT button:focus-visible,.gpS .seg.gpP button:focus-visible{outline:2px solid var(--s-real);outline-offset:2px}
+.gpT.min{gap:8px;margin:0 0 10px}.gpT.min button{min-height:38px;padding:0 15px 0 12px;font-size:13px}.gpT.min button .ti{font-size:18px}
+.gpS .seg.gpP{border:0;border-radius:0;overflow:visible;gap:6px;flex-wrap:wrap}.gpS .seg.gpP button{min-height:34px;padding:0 14px;font-size:12.5px}
+.gpS select.gpH{display:none!important}
+.gpBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.gpBar select,.gpBar input[type=search]{min-height:38px}
+.gpA{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.gpA button{display:inline-flex;align-items:center;gap:6px;min-height:38px;background:transparent;color:var(--text-secondary)}.gpA button:hover{background:var(--surface-2);color:var(--text-primary)}.gpA button .ti{font-size:17px}
+.gpA button.primary{background:var(--gc);border-color:var(--gc);color:var(--gt)}
+.gpN{display:block;margin:0 0 10px}
+@media(max-width:760px){.gpT{flex-wrap:nowrap;overflow-x:auto;margin:0 -4px 10px;padding:4px;gap:8px;scrollbar-width:none}.gpT button{flex:none;min-height:44px}.gpBar select{flex:1 1 calc(50% - 6px);min-width:0;font-size:12px}.gpBar input[type=search]{flex:1 1 100%;min-width:0!important}.gpA{margin-left:0}}
 </style>
 </head>
 <body class="booting">
@@ -1283,19 +1299,19 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
   <!-- HISTÓRICO DE SAÍDA -->
   <!-- FAROL DE PEDIDOS -->
   <section class="view gpv" id="v-gp-painel"></section>
-  <section class="view gpv" id="v-gp-equipe"></section>
-  <section class="view gpv" id="v-gp-he"></section>
-  <section class="view gpv" id="v-gp-abs"></section>
-  <section class="view" id="v-gp-fer">
-    <div class="toolbar" style="margin-bottom:8px">
+  <section class="view gpv gpS" id="v-gp-equipe"></section>
+  <section class="view gpv gpS" id="v-gp-he"></section>
+  <section class="view gpv gpS" id="v-gp-abs"></section>
+  <section class="view gpS" id="v-gp-fer">
+    <div class="gpT" data-gps="ferSt" role="group" aria-label="Situação das férias"></div>
+    <div class="gpBar"><select id="ferSt" class="gpH"><option value="">Situação: todas</option><option value="prog">Programadas</option><option value="sem">Sem programação</option><option value="risco">⚠ Risco / alerta</option><option value="semdados">Sem dados de férias</option></select>
       <select id="ferFun"><option value="">Função: todas</option></select>
       <select id="ferTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
-      <select id="ferSt"><option value="">Situação: todas</option><option value="prog">Programadas</option><option value="sem">Sem programação</option><option value="risco">⚠ Risco / alerta</option><option value="semdados">Sem dados de férias</option></select>
       <input type="search" id="ferSearch" placeholder="Buscar nome ou cadastro…" style="min-width:180px">
-      <button id="ferPrint">📋 Print</button>
-      <button id="ferImpBtn" class="adminonly" title="Importar a planilha de programação de férias (.xlsm/.xlsx)">⬆ Importar férias</button><input type="file" id="ferImpFile" accept=".xlsx,.xlsm,.xls" multiple style="display:none">
-      <span class="note" id="ferInfo"></span>
+      <div class="gpA"><button id="ferPrint"><i class="ti ti-copy" aria-hidden="true"></i>Print</button>
+      <button id="ferImpBtn" class="adminonly" title="Importar a planilha de programação de férias (.xlsm/.xlsx)"><i class="ti ti-upload" aria-hidden="true"></i>Importar férias</button><input type="file" id="ferImpFile" accept=".xlsx,.xlsm,.xls" multiple style="display:none"></div>
     </div>
+    <span class="note gpN" id="ferInfo"></span>
     <div id="ferCap">
       <div class="grid kpis" id="ferKpis"></div>
       <div class="card" style="margin-top:12px;padding:0;overflow:hidden"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px 8px"><h3 style="margin:0">Mapa de férias <small>jan/2027 a abr/2028 · ▮ datas definidas · ▯ só o mês · ⚑ limite para gozar</small></h3><span class="note adminonly" style="margin-left:auto">clique no nome para programar</span></div>
@@ -1311,25 +1327,25 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
     <div id="ferMAq"></div>
     <div class="acts"><button id="ferMAdd" style="margin-right:auto">+ Período aquisitivo</button><button id="ferMNo">Cancelar</button><button class="primary" id="ferMSave">Salvar</button></div>
   </div></div>
-  <section class="view" id="v-gp-adv">
-    <div class="toolbar" style="margin-bottom:8px">
-      <div class="seg" id="advPer"><button data-v="12" class="on">Últimos 12 meses</button><button data-v="ano">Ano atual</button><button data-v="all">Desde a admissão</button></div>
+  <section class="view gpS" id="v-gp-adv">
+    <div class="gpT" data-gps="advTipo" role="group" aria-label="Tipo de medida"></div>
+    <div class="gpBar"><select id="advTipo" class="gpH"><option value="">Tipo: todos</option><option value="verbal">Advertência verbal</option><option value="escrita">Advertência escrita</option><option value="suspensao">Suspensão</option></select>
+      <div class="seg gpP" id="advPer"><button data-v="12" class="on">Últimos 12 meses</button><button data-v="ano">Ano atual</button><button data-v="all">Desde a admissão</button></div>
       <select id="advFun"><option value="">Função: todas</option></select>
-      <select id="advTipo"><option value="">Tipo: todos</option><option value="verbal">Advertência verbal</option><option value="escrita">Advertência escrita</option><option value="suspensao">Suspensão</option></select>
       <select id="advCat"><option value="">Motivo: todos</option></select>
       <input type="search" id="advSearch" placeholder="Buscar nome ou cadastro…" style="min-width:180px">
-      <button id="advNew" class="primary">+ Nova medida</button>
-      <button id="advImpBtn" title="Importar a planilha de medidas disciplinares (DATA, Nome, ÁREA, MOTIVO, CLASSIFICAÇÃO)">⬆ Importar medidas</button><input type="file" id="advImpFile" accept=".xlsx,.xls" style="display:none">
-      <button id="advPrint" title="Copiar como imagem">📋 Print</button>
-      <span class="note" id="advInfo"></span>
+      <div class="gpA"><button id="advPrint" title="Copiar como imagem"><i class="ti ti-copy" aria-hidden="true"></i>Print</button>
+      <button id="advImpBtn" title="Importar a planilha de medidas disciplinares (DATA, Nome, ÁREA, MOTIVO, CLASSIFICAÇÃO)"><i class="ti ti-upload" aria-hidden="true"></i>Importar medidas</button><input type="file" id="advImpFile" accept=".xlsx,.xls" style="display:none">
+      <button id="advNew" class="primary"><i class="ti ti-plus" aria-hidden="true"></i>Nova medida</button></div>
     </div>
+    <span class="note gpN" id="advInfo"></span>
     <div id="advCap">
       <div class="grid kpis" id="advKpis"></div>
       <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Escada disciplinar por colaborador <small>clique na linha para ver o histórico</small></h3>
         <label class="pill" style="margin-left:auto"><input type="checkbox" id="advZero"> mostrar quem não tem medida</label></div>
         <div class="tablewrap" style="max-height:620px"><table id="tblAdv" data-nosort><thead></thead><tbody></tbody></table></div></div>
       <div class="grid row2b" style="margin-top:12px">
-        <div class="card" style="min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Medidas por mês <small id="advChSub"></small></h3><div class="seg" id="advSrc" style="margin-left:auto"><button data-v="eq" class="on">Equipe atual</button><button data-v="arm">Área Armazém (todos)</button></div></div>
+        <div class="card" style="min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Medidas por mês <small id="advChSub"></small></h3><div class="seg gpP" id="advSrc" style="margin-left:auto"><button data-v="eq" class="on">Equipe atual</button><button data-v="arm">Área Armazém (todos)</button></div></div>
           <div class="chartbox" style="height:260px"><canvas id="chAdv"></canvas></div><div id="advLg" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
         <div class="card" style="min-width:0"><h3>Por motivo <small id="advCatSub"></small></h3><div id="advCats"></div></div>
       </div>
@@ -1350,14 +1366,14 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
     <div class="note" id="advMHist" style="margin-top:10px;line-height:1.5"></div>
     <div class="acts"><button class="danger" id="advMDel" style="margin-right:auto">Excluir</button><button id="advMNo">Cancelar</button><button id="advMSave">Salvar</button><button class="primary" id="advMSavePr">Salvar e gerar documento</button></div>
   </div></div>
-  <section class="view" id="v-gp-vag">
-    <div class="toolbar" style="margin-bottom:8px">
-      <select id="vagTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
+  <section class="view gpS" id="v-gp-vag">
+    <div class="gpT" data-gps="vagTur" role="group" aria-label="Turno"></div>
+    <div class="gpBar"><select id="vagTur" class="gpH"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
       <select id="vagCat"><option value="">Função: todas</option></select>
-      <button id="vagMetaBtn" class="adminonly" title="Editar a meta de QLP 2027">🎯 Meta QLP 2027</button>
-      <button id="vagPrint">📋 Print</button>
-      <span class="note" id="vagInfo"></span>
+      <div class="gpA"><button id="vagPrint"><i class="ti ti-copy" aria-hidden="true"></i>Print</button>
+      <button id="vagMetaBtn" class="adminonly" title="Editar a meta de QLP 2027"><i class="ti ti-target" aria-hidden="true"></i>Meta QLP 2027</button></div>
     </div>
+    <span class="note gpN" id="vagInfo"></span>
     <div class="card adminonly" id="vagMeta" style="display:none;margin-bottom:12px">
       <h3>Meta de QLP 2027 <small>quadro base + incremento da escala 5x2</small></h3>
       <div class="tablewrap"><table id="tblVagMeta" data-nosort><thead><tr><th class="l">Função</th><th>Quadro base</th><th>Incremento 5x2</th><th>Meta 2027</th></tr></thead><tbody></tbody></table></div>
@@ -1371,7 +1387,7 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
       </div>
       <div class="grid row2b" style="margin-top:12px">
         <div class="card" style="min-width:0"><h3>Criticidade por turno <small>vagas e afastamentos sobre as posições do turno</small></h3><div class="tablewrap"><table id="tblVagTur" data-nosort><thead></thead><tbody></tbody></table></div><div class="note" style="margin-top:8px;line-height:1.5">Alta: 15% ou mais das posições descobertas, ou ⚑ vaga de liderança/conferência no turno · Média: 8% a 15% · Baixa: abaixo de 8%</div></div>
-        <div class="card" style="min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas faltando por horário <small id="vagHrSub"></small></h3><div class="seg" id="vagDia" style="margin-left:auto"></div></div><div class="chartbox" style="height:260px"><canvas id="chVagHr"></canvas></div><div id="vagLg2" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
+        <div class="card" style="min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas faltando por horário <small id="vagHrSub"></small></h3><div class="seg gpP" id="vagDia" style="margin-left:auto"></div></div><div class="chartbox" style="height:260px"><canvas id="chVagHr"></canvas></div><div id="vagLg2" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
       </div>
       <div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Vagas em aberto <small id="vagListSub"></small></h3><div id="vagFunil" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"></div></div>
         <div class="tablewrap" style="max-height:520px"><table id="tblVag" data-nosort><thead><tr><th class="l">Função</th><th class="l">Posição</th><th>Turno</th><th class="l">Horário</th><th class="l">Motivo</th><th>Aberta em</th><th>Dias em aberto</th><th class="l">Etapa</th><th class="l">Candidato</th><th>Previsão de início</th></tr></thead><tbody></tbody></table></div></div>
@@ -1428,21 +1444,20 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
   <section class="view" id="v-gp-fm">
     <iframe id="fmFrame" title="Formando Motorista" data-src="formando/?embed=1" style="width:100%;height:calc(100vh - 120px);min-height:620px;border:1px solid var(--line);border-radius:14px;background:#0b2235"></iframe>
   </section>
-  <section class="view" id="v-escala">
-    <div class="toolbar" style="margin-bottom:8px">
-      <div class="seg" id="esSem"></div>
+  <section class="view gpS" id="v-escala">
+    <div class="gpT" role="group" aria-label="Análises da escala"><span id="esVis" style="display:contents"><button data-v="grade" class="on"><i class="ti ti-calendar-month" aria-hidden="true"></i>Grade</button><button data-v="cob"><i class="ti ti-clock-hour-4" aria-hidden="true"></i>Cobertura por horário</button><button data-v="vig"><i class="ti ti-clipboard-check" aria-hidden="true"></i>Escalas vigentes</button><button data-v="mur"><i class="ti ti-printer" aria-hidden="true"></i>Mural</button><button data-v="dia"><i class="ti ti-users-group" aria-hidden="true"></i>QLP do dia</button></span><button id="esDsHist" title="Histórico de pessoas que deixaram a equipe (abre numa janela)"><i class="ti ti-user-minus" aria-hidden="true"></i>Desligamentos</button></div>
+    <div class="gpBar">
+      <select id="esSem" title="Semana do ciclo de folgas"></select>
       <select id="esFun"><option value="">Função: todas</option></select>
       <select id="esTur"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select>
       <select id="esSt"><option value="">Situação: todas</option><option value="ativo">Ativos</option><option value="vaga">Vagas em aberto</option><option value="contratar">Contratar</option><option value="afastado">Afastados</option><option value="ferias">Férias</option><option value="alerta">⚠ Com alerta</option></select>
       <input type="search" id="esSearch" placeholder="Buscar nome…" style="min-width:170px">
-      <div class="seg" id="esVis"><button data-v="grade" class="on">Grade</button><button data-v="cob">Cobertura por horário</button><button data-v="vig" class="esVigBtn">📋 Escalas vigentes</button><button data-v="mur">🖨️ Mural</button><button data-v="dia">📅 QLP do dia</button></div>
-      <button id="esPrint" title="Copiar a escala como imagem">📋 Print</button>
-      <button id="esAdd" class="adminonly">+ Pessoa</button>
-      <button id="esQlpBtn" class="adminonly" title="Importar a planilha do QLP (Cadastro, Nome, Admissão, Cargo, Turno)">⬆ Importar QLP</button><input type="file" id="esQlpFile" accept=".xlsx,.xls,.csv" style="display:none">
-      <button id="esDsHist" title="Histórico de pessoas que deixaram a equipe">🗂 Desligamentos</button>
-      <button id="esCicloBtn" class="adminonly" title="Data de início da 1ª semana do ciclo de 5 semanas">⚙ Ciclo</button>
-      <span class="note" id="esInfo"></span>
+      <div class="gpA"><button id="esPrint" title="Copiar a escala como imagem"><i class="ti ti-copy" aria-hidden="true"></i>Print</button>
+      <button id="esAdd" class="adminonly"><i class="ti ti-user-plus" aria-hidden="true"></i>Pessoa</button>
+      <button id="esQlpBtn" class="adminonly" title="Importar a planilha do QLP (Cadastro, Nome, Admissão, Cargo, Turno)"><i class="ti ti-upload" aria-hidden="true"></i>Importar QLP</button><input type="file" id="esQlpFile" accept=".xlsx,.xls,.csv" style="display:none">
+      <button id="esCicloBtn" class="adminonly" title="Data de início da 1ª semana do ciclo de 5 semanas"><i class="ti ti-settings" aria-hidden="true"></i>Ciclo</button></div>
     </div>
+    <span class="note gpN" id="esInfo"></span>
     <div class="card adminonly" id="esCiclo" style="display:none;margin-bottom:12px">
       <h3>Ciclo de folgas (DSR) <small>o rodízio tem 5 semanas · informe a segunda-feira em que começa a 1ª semana</small></h3>
       <div class="toolbar" style="margin:0"><label class="pill">1ª semana começa em <input type="date" id="esCicloDt" style="background:transparent;color:inherit;border:0;font:inherit"></label><button class="primary" id="esCicloSave">Salvar ciclo</button><span class="note" id="esCicloNote"></span></div>
@@ -1454,7 +1469,7 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
       <div id="esMur" style="display:none;margin-top:12px"></div>
       <div id="esDia" style="display:none;margin-top:12px"></div>
  <div id="esCob" style="display:none;margin-top:12px">
-        <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas trabalhando por horário <small id="esCobSub"></small></h3><div class="seg" id="esCobDia" style="margin-left:auto"></div></div>
+        <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="margin:0">Pessoas trabalhando por horário <small id="esCobSub"></small></h3><div class="seg gpP" id="esCobDia" style="margin-left:auto"></div></div>
           <div class="chartbox" style="height:280px"><canvas id="chEs"></canvas></div><div id="esLg" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div></div>
         <div class="card" style="margin-top:12px"><h3>Mapa da semana <small>quantidade de pessoas presentes em cada hora · não conta o horário de intervalo</small></h3><div class="tablewrap"><table id="tblEsMapa" data-nosort><thead></thead><tbody></tbody></table></div></div>
       </div>
@@ -4213,11 +4228,10 @@ function esVigBind(){ const L=esEscalas(); $$('#esVig .esAnoB').forEach(b=>b.onc
 async function renderEscala(){
   await esLoad(); if(!S.esDoc){ $('#esGrade').innerHTML='<div class="empty"><b>Carregando escala…</b></div>'; return; }
   const D=S.esDoc, w=S.ui.esW, F=esFuncs(), adm=!Store.ro;
-  $('#esSem').innerHTML=[0,1,2,3,4].map(k=>{ const r=esWeekRange(k); return `<button data-w="${k}" class="${k===w?'on':''}" title="${r[2]}">${k+1}ª sem <small style="opacity:.75">${r[2]}</small></button>`; }).join('');
-  $$('#esSem button').forEach(b=>b.onclick=()=>{ S.ui.esW=+b.dataset.w; renderEscala(); });
+  { const hj=esWeekOf(new Date()); $('#esSem').innerHTML=[0,1,2,3,4].map(k=>{ const r=esWeekRange(k); return `<option value="${k}" ${k===w?'selected':''}>${k+1}ª semana · ${r[2]}${k===hj?' (atual)':''}</option>`; }).join(''); $('#esSem').onchange=e=>{ S.ui.esW=+e.target.value; renderEscala(); }; }
   { const s=$('#esFun'), cur=s.value; s.innerHTML='<option value="">Função: todas</option>'+F.map(f=>`<option>${esc(f)}</option>`).join(''); s.value=F.includes(cur)?cur:''; }
   $('#esFunList').innerHTML=F.map(f=>`<option value="${esc(f)}">`).join('');
-  const vis=S.ui.esVis||'grade'; $$('#esVis button').forEach(b=>b.classList.toggle('on',b.dataset.v===vis));
+  const vis=S.ui.esVis||'grade'; $$('#esVis button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===vis); b.setAttribute('aria-pressed',b.dataset.v===vis); });
   $('#esGrade').style.display=vis==='grade'?'':'none'; $('#esCob').style.display=vis==='cob'?'':'none'; $('#esVig').style.display=vis==='vig'?'':'none'; $('#esMur').style.display=vis==='mur'?'':'none'; $('#esDia').style.display=vis==='dia'?'':'none'; if(vis==='dia'){ $('#esDia').innerHTML=esDiaHtml(); esDiaBind(); } if(vis==='mur'){ $('#esMur').innerHTML=esMurHtml(); esMurBind(); } S._esEsc=null; if(vis==='vig'){ $('#esVig').innerHTML=esVigHtml(); esVigBind(); }
   const all=D.pessoas, rows=esFiltered(), cnt=k=>all.filter(p=>p.st===k).length, at=all.filter(p=>p.st==='ativo');
   const alP=all.filter(p=>esAlerts(p,w).length); const hrs=at.reduce((a,p)=>a+esWeekTot(p,w),0);
@@ -4430,6 +4444,12 @@ const KP_PAGES={"kp-efc": {"ic": "🚛", "t": "EFC – Eficiência de Carregamen
 const RM_PAGES={"rm-ppr": {"ic": "🎯", "t": "PPR / Remuneração variável", "d": "Metas e cálculo da remuneração variável do time do armazém.", "it": ["Indicadores e metas do PPR por função (eficiência de carregamento, conciliação, erros de montagem, TMA...)", "Atingimento mês a mês e acumulado", "Simulação do valor a receber por colaborador", "Impacto de faltas e medidas disciplinares nas regras", "Ranking e acompanhamento por turno"], "src": "Simulador PPR e planilha de indicadores (a definir)."}, "rm-premios": {"ic": "🏆", "t": "Prêmios e bonificações", "d": "Campanhas, prêmios e reconhecimentos pagos ao time.", "it": ["Campanhas ativas (produtividade, zero erro, assiduidade)", "Regras, período e valor de cada campanha", "Ganhadores e valores pagos por mês", "Orçamento das campanhas × realizado"], "src": "Lançamento no sistema."}};
 const PJ_PAGES={"pj-carta": {"ic": "📄", "t": "Conciliação da carta de saldo", "d": "Conferir o saldo de vasilhames com a fábrica antes de assinar a carta de saldo.", "it": ["NFs de vasilhame enviadas para a fábrica (Promax)", "Entradas no extrato de conta corrente de vasilhame (Ambev)", "Cruzamento NF a NF e por material: o que bate, o que falta e o que sobra", "Diferença final pronta para validar e assinar a carta de saldo"], "src": "A definir: rotina do Promax das NFs de remessa, extrato de conta corrente e modelo da carta de saldo."},"pj-obz": {"ic": "📒", "t": "OBZ Armazém", "d": "Orçamento base zero do armazém: orçado × realizado.", "it": ["Contas do OBZ do armazém com valor orçado por mês", "Realizado mês a mês e desvio (R$ e %)", "Farol por conta: dentro, atenção e estouro", "Memória de cálculo e justificativa dos desvios", "Projeção de fechamento do ano"], "src": "Planilha do OBZ e relatório de realizado (a definir)."}, "pj-perdas": {"ic": "💥", "t": "Controle de perdas e quebras", "d": "Avarias, quebras e perdas de produto no armazém.", "it": ["Quebras e avarias por produto, causa, turno e responsável", "Valor em R$ e % sobre o volume movimentado", "Ranking de SKUs e causas que mais geram perda", "Evolução mensal e meta de perdas", "Ligação com vencidos (Validade) e ajustes de inventário"], "src": "Relatórios de avaria/quebra e ajustes de estoque (a definir)."}};
 const GP_PAGES={"gp-painel": {"ic": "📊", "t": "Painel de Pessoas", "d": "A visão geral do time numa tela só.", "it": ["Quadro atual × QLP aprovado, por função e turno", "Turnover do mês e acumulado do ano", "% de absenteísmo e horas extras do mês", "Vagas abertas e dias em aberto", "Alertas: experiência vencendo, férias vencendo, treinamentos a vencer"], "src": "Junta as informações das outras abas deste grupo."}, "gp-equipe": {"ic": "🪪", "t": "Equipe (QLP)", "d": "Ficha de cada colaborador do armazém.", "it": ["Cadastro, nome, cargo, turno e função na escala", "Admissão e tempo de casa", "Aniversariantes do mês", "Histórico: mudanças de cargo/turno, advertências, faltas, treinamentos", "Importação do QLP do RH (já usado na Escala)"], "src": "QLP do RH (planilha Cadastro, Nome, Admissão, Cargo, Turno)."}, "gp-he": {"ic": "⏱️", "t": "Horas extras e banco de horas", "d": "Controle de horas além da jornada.", "it": ["Lançamento manual ou importação do relatório do ponto", "Horas extras por pessoa, função, turno e dia", "Alerta acima de 2h extras no dia e de interjornada menor que 11h", "Custo estimado (50% / 100%)", "Saldo do banco de horas e vencimentos"], "src": "Relatório do ponto eletrônico (arquivo a definir)."}, "gp-abs": {"ic": "🤒", "t": "Absenteísmo", "d": "Faltas e ausências do time.", "it": ["Faltas, atestados, atrasos e saídas antecipadas", "% de absenteísmo por turno, função e mês", "Ranking de reincidência", "Impacto na escala do dia (quem cobre)", "Só o tipo e os dias de ausência — sem diagnóstico/CID"], "src": "Lançamento diário ou relatório do ponto."}, "gp-fer": {"ic": "🏖️", "t": "Férias", "d": "Programação de férias sem gerar gargalo.", "it": ["Períodos aquisitivos e férias vencendo / em dobro", "Programação por mês, turno e função", "Quem está fora em cada semana (integrado à Escala)", "Cronograma 2027"], "src": "Programação de férias do RH."}, "gp-adv": {"ic": "⚠️", "t": "Advertências e medidas", "d": "Registro e emissão de medidas disciplinares.", "it": ["Orientação verbal, advertência escrita e suspensão", "Progressão de cada colaborador (histórico)", "Emissão do documento pronto para impressão e assinatura", "Motivo, data, testemunhas e responsável"], "src": "Lançamento no sistema."}, "gp-vag": {"ic": "📢", "t": "Vagas e recrutamento", "d": "Acompanhamento das vagas até a contratação.", "it": ["Vagas abertas (já aparecem como VAGA EM ABERTO / CONTRATAR na Escala)", "Motivo: substituição, afastamento ou aumento de QLP", "Dias em aberto e meta de fechamento", "Candidatos, etapas e status"], "src": "Escala + lançamento das vagas."}, "gp-mov": {"ic": "🔁", "t": "Admissões, experiência e desligamentos", "d": "Entradas e saídas do time.", "it": ["Contratos de experiência de 45 e 90 dias com alerta de vencimento", "Checklist de integração do novo colaborador", "Desligamentos com motivo (pedido, dispensa, término de experiência)", "Turnover mensal e por função"], "src": "QLP + lançamentos do RH."}, "gp-trein": {"ic": "🎓", "t": "Treinamentos e habilitações", "d": "Quem está apto para cada atividade.", "it": ["NR-11 (empilhadeira), integração e reciclagens com validade", "ASO com data de vencimento (sem dados de saúde)", "Alerta antes de vencer", "Matriz de polivalência: quem confere, opera empilhadeira, faz manobra"], "src": "Lançamento no sistema."}, "gp-feed": {"ic": "💬", "t": "Feedback e desempenho", "d": "Desenvolvimento do time.", "it": ["Registro de feedbacks e conversas 1:1", "Avaliação periódica", "Plano de desenvolvimento individual (PDI)", "Histórico por colaborador"], "src": "Lançamento no sistema."}};
+/* botões (.gpT) que comandam um filtro já existente: lê as opções do <select id> escondido, então a regra do filtro não muda */
+const GPT_IC={ferSt:{'':'list-check',prog:'calendar-check',sem:'calendar-question',risco:'alert-triangle',semdados:'database-off'},advTipo:{'':'list-check',verbal:'message-2',escrita:'file-text',suspensao:'user-pause'},vagTur:{'':'clock',M:'sunrise',T:'sun',N:'moon'},eqSt:{'':'users',ativo:'user-check',afastado:'user-pause',vaga:'user-search'},ptTu:{'':'clock',Diurno:'sun',Noturno:'moon'}};
+const GPT_TX={'Situação: todas':'Todas','Tipo: todos':'Todas as medidas','Turno: todos':'Todos os turnos','⚠ Risco / alerta':'Risco / alerta'};
+function gpTx(id){ const s=$('#'+id), box=document.querySelector(`[data-gps="${id}"]`); if(!s||!box) return; if(!box.children.length){ box.innerHTML=[...s.options].map(o=>`<button type="button" data-o="${esc(o.value)}"><i class="ti ti-${(GPT_IC[id]||{})[o.value]||'circle'}" aria-hidden="true"></i>${esc(GPT_TX[o.text]||o.text)}</button>`).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ s.value=b.dataset.o; box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); s.dispatchEvent(new Event('change')); }); }
+  box.querySelectorAll('button').forEach(b=>{ const on=b.dataset.o===s.value; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
 function renderGp(v){ const g=GP_PAGES[v]||PJ_PAGES[v]||RM_PAGES[v]||KP_PAGES[v], el=$('#v-'+v); if(!g||el.dataset.done) return; el.dataset.done=1;
   el.innerHTML=`<div class="card gpEmpty"><div class="gpIc"${v.startsWith('pj-')?' style="background:linear-gradient(135deg,#fb923c,#c2410c)"':v.startsWith('rm-')?' style="background:linear-gradient(135deg,#b39dff,#6e54d6)"':v.startsWith('kp-')?' style="background:linear-gradient(135deg,#f472b6,#be185d)"':v.startsWith('pd-')?' style="background:linear-gradient(135deg,#38bdf8,#0369a1)"':''}>${g.ic}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">${g.t}</h2><span class="tag st-warning">Em construção</span></div>
     <p style="color:var(--text-secondary);margin:6px 0 14px">${g.d}</p><div class="note" style="margin-bottom:6px;font-weight:600;color:var(--text-primary)">O que vai ter aqui</div>
@@ -4464,7 +4484,7 @@ async function ptImport(text){ const j=JSON.parse(text); const T=await ptLoad(tr
   const oc=(j.oc||[]).filter(r=>who(r[0],r[1])).map(r=>{ const w=who(r[0],r[1]); return {cad:w.cad||String(r[0]),nome:w.nome,cod:r[2],sit:r[3],di:r[4],df:r[5]||r[4],hi:r[6],hf:r[7]}; });
   const doc={at:j.at,de:j.de,ate:j.ate,meses,oc,avisos:j.avisos||[]}; await Store.set('pessoas/ponto',doc); S.pt=null;
   return `${Object.keys(j.meses||{}).length} mês(es) · ${oc.length} ocorrências do time${fora?` · ${fora} registro(s) de fora do cadastro do time ignorados`:''}${(j.avisos||[]).length?' · ⚠ '+j.avisos.length+' aviso(s)':''}`; }
-async function renderPonto(kind){ const v=kind==='he'?'gp-he':'gp-abs', el=$('#v-'+v); if(!el.innerHTML.trim()||el.dataset.done) el.innerHTML='<div class="empty"><b>Carregando…</b></div>'; delete el.dataset.done;
+async function renderPonto(kind){ const v=kind==='he'?'gp-he':'gp-abs', el=$('#v-'+v); $('#v-'+(kind==='he'?'gp-abs':'gp-he')).innerHTML=''; /* as duas telas usam os mesmos ids de filtro: só uma fica montada por vez */ if(!el.innerHTML.trim()||el.dataset.done) el.innerHTML='<div class="empty"><b>Carregando…</b></div>'; delete el.dataset.done;
   const T=await ptLoad(); if(curView()!==v) return; const P=T.P; const U=S.ui['pt'+kind]=S.ui['pt'+kind]||{};
   const how=`Clique no favorito <b>⚡ LogTowerApp: atualizar Ponto</b> com o Gestão do Ponto aberto (arraste o botão em <a class="lnk" onclick="go('carga')">Carga de dados › Botões de atualização</a>). Ele lê desde 01/2026 e o LogTowerApp guarda só quem está no cadastro do time (Escala de trabalho).`;
   if(!P||!P.meses||!Object.keys(P.meses).length){ el.innerHTML=`<div class="empty"><b>${kind==='he'?'Horas extras e banco de horas':'Absenteísmo'} · nada importado ainda</b>${how}</div>`; return; }
@@ -4472,9 +4492,10 @@ async function renderPonto(kind){ const v=kind==='he'?'gp-he':'gp-abs', el=$('#v
   const funs=[...new Set(Object.values(T.team).map(o=>o.funcao).filter(Boolean))].sort(), FN=U.fn||'', TU=U.tu||'', Q=norm(U.q||'');
   const okP=(cad,nome)=>{ const w=T.who(cad,nome)||{}; return (!FN||w.funcao===FN)&&(!TU||w.turno===TU)&&(!Q||norm((w.nome||nome)+' '+(w.cad||cad)).includes(Q)); };
   const info=w=>w?`<span class="note">${esc(w.funcao||'')}${w.turno?' · '+w.turno:''}${w.st==='desligado'?' · desligado':''}</span>`:'';
-  const toolbar=(extra)=>`<div class="toolbar" style="margin:0 0 10px"><h3 style="margin:0">${kind==='he'?'Horas extras e banco de horas':'Absenteísmo'} <small>Gestão do Ponto · atualizado em ${P.at?new Date(P.at).toLocaleString('pt-BR').slice(0,16):'—'}</small></h3><span style="flex:1"></span>${extra}
-    <select id="ptFn"><option value="">Todas as funções</option>${funs.map(f=>`<option ${f===FN?'selected':''}>${esc(f)}</option>`).join('')}</select><select id="ptTu"><option value="">Todos os turnos</option>${['Diurno','Noturno'].map(t=>`<option ${t===TU?'selected':''}>${t}</option>`).join('')}</select>
-    <input type="search" id="ptQ" placeholder="Nome ou cadastro…" value="${esc(U.q||'')}" style="width:170px"><button id="ptXls">⬇ Excel</button></div>`;
+  const toolbar=(extra)=>`<div class="gpT" data-gps="ptTu" role="group" aria-label="Turno"></div><div class="gpBar">${extra}
+    <select id="ptFn"><option value="">Função: todas</option>${funs.map(f=>`<option value="${esc(f)}" ${f===FN?'selected':''}>${esc(f)}</option>`).join('')}</select><select id="ptTu" class="gpH"><option value="">Turno: todos</option>${['Diurno','Noturno'].map(t=>`<option value="${t}" ${t===TU?'selected':''}>${t}</option>`).join('')}</select>
+    <input type="search" id="ptQ" placeholder="Nome ou cadastro…" value="${esc(U.q||'')}" style="width:190px"><div class="gpA"><button id="ptXls"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i>Excel</button></div></div>
+    <div class="toolbar" style="margin:0 0 6px"><h3 style="margin:0">${kind==='he'?'Horas extras e banco de horas':'Absenteísmo'} <small>Gestão do Ponto · atualizado em ${P.at?new Date(P.at).toLocaleString('pt-BR').slice(0,16):'—'}</small></h3></div>`;
   let html='', after=()=>{}, xls=()=>[];
   if(kind==='he'){ const m=ms.includes(U.m)?U.m:ms[ms.length-1]; U.m=m; const M=P.meses[m];
     const bhOf={}; M.bh.forEach(b=>{ const o=bhOf[b.cad]=bhOf[b.cad]||{ini:0,pos:0,neg:0,fim:0,banco:[]}; o.ini+=b.ini; o.pos+=b.pos; o.neg+=b.neg; o.fim+=b.fim; o.banco.push(b.banco); });
@@ -4520,7 +4541,7 @@ async function renderPonto(kind){ const v=kind==='he'?'gp-he':'gp-abs', el=$('#v
   }
   el.innerHTML=html+(P.avisos&&P.avisos.length?`<div class="note" style="margin-top:10px">⚠ Avisos da última leitura: ${esc(P.avisos.slice(0,6).join(' · '))}</div>`:'')+`<div class="note" style="margin-top:10px">${how}</div>`;
   after(); tblSort(el,'pt'+kind);
-  $('#ptFn').onchange=e=>{ U.fn=e.target.value; renderPonto(kind); }; $('#ptTu').onchange=e=>{ U.tu=e.target.value; renderPonto(kind); };
+  $('#ptFn').onchange=e=>{ U.fn=e.target.value; renderPonto(kind); }; $('#ptTu').onchange=e=>{ U.tu=e.target.value; renderPonto(kind); }; gpTx('ptTu');
   const q=$('#ptQ'); let t; q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ U.q=q.value; renderPonto(kind); setTimeout(()=>{ const n=$('#ptQ'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },0); },450); };
   $('#ptXls').onclick=()=>{ const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(xls()),kind==='he'?'Horas e banco':'Absenteísmo'); XLSX.writeFile(wb,(kind==='he'?'Horas_extras_banco_':'Absenteismo_')+(U.m||'')+'.xlsx'); }; }
 /* ===== Gestão de Pessoas · Advertências e medidas ===== */
@@ -4544,7 +4565,7 @@ const advToday=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.get
 function advStart(){ const v=S.ui.advPer||'12', t=new Date(); if(v==='all') return '0000'; if(v==='ano') return t.getFullYear()+'-01-01'; const d=new Date(t); d.setFullYear(d.getFullYear()-1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function advNext(rs){ const last=rs[rs.length-1]; if(!last) return ['—','']; const ns=rs.filter(r=>r.tipo==='suspensao').length;
   if(last.tipo==='verbal') return ['Adv. escrita','st-warning']; if(last.tipo==='escrita') return ['Suspensão 1 dia','st-critical']; return [ns>=2?'Avaliar com RH':`Suspensão ${Math.min((last.dias||1)+2,5)} dias`,'st-critical']; }
-async function renderAdv(){
+async function renderAdv(){ gpTx('advTipo');
   if(Store.ro){ $('#v-gp-adv').innerHTML='<div class="empty"><b>Acesso restrito</b>Esta aba é visível apenas para administradores.</div>'; return; }
   await advLoad(); const D=S.advDoc, team=advTeam(), st=advStart(), per=S.ui.advPer||'12';
   $$('#advPer button').forEach(b=>b.classList.toggle('on',b.dataset.v===per));
@@ -4732,7 +4753,7 @@ function ferAlerts(p,r,t){ const A=[]; if(!r||!r.aq.length){ if(p.adm&&p.adm<=ne
   return A; }
 function ferInMonth(r,m){ const out=[]; if(!r) return out; const ms=m+'-01', me=m+'-31';
   r.aq.forEach(a=>{ const pr=(a.prog||[]).filter(x=>x.de&&x.ate&&x.de<=me&&x.ate>=ms); pr.forEach(x=>out.push({k:'d',x,a})); if(!pr.length&&a.mes===m&&!(a.prog||[]).some(x=>x.de)) out.push({k:'m',a}); }); return out; }
-async function renderFer(){
+async function renderFer(){ gpTx('ferSt');
   await ferLoad(); const D=S.ferDoc, t=advToday(), adm=!Store.ro, team=advTeam();
   { const F=esFuncs(), s=$('#ferFun'), c=s.value; s.innerHTML='<option value="">Função: todas</option>'+F.map(f=>`<option>${esc(f)}</option>`).join(''); s.value=F.includes(c)?c:''; }
   const fu=$('#ferFun').value, tu=$('#ferTur').value, st=$('#ferSt').value, q=norm($('#ferSearch').value);
@@ -4827,7 +4848,7 @@ async function vagSave(msg){ S.vagDoc.at=new Date().toISOString(); await Store.s
 function vagData(){ const all=S.esDoc.pessoas.map(p=>Object.assign({},p,{cat:vagCat(p),tur:esTurno(p)})); 
   /* afastado que já tem vaga de substituição aberta não soma de novo: a posição dele é a vaga */
   return all.filter(p=>!(p.st==='afastado'&&all.some(v=>(v.st==='vaga'||v.st==='contratar')&&/SUBST/.test(advNU(v.nome))&&advNU(v.nome).includes(advNU(p.nome).split(' ')[0])))); }
-async function renderVag(){
+async function renderVag(){ gpTx('vagTur');
   await vagLoad(); const D=S.vagDoc, t=advToday(), adm=!Store.ro, tu=$('#vagTur').value; const all=vagData();
   { const s=$('#vagCat'), c=s.value; s.innerHTML='<option value="">Função: todas</option>'+VAG_CATS.filter(c=>c!=='Gerência').map(c=>`<option>${c}</option>`).join(''); s.value=c; }
   const ca=$('#vagCat').value; const ps=all.filter(p=>(!tu||p.tur===tu)&&(!ca||p.cat===ca));
@@ -4912,15 +4933,16 @@ function eqData(){ const all=vagData(); const occ=p=>p.st==='ativo'||p.st==='fer
   return {all,rows}; }
 function eqTempo(a){ if(!a) return ''; const d=(new Date(advToday())-new Date(a))/864e5; if(d<0) return ''; const y=Math.floor(d/365.25), m=Math.floor((d-y*365.25)/30.44); return y?`${y}a ${m}m`:`${m}m`; }
 function renderEq(){ const el=$('#v-gp-equipe'); el.classList.remove('gpv');
-  if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=`<div class="toolbar" style="margin-bottom:8px"><button id="eqPr">📋 Print</button><span class="note">QLP aprovado 2027 (57) + incremento da escala 5x2 (3) × quadro da <a class="lnk" data-go="escala">Escala de trabalho</a>. Vagas e contratações vêm da escala; detalhes em <a class="lnk" data-go="gp-vag">Vagas e recrutamento</a>.</span></div>
+  if(!el.dataset.built){ el.dataset.built=1; el.innerHTML=`<div class="gpBar" style="flex-wrap:nowrap;align-items:flex-start"><span class="note" style="flex:1">QLP aprovado 2027 (57) + incremento da escala 5x2 (3) × quadro da <a class="lnk" data-go="escala">Escala de trabalho</a>. Vagas e contratações vêm da escala; detalhes em <a class="lnk" data-go="gp-vag">Vagas e recrutamento</a>.</span><div class="gpA"><button id="eqPr"><i class="ti ti-copy" aria-hidden="true"></i>Print</button></div></div>
     <div id="eqCap"><div class="grid kpis" id="eqK"></div>
     <div class="grid row2b" style="margin-top:12px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="card" style="min-width:0"><h3>QLP 2027 × quadro atual <small>posições = ativos + afastados + vagas + a contratar</small></h3><div class="tablewrap"><table class="eqT" id="eqT" data-nosort><thead><tr><th class="l">Grupo</th><th class="l">Função</th><th>QLP</th><th>+5x2</th><th>Meta</th><th>Ativos</th><th>Afast.</th><th>Vagas</th><th>Contratar</th><th>Saldo</th></tr></thead><tbody></tbody></table></div></div>
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div class="card"><h3>Equipamentos <small>referência QLP 2027 · jan</small></h3><div class="tablewrap"><table data-nosort><tbody>
         <tr><td class="l">Empilhadeiras · necessidade (c/ reserva)</td><td><b>${EQ_EQUIP.nec}</b></td></tr><tr><td class="l">Horímetro total (h)</td><td><b>${EQ_EQUIP.hor.toLocaleString('pt-BR')}</b></td></tr><tr><td class="l">Horas por empilhadeira (h)</td><td><b>${EQ_EQUIP.hpe}</b></td></tr></tbody></table></div></div>
         <div class="card"><h3>Quadro por turno</h3><div id="eqTur"></div></div></div></div></div>
-    <div class="card" style="margin-top:12px"><div class="toolbar" style="margin:0 0 8px"><h3 style="margin:0">Ficha da equipe</h3><select id="eqSt"><option value="">Situação: todas</option><option value="ativo">Ativos</option><option value="afastado">Afastados</option><option value="vaga">Vagas / contratar</option></select><select id="eqTu"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select><input type="search" id="eqQ" placeholder="Nome, cadastro ou cargo…" style="min-width:200px"><span class="note" id="eqInfo"></span></div>
+    <div class="card" style="margin-top:12px"><h3 style="margin:0 0 10px">Ficha da equipe</h3><div class="gpT min" data-gps="eqSt" role="group" aria-label="Situação"></div><div class="gpBar"><select id="eqSt" class="gpH"><option value="">Situação: todas</option><option value="ativo">Ativos</option><option value="afastado">Afastados</option><option value="vaga">Vagas / contratar</option></select><select id="eqTu"><option value="">Turno: todos</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option></select><input type="search" id="eqQ" placeholder="Nome, cadastro ou cargo…" style="min-width:200px"><span class="note" id="eqInfo"></span></div>
       <div class="tablewrap" style="max-height:560px"><table id="eqF"><thead><tr><th>Cad.</th><th class="l">Nome</th><th class="l">Cargo</th><th class="l">Grupo QLP</th><th>Turno</th><th class="l">Horário (seg)</th><th>Folgas</th><th>Admissão</th><th>Tempo de casa</th><th class="l">Situação</th></tr></thead><tbody></tbody></table></div></div>`;
     $('#eqPr').onclick=()=>copyNodeImg($('#eqCap')); ['#eqSt','#eqTu'].forEach(x=>$(x).onchange=()=>renderEq()); $('#eqQ').oninput=()=>renderEq(); }
+  gpTx('eqSt');
   esLoad().then(()=>{ if(!S.esDoc) return; const {all,rows}=eqData();
     const T=rows.reduce((a,r)=>({q:a.q+r.q,i:a.i+r.i,mt:a.mt+r.mt,at:a.at+r.at,af:a.af+r.af,va:a.va+r.va,ct:a.ct+r.ct,pos:a.pos+r.pos}),{q:0,i:0,mt:0,at:0,af:0,va:0,ct:0,pos:0});
     const fora=all.filter(p=>!rows.some(r=>r.ps.includes(p))&&p.st!=='afastado');
