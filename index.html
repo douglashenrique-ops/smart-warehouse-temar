@@ -1320,7 +1320,7 @@ body.tvMode header,body.tvMode #tabs,body.tvMode .eoBar{display:none!important} 
     <div id="advMSug" style="margin:0 0 10px"></div><textarea id="advMMot" rows="4" placeholder="Complemento do fato (opcional nos motivos com modelo pronto): o que aconteceu, onde, quem presenciou…" style="width:100%;background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:13px;resize:vertical"></textarea>
     <div class="toolbar" style="margin:10px 0 0"><input type="search" id="advMTest1" placeholder="Testemunha 1" style="flex:1"><input type="search" id="advMTest2" placeholder="Testemunha 2" style="flex:1"></div>
     <div class="note" id="advMHist" style="margin-top:10px;line-height:1.5"></div>
-    <div class="acts"><button class="danger" id="advMDel" style="margin-right:auto">Excluir</button><button id="advMNo">Cancelar</button><button id="advMSave">Salvar</button><button class="primary" id="advMSavePr">Salvar e imprimir</button></div>
+    <div class="acts"><button class="danger" id="advMDel" style="margin-right:auto">Excluir</button><button id="advMNo">Cancelar</button><button id="advMSave">Salvar</button><button class="primary" id="advMSavePr">Salvar e gerar documento</button></div>
   </div></div>
   <section class="view" id="v-gp-vag">
     <div class="toolbar" style="margin-bottom:8px">
@@ -4557,7 +4557,22 @@ function advJusta(r,p){ const hist=(S.advDoc.rows||[]).filter(x=>x.pid===r.pid&&
    <p>Encaminhamos ao G&G - DP e ao Jurídico a avaliação de desligamento por justa causa do colaborador acima, em razão da reincidência no motivo <b>${esc(r.cat)}</b>, com novo fato ocorrido em <b>${brDate(r.fato||r.dt)}</b>${r.motivo?': '+esc(r.motivo):''}.</p>
    <p><b>Histórico de medidas aplicadas:</b></p><table class="hs"><tr><th>Data</th><th>Medida</th><th>Motivo</th></tr>${hist.map(x=>`<tr><td>${brDate(x.dt)}</td><td>${esc(advLab(x))}</td><td>${esc(x.cat)}</td></tr>`).join('')||'<tr><td colspan="3">—</td></tr>'}</table>
    <p><small>Documento interno. A decisão e o comunicado ao colaborador cabem ao G&G - DP / Jurídico.</small></p><div class="as"><div class="sg">${['Gestor imediato','G&G - DP','Jurídico'].map(l=>`<div><small>${l}</small><div class="ln"></div><span>Nome:</span></div>`).join('')}</div><p style="margin-top:14px">Data: ${brDate(r.dt)}</p></div></div>`; }
-function advPrint(id){ const r=S.advDoc.rows.find(x=>x.id===id); if(!r) return; const p=advTeam().find(x=>x.id===r.pid)||{nome:r.nome};
+/* modelos oficiais (.docx) — preenche o próprio arquivo da empresa, sem mudar formato nem texto */
+const ADV_DOCX={'Falta':'falta','Abandono de posto':'abandono','Indisciplina / insubordinação':'indisciplina','Segurança / EPI':'epi','Uso de bebida alcoólica':'bebida','Registro de ponto':'registro','Intervalo intrajornada':'intervalo'};
+function advZip(){ if(window.JSZip) return Promise.resolve(window.JSZip); return new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload=()=>ok(window.JSZip); sc.onerror=()=>ko(new Error('não carregou o gerador de Word')); document.head.appendChild(sc); }); }
+async function advDocx(r,p,key){ const JSZip=await advZip(); const res=await fetch('/modelos/'+key+'.docx',{cache:'no-cache'}); if(!res.ok) throw new Error('modelo não encontrado');
+  const z=await JSZip.loadAsync(await res.arrayBuffer()); let x=await z.file('word/document.xml').async('string'); const sus=r.tipo==='suspensao', d=r.dias||1;
+  const ret=sus?(()=>{ const t=new Date(r.dt+'T12:00:00'); t.setDate(t.getDate()+d+1); return t.toLocaleDateString('pt-BR'); })():'_____/_____/_____';
+  const V={NOME:p.nome||r.nome||'',DATA:brDate(r.fato||r.dt),XV:r.tipo==='verbal'?'X':'',XE:r.tipo==='escrita'?'X':'',XS:sus?'X':'',DIAS:sus?String(d):'____________',RET:ret,DT:brDate(r.dt),T1:r.t1||'',T2:r.t2||''};
+  const xe=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  for(const k in V) x=x.split('{'+k+'}').join(xe(V[k]));
+  z.file('word/document.xml',x); const b=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`Medida disciplinar - ${(p.nome||r.nome||'').trim()} - ${brDate(r.dt).replace(/\//g,'-')}.docx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Documento gerado no modelo oficial — abra o arquivo Word e imprima'); }
+async function advPrint(id){ const r=S.advDoc.rows.find(x=>x.id===id); if(!r) return; const p=advTeam().find(x=>x.id===r.pid)||{nome:r.nome}; const key=r.tipo!=='justa'&&ADV_DOCX[r.cat];
+  if(key){ try{ await advDocx(r,p,key); return; }catch(e){ toast('Não consegui gerar o Word ('+e.message+'). Abrindo a versão para impressão.'); } }
+  advPrintHtml(r,p); }
+function advPrintHtml(r,p){
   const w=window.open('','_blank'); if(!w){ toast('Libere as janelas pop-up para imprimir'); return; }
   w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Medida disciplinar – ${esc(p.nome)}</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:12.5px;line-height:1.5}.pg{max-width:780px;margin:24px auto;padding:0 28px}h1{font-size:15px;text-align:center;margin:0 0 14px;letter-spacing:.3px}p{margin:0 0 9px;text-align:justify}table.id{width:100%;border-collapse:collapse;margin-bottom:12px}table.id td{border:1px solid #888;padding:5px 7px}td.k{background:#eee;font-weight:bold;width:110px}table.hs{width:100%;border-collapse:collapse;margin-bottom:12px}table.hs td,table.hs th{border:1px solid #888;padding:4px 6px;text-align:left}.nd{border:1px solid #888;padding:8px 10px;margin:10px 0}.ck{display:flex;gap:22px;flex-wrap:wrap;margin-top:6px;font-size:13px}.as{margin-top:16px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;margin-top:10px}.sg .ln{border-bottom:1px solid #111;height:28px}.sg small{font-weight:bold}.sg span{font-size:11.5px}@media print{button{display:none}.pg{margin:8mm auto}}</style></head><body>
   <button onclick="print()" style="position:fixed;top:12px;right:12px;padding:8px 16px;font-size:14px;cursor:pointer">🖨 Imprimir</button>${r.tipo==='justa'?advJusta(r,p):advDoc(r,p)}</body></html>`); w.document.close(); }
