@@ -2177,10 +2177,17 @@ function rvDt(v){ const s=String(v||''); let m=s.match(/(\d{4})[-\/](\d{2})[-\/]
 const rvU=u=>{ u=String(u||'').trim(); return /^\d+$/.test(u)?u.replace(/^0+(?=\d)/,''):u; }; /* login só com números: o cadastro da remuneração guarda sem o zero à esquerda (ex.: 04029441190 → 4029441190) */
 const rvHdr=r=>(r||[]).some(c=>/[a-zA-ZÀ-ÿ]{3,}/.test(c));
 async function rvWms(F){ const f10=F.find(f=>f.q==='kperr'&&/Palete/i.test(f.name)), f11=F.find(f=>f.q==='kperr'&&/Ocorr/i.test(f.name)), f16=F.find(f=>f.q==='rvit'), f17=F.find(f=>f.q==='rvmk'); if(!f10&&!f11&&!f16) return null;
-  const M={}; const mo=d=>(M[d.slice(0,7)]=M[d.slice(0,7)]||{res:{},err:{},np:{},mk:[]});
+  const M={}; const mo=d=>(M[d.slice(0,7)]=M[d.slice(0,7)]||{res:{},err:{},np:{},mk:[],mke:{}});
   if(f10){ const R=rvCsv(f10.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const u=rvU(row[4]), sc=parseFloat(String(row[5]||'').replace(',','.').replace(/[^\d.]/g,''))||0; let d=null; for(const c of row){ d=rvDt(c); if(d) break; } if(!u||!d||sc===0) return;
       const o=mo(d).res, k=u.toLowerCase()+'|'+d; const x=o[k]=o[k]||{user:u,data:d,paletes:0,pontuacao:0}; x.paletes++; x.pontuacao+=sc; }); }
-  if(f11){ const R=rvCsv(f11.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const cf=(row[8]||'').trim(), u=rvU(row[9]), d=rvDt(row[12]); if(!cf||!u||!d) return; const o=mo(d).err, k=u.toLowerCase()+'|'+cf+'|'+d; const x=o[k]=o[k]||{u,conf:cf,data:d,n:0}; x.n++; }); }
+  /* itens de marketplace (Origem TB): mapa|palete|código — o erro nesses itens é de quem monta o marketplace, não de quem fechou o palete */
+  const tbIt=new Set(); let mkR=null, mkH=null; if(f17){ mkR=rvCsv(f17.text); mkH=(mkR[0]||[]).map(x=>norm(x)); const iM=mkH.indexOf('mapa'), iP=mkH.indexOf('palete'), iC=mkH.indexOf('codigo item'), iO=mkH.indexOf('origem');
+    if(iM>=0&&iP>=0&&iC>=0&&iO>=0) mkR.slice(1).forEach(r=>{ if(/^TB/i.test(String(r[iO]||'').trim())) tbIt.add(String(r[iM]||'').trim()+'|'+String(r[iP]||'').trim()+'|'+String(r[iC]||'').trim().replace(/^0+/,'')); }); }
+  const errDias=new Set();
+  if(f11){ const R=rvCsv(f11.text); const hd=rvHdr(R[0])?R[0].map(x=>norm(x)):[]; const jM=hd.indexOf('mapa'), jP=hd.indexOf('palete'), jI=hd.findIndex(x=>/codigo do item$/.test(x));
+    R.slice(rvHdr(R[0])?1:0).forEach(row=>{ const cf=(row[8]||'').trim(), u=rvU(row[9]), d=rvDt(row[12]); if(!cf||!u||!d) return; errDias.add(d);
+      if(jM>=0&&jP>=0&&jI>=0){ const mp=String(row[jM]||'').trim(), pl=String(row[jP]||'').trim(), it=String(row[jI]||'').trim().replace(/^0+/,''); if(tbIt.has(mp+'|'+pl+'|'+it)){ const o=mo(d).mke, k=mp+'|'+pl; (o[k]=o[k]||{data:d,mapa:mp,palete_id:pl,ocorrencias:0,usuario_palete:u}).ocorrencias++; return; } }
+      const o=mo(d).err, k=u.toLowerCase()+'|'+cf+'|'+d; const x=o[k]=o[k]||{u,conf:cf,data:d,n:0}; x.n++; }); }
   if(f16){ const R=rvCsv(f16.text); R.slice(rvHdr(R[0])?1:0).forEach(row=>{ if(!/NAO_PAL+ETIZADO/i.test(row[1]||'')) return; const mp=(row[0]||'').trim(), it=(row[5]||'').trim(), pl=(row[8]||'').trim(), d=rvDt(row[10]), nm=(row[14]||'').trim().toUpperCase().replace(/\s+/g,' '); if(!mp||!it||!pl||!d||!nm) return;
       const o=mo(d).np, k=nm+'|'+d+'|'+mp+'|'+pl; (o[k]=o[k]||{nome:nm,data:d,mapa:mp,palete_id:pl,it:{}}).it[it]=1; }); }
   /* Marketplace (Douglas 29/12): itens de Origem TB dentro de paletes mistos. Pontos TB = pontuação do palete × (linhas TB ÷ linhas do palete).
@@ -2191,16 +2198,16 @@ async function rvWms(F){ const f10=F.find(f=>f.q==='kperr'&&/Palete/i.test(f.nam
       mo(d).mk.push({data:d,mapa:String(row[1]).trim(),palete_id:String(row[2]).trim(),linhas_total:o[0],linhas_tb:o[1],pontuacao_palete:sc,pontos_tb:+(sc*o[1]/o[0]).toFixed(2),usuario_palete:rvU(row[4])}); }); }
   const ms=Object.keys(M).sort(); if(!ms.length) return 'nada nos relatórios';
   let cfg={modo:'conf'}; try{ cfg=Object.assign(cfg,(await Store.get('rv/cfg'))||{}); }catch(e){}
-  const resAll=[], errAll=[], npAll=[], mkAll=[]; for(const m of ms){ const o=M[m]; mkAll.push(...(o.mk||[]));
+  const resAll=[], errAll=[], npAll=[], mkAll=[], mkeAll=[]; for(const m of ms){ const o=M[m]; mkAll.push(...(o.mk||[])); mkeAll.push(...Object.values(o.mke||{}));
     const res=Object.values(o.res).map(g=>({user:g.user,data:g.data,paletes:g.paletes,pontuacao:+g.pontuacao.toFixed(2)})), err=Object.values(o.err), np=Object.values(o.np).map(g=>({nome:g.nome,data:g.data,mapa:g.mapa,palete_id:g.palete_id,qtd_itens_distintos:Object.keys(g.it).length}));
     resAll.push(...res); errAll.push(...err); npAll.push(...np); try{ await Store.set('rv/wms/'+m,{mes:m,at:new Date().toISOString(),modo:cfg.modo,res,err,np,mk:o.mk||[]}); }catch(e){} }
-  const resumo=`${resAll.length} montador×dia, ${errAll.reduce((t,x)=>t+x.n,0)} ocorrências, ${npAll.length} paletes não paletizados${mkAll.length?`, ${mkAll.length} paletes com marketplace (${f0(mkAll.reduce((t,x)=>t+x.pontos_tb,0))} pts TB)`:''}`;
+  const resumo=`${resAll.length} montador×dia, ${errAll.reduce((t,x)=>t+x.n,0)} ocorrências, ${npAll.length} paletes não paletizados${mkAll.length?`, ${mkAll.length} paletes com marketplace (${f0(mkAll.reduce((t,x)=>t+x.pontos_tb,0))} pts TB)`:''}${mkeAll.length?`, ${mkeAll.length} paletes com erro em item de marketplace`:''}`;
   if(cfg.modo!=='grava') return resumo+' · modo conferência (calculado e guardado, nada enviado à folha)';
   /* grava pela rota própria da remuneração, autenticada com o login do LogTowerApp (admin) — não depende do Painel admin estar logado */
   const tk=((await SB.auth.getSession()).data.session||{}).access_token; if(!tk) throw new Error('faça login no LogTowerApp');
-  const r=await fetch('/api/logtower/ingest',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({resultados:resAll,erros:errAll,paletes:npAll,marketplace:mkAll})});
+  const r=await fetch('/api/logtower/ingest',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({resultados:resAll,erros:errAll,paletes:npAll,marketplace:mkAll,marketplace_erros:mkeAll,erros_datas:[...errDias].sort()})});
   let j={}; try{ j=await r.json(); }catch(e){} if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
-  const f=(o,n)=>o?`${n} ✓ ${o.processados}${o.pulados?` (${o.pulados} sem cadastro)`:''}`:null; const lin=[f(j.resultados,'paletes'),f(j.erros,'erros'),f(j.paletes,'não paletizados'),f(j.marketplace,'marketplace')].filter(Boolean);
+  const f=(o,n)=>o?`${n} ✓ ${o.processados}${o.pulados?` (${o.pulados} sem cadastro)`:''}`:null; const lin=[f(j.resultados,'paletes'),f(j.erros,'erros'),f(j.paletes,'não paletizados'),f(j.marketplace,'marketplace'),f(j.marketplace_erros,'erros de marketplace')].filter(Boolean);
   return resumo+' · gravado na remuneração: '+lin.join(' · '); }
 
 /* favoritos (botões de atualização) sempre no endereço oficial, mesmo se a página foi aberta pelo antigo .vercel.app */
