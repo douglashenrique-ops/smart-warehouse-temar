@@ -5339,8 +5339,8 @@ function kjClas(m){ const c=S.kpClas&&S.kpClas.m&&S.kpClas.m[+m]; if(!c) return 
 /* EFD: hora de entrada na portaria do CDD (03.11.20 · Entrada Cdd/Fab); tooltip com a data e a espera até a PC física; laranja quando já entrou depois do horário limite */
 /* Alerta na placa (Douglas 29/12): o fechamento FINANCEIRO do mapa anterior desta placa caiu no mesmo dia do carregamento deste mapa
    → o carro só pôde ser carregado depois da prestação de contas: o motivo provável é pendência financeira, não o armazém. Só alerta; o motivo quem escolhe é o usuário. */
-function kjPlacaIx(){ const all=kpMaps(); const k=all.length+'|'+(all[0]&&all[0].m); if(S._kjPl&&S._kjPl.k===k) return S._kjPl.ix; const ix={}; all.forEach(o=>{ if(o.placa) (ix[o.placa]=ix[o.placa]||[]).push(o); });
-  Object.values(ix).forEach(a=>a.sort((x,y)=>(x.em||'').localeCompare(y.em||'')||(kpIso(x.car)||'').localeCompare(kpIso(y.car)||'')||x.m-y.m)); S._kjPl={k,ix}; return ix; }
+function kjPlacaIx(){ /* cache pela própria base carregada: antes recalculava todos os mapas a cada linha da tabela (deixava a tela lenta) */ const src=S.kpEfc, n=(src||[]).reduce((t,d)=>t+((d&&d.rows)||[]).length,0); if(S._kjPl&&S._kjPl.src===src&&S._kjPl.n===n) return S._kjPl.ix; const all=kpMaps(); const k=null; const ix={}; all.forEach(o=>{ if(o.placa) (ix[o.placa]=ix[o.placa]||[]).push(o); });
+  Object.values(ix).forEach(a=>a.sort((x,y)=>(x.em||'').localeCompare(y.em||'')||(kpIso(x.car)||'').localeCompare(kpIso(y.car)||'')||x.m-y.m)); S._kjPl={src,n,ix}; return ix; }
 function kjFinAlert(o){ if(!o.placa) return ''; const a=kjPlacaIx()[o.placa]||[]; const i=a.findIndex(x=>x.m===o.m); const p=i>0?a[i-1]:null; if(!p) return '';
   const dia=o.dOp||o.em, car=kpIso(o.car)||'', fin=kpIso(p.fin)||'', fis=kpIso(p.fis)||'', hm=s=>s?brDate(s.slice(0,10)).slice(0,5)+' '+s.slice(11,16):'—';
   if(!fin){ if(p.em<o.em&&!p.ng) return `<span class="kjFinA" title="Mapa anterior desta placa (${p.m}, ${brDate(p.em)}) ainda sem prestação de contas financeira na 03.11.20 · físico: ${hm(fis)}. Pode ser pendência financeira." style="cursor:help;margin-left:4px;color:#f59e0b">⚠</span>`; return ''; }
