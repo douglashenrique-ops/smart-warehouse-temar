@@ -6376,7 +6376,7 @@ async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all
   /* regra: a contagem vem da coluna Inventário da 02.05.02 do mesmo dia; item sem saldo nessa coluna usa o Relatório de Contagem do WMS */
   const invRows=temCont&&sal&&sal.d===dC?sal.rows.filter(r=>r[0]===dep&&(r[5]!=='AG'||d8)&&r[9]>0):[]; const src=invRows.length?'inv':contW?'wms':null; const fromW=new Set();
   let cont=contW; if(src==='inv'){ const it={}, ds={}; if(contW) Object.entries(contW.itens).forEach(([k,v])=>{ it[k]=v; ds[k]=contW.desc[k]; fromW.add(k); }); invRows.forEach(r=>{ it[r[1]]=[0,r[9]]; ds[r[1]]=r[2]; fromW.delete(r[1]); }); cont={itens:it,desc:ds,en:(contW&&contW.en)||{},end:contW?contW.end:null}; }
-  const cap=$('#ceCap'); const P=sal?sal.rows.filter(r=>r[0]===dep&&(r[5]!=='AG'||dep==='8')):[]; /* depósito 8 só tem ativo de giro */
+  const cap=$('#ceCap'); const P=sal?sal.rows.filter(r=>r[0]===dep&&(r[5]!=='AG'||dep==='8')&&(!d8||!cont||r[9]>0)):[]; /* depósito 8 só tem ativo de giro e só entra o que foi contado no inventário (Douglas 29/12) */
   if(!sal){ cap.innerHTML=`<div class="empty"><b>Sem a 02.05.02 com todos os depósitos</b>Importe a 02.05.02 (depósitos 1 a 32, produtos e vasilhames) em ⬆ Importar arquivos.</div>`; return; }
   const M={}; P.forEach(r=>M[r[1]]={c:r[1],d:r[2],u:r[3],f:cePB(r[1],r[4]),fP:r[4],disp:r[6],cu:r[8],inv:src==='inv'?null:(r[9]==null?null:r[9]),cont:null}); const hasInv=temCont&&!!cont&&(src==='inv'?!!contW:P.some(r=>r[9]));
   if(src==='inv'&&contW){ Object.values(M).forEach(o=>o.inv=0); Object.entries(contW.itens).forEach(([k,[cx,un]])=>{ if(M[k]) M[k].inv+=cx*(M[k].f>1?M[k].f:1)+un; }); }
@@ -6386,7 +6386,7 @@ async function ceRenderPA(el,D){ const dep=D[0]; const [ci,si]=await Promise.all
   const SS=temCont&&dC?await ceSessFor(dC):[]; const J=temCont&&dC?await ceJust(dC):{itens:{}}; const XL=temCont&&cont&&dC?await ceXl(dC):null; const isXl=XL?ceXlApply(M,XL,sal):false; if(temCont&&cont&&!isXl) ceApplySess(M,SS);
   let L=Object.values(M).filter(o=>o.disp||o.cont); const F=S.ui.ceF||(temCont&&cont?'div':'all'), q=norm(S.ui.ceQ||'');
   L.forEach(o=>{ o.dif=o.cont==null?null:o.cont-o.disp; o.val=o.dif==null?0:o.dif*o.cu; ceAj(o,J); });
-  await cadLoad(); L.forEach(o=>{ const t=cadGet(o.c,'tipo'); o.tp=t?(t==='Marketplace'?'mkt':'amb'):cadGet(o.c,'cnm')==='MKT'||(!/BEATS|LEBRINHA/.test(norm(o.d||'').toUpperCase())&&CAD_MKT_MARCA.some(m=>norm(o.d||'').toUpperCase().includes(m)))?'mkt':'amb'; }); const TP=S.ui.ceTp||'';
+  await cadLoad(); L.forEach(o=>{ const t=cadGet(o.c,'tipo'); o.tp=t?(t==='Marketplace'?'mkt':'amb'):cadGet(o.c,'cnm')==='MKT'||(!/BEATS|LEBRINHA/.test(norm(o.d||'').toUpperCase())&&CAD_MKT_MARCA.some(m=>norm(o.d||'').toUpperCase().includes(m)))?'mkt':'amb'; }); const TP=d8?'':(S.ui.ceTp||'');
   /* indicadores do topo seguem o filtro Ambev/Marketplace e a busca */ const LK=L.filter(o=>(!TP||o.tp===TP)&&(!q||norm(o.c+' '+o.d).includes(q)));
   const isC=!!(temCont&&cont), adm=!Store.ro; const las=isC?await ceLasMap():{}; const cfg=isC?await ceCfg():null;
   S.ceSel=S.ceSel||{}; S.ceNiv=S.ceNiv||{}; if(S.ceSelD!==dC){ S.ceSel={}; S.ceNiv={}; S.ceSelD=dC; S.ui.ceSend=false; }
