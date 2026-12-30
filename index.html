@@ -12,12 +12,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 :root{
   color-scheme:dark;
@@ -695,7 +694,7 @@ body.ro #expAging,body.ro #expOcup,body.ro #armPal,body.ro #armHl,body.ro #tblPa
 .iccBar{position:relative;height:18px;background:var(--surface-3);border-radius:6px;overflow:hidden;min-width:100px}.iccBar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.iccBar span{position:relative;font-size:11.5px;font-weight:800;padding-left:6px;line-height:18px}
 .iccHmG{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:420px;margin:0 auto;background:#111a22;padding:8px;border-radius:10px}.iccHm{border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;border:1px solid rgba(148,163,184,.2)}.iccHm b{font-size:15px}.iccHm span{font-size:12px;font-weight:700}.iccHm small{font-size:10.5px;color:var(--text-secondary)}.iccHm.vz{opacity:.3;align-items:center;justify-content:center;font-weight:800}
 .iccDetG{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px}
-.irk{display:flex;flex-direction:column;gap:4px}.irkR{display:grid;grid-template-columns:26px 1fr auto;column-gap:10px;row-gap:4px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer}.irkR:hover,.irkR:focus-visible{background:var(--surface-2)}.irkR.on{border-color:#3987e5;background:rgba(59,130,246,.14)}.irkR.off{opacity:.5}.irkP{font-weight:800;text-align:center;color:var(--text-muted)}.irkN{font-weight:700;min-width:0;overflow-wrap:anywhere}.irkV{font-weight:800;font-size:16px;white-space:nowrap;text-align:right}.irkV small{font-weight:600;color:var(--text-secondary);font-size:12px;margin-left:6px}.irkB{grid-column:2/-1;height:14px;border-radius:5px;background:var(--surface-2);overflow:hidden}.irkB i{display:block;height:100%;border-radius:5px;background:#3987e5}.irkR.top .irkB i{background:#ef4444}.irkR.ni .irkB i{background:#64748b}.irkS{grid-column:2/-1;font-size:12px;color:var(--text-secondary)}
+body:not(.h2cap) #iccBody .tablewrap{content-visibility:auto;contain-intrinsic-size:auto 420px}.irk{display:flex;flex-direction:column;gap:4px}.irkR{display:grid;grid-template-columns:26px 1fr auto;column-gap:10px;row-gap:4px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer}.irkR:hover,.irkR:focus-visible{background:var(--surface-2)}.irkR.on{border-color:#3987e5;background:rgba(59,130,246,.14)}.irkR.off{opacity:.5}.irkP{font-weight:800;text-align:center;color:var(--text-muted)}.irkN{font-weight:700;min-width:0;overflow-wrap:anywhere}.irkV{font-weight:800;font-size:16px;white-space:nowrap;text-align:right}.irkV small{font-weight:600;color:var(--text-secondary);font-size:12px;margin-left:6px}.irkB{grid-column:2/-1;height:14px;border-radius:5px;background:var(--surface-2);overflow:hidden}.irkB i{display:block;height:100%;border-radius:5px;background:#3987e5}.irkR.top .irkB i{background:#ef4444}.irkR.ni .irkB i{background:#64748b}.irkS{grid-column:2/-1;font-size:12px;color:var(--text-secondary)}
 .iccDetP{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid #64748b;border-radius:10px;padding:8px 10px}.iccDetP.ok{border-left-color:#22c55e}.iccDetP.err{border-left-color:#ef4444}.iccDetP.and{border-left-color:#f59e0b}
 .iccDetH{display:flex;align-items:center;gap:8px;margin-bottom:6px}.iccDetH b{font-size:16px}.iccDetP .ceAnT td{white-space:normal}.iccDetP .ceAnT td.mono{white-space:nowrap}
 .fdS{width:460px;max-width:100%;background:linear-gradient(180deg,#0f2a40,#0b1f30);border:1px solid #24506f;border-radius:18px;padding:18px;color:#eef2f6;box-shadow:0 14px 30px rgba(0,0,0,.35)}
@@ -2065,9 +2064,10 @@ const Store={mode:'init',ro:false,_ch:null,
   async del(path){ if(this.ro){ roWarn(); return; } this._lcDrop(path); const {error}=await SB.from('docs').delete().eq('key',path); if(error) throw error; },
   /* cache curto (90 s) das listas pesadas e só de leitura: trocar de tela não baixa tudo de novo · gravar algo no mesmo prefixo limpa o cache */
   _lc:new Map(), _lcOk:/^(kpi\/|kpi$|trc$|trc\/|nfora\/|vas\/m|mpd\/|consig\/h|bal\/|cs\/|movs?$|snaps$|puxada\/hist|prej\/|valid$|pd\/|dpo\/)/,
-  _lcDrop(path){ const p=String(path); for(const k of [...this._lc.keys()]) if(p===k||p.startsWith(k+'/')) this._lc.delete(k); },
+  _lcDrop(path){ const p=String(path); { const m=p.match(/^est\/recsessicc-(?:map|conf|mont)\/(\d{4}-\d\d-\d\d)/); if(m) iccDayC.delete(m[1]); } for(const k of [...this._lc.keys()]) if(p===k||p.startsWith(k+'/')) this._lc.delete(k); },
   async list(coll){ if(this._lcOk.test(coll)){ const c=this._lc.get(coll); if(c&&Date.now()-c.at<90e3) return c.p; const p=this._list(coll); this._lc.set(coll,{at:Date.now(),p}); p.catch(()=>this._lc.delete(coll)); return p; } return this._list(coll); },
-  async _list(coll){ const out=[]; for(let from=0;;from+=200){ const {data,error}=await SB.from('docs').select('data').like('key',coll+'/%').order('key').range(from,from+199); if(error) throw error; out.push(...data.map(r=>r.data)); if(data.length<200) break; } return out; },
+  /* faixa de chave (>= coll/ e < coll0, pois '0' vem logo depois de '/'): com as regras de acesso o LIKE sozinho varre a tabela inteira; a faixa usa o índice */
+  async _list(coll){ const out=[], N=/^est\/recsessicc-conf\//.test(coll)?1000:200; for(let from=0;;from+=N){ const {data,error}=await SB.from('docs').select('data').gte('key',coll+'/').lt('key',coll+'0').like('key',coll+'/%').order('key').range(from,from+N-1); if(error) throw error; out.push(...data.map(r=>r.data)); if(data.length<N) break; } return out; },
   watchHist(cb,onErr){
     const load=async()=>{ try{ cb(await this.list('hist'),{fromCache:false}); }catch(e){ onErr&&onErr(e); } };
     load(); this._localHist=load; let t=null;
@@ -2083,6 +2083,8 @@ const S={pzc:null,vlDates:null,vlCache:{},crit:null,exp:null,agFab:null,cfg:null
   pending:{stock:null,pal:null,pol:null,cap:null},
   ui:{sort:{k:'pr',d:-1},dRef:'pol',dMet:'pal',pGrp:'cls',pRef:'pol',pMet:'pal'}};
 const charts={};
+/* foto da tela: as tabelas fora da visão não são desenhadas (celular leve); na hora da imagem, desenha tudo */
+async function h2c(n,o){ if(!window.html2canvas) throw new Error('ainda carregando, tente de novo'); document.body.classList.add('h2cap'); try{ await new Promise(r=>setTimeout(r,60)); return await window.html2canvas(n,o); }finally{ document.body.classList.remove('h2cap'); } }
 const isMob=()=>window.matchMedia('(max-width:760px)').matches;
 function mobChart(cfg){
   if(!isMob()) return cfg; const o=cfg.options=cfg.options||{}; const sc=o.scales=o.scales||{};
@@ -2644,8 +2646,9 @@ $('#agFabBtn').onclick=()=>{ const c=$('#agFab'); c.style.display=c.style.displa
 $('#fabCode').addEventListener('input',()=>{ const k=codeKey($('#fabCode').value); const M=S.agMeta||{}; $('#fabName').textContent=k?((M.fornec&&M.fornec[k])||'(nome não encontrado nas compras)'):''; });
 $('#fabAdd').onclick=()=>{ const k=codeKey($('#fabCode').value); if(!k||!/^\d+$/.test(k)){ toast('Digite o código do fornecedor.'); return; } fabSet(k,'fab'); $('#fabCode').value=''; $('#fabName').textContent=''; };
 async function loadAgData(){
-  if(S.agData) return S.agData;
-  const docs=(await Store.list('mov')).concat(await Store.list('movs')); const compras={}, saidas={}, opsOut={};
+  if(S.agData) return S.agData; if(!S._agP) S._agP=loadAgData0().finally(()=>{ S._agP=null; }); return S._agP; }
+async function loadAgData0(){
+  const docs=(await Promise.all([Store.list('mov'),Store.list('movs')])).flat(); const compras={}, saidas={}, opsOut={};
   for(const d of docs){ for(const x of d.compras||[]) (compras[x[0]]=compras[x[0]]||[]).push(x);
     for(const op in d.saidas||{}) for(const it in d.saidas[op]) for(const dd in d.saidas[op][it]){ const dt=d.month+'-'+String(dd).padStart(2,'0'); const v=d.saidas[op][it][dd];
       ((saidas[it]=saidas[it]||{})[op]=saidas[it][op]||[]).push([dt,v]); opsOut[op]=(opsOut[op]||0)+v; } }
@@ -3157,7 +3160,7 @@ async function vgImport(files){ const msgs=[]; const add={vales:{},pcf:{},titulo
   if(nv) msgs.push(nv+' validações da planilha antigas trazidas para a etapa Distribuição');
   S.vg=null; return msgs; }
 async function vgSave(k,stage,obj){ const V=S.vg; const cur=Object.assign({k},V.F[k]||{}); cur[stage]=Object.assign(obj,{by:vgMe(),at:new Date().toISOString()}); await Store.set('vales/fluxo/'+k,cur); V.F[k]=cur; }
-async function renderVales(){ const el=$('#vgBody'); const V=await vgLoad(); await kpLoad();
+async function renderVales(){ const el=$('#vgBody'); const V=await vgLoad(); await kpLoad(false,true);
   const all=vgRows(V);
   if(!all.length){ el.innerHTML=`<div class="empty"><b>Nenhum vale carregado ainda</b>Importe a rotina <b>03.05.26</b> (Relatório de Vales) e, se quiser o detalhe, a <b>03.07.13</b> (Prestação de contas física) e a <b>12.06.01</b> (títulos espécie 31). Pode mandar os CSV ou a planilha de controle em Excel com essas abas.<div style="margin-top:12px"><button class="primary" id="vgImpB">⬆ Importar arquivos</button></div></div>`; $('#vgImpB').onclick=()=>$('#vgFile').click(); vgBindFile(); return; }
   const meses=[...new Set(all.map(v=>(v.em||'').slice(0,7)).filter(Boolean))].sort().reverse(); const M=S.ui.vgM==null?(meses[0]||''):S.ui.vgM; const q=norm(S.ui.vgQ||''), F=S.ui.vgF||'todos';
@@ -3666,7 +3669,7 @@ async function renderCsa(){ const el=$('#csaBody'); if(!el.innerHTML.trim()) el.
     const clX=Object.fromEntries(R.inv.map(n=>[n.nf,n])); const nf=R.pend.filter(p=>!p.ant).map(p=>({'Leitura':clX[p.nf]?CLI[clX[p.nf].cl][0]:'','O que fazer':clX[p.nf]?clX[p.nf].tx:'','Varredura em todos os meses':clX[p.nf]?vrX(clX[p.nf]):'','Fábrica':p.fn,'Material':p.mat,'Nota':p.nf,'Data NF':brDate(p.dt),'Produto':p.pr+' '+p.d,'Enviado':p.q,['Creditado até '+brDate(R.d1)]:p.lan,'Falta':p.falta,'Creditada depois em':p.dl?brDate(p.dl):''})).concat(R.ant.map(p=>({'Fábrica':p.fn,'Material':p.mat,'Nota':p.nf,'Data NF':brDate(p.dt),'Produto':p.pr+' '+p.d,'Enviado':p.q,['Creditado até '+brDate(R.d1)]:p.lan,'Falta':p.falta,'Creditada depois em':'(carta anterior)'})));
     if(nf.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(nf),'Notas sem crédito'); if(R.outra.length) XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R.outra.flatMap(o=>o.it.map(i=>({'Fábrica':fnm(o.fc),'Nota':o.nf,'Emissão':brDate(o.dt),'Lançada em':brDate(o.cr),'Carta da emissão':kpMl(o.ce),'Carta do lançamento':kpMl(o.cl),'Material':i.mat,'Descrição':i.d,'Creditado':i.q,'Situação':OTP[o.tp][0]})))),'Lançadas em outra carta'); XLSX.writeFile(wb,'Assinatura_carta_de_saldo_'+m+(wAlt?'_'+R.d0+'_a_'+R.d1:'')+'.xlsx'); }; }
 /* ===================== Análise de vales ===================== */
-async function renderVga(){ const el=$('#vgaBody'); const V=await vgLoad(); await kpLoad(); const all=vgRows(V);
+async function renderVga(){ const el=$('#vgaBody'); const V=await vgLoad(); await kpLoad(false,true); const all=vgRows(V);
   if(!all.length){ el.innerHTML='<div class="empty"><b>Nenhum vale carregado ainda</b>Importe os vales em <a class="lnk" data-go="vales">Gestão de Vales</a>.</div>'; return; }
   const meses=[...new Set(all.map(v=>(v.em||'').slice(0,7)).filter(Boolean))].sort().reverse(); const M=S.ui.vgaM||''; const F=S.ui.vgaF||'todos';
   const out=v=>v.cob==null?'aberto':v.cob>0?'cob':'dev';
@@ -5327,19 +5330,15 @@ function eqSheets(){ if(!S.esDoc) return null; const {rows}=eqData(); const C=(h
 /* ===== KPIs do Armazém · EFC / EFD / Erros de montagem ===== */
 const KP_CFG0={lim:{Fixo:['05:15','21:00'],Padronizada:['05:15','21:00'],Spot:['08:30','21:00'],Especial:['08:30','21:00']},meta:{efc:96,efd:90,erro:5,efm:85,efmMin:15,efmMax:900,efo:80},mot:{},login:{}};
 const KP_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-async function kpLoad(force){ if(Store.mode==='init') return; if(S.kpLoaded&&!force) return;
-  let c=null; try{ c=await Store.get('kpi/cfg'); }catch(e){} S.kpCfg=Object.assign(JSON.parse(JSON.stringify(KP_CFG0)),c||{}); ['lim','meta','mot','login'].forEach(k=>S.kpCfg[k]=Object.assign({},KP_CFG0[k],(c||{})[k]||{}));
-  try{ S.kpEfc=(await Store.list('kpi/efc')).filter(d=>d&&d.mes); }catch(e){ S.kpEfc=[]; }
-  try{ S.kpErr=(await Store.list('kpi/erros')).filter(d=>d&&d.mes); }catch(e){ S.kpErr=[]; }
-  try{ S.kpPal=(await Store.list('kpi/paletes')).filter(d=>d&&d.mes); }catch(e){ S.kpPal=[]; }
-  try{ S.kpEfm=(await Store.list('kpi/efm')).filter(d=>d&&d.mes); }catch(e){ S.kpEfm=[]; }
-  await kjLoad(force); try{ S.kpClas=(await Store.get('kpi/clas'))||{m:{}}; }catch(e){ S.kpClas={m:{}}; }
-  try{ S.kpCxh=(await Store.list('kpi/cxh')).filter(d=>d&&d.mes); }catch(e){ S.kpCxh=[]; }
-  try{ S.kpHor=(await Store.list('kpi/horimetro')).filter(d=>d&&d.mes); }catch(e){ S.kpHor=[]; }
-  try{ S.kpPonto=(await Store.list('kpi/ponto')).filter(d=>d&&d.mes); }catch(e){ S.kpPonto=[]; }
-  try{ S.kpUsr=(await Store.get('kpi/usuarios'))||null; }catch(e){ S.kpUsr=null; }
-  try{ S.iccC1W=(await Store.get('est/recsessicc-c1wms'))||null; }catch(e){ S.iccC1W=null; }
-  S.kpLoaded=true; }
+/* leve = só os 2 últimos meses da EFC/EFD (o cockpit usa só o mês atual; os 12 meses passam de 9 MB). Qualquer outra tela chama kpLoad() e completa o histórico */
+async function kpLoad(force,leve){ const ok=()=>S.kpLoaded&&!force&&(leve||!S.kpLeve); if(Store.mode==='init'||ok()) return; const p=(S._kpP||Promise.resolve()).then(()=>{ if(!ok()) return kpLoad0(force,leve); }); S._kpP=p.catch(()=>{}); return p; }
+async function kpEfcLoad(leve){ if(leve){ const t=todayStr(), m1=t.slice(0,7), m0=addDays(m1+'-01',-1).slice(0,7); try{ const a=(await Promise.all([m0,m1].map(m=>Store.get('kpi/efc/'+m)))).filter(d=>d&&d.mes); if(a.length){ S.kpEfc=a; S.kpLeve=true; return; } }catch(e){} }
+  try{ S.kpEfc=(await Store.list('kpi/efc')).filter(d=>d&&d.mes); S.kpLeve=false; }catch(e){ if(!S.kpLeve) S.kpEfc=[]; } }
+async function kpLoad0(force,leve){ if(S.kpLoaded&&!force) return kpEfcLoad(false); /* só faltava o histórico da EFC */
+  const L=k=>Store.list(k).then(a=>a.filter(d=>d&&d.mes)).catch(()=>[]), G=k=>Store.get(k).catch(()=>null);
+  const [c,er,pa,ef,cl,cx,ho,po,us,c1]=await Promise.all([G('kpi/cfg'),L('kpi/erros'),L('kpi/paletes'),L('kpi/efm'),G('kpi/clas'),L('kpi/cxh'),L('kpi/horimetro'),L('kpi/ponto'),G('kpi/usuarios'),G('est/recsessicc-c1wms'),kjLoad(force),kpEfcLoad(leve)]);
+  S.kpCfg=Object.assign(JSON.parse(JSON.stringify(KP_CFG0)),c||{}); ['lim','meta','mot','login'].forEach(k=>S.kpCfg[k]=Object.assign({},KP_CFG0[k],(c||{})[k]||{}));
+  S.kpErr=er; S.kpPal=pa; S.kpEfm=ef; S.kpClas=cl||{m:{}}; S.kpCxh=cx; S.kpHor=ho; S.kpPonto=po; S.kpUsr=us; S.iccC1W=c1; S.kpLoaded=true; }
 async function kpSaveCfg(){ await Store.set('kpi/cfg',S.kpCfg); }
 async function kpReadText(file){ const buf=await file.arrayBuffer(); const u8=new Uint8Array(buf); if(u8[0]===0xEF&&u8[1]===0xBB&&u8[2]===0xBF) return new TextDecoder('utf-8').decode(u8.slice(3));
   const t=new TextDecoder('utf-8',{fatal:false}).decode(u8); return /�/.test(t)?new TextDecoder('windows-1252').decode(u8):t; }
@@ -5760,7 +5759,7 @@ async function renderKpEfm(){ const el=$('#v-kp-efm'); el.classList.remove('gpv'
     el.addEventListener('click',e=>{ if(e.target.closest('thead')) return; const tr=e.target.closest('tr[data-dr]'); if(!tr) return; const DR=S.ui.drF=S.ui.drF||{}; DR[tr.dataset.dr]=DR[tr.dataset.dr]===tr.dataset.v?null:tr.dataset.v; renderKpEfm(); });
     $('#kfImp').onclick=()=>$('#kfFile').click(); $('#kfFile').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) kpImportErr(f).then(()=>renderKpEfm()); }; $('#kfPr').onclick=()=>copyNodeImg($('#kfCap'));
     ['#kfDe','#kfAte'].forEach(x=>$(x).onchange=()=>{ S.ui.kfP='custom'; renderKpEfm(); }); $('#kfReg').onchange=()=>renderKpEfm(); $('#kfQ').oninput=()=>renderKpEfm(); }
-  await esLoad(); await kpLoad(); const R=efmRows(); const has=R.length>0; $('#kfEmpty').style.display=has?'none':''; $('#kfBody').style.display=has?'':'none'; if(!has) return;
+  await esLoad(); await kpLoad(false,true); const R=efmRows(); const has=R.length>0; $('#kfEmpty').style.display=has?'none':''; $('#kfBody').style.display=has?'':'none'; if(!has) return;
   const M=S.kpCfg.meta, meta=M.efm/100, last=R.reduce((a,o)=>o.d>a?o.d:a,''), per=S.ui.kfP||'mes';
   $('#kfP').innerHTML=[['mes','Mês atual'],['ant','Mês anterior'],['ano','Ano'],['custom','De/até'],['s1','S1'],['s2','S2'],['s3','S3'],['s4','S4'],['s5','S5']].map(([v,l])=>`<button data-v="${v}" class="${per===v?'on':''}">${l}</button>`).join(''); $$('#kfP button').forEach(b=>b.onclick=()=>{ S.ui.kfP=b.dataset.v; renderKpEfm(); });
   let de,ate; if(per==='custom'){ de=$('#kfDe').value||last.slice(0,8)+'01'; ate=$('#kfAte').value||last; } else if(per==='ant'){ const d=new Date(last.slice(0,7)+'-01T12:00:00'); d.setMonth(d.getMonth()-1); de=d.toISOString().slice(0,8)+'01'; ate=de.slice(0,8)+'31'; } else if(per==='ano'){ de=last.slice(0,4)+'-01-01'; ate=last; } else if(/^s[1-5]$/.test(per)){ [de,ate]=kpWk(last,per); } else { de=last.slice(0,8)+'01'; ate=last; }
@@ -5822,7 +5821,7 @@ async function renderKpCxh(){ const el=$('#v-kp-cxh');
     $('#kcImp').onclick=()=>$('#kcFile').click(); $('#kcFile').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) kpImportErr(f).then(()=>renderKpCxh()); }; $('#kcPr').onclick=()=>copyNodeImg($('#kcCap'));
     ['#kcDe','#kcAte'].forEach(x=>$(x).onchange=()=>{ S.ui.kcP='custom'; renderKpCxh(); }); $('#kcQ').oninput=()=>renderKpCxh();
     el.addEventListener('click',e=>{ if(e.target.closest('thead')) return; const tr=e.target.closest('tr[data-dr]'); if(!tr) return; const DR=S.ui.drC=S.ui.drC||{}; DR[tr.dataset.dr]=DR[tr.dataset.dr]===tr.dataset.v?null:tr.dataset.v; renderKpCxh(); }); }
-  await esLoad(); await kpLoad(); const {U,H,A}=cxhData(); const has=U.length>0; $('#kcEmpty').style.display=has?'none':''; $('#kcBody').style.display=has?'':'none'; if(!has) return;
+  await esLoad(); await kpLoad(false,true); const {U,H,A}=cxhData(); const has=U.length>0; $('#kcEmpty').style.display=has?'none':''; $('#kcBody').style.display=has?'':'none'; if(!has) return;
   const last=U.reduce((a,o)=>o.d>a?o.d:a,''), per=S.ui.kcP||'mes';
   $('#kcP').innerHTML=[['mes','Mês atual'],['ant','Mês anterior'],['ano','Ano'],['custom','De/até'],['s1','S1'],['s2','S2'],['s3','S3'],['s4','S4'],['s5','S5']].map(([v,l])=>`<button data-v="${v}" class="${per===v?'on':''}">${l}</button>`).join(''); $$('#kcP button').forEach(b=>b.onclick=()=>{ S.ui.kcP=b.dataset.v; renderKpCxh(); });
   let de,ate; if(per==='custom'){ de=$('#kcDe').value||last.slice(0,8)+'01'; ate=$('#kcAte').value||last; } else if(per==='ant'){ const d=new Date(last.slice(0,7)+'-01T12:00:00'); d.setMonth(d.getMonth()-1); de=d.toISOString().slice(0,8)+'01'; ate=de.slice(0,8)+'31'; } else if(per==='ano'){ de=last.slice(0,4)+'-01-01'; ate=last; } else if(/^s[1-5]$/.test(per)){ [de,ate]=kpWk(last,per); } else { de=last.slice(0,8)+'01'; ate=last; }
@@ -6085,7 +6084,7 @@ async function pdPdf(meta,html,btn){ const t0=btn&&btn.textContent; if(btn){ btn
     const W=760; const box=document.createElement('div'); box.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;background:#fff;padding:0`; box.innerHTML=`<style>.pdPr table{border-collapse:collapse;width:100%}.pdPr td,.pdPr th{border:1px solid #999;padding:4px 6px;vertical-align:top;text-align:left;color:#111;white-space:normal;position:static;background:transparent}.pdPr img{max-width:100%;height:auto}.pdPr h1{font-size:20px}.pdPr h2{font-size:17px}.pdPr h3{font-size:15px}</style>`+pdPrintHtml(meta,html); document.body.appendChild(box);
     await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{ im.onload=im.onerror=r; })));
     const top0=box.getBoundingClientRect().top; const cuts=new Set(); box.querySelectorAll('p,li,tr,h1,h2,h3,h4,img,table,div,ul,ol').forEach(e=>{ const r=e.getBoundingClientRect(); cuts.add(Math.round(r.bottom-top0)); });
-    const C=[...cuts].sort((a,b)=>a-b); const H=box.scrollHeight; const sc=2; const cv=await html2canvas(box,{scale:sc,backgroundColor:'#fff'}); box.remove();
+    const C=[...cuts].sort((a,b)=>a-b); const H=box.scrollHeight; const sc=2; const cv=await h2c(box,{scale:sc,backgroundColor:'#fff'}); box.remove();
     const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'}); const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight(), mg=36; const k=(pw-2*mg)/W; const pageH=Math.floor((ph-2*mg-14)/k);
     let y=0, pg=0; const pages=[]; while(y<H-2){ let end=Math.min(H,y+pageH); if(end<H){ const c=C.filter(x=>x>y+pageH*0.5&&x<=y+pageH).pop(); if(c) end=c; } pages.push([y,end]); y=end; }
     pages.forEach(([a,b],i)=>{ if(i) pdf.addPage(); const c=document.createElement('canvas'); c.width=cv.width; c.height=Math.round((b-a)*sc); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(cv,0,Math.round(a*sc),cv.width,c.height,0,0,cv.width,c.height); pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',mg,mg,pw-2*mg,(b-a)*k); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${meta.cod||''} ${meta.t} · v${meta.v||1} · página ${i+1}/${pages.length}`,mg,ph-mg/2); });
@@ -6567,6 +6566,9 @@ const ICC_TIPOS=['Falta','Sobra','Inversão / troca de produto','Avaria','Valida
 const ICC_CARGOS=/gerente|supervisor|encarregado|conferente|controle/i;
 async function iccCfg(){ let c=null; try{ c=await Store.get('est/recsessicc-cfg'); }catch(e){} return Object.assign({meta:95,nomes:[]},c||{}); }
 async function iccIdx(){ let x=null; try{ x=await Store.get('est/recsessicc-idx'); }catch(e){} return (x&&x.ds)||[]; }
+/* dia do ICC guardado na memória: cada clique de filtro baixava o mês inteiro de novo (travava no celular). Dia antigo vale 10 min, os 2 últimos 60 s; salvar algo do ICC limpa */
+const iccDayC=new Map();
+function iccDay(d){ const c=iccDayC.get(d), ttl=d>=addDays(todayStr(),-1)?6e4:6e5; if(c&&Date.now()-c.at<ttl) return c.p; const p=Promise.all([iccMap(d),iccConfs(d),Store.get('est/recsessicc-mont/'+d).catch(()=>null)]).then(([MP,CF,MO])=>{ if(!MP) iccDayC.delete(d); return {d,MP,CF,MO}; }); iccDayC.set(d,{at:Date.now(),p}); p.catch(()=>iccDayC.delete(d)); return p; }
 async function iccMap(d){ let x=null; try{ x=await Store.get('est/recsessicc-map/'+d); }catch(e){} return x; }
 async function iccConfs(d){ let l=[]; try{ l=await Store.list('est/recsessicc-conf/'+d); }catch(e){} const o={}, sub=[]; (l||[]).forEach(x=>{ if(!x||!x.mapa) return; if(x.pal!=null) sub.push(x); else o[x.mapa]=x; });
   /* vários conferentes no mesmo carro: cada palete fica num documento próprio (…/<mapa>/<palete>) e aqui junta tudo */
@@ -6818,7 +6820,7 @@ async function iccFarol(ds,meta){ const all=ds.slice().sort().reverse(); if(!all
    <div class="fdFoot"><span>${val?'Reconferido por: '+val:'Nenhum carro finalizado ainda'}</span><span>LogTowerApp</span></div></div>`; }
 function iccFarolBind(){ const s=$('#iccFd'); if(s) s.onchange=e=>{ S.ui.iccFd=e.target.value; renderIcc(); }; const node=()=>$('#iccFarolSheet');
   const c=$('#iccFcp'); if(c) c.onclick=()=>copyNodeImg(node());
-  const p=$('#iccFpng'); if(p) p.onclick=async()=>{ try{ toast('Gerando imagem…',1500); const cv=await html2canvas(node(),{backgroundColor:'#0b1f30',scale:2}); const b=await new Promise(r=>cv.toBlob(r,'image/png')); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='Farol_Reconferencia_'+(S.ui.iccFd||'dia')+'.png'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ toast('Não consegui gerar a imagem: '+(e.message||e),4000); } }; }
+  const p=$('#iccFpng'); if(p) p.onclick=async()=>{ try{ toast('Gerando imagem…',1500); const cv=await h2c(node(),{backgroundColor:'#0b1f30',scale:2}); const b=await new Promise(r=>cv.toBlob(r,'image/png')); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='Farol_Reconferencia_'+(S.ui.iccFd||'dia')+'.png'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ toast('Não consegui gerar a imagem: '+(e.message||e),4000); } }; }
 /* ---- página do ICC (LogTowerApp) ---- */
 async function renderIcc(){ const el=$('#iccBody'); const cfg=await iccCfg(); const adm=!Store.ro; S.iccNomes=(cfg.nomes||[]).slice().sort((a,b)=>(/confer/i.test(b.c)-/confer/i.test(a.c))||a.n.localeCompare(b.n)).map(n=>n.n);
   if(adm){ try{ if(Store.mode!=='init'){ await esLoad(); } const P=(S.esDoc&&!S.esSeed&&S.esDoc.pessoas)||[]; const nomes=P.filter(x=>x.st==='ativo'&&ICC_CARGOS.test(x.cargo||'')).map(x=>({n:x.nome,c:x.cargo})).sort((a,b)=>a.n.localeCompare(b.n)); const extra=(cfg.extra||[]); const all=nomes.concat(extra.filter(e=>!nomes.some(n=>n.n===e.n))).sort((a,b)=>a.n.localeCompare(b.n));
@@ -6829,7 +6831,7 @@ async function renderIcc(){ const el=$('#iccBody'); const cfg=await iccCfg(); co
       await confirmBox('<b>ICC · detalhe de separação</b><br>'+msgs.map(esc).join('<br>')); renderIcc(); }; };
   if(!ds.length){ el.innerHTML=`<div class="empty"><b>ICC · nenhum carregamento enviado</b>Suba o <b>csv-detalhes-da separação</b> do WMS (mapas, paletes e itens de cada carro). Depois o duplo check é feito no celular, pelo login de conferente.<div style="margin-top:12px"><button class="primary" id="iccImpB">⬆ Importar detalhe de separação</button></div></div>`; $('#iccImpB').onclick=()=>$('#iccFile').click(); bindImp(); return; }
   const meses=[...new Set(ds.map(d=>d.slice(0,7)))].sort().reverse(); const PM=S.ui.iccPer||meses[0]; const dsel=ds.filter(d=>PM==='all'||d.startsWith(PM)||d===PM);
-  const data=await Promise.all(dsel.map(async d=>({d,MP:await iccMap(d),CF:await iccConfs(d),MO:await Store.get('est/recsessicc-mont/'+d).catch(()=>null)}))); try{ await kpLoad(); }catch(e){}
+  const data=await Promise.all(dsel.map(iccDay)); try{ await kpLoad(false,true); }catch(e){}
   const usrN=l=>{ const u=S.kpUsr&&S.kpUsr.u&&S.kpUsr.u[l]; return u?u[0]:l; };
   if(adm) for(const x of data){ if(x.MP&&!x.MP.las){ await iccAddLas(x.MP); try{ await Store.set('est/recsessicc-map/'+x.d,x.MP); }catch(e){} } } const meta=cfg.meta||95; const fP=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
   const rows=[]; data.forEach(({d,MP,CF,MO})=>{ if(!MP) return; Object.entries(MP.m).forEach(([m,M])=>{ const st=iccStats(M,CF[m]); rows.push({d,m,M,cf:iccCfAuto(CF[m],m),st,mo:(MO&&MO.p)||{}}); }); });
@@ -7122,7 +7124,7 @@ async function ckCe(){ try{ const [ci,si]=await Promise.all([ceIdx('cont'),ceIdx
   R.filter(r=>r[5]==='AG'&&!/^(PALETE|CHAPATEX)/i.test(r[2])).forEach(r=>{ v(r[1]).saldo+=r[6]; });
   R.filter(r=>r[5]!=='AG'&&r[6]>0).forEach(r=>{ const m=map[r[1]]; if(!m) return; const f=r[4]>1?r[4]:1, bar=(m[2]||'').match(/BARRIL\s*(\d+)/i); if(bar){ v(m[0]).nec+=r[3].toUpperCase()==='L'?Math.floor(r[6]/(+bar[1])):r[6]; return; } if(m[0]) v(m[0]).nec+=Math.floor(r[6]/f); if(m[1]) v(m[1]).nec+=r[6]; });
   out.vasFalta=Object.values(V).filter(o=>o.nec&&o.saldo<o.nec).length; out.dS=dS; return out; }catch(e){ return {}; } }
-async function ckDpo(){ try{ await dpoLoadBook(); const ix=S.dpoIdx; if(!ix) return null; const m=dpoMes0(), hoje=todayStr(); let pts=0,tot=0,mz=0,venc=0,ava=0; const pil=[];
+async function ckDpo(){ try{ await dpoLoadBook(); const ix=S.dpoIdx; if(!ix) return null; const m=dpoMes0(), hoje=todayStr(); let pts=0,tot=0,mz=0,venc=0,ava=0; const pil=[]; await Promise.all(ix.pilares.flatMap(p=>[dpoPilar(p.slug),dpoAval(m,p.slug)]));
   for(const p of ix.pilares){ const [b,a]=await Promise.all([dpoPilar(p.slug),dpoAval(m,p.slug)]); if(!b) continue; const sc=dpoScore(b,a); pts+=sc.pts; tot+=sc.tot; mz+=sc.mz; ava+=sc.ava; pil.push([p.p,sc.pct,sc.ava]);
     for(const s of b.s) for(const q of s.q){ const r=a.q[q.nr]; if(r&&r.prazo&&r.prazo<hoje&&dpoNota(q,r)!==3) venc++; } }
   return {pct:tot?Math.round(pts/tot*100):0,mz,venc,ava,pil}; }catch(e){ return null; } }
@@ -7130,7 +7132,7 @@ async function ckVal(){ try{ const ds=S.vlDates||[]; if(!ds.length) return null;
 async function renderCockpit(){ const el=$('#v-cockpit'); if(Store.mode==='init') return;
   if(!el.dataset.built){ el.dataset.built=1; el.addEventListener('click',e=>{ const t=e.target.closest('[data-ck]'); if(!t) return; const [v,x]=t.dataset.ck.split('|'); if(v==='ce'){ S.ui.ceD='1'; S.ui.ceT=x||'pa'; } if(v==='dpo') S.ui.dpoP=null; go(v); }); }
   if(!el.innerHTML.trim()) el.innerHTML='<div class="note" style="padding:24px">Montando o cockpit…</div>';
-  await Promise.all([kpLoad(),esLoad()]); const M=S.kpCfg.meta;
+  await Promise.all([kpLoad(false,true),esLoad()]); const M=S.kpCfg.meta;
   const [ce,dpo,val,upd]=await Promise.all([ckCe(),ckDpo(),ckVal(),Store.get('sys/atualizacao').catch(()=>null)]);
   /* KPIs do mês */
   const maps=kpMaps().filter(o=>o.rota&&!o.ng); const mm=(ckMonth(maps,'em')||'').slice(0,7); const mon=maps.filter(o=>o.em&&o.em.slice(0,7)===mm);
@@ -7200,7 +7202,7 @@ async function renderKpEfo(){ const el=$('#v-kp-efo');
     $('#koImp').onclick=()=>$('#koFile').click(); $('#koFile').onchange=e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length) kpImportEfo(f); }; $('#koPr').onclick=()=>copyNodeImg($('#koCap'));
     ['#koDe','#koAte'].forEach(x=>$(x).onchange=()=>{ S.ui.koP='custom'; renderKpEfo(); }); $('#koMeta').onchange=async()=>{ S.kpCfg.meta.efo=+$('#koMeta').value||S.kpCfg.meta.efo; await kpSaveCfg(); renderKpEfo(); };
     el.addEventListener('click',e=>{ if(e.target.closest('thead')) return; const tr=e.target.closest('tr[data-dr]'); if(!tr) return; const DR=S.ui.drO=S.ui.drO||{}; DR[tr.dataset.dr]=DR[tr.dataset.dr]===tr.dataset.v?null:tr.dataset.v; renderKpEfo(); }); }
-  await esLoad(); await kpLoad(); const M=S.kpCfg.meta; $('#koMeta').value=M.efo;
+  await esLoad(); await kpLoad(false,true); const M=S.kpCfg.meta; $('#koMeta').value=M.efo;
   const HR=[]; (S.kpHor||[]).forEach(d=>d.rows.forEach(a=>HR.push({d:a[0],eq:a[1],h:a[2],op:a[3],tu:a[4],mensal:a[5]}))); const PT=[]; (S.kpPonto||[]).forEach(d=>d.rows.forEach(a=>PT.push({d:a[0],cad:a[1],nome:a[2],min:a[3]})));
   $('#koHorSt').textContent=HR.length?`horímetro ✔ (${[...new Set((S.kpHor||[]).map(d=>d.mes))].sort().map(kpMl).join(', ')})`:'horímetro ⏳ aguardando arquivo'; $('#koPonSt').textContent=PT.length?`ponto ✔ (${[...new Set((S.kpPonto||[]).map(d=>d.mes))].sort().map(kpMl).join(', ')})`:'ponto ⏳ aguardando arquivo';
   const has=HR.length>0; $('#koBody').style.display=has?'':'none'; if(!has){ $('#koInfo').textContent=''; return; }
@@ -7390,7 +7392,7 @@ async function keAnaRender(R){ const el=$('#keAna'); const exE=kpExp('erro'); co
   el.innerHTML=`<div class="note" style="margin:0 0 8px">Últimos ${M.length} meses · expurgos e lançamentos desconsiderados já saem da conta · clique de novo em "📊 Análise mês a mês" para voltar</div>${tM}<div class="keAnaG">${tMont}${tConf}</div><div id="keAnaIcc"><div class="card"><h3>Reconferência (ICC) por conferente</h3><div class="note">carregando o duplo check dos meses…</div></div></div>`;
   /* ICC: o que a reconferência pegou de cada conferente da 1ª conferência, por mês */
   try{ const ds=(await iccIdx()).filter(d=>M.includes(d.slice(0,7))); const IC={}, IR={}, RK={};
-    for(const d of ds){ const MP=await iccMap(d); if(!MP) continue; const CFd=await iccConfs(d); const m=d.slice(0,7);
+    for(const {d,MP,CF:CFd} of await Promise.all(ds.map(iccDay))){ if(!MP) continue; const m=d.slice(0,7);
       Object.entries(MP.m).forEach(([mp,Mx])=>{ const cf=iccCfAuto(CFd[mp],mp), st=iccStats(Mx,CFd[mp]); irkAdd(RK[m]=RK[m]||{},cn(cf&&cf.conf1),st,iccDiv(cf,mp),''); if(!st.itC) return; const k=cn(cf&&cf.conf1); const c=((IC[k]=IC[k]||{})[m]=(IC[k]||{})[m]||{it:0,ok:0,n:0,car:0}); c.it+=st.itC; c.ok+=st.itOk; c.n=c.it-c.ok; c.car++;
         const rb=cn(cf&&cf.by); const r=((IR[rb]=IR[rb]||{})[m]=(IR[rb]||{})[m]||{n:0,z:0,car:0}); r.n+=st.itC-st.itOk; r.car++; r.z=0; }); }
     const icc=c=>c.it?c.ok/c.it:null;
@@ -7408,7 +7410,7 @@ async function renderKpErr(){ const el=$('#v-kp-erros'); if(!el.dataset.built){ 
     $('#keAnaB').onclick=()=>{ S.ui.keAna=!S.ui.keAna; renderKpErr(); };
     $('#keLogB').onclick=()=>{ const c=$('#keLog'); c.style.display=c.style.display==='none'?'':'none'; };
     $('#keLogS').onclick=async()=>{ $$('#tblKeLog select').forEach(s=>{ if(s.value) S.kpCfg.login[s.dataset.l]=s.value; else delete S.kpCfg.login[s.dataset.l]; }); S.kpCfg.meta.erro=+$('#keMeta').value||S.kpCfg.meta.erro; await kpSaveCfg(); toast('Logins salvos'); renderKpErr(); }; }
-  await esLoad(); await kpLoad(); const R=[]; (S.kpErr||[]).forEach(d=>d.rows.forEach(a=>R.push({d:a[0],h:a[1],mapa:a[2],pal:a[3],item:a[4],inv:a[5],qtd:a[6],mot:a[7],conf:a[8],login:a[9],x:kjX('erro',kjErrKey(a))})));
+  await esLoad(); await kpLoad(false,true); const R=[]; (S.kpErr||[]).forEach(d=>d.rows.forEach(a=>R.push({d:a[0],h:a[1],mapa:a[2],pal:a[3],item:a[4],inv:a[5],qtd:a[6],mot:a[7],conf:a[8],login:a[9],x:kjX('erro',kjErrKey(a))})));
   const has=R.length>0; $('#keEmpty').style.display=has?'none':''; $('#keAnaB').classList.toggle('on',!!S.ui.keAna);
   if(has&&S.ui.keAna){ $('#keBody').style.display='none'; $('#keAna').style.display=''; $$('#keP,label.pill').forEach(x=>{ if(x.closest('#v-kp-erros')) x.style.opacity=.4; }); return keAnaRender(R); }
   $('#keAna').style.display='none'; $$('#v-kp-erros label.pill,#keP').forEach(x=>x.style.opacity=''); $('#keBody').style.display=has?'':'none'; if(!has) return;
@@ -7501,7 +7503,7 @@ function esSheets(sub){ if(!S.esDoc) return null; const w=S.ui.esW, F=esFuncs(),
     {name:'Vagas e afastados',title:'Vagas, contratações e afastados',sub:`Gerado em ${new Date().toLocaleString('pt-BR')}`,rows:S.esDoc.pessoas.filter(p=>p.st!=='ativo'),
       cols:[C('Função',p=>p.funcao,{w:24}),C('Posição',p=>p.nome,{w:40,bold:true}),C('Situação',p=>ES_ST[p.st][0],{w:16,c:p=>p.st==='vaga'?'r':p.st==='contratar'?'y':null}),C('Turno',p=>ES_TL[esTurno(p)]||'',{w:8}),C('Carga',p=>p.carga+'h',{w:7}),C('Obs.',p=>p.obs||'',{w:30})]}]; }
 
-async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ S.fpDoc=await Store.get('puxada/atual'); S.fpCfg=await Store.get('config/farol'); S.fpTr=await Store.get('config/transito'); S.fpSla=await Store.get('config/sla'); }catch(e){} S.fpLoaded=true; }
+async function fpLoad(){ if(S.fpLoaded||Store.mode==='init') return; try{ [S.fpDoc,S.fpCfg,S.fpTr,S.fpSla]=await Promise.all(['puxada/atual','config/farol','config/transito','config/sla'].map(k=>Store.get(k))); }catch(e){} S.fpLoaded=true; }
 async function fpImport(f){ const lab=$('#dz-pux .s'); if(!f) return; lab.innerHTML='Lendo pedidos…';
   try{ await fpLoad(); const P=parsePux(await readTable(f)); const old=(S.fpDoc&&S.fpDoc.rows)||[]; const nd=new Set(P.dates);
     const rows=old.filter(x=>!nd.has(x[0])).concat(P.rows).filter(x=>x[0]>=addDays(todayStr(),-15));
@@ -7830,7 +7832,7 @@ seg('vMet','vMet',renderVend); seg('vPer','vPer',renderVend); seg('vOps','vOps',
 
 /* ===================== CARGA ===================== */
 const DZ={stock:'#dz-stock',pal:'#dz-pal',pol:'#dz-pol',cap:'#dz-cap',mov:'#dz-mov',cont:'#dz-cont'};
-function renderCarga(){ fpLoad().then(fpPuxStatus); kpLoad().then(kpDzStatus).catch(()=>{});
+function renderCarga(){ fpLoad().then(fpPuxStatus); if(curView()==='carga') kpLoad().then(kpDzStatus).catch(()=>{}); /* 9 MB: só na própria tela de envio */
   if(!$('#snapDate').value) $('#snapDate').value=todayStr();
   const info=(k)=>{ const m=S.masters[k]; const p=S.pending[k];
     if(p) return `<span class="o" style="color:var(--okc)">✓ ${esc(p.file)} · ${p.count} SKUs lidos (será salvo)</span>`;
@@ -9914,7 +9916,7 @@ function shotInline(src,dst){ const A=[src,...src.querySelectorAll('*')], B=[dst
   for(let i=0;i<A.length;i++){ const e=A[i]; if(!(e instanceof HTMLElement)) continue; const cs=getComputedStyle(e), st=B[i].style; for(const k of P) st.setProperty(k,cs.getPropertyValue(k)); } }
 async function copyNodeImg(node){
   try{ toast('Gerando imagem…',1500);
-    const canvas=await html2canvas(node,{backgroundColor:CSS('--bg'),scale:2});
+    const canvas=await h2c(node,{backgroundColor:CSS('--bg'),scale:2});
     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
     toast('Imagem copiada — cole no WhatsApp ✓');
@@ -9924,7 +9926,7 @@ $('#btnCopy').onclick=async()=>{
   try{
     const chp=curView()==='bal'&&S.ui.balT==='chp'&&$('#balBody');
     const node=chp||(curView()==='vls'&&$('#vsCard').style.display!=='none'&&$('#vsShot'))||document.querySelector('.view.on'); toast('Gerando imagem…',1500);
-    const canvas=await html2canvas(node,{backgroundColor:CSS('--bg'),scale:2,onclone:d=>{ const root=node.id&&d.getElementById(node.id); if(!root) return;
+    const canvas=await h2c(node,{backgroundColor:CSS('--bg'),scale:2,onclone:d=>{ const root=node.id&&d.getElementById(node.id); if(!root) return;
       shotInline(node,root); /* o html2canvas não resolve bem as cores/espaçamentos do tema: fixa o que o navegador calculou */
       if(chp){ /* Chapatex: só cabeçalho, filtros, meta, tabela mês a mês completa e os 2 gráficos */
         root.querySelectorAll('[data-shotskip],.ceTabs').forEach(e=>e.remove()); root.querySelectorAll('button').forEach(e=>{ if(/Importar Extrato/i.test(e.textContent)) e.remove(); });
@@ -9947,21 +9949,20 @@ async function appInit(){
   if(Store.mode==='cloud') setState('ok','Salvo na nuvem');
   else { setState('warn','Modo local (este navegador)'); const b=$('#banner'); b.textContent='Não consegui acessar o armazenamento na nuvem. Os dados ficam salvos só neste navegador. Abra o painel pelo link do claude.ai, logado, para salvar na nuvem.'; b.classList.add('on'); }
   try{
-    for(const k of ['pal','pol','cap','skus']) S.masters[k]=await Store.get('master/'+k); try{ S.masters.tipo=await Store.get('master/tipoprod'); }catch(e){}
-    S.cfg=await Store.get('config/armazem');
-    S.agMeta=await Store.get('aging/meta'); S.agCfg=await Store.get('aging/config'); S.agFab=await Store.get('aging/fabricas'); S.exp=await Store.get('config/expurgo'); S.crit=await Store.get('config/criticos'); S.pzc=await Store.get('config/pzc');
-    try{ const vi=await Store.get('valid/index'); S.vlDates=(vi&&vi.dates)||[]; }catch(e){ S.vlDates=[]; }
+    /* tudo ao mesmo tempo: em fila, no 4G, cada consulta esperava a anterior */
+    const G=k=>Store.get(k), Q=k=>Store.get(k).catch(()=>null); const [pal,pol,cap,skus,tipo,cfg,agM,agC,agF,ex,cr,pz,vi]=await Promise.all([G('master/pal'),G('master/pol'),G('master/cap'),G('master/skus'),Q('master/tipoprod'),G('config/armazem'),G('aging/meta'),G('aging/config'),G('aging/fabricas'),G('config/expurgo'),G('config/criticos'),G('config/pzc'),Q('valid/index')]);
+    Object.assign(S.masters,{pal,pol,cap,skus,tipo}); S.cfg=cfg; S.agMeta=agM; S.agCfg=agC; S.agFab=agF; S.exp=ex; S.crit=cr; S.pzc=pz; S.vlDates=(vi&&vi.dates)||[];
   }catch(e){ setState('err','Erro ao ler dados salvos'); }
   renderCarga();
   let first=true; const timer=setTimeout(()=>{ if(first) setState('warn','Nuvem demorando a responder…'); },10000);
   Store.watchHist((list,meta)=>{
     if(!meta||!meta.fromCache){ clearTimeout(timer); if(Store.mode==='cloud') setState('ok','Salvo na nuvem'); }
     S.hist=list.filter(x=>x&&x.date&&x.t);
-    syncDateSel(); repairPending(); if(first){ setTimeout(()=>updateVlBadge().then(()=>{ if(curView()==='cockpit') renderCockpit(); }),1500); }
+    syncDateSel(); repairPending(); if(first){ setTimeout(updateVlBadge,1500); }
     if(first||!S.hist.some(x=>x.date===S.date)){
       first=false;
       const latest=[...S.hist].sort((a,b)=>b.date.localeCompare(a.date))[0];
-      if(latest&&latest.date!==S.date) loadDate(latest.date); else renderView(curView());
+      if(latest&&latest.date!==S.date) Promise.resolve(loadDate(latest.date)).then(()=>{ if(curView()==='cockpit') renderCockpit(); }); else renderView(curView());
     } else if(curView()==='hist') renderHist();
   },err=>{ clearTimeout(timer); setState('err','Sem conexão com a nuvem'); });
 }
