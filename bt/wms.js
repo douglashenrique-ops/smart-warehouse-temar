@@ -18,7 +18,10 @@
  const csvCel=v=>{ v=v==null?'':String(v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
  /* o WMS às vezes demora e devolve 502/503/504: tenta de novo e, se o mês inteiro não sair, busca semana a semana e junta */
  const esp=ms=>new Promise(r=>setTimeout(r,ms));
- async function getJ(id,a,b){ let st=0; for(let t=0;t<3;t++){ const r=await fetch(`/api/outbound-reports/report/${id}/GetData?initialDateTime=${ymd(a)}&finalDateTime=${ymd(b)}&userId=${UID}&warehouseId=${WH}`,{headers:H}); if(r.ok) return r.json(); st=r.status; if(st<500) break; await esp(4000*(t+1)); } throw new Error('HTTP '+st); }
+ async function getJ(id,a,b){ let st=0; for(let t=0;t<3;t++){ const r=await fetch(`/api/outbound-reports/report/${id}/GetData?initialDateTime=${ymd(a)}&finalDateTime=${ymd(b)}&userId=${UID}&warehouseId=${WH}`,{headers:H}); if(r.ok) return r.json(); st=r.status; if(st<500) break; await esp(4000*(t+1)); }
+   /* o WMS recusa (400) período que passa da virada do mês/ano — ex.: 01/12 a 01/01 no dia 31. Corta no último dia do mês do início */
+   if(st===400&&(a.getMonth()!==b.getMonth()||a.getFullYear()!==b.getFullYear())){ const f=new Date(a.getFullYear(),a.getMonth()+1,0); if(f>=a&&f<b) return getJ(id,a,f); }
+   throw new Error('HTTP '+st); }
  const RJ={}; /* cada relatório é buscado uma vez só, mesmo quando dois envios usam o mesmo (ex.: Tempo por Item para KPIs e para a remuneração) */
  async function relJ(id){ let j; try{ j=await getJ(id,ini,amanha); }catch(e){ if(!/HTTP 5\d\d/.test(e.message)) throw e;
     j={columns:null,lines:[]}; for(let a=new Date(ini); a<=amanha; a=new Date(a.getTime()+7*864e5)){ const b=new Date(Math.min(a.getTime()+6*864e5,amanha.getTime())); const p=await getJ(id,a,b); j.columns=j.columns||p.columns; j.lines.push(...(p.lines||[])); } } return j; }
