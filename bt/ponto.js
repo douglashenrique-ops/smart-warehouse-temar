@@ -29,7 +29,7 @@
  try{
   /* filtros do gestor (ARMAZEM, ENTREGA…): lê todos; o LogTowerApp separa pelo cadastro do time */
   let F=[]; try{ F=lista(await g('filtros-usuarios?gestor=S&limit=50&q=&start=0')).map(x=>({c:x.codigo,n:x.nome})); }catch(e){} out.filtros=F; const FS=F.length?F:[{c:'',n:'(sem filtro)'}];
-  const temArm=FS.some(f=>/armaz/i.test(f.n)); /* dia a dia: só o filtro ARMAZEM, se existir */ let jaLeu=false; try{ jaLeu=localStorage.getItem('lt_dsr_ok')==='1'; }catch(e){}
+  const temArm=FS.some(f=>/armaz/i.test(f.n)); /* dia a dia: só o filtro ARMAZEM, se existir */ let jaLeu=false; try{ jaLeu=localStorage.getItem('lt_jor_ok')==='1'; }catch(e){}
   const fq=f=>f.c!==''?'&filtroUsuario='+f.c:'';
   for(const [i,m] of meses.entries()){ msg(`⏳ Ponto: mês ${m.slice(5)}/${m.slice(0,4)} (${i+1} de ${meses.length})…`);
    let cc=null; try{ const j=await g('codigos-calculo/buscar-codigo-calculo-competencia?competencia='+m+'-01&empresa=1&gestor=S&isTelaColaborador=N'); cc=j&&j.result&&j.result.codigoCalculo; }catch(e){ out.avisos.push(m+': '+e.message); }
@@ -42,12 +42,13 @@
       M.bh.push([c.numeroCadastro,c.nome,(x.bancoHoras||{}).descricao||'',s.saldoHorasInicial,s.horasPositivas,s.horasNegativas,s.saldoHorasFinal]); }); }catch(e){ out.avisos.push(m+' banco '+f.n+': '+e.message); }
    }
    /* dia a dia (DSR trabalhado): só os dias de folga e feriado. Na 1ª vez lê todos os meses; depois, só os 2 últimos */
-   if(!jaLeu||i>=meses.length-2){ msg(`⏳ Ponto: DSR de ${m.slice(5)}/${m.slice(0,4)} (${PS.length} pessoas)…`); M.dias=[]; const fila=PS.slice(); let er=0; await Promise.all([1,2,3,4].map(async()=>{ while(fila.length){ const c=fila.shift(); try{
-     const j=await g('acertoPontoColaboradorPeriodo/colaborador/'+c.id+'?codigoCalculo='+cc.codigoCalculo+'&dataFinal='+cc.fimApuracao+'&dataInicial='+cc.inicioApuracao+'&gestor=S&isTelaColaborador=N&orderby=dataApuracao'); const L=[];
-     ((j&&j.apuracao)||[]).forEach(d=>{ const h=String((d.horario||{}).descricao||''), t=/^\s*dsr/i.test(h)?'D':/descanso/i.test(h)?'S':/feriado/i.test(h)?'F':''; if(!t) return; const mk=(d.marcacoes||[]).map(x=>x.horaAcesso), st=d.situacoesApuradas||[];
+   if(!jaLeu||i>=meses.length-2){ msg(`⏳ Ponto: jornadas de ${m.slice(5)}/${m.slice(0,4)} (${PS.length} pessoas)…`); M.dias=[]; M.mar=[]; const fila=PS.slice(); let er=0; await Promise.all([1,2,3,4].map(async()=>{ while(fila.length){ const c=fila.shift(); try{
+     const j=await g('acertoPontoColaboradorPeriodo/colaborador/'+c.id+'?codigoCalculo='+cc.codigoCalculo+'&dataFinal='+cc.fimApuracao+'&dataInicial='+cc.inicioApuracao+'&gestor=S&isTelaColaborador=N&orderby=dataApuracao'); const L=[], A=[];
+     ((j&&j.apuracao)||[]).forEach(d=>{ const mx=(d.marcacoes||[]).map(x=>(x.dataAcesso>d.dataApuracao?'+':x.dataAcesso<d.dataApuracao?'-':'')+x.horaAcesso); if(mx.length) A.push([d.dataApuracao,mx,(d.situacoesApuradas||[]).some(s=>(s.situacao||{}).codigo===999)?1:0]); /* todas as marcações: intra e interjornada */
+      const h=String((d.horario||{}).descricao||''), t=/^\s*dsr/i.test(h)?'D':/descanso/i.test(h)?'S':/feriado/i.test(h)?'F':''; if(!t) return; const mk=(d.marcacoes||[]).map(x=>x.horaAcesso), st=d.situacoesApuradas||[];
       const min=st.filter(s=>/extra.*100\s*%/i.test((s.situacao||{}).descricao||'')).reduce((a,s)=>{ const q=String(s.quantidadeHoras||'').split(':'); return a+(+q[0]||0)*60+(+q[1]||0); },0);
       L.push([d.dataApuracao,t,min,mk,mk.length%2===1||(mk.length>0&&!min)||st.some(s=>(s.situacao||{}).codigo===999)?1:0]); });
-     M.dias.push([c.numeroCadastro,c.nome,L]); }catch(e){ er++; } } })); if(er){ errD+=er; out.avisos.push(m+': dias de '+er+' pessoa(s) não lidos'); if(er>PS.length/10) delete M.dias; } }
+     M.dias.push([c.numeroCadastro,c.nome,L]); M.mar.push([c.numeroCadastro,c.nome,A]); }catch(e){ er++; } } })); if(er){ errD+=er; out.avisos.push(m+': dias de '+er+' pessoa(s) não lidos'); if(er>PS.length/10){ delete M.dias; delete M.mar; } } }
    /* valor (R$) do banco de horas por pessoa: a mesma consulta do Analytics › Banco de Horas. Cada tipo traz uma parte das pessoas; junta por pessoa + banco */
    const V={}; let forma=''; for(const tp of ['SALDO_POSITIVO','SALDO_NEGATIVO','CREDITO','DEBITO']){ try{ const vis=new Set(); for(let s=0;s<20000;){ const R=await g('analytics/bancos-horas/projecoes/detalhes?competencia='+m+'-01&empresa=1&gestor=S&limit=50&orderBy=-totalHoras.saldo&q=&showFinancialValues=S&start='+s+'&tipo='+tp); const L=listaQ(R); if(!L.length&&!s&&!forma) forma=R&&typeof R==='object'?Object.keys(R).slice(0,6).join(','):typeof R; let novo=0;
       L.forEach(x=>{ const c=x.colaborador||{}, cd=c.numeroCadastro!=null?c.numeroCadastro:cp(x,'colaborador.numeroCadastro'), bc=cp(x,'bancoHoras.codigo'), k=cd+'|'+bc; if(cd==null) return; if(vis.has(k)) return; vis.add(k); novo++; const o=V[k]=V[k]||[cd,c.nome||cp(x,'colaborador.nome')||'',bc,null,null,null]; ['Pagar','Descontar','Saldo'].map(n=>cp(x,'totalHoras.valorHoras'+n)).forEach((v,i)=>{ if(v!=null&&o[3+i]==null) o[3+i]=v; }); });
@@ -63,6 +64,6 @@
  const res=`Ponto: ${Object.keys(out.meses).length} mês(es) · ${nT} totais de colaborador · ${out.oc.length} ocorrências · valores (R$) de ${Math.max(0,...Object.values(out.meses).map(M=>M.vl.length))} pessoas (${Math.round((Date.now()-t0)/1000)} s)`+(out.avisos.length?'\n⚠ '+out.avisos.slice(0,4).join('\n⚠ '):'');
  if(!(window.__ltw&&!window.__ltw.closed)){ try{ window.__ltw=window.open(B.LT+'/#carga','lt_bt'); }catch(e){} }
  /* só depois que o LogTowerApp confirmar a gravação dos dias as próximas leituras ficam curtas */
- const okD=e=>{ if(e.origin!==B.LT||!e.data||e.data.lt!=='done') return; window.removeEventListener('message',okD); if(e.data.ok&&/DSR trabalhado\(s\)/.test(e.data.msg||'')&&!errD) try{ localStorage.setItem('lt_dsr_ok','1'); }catch(x){} }; window.addEventListener('message',okD);
+ const okD=e=>{ if(e.origin!==B.LT||!e.data||e.data.lt!=='done') return; window.removeEventListener('message',okD); if(e.data.ok&&/intra\/interjornada(?! não)/.test(e.data.msg||'')&&!errD) try{ localStorage.setItem('lt_jor_ok','1'); }catch(x){} }; window.addEventListener('message',okD);
  await B.enviar('ponto',[{q:'ponto',name:'ponto_'+isoD(hoje)+'.json',text:JSON.stringify(out)}],res);
 })();
