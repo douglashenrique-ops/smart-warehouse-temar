@@ -53,14 +53,15 @@
  try{
   for(const [i,m] of fila.entries()){ const [y,mo]=m.split('-').map(Number); const ult=new Date(y,mo,0).getDate();
    B.msg(`📚 Histórico de notas · ${String(mo).padStart(2,'0')}/${y} (${i+1} de ${fila.length})\n${lin.join('\n')}\n⏳ 09.99 → ${String(mo).padStart(2,'0')}/${y}…`);
-   await hist(String(mo).padStart(2,'0')+'/'+y);
+   /* os últimos ~3 meses ainda não têm arquivo de histórico (09.99 recusa): esses saem direto da 030237, entradas e saídas (Douglas 01/01) */
+   let rot='091000000000'; try{ await hist(String(mo).padStart(2,'0')+'/'+y); }catch(e){ if(!/hist[óo]rico n[ãa]o existe|n[ãa]o permite gera/i.test(e.message)) throw e; rot='030237000000'; }
    for(const [nt,tp,nm] of [['NE','E','entradas'],['NS','S','saídas']]){ if(feitos.has(m+tp)) continue;
-    B.msg(`📚 Histórico de notas · ${String(mo).padStart(2,'0')}/${y} (${i+1} de ${fila.length})\n${lin.join('\n')}\n⏳ 09.10 ${nm}…`);
-    let d; try{ d=resume(await gen('091000000000',P(nt,br(y,mo,1),br(y,mo,ult))),m,tp); }catch(e){ if(/nenhuma/i.test(e.message)) d={v:1,m,tp,at:new Date().toISOString(),n:0,it:0,N:[],SK:{}}; else throw new Error(String(mo).padStart(2,'0')+'/'+y+' '+nm+': '+e.message); }
+    B.msg(`📚 Histórico de notas · ${String(mo).padStart(2,'0')}/${y} (${i+1} de ${fila.length})\n${lin.join('\n')}\n⏳ ${rot==='030237000000'?'030237':'09.10'} ${nm}…`);
+    let d; try{ d=resume(await gen(rot,P(nt,br(y,mo,1),br(y,mo,ult))),m,tp); d.rot=rot==='030237000000'?'030237':'09.10'; }catch(e){ if(/nenhuma/i.test(e.message)) d={v:1,m,tp,at:new Date().toISOString(),n:0,it:0,N:[],SK:{}}; else throw new Error(String(mo).padStart(2,'0')+'/'+y+' '+nm+': '+e.message); }
     B.msg(`📚 Histórico de notas · ${String(mo).padStart(2,'0')}/${y}\n${lin.join('\n')}\n⏳ gravando ${nm} no LogTowerApp (${d.N.length.toLocaleString('pt-BR')} notas)…`);
     await envia([{q:'nfh',name:'nfh_'+m+'_'+tp+'.json',text:JSON.stringify(d)}],'Histórico de notas '+m+' '+nm);
     feitos.add(m+tp); localStorage.setItem(OK,JSON.stringify([...feitos]));
-    lin.push(`✓ ${String(mo).padStart(2,'0')}/${y} ${nm}: ${d.N.length.toLocaleString('pt-BR')} notas · ${d.it.toLocaleString('pt-BR')} itens`); } }
+    lin.push(`✓ ${String(mo).padStart(2,'0')}/${y} ${nm} (${d.rot}): ${d.N.length.toLocaleString('pt-BR')} notas · ${d.it.toLocaleString('pt-BR')} itens`); } }
   B.msg(`✓ Histórico de notas gravado (${Math.round((Date.now()-t0)/60000)} min)\n${lin.join('\n')}`,'#22c55e');
  }catch(e){ B.msg(`⚠ Histórico de notas parou: ${e.message}\n${lin.join('\n')}\nClique de novo no botão: ele continua de onde parou.`,'#ef4444'); }
  finally{ window.__ltNfhRodando=0; }
