@@ -24,7 +24,8 @@
  const cp=(o,k)=>{ if(!o) return null; if(o[k]!=null) return o[k]; return k.split('.').reduce((a,p)=>a==null?null:a[p],o); };
  const pag=async u=>{ const out=[]; for(let s=0;s<20000;s+=50){ const L=lista(await g(u+(u.includes('?')?'&':'?')+'limit=50&start='+s)); out.push(...L); if(L.length<50) break; } return out; };
  const hoje=new Date(), isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
- const meses=[]; for(let d=new Date(2026,0,1); d<=hoje; d=new Date(d.getFullYear(),d.getMonth()+1,1)) meses.push(d.getFullYear()+'-'+pad(d.getMonth()+1));
+ /* mês fechado não muda: lê só o mês anterior e o atual (em janeiro: dezembro e janeiro). Os meses antigos já estão no LogTowerApp e continuam lá (Douglas 01/01/2027) */
+ const meses=[]; for(let d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1); d<=hoje; d=new Date(d.getFullYear(),d.getMonth()+1,1)) meses.push(d.getFullYear()+'-'+pad(d.getMonth()+1));
  let errD=0; const t0=Date.now(); const out={v:2,at:new Date().toISOString(),de:'2026-01-01',ate:isoD(hoje),filtros:[],meses:{},oc:[],avisos:[]};
  try{
   /* filtros do gestor (ARMAZEM, ENTREGA…): lê todos; o LogTowerApp separa pelo cadastro do time */
