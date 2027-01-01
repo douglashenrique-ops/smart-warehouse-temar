@@ -7692,8 +7692,9 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
   let itens; try{ itens=await paItens(); }catch(e){ itens=[]; }
   const byId=Object.fromEntries(doc.itens.map(x=>[x.id,x]));
   const vivos=new Set(itens.map(x=>x.id));
+  const prazoDef=()=>{ const d=new Date(); d.setDate(d.getDate()+3); return d.toISOString().slice(0,10); };
   itens.forEach(it=>{ const ex=byId[it.id]; if(ex){ ex.indicador=it.indicador; ex.pilar=it.pilar; ex.valorTxt=it.valorTxt; ex.texto=ex.textoEd||it.texto; ex.go=it.go; if(!ex.reuniao) ex.reuniao=it.reuniao; }
-    else doc.itens.push(Object.assign({status:'pendente'},it)); });
+    else doc.itens.push(Object.assign({status:'pendente',prazo:prazoDef(),copia:'Guilherme Gonçalves'},it)); });
   doc.itens=doc.itens.filter(x=>vivos.has(x.id)||x.status!=='pendente');
   try{ await Store.set(key,doc); }catch(e){}
   const pend=doc.itens.filter(x=>x.status==='pendente'), aprov=doc.itens.filter(x=>x.status==='aprovado'), env=doc.itens.filter(x=>x.status==='enviado'), ign=doc.itens.filter(x=>x.status==='ignorado');
@@ -7703,16 +7704,18 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
       <span class="pill" style="margin-left:8px">${esc(it.pilar)}</span></div>
       <b style="color:${CK_R}">${esc(it.valorTxt)}</b>
     </div>
-    <textarea class="paTxt" data-patxt="${esc(it.id)}" rows="5" style="width:100%;margin-top:8px;font:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;color:inherit" ${it.status!=='pendente'?'disabled':''}>${esc(it.texto)}</textarea>
+    <textarea class="paTxt" data-patxt="${esc(it.id)}" rows="5" style="width:100%;margin-top:8px;font:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;color:inherit" ${it.status==='enviado'?'disabled':''}>${esc(it.texto)}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
-      <label class="note">Reunião <input type="text" data-pareu="${esc(it.id)}" value="${esc(it.reuniao||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit;min-width:260px" ${it.status!=='pendente'?'disabled':''}></label>
+      <label class="note">Reunião <input type="text" data-pareu="${esc(it.id)}" value="${esc(it.reuniao||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit;min-width:260px" ${it.status==='enviado'?'disabled':''}></label>
+      <label class="note">Em cópia <input type="text" data-pacopia="${esc(it.id)}" value="${esc(it.copia||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit;min-width:160px" ${it.status==='enviado'?'disabled':''}></label>
+      <label class="note">Prazo <input type="date" data-paprazo="${esc(it.id)}" value="${esc(it.prazo||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit" ${it.status==='enviado'?'disabled':''}></label>
       ${it.status==='pendente'?`<button class="primary" data-paok="${esc(it.id)}">✓ Aprovar</button><button data-paig="${esc(it.id)}">Ignorar hoje</button>`
-       :it.status==='aprovado'?`<span class="pill" style="color:${CK_G}">Aprovado · aguardando subir no SAVI</span><button data-pavolta="${esc(it.id)}">↺ Reabrir</button>`
+       :it.status==='aprovado'?`<span class="pill" style="color:${CK_G}">Aprovado · aguardando subir no SAVI</span><button data-paenv="${esc(it.id)}">✓ Marcar enviado</button><button data-pavolta="${esc(it.id)}">↺ Reabrir</button>`
        :it.status==='enviado'?`<span class="pill" style="color:${CK_G}">Enviado ao SAVI ✓</span>`
        :`<span class="pill">Ignorado hoje</span><button data-pavolta="${esc(it.id)}">↺ Reabrir</button>`}
     </div>
   </div>`;
-  el.innerHTML=`<div class="toolbar"><b>📋 Planos de Ação do Dia</b><span class="note">${brDate(hj)} · 1 plano sugerido por indicador fora da meta · aprove aqui; a subida no SAVI ainda é feita por fora até o treino ficar pronto</span><span style="flex:1"></span><button id="paRe">↻ Recalcular</button></div>
+  el.innerHTML=`<div class="toolbar"><b>📋 Planos de Ação do Dia</b><span class="note">${brDate(hj)} · 1 plano sugerido por indicador fora da meta · aprove, depois clique em Atualização para copiar o comando e eu abro no SAVI</span><span style="flex:1"></span><button id="paEnv"${aprov.length?' class="primary"':' disabled'}>📤 Atualização (enviar ${aprov.length||''} ao SAVI)</button><button id="paRe">↻ Recalcular</button></div>
   ${!doc.itens.length?'<div class="empty"><b>Nenhum indicador fora da meta hoje 🎉</b>Nada pendente de plano de ação.</div>':''}
   ${pend.length?`<div class="note" style="margin:4px 0 8px">Pendentes de aprovação (${pend.length})</div>${pend.map(card).join('')}`:''}
   ${aprov.length?`<div class="note" style="margin:16px 0 8px">Aprovados, aguardando subir no SAVI (${aprov.length})</div>${aprov.map(card).join('')}`:''}
@@ -7721,11 +7724,23 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
   $$('[data-pago]').forEach(a=>a.onclick=()=>go(a.dataset.pago.split('|')[0]));
   $$('[data-patxt]').forEach(t=>t.oninput=()=>{ const it=doc.itens.find(x=>x.id===t.dataset.patxt); if(it) it.textoEd=t.value; });
   $$('[data-pareu]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.pareu); if(it) it.reuniao=i.value; });
+  $$('[data-pacopia]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.pacopia); if(it) it.copia=i.value; });
+  $$('[data-paprazo]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.paprazo); if(it) it.prazo=i.value; });
   const sv=async()=>{ try{ await Store.set(key,doc); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } };
-  $$('[data-paok]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paok); if(!it) return; const t=$(`[data-patxt="${it.id}"]`), r=$(`[data-pareu="${it.id}"]`); it.texto=(t&&t.value)||it.texto; it.reuniao=(r&&r.value)||it.reuniao; if(!it.reuniao){ toast('Escolha a reunião antes de aprovar',3000); return; } it.status='aprovado'; it.aprovadoEm=new Date().toISOString(); it.aprovadoPor=(ME&&(ME.nome||ME.email))||''; await sv(); toast('Aprovado ✓'); renderPaDia(); });
+  $$('[data-paok]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paok); if(!it) return; const t=$(`[data-patxt="${it.id}"]`), r=$(`[data-pareu="${it.id}"]`), c=$(`[data-pacopia="${it.id}"]`), p=$(`[data-paprazo="${it.id}"]`); it.texto=(t&&t.value)||it.texto; it.reuniao=(r&&r.value)||it.reuniao; it.copia=(c&&c.value)||it.copia; it.prazo=(p&&p.value)||it.prazo; if(!it.reuniao){ toast('Escolha a reunião antes de aprovar',3000); return; } it.status='aprovado'; it.aprovadoEm=new Date().toISOString(); it.aprovadoPor=(ME&&(ME.nome||ME.email))||''; await sv(); toast('Aprovado ✓'); renderPaDia(); });
   $$('[data-paig]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paig); if(!it) return; it.status='ignorado'; await sv(); renderPaDia(); });
   $$('[data-pavolta]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.pavolta); if(!it) return; it.status='pendente'; delete it.aprovadoEm; delete it.aprovadoPor; await sv(); renderPaDia(); });
+  $$('[data-paenv]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paenv); if(!it) return; it.status='enviado'; it.enviadoEm=new Date().toISOString(); it.enviadoPor=(ME&&(ME.nome||ME.email))||''; await sv(); renderPaDia(); });
   const re=$('#paRe'); if(re) re.onclick=()=>renderPaDia();
+  const ev=$('#paEnv'); if(ev) ev.onclick=()=>{
+    const L=doc.itens.filter(x=>x.status==='aprovado'); if(!L.length) return;
+    const txt='Abra no Gestão Savi (web.gestaosavi.com.br) os planos de ação abaixo (1 por item), como fizemos no teste anterior. Para cada um: Reunião conforme indicado; Referência da reunião: a mais recente disponível; Pilar: DPO · conforme indicado; Ferramenta de gestão: Plano de Ação. Depois me avisa pra eu marcar como enviado aqui no LogTower.\n\n'
+      +L.map((it,i)=>`${i+1}) Reunião: ${it.reuniao}\n   Pilar: DPO · ${it.pilar}\n   Bloco/Item PEX: ${it.indicador} — ${it.valorTxt}\n   Responsável: Douglas Henrique\n   Em cópia: ${it.copia||''}\n   Prazo: ${brDate(it.prazo||prazoDef())}\n   Indicador: ${it.indicador}\n   Ação: ${it.texto}`).join('\n\n')
+      +'\n\nAssim que cada um estiver aberto, me diga para eu marcar "enviado" no LogTower.';
+    const done=()=>toast(`Comando copiado (${L.length} plano${L.length>1?'s':''}) — cole numa conversa comigo ✓`,4000);
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast('Não consegui copiar automaticamente'); } ta.remove(); });
+    else{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast('Não consegui copiar automaticamente'); } ta.remove(); }
+  };
 }
 
 async function renderKpEfo(){ const el=$('#v-kp-efo');
