@@ -5134,7 +5134,7 @@ function demVolMes(rv,c,m){ const R=demVolDe(rv,m.slice(0,4)); const x=R&&R[c]; 
 /* venda real = saídas da 02.05.01 nas operações de venda (as mesmas do Giro), caixas × fator hecto → hl. Só Palmas tem as saídas no LogTower */
 async function demVendaLoad(ano,opsL){ S.demVnd=S.demVnd||{}; const ops=new Set((opsL&&opsL.length?opsL:agCfg().opsSaida).map(String)), ck=ano+'|'+[...ops].sort().join(','); if(S.demVnd[ck]) return S.demVnd[ck]; const hoje=todayStr().slice(0,7), fh=demFhMap(); const allOps={};
   const ms=[]; for(let i=1;i<=12;i++){ const m=ano+'-'+String(i).padStart(2,'0'); if(m<=hoje) ms.push(m); }
-  const docs=await Promise.all(ms.map(m=>Store.get('movs/'+m).catch(()=>null))); const E={}, has={}, semF=new Set();
+  const docs=await Promise.all(ms.map(m=>Store.get('movs/'+m).catch(()=>null))); /* meses sem a 02.05.01 (jan–mai/2026): venda pelas notas de saída do histórico, em caixas */ if(docs.some(d=>!d||!d.saidas)){ const V=await Store.get('vendas/'+ano).catch(()=>null); ms.forEach((m,i)=>{ if((!docs[i]||!docs[i].saidas)&&V&&V.m&&V.m[m]) docs[i]={saidas:Object.fromEntries(Object.entries(V.m[m]).map(([op,o])=>[op,Object.fromEntries(Object.entries(o).map(([c,q])=>[c,{'01':q}]))]))}; }); } const E={}, has={}, semF=new Set();
   docs.forEach((d,i)=>{ const m=ms[i]; if(!d||!d.saidas) return; has[m]=true; for(const op in d.saidas){ for(const c in d.saidas[op]) for(const dd in d.saidas[op][c]) allOps[op]=(allOps[op]||0)+(+d.saidas[op][c][dd]||0); if(!ops.has(op)) continue; for(const c in d.saidas[op]){ let q=0; for(const dd in d.saidas[op][c]) q+=+d.saidas[op][c][dd]||0; if(!q) continue; const f=fh[c]; if(!f){ semF.add(c); continue; } const o=E[c]=E[c]||{}; o[m]=(o[m]||0)+q*f; } } });
   return S.demVnd[ck]={E,has,ms,semF:[...semF],parc:hoje,ops:[...ops],allOps}; }
 function demFhMap(){ const M=Object.assign({},S.demFhX||{}); (S.rows||[]).forEach(r=>{ if(r.fh>0) M[String(r.c)]=r.fh; }); return M; }
@@ -8842,9 +8842,9 @@ async function renderCeGest(){ const el=$('#v-ce-gest'); const tk=S.cgTk=(S.cgTk
 /* ---------- WQI · quebras e perdas do armazém (op. 108 do 030237, motivo = cliente) — espelho do BI Prejuízo ---------- */
 async function qbImport(files){ const add={}; let n=0;
   for(const f of files){ const rows=Papa.parse(String(f.text||'').replace(/^﻿/,''),{delimiter:';',skipEmptyLines:true}).data; const hi=findHeader(rows,['nota','status','qtde']); if(hi<0) continue;
-    const h=rows[hi].map(norm), c=k=>h.findIndex(x=>x===k||x.startsWith(k)); const iO=c('operacao'),iD=c('dt. operacao'),iE=c('emissao'),iN=c('nota'),iS=c('status'),iC=c('cliente'),iNm=c('nome'),iP=c('produto'),iQ=c('qtde'),iT=c('total');
+    const h=rows[hi].map(norm), c=k=>h.findIndex(x=>x===k||x.startsWith(k)); const iO=c('operacao'),iD=c('dt. operacao'),iE=c('emissao'),iN=c('nota'),iS=c('status'),iC=c('cliente'),iNm=c('nome'),iP=c('produto'),iQ=c('qtde'),iT=c('total'),iU=c('unidade');
     for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; if(iO>=0&&String(+codeKey(r[iO])||'')!=='108') continue; const dt=isoDate(r[iD])||isoDate(r[iE]); const p=codeKey(r[iP]); if(!dt||!p) continue;
-      const nf=String(r[iN]??'').replace(/\D/g,'').replace(/^0+/,''); const k=nf+'|'+p; const m=dt.slice(0,7); (add[m]=add[m]||{})[k]=[dt,nf,codeKey(r[iC]),String(r[iNm]??'').trim(),p,pjN(r[iQ]),pjN(r[iT]),String(r[iS]??'').trim().toUpperCase()]; n++; } }
+      const nf=String(r[iN]??'').replace(/\D/g,'').replace(/^0+/,''); const k=nf+'|'+p; const m=dt.slice(0,7); (add[m]=add[m]||{})[k]=[dt,nf,codeKey(r[iC]),String(r[iNm]??'').trim(),p,pjUn(p,pjN(r[iQ]),iU>=0?r[iU]:''),pjN(r[iT]),String(r[iS]??'').trim().toUpperCase()]; n++; } }
   for(const [m,L] of Object.entries(add)){ let d=null; try{ d=await Store.get('prej/qb/'+m); }catch(e){} const rows=Object.assign({},(d&&d.rows)||{},L); await Store.set('prej/qb/'+m,{m,at:new Date().toISOString(),rows}); }
   S.qbD=null; return n.toLocaleString('pt-BR')+' itens em '+Object.keys(add).length+' mês(es)'; }
 async function renderWQuebra(){ const el=$('#v-w-quebra'); el.innerHTML='<div class="empty"><b>Calculando o WQI…</b></div>';
@@ -9984,12 +9984,14 @@ const PJ_COR=['#3b82f6','#f97316','#a855f7','#22c55e','#eab308','#ec4899','#14b8
 const pjN=x=>{ if(typeof x==='number') return isFinite(x)?x:0; const t=String(x??'').trim(); const v=parseFloat(t.replace(/-$/,'').replace(/\./g,'').replace(',','.')); return isNaN(v)?0:(/-$/.test(t)?-v:v); };
 const pjRS=v=>(v<0?'−':'')+'R$ '+Math.abs(Math.round(v||0)).toLocaleString('pt-BR'), pjR2=v=>(v<0?'−':'')+'R$ '+Math.abs(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pjC2=v=>Math.round((v||0)*100)/100;
-/* a 03.02.37 traz a quantidade em unidades: hecto = unidades ÷ fator da caixa × fator hecto da caixa (01.11) */
-function pjHl(c,q,d){ const p=((S.masters.pal&&S.masters.pal.data)||{})[c]; const fh=p?+p[3]||0:0; if(!fh) return 0; const k=((S.masters.skus&&S.masters.skus.data)||{})[c]; let f=k&&+k.f||0; if(!f){ const m=String((p&&p[2])||d||'').match(/C\/?\s*0?(\d{1,2})\b/i); f=m?+m[1]:1; } return Math.abs(q)*fh/f; }
+/* a 03.02.37 mistura unidade, caixa e dúzia na mesma operação (coluna Unidade): na importação tudo vira unidade; hecto = unidades ÷ fator da caixa × fator hecto da caixa (01.11) */
+function pjFat(c,d){ const k=((S.masters.skus&&S.masters.skus.data)||{})[c]; if(k&&+k.f) return +k.f; const p=((S.masters.pal&&S.masters.pal.data)||{})[c]; const m=String((p&&p[2])||d||'').match(/C\/?\s*0?(\d{1,2})\b/i); return m?+m[1]:1; }
+const pjUn=(c,q,u,d)=>/^(cx|dz)$/i.test(String(u||'').trim())?q*pjFat(c,d):q;
+function pjHl(c,q,d){ const p=((S.masters.pal&&S.masters.pal.data)||{})[c]; const fh=p?+p[3]||0:0; return fh?Math.abs(q)*fh/pjFat(c,d):0; }
 function pjParse(rows){ const hi=findHeader(rows,['nota','status','qtde']); if(hi<0) return null; const h=rows[hi].map(norm), c=k=>h.findIndex(x=>x===k||x.startsWith(k)), eq=k=>h.indexOf(k);
-  const iO=c('operacao'),iV=h.findIndex(x=>/^(cod\.? ?)?vendedor/.test(x)),iD=c('dt. operacao'),iE=c('emissao'),iN=eq('nota'),iSe=eq('serie'),iS=eq('status'),iP=eq('produto'),iDs=c('descri'),iQ=eq('qtde'),iT=eq('total'); if(iO<0||iN<0||iP<0) return null;
+  const iO=c('operacao'),iV=h.findIndex(x=>/^(cod\.? ?)?vendedor/.test(x)),iD=c('dt. operacao'),iE=c('emissao'),iN=eq('nota'),iSe=eq('serie'),iS=eq('status'),iP=eq('produto'),iDs=c('descri'),iU=eq('unidade'),iQ=eq('qtde'),iT=eq('total'); if(iO<0||iN<0||iP<0) return null;
   const out={}; let n=0; for(let i=hi+1;i<rows.length;i++){ const r=rows[i]; if(!r) continue; const op=String(+codeKey(r[iO])||''); if(!['102','108','351'].includes(op)) continue; const dt=isoDate(r[iD])||isoDate(r[iE]), p=codeKey(r[iP]); const nf=String(r[iN]??'').replace(/\D/g,'').replace(/^0+/,''); if(!dt||!p||!nf) continue;
-    const se=iSe>=0?codeKey(r[iSe]):'', vd=iV>=0?((String(r[iV]??'').match(/\d+/)||[''])[0].replace(/^0+/,'')):''; const k=[op,nf,se,p].join('|'), m=dt.slice(0,7); const M=out[m]=out[m]||{}; const q=Math.abs(pjN(r[iQ])), v=Math.abs(pjN(r[iT])); n++;
+    const se=iSe>=0?codeKey(r[iSe]):'', vd=iV>=0?((String(r[iV]??'').match(/\d+/)||[''])[0].replace(/^0+/,'')):''; const k=[op,nf,se,p].join('|'), m=dt.slice(0,7); const M=out[m]=out[m]||{}; const q=pjUn(p,Math.abs(pjN(r[iQ])),iU>=0?r[iU]:'',r[iDs]), v=Math.abs(pjN(r[iT])); n++;
     if(M[k]){ M[k][7]+=q; M[k][8]=pjC2(M[k][8]+v); } else M[k]=[dt,op,nf,se,vd,p,String(r[iDs]??'').trim(),q,v,String(r[iS]??'').trim().toUpperCase()]; }
   return {out,n,temV:iV>=0}; }
 /* tabs = lista de tabelas já lidas · só entram baixas de 2027 em diante (2026 fica no histórico resumido) */
