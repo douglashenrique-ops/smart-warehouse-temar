@@ -982,14 +982,19 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
   <a data-v="pd" data-g="Padrões" title="Pilares"><span class="ic">📑</span><span class="lb">Pilares</span></a>
   </div>
   </div>
+  <div class="ng" data-g="Fiscal">
+  <button type="button" class="ngh" title="Fiscal"><span class="ngi" style="background:linear-gradient(135deg,#fbbf24,#b45309)"><i class="ti ti-file-invoice" aria-hidden="true"></i></span><span class="lb ngn">Fiscal</span></button>
+  <div class="ngs">
+  <a data-v="nfh" data-g="Fiscal" title="Notas fiscais de entrada e saída (histórico 09.10)"><span class="ic">🧾</span><span class="lb">Notas fiscais</span></a>
+  <a data-v="ce-nf" data-g="Fiscal" title="Notas fora (HBNFE × Promax)"><span class="ic">📥</span><span class="lb">Notas fora</span></a>
+  </div>
+  </div>
   <div class="ng" data-g="Conciliação estoque">
   <button type="button" class="ngh" title="Conciliação estoque"><span class="ngi" style="background:linear-gradient(135deg,#34d399,#047857)"><i class="ti ti-scale" aria-hidden="true"></i></span><span class="lb ngn">Conciliação estoque</span><i class="ti ti-chevron-right ngc" aria-hidden="true"></i></button>
   <div class="ngs">
   <a data-v="ce" data-g="Conciliação estoque" title="Depósitos"><span class="ic">🏷️</span><span class="lb">Depósitos</span></a>
   <a data-v="ce-gest" data-g="Conciliação estoque" title="Gestão do estoque (diferença, justificativa, valor)"><span class="ic">📊</span><span class="lb">Gestão do estoque</span></a>
   <a data-v="ce-csg" data-g="Conciliação estoque" title="Consignação · depósito 4 (02.05.02 × 03.03.10.13)"><span class="ic">🤝</span><span class="lb">Consignação · dep. 4</span></a>
-  <a data-v="ce-nf" data-g="Conciliação estoque" title="Notas fora (HBNFE × Promax)"><span class="ic">📥</span><span class="lb">Notas fora (HBNFE × Promax)</span></a>
-  <a data-v="nfh" data-g="Conciliação estoque" title="Notas fiscais de entrada e saída (histórico 09.10)"><span class="ic">🧾</span><span class="lb">Notas fiscais</span></a>
   <a data-v="ce-mpd" data-g="Conciliação estoque" title="Gestão de mapas - MPD (03.03.12)"><span class="ic">🗺️</span><span class="lb">Gestão de mapas · MPD</span></a>
   <a data-v="cs" data-g="Conciliação estoque" title="Carta de Saldo"><span class="ic">🍾</span><span class="lb">Carta de Saldo</span></a>
   <a data-v="csa" data-g="Conciliação estoque" title="Assinatura da carta de saldo"><span class="ic">✍️</span><span class="lb">Assinatura da carta de saldo</span></a>
@@ -9427,6 +9432,9 @@ async function nfPedImport(texts,fromIt){ const M={}; let n=0; for(const t of te
 async function nfPend(){ const D=await nfLoad(true); const IT=D.IT||{}, PD=D.PD||{}; return nfRows(D).filter(x=>x.em>=D.cfg.ini&&x.sit!=='canc'&&((['fora','tr','trat'].includes(x.sit)&&!IT[x.ch])||(x.g==='amb'&&!((PD[x.ch]||[])[1])&&!(PD[x.ch]||[])[4]))).map(x=>[x.ch,(D.HB[x.ch]||[])[10]||'',x.em.slice(0,7)]); }
 async function nfLoad(force){ if(S.nf&&!force) return S.nf; const [hb,px,tr,cfg,mt,its,pds]=await Promise.all([Store.list('nfora/hb').catch(()=>[]),Store.list('nfora/px').catch(()=>[]),Store.get('nfora/trat').catch(()=>null),Store.get('nfora/cfg').catch(()=>null),Store.get('nfora/meta').catch(()=>null),Store.list('nfora/it').catch(()=>[]),Store.list('nfora/ped').catch(()=>[])]);
   const HB={}, PX={}, IT={}, PD={}; (its||[]).forEach(d=>d&&d.r&&Object.assign(IT,d.r)); (pds||[]).forEach(d=>d&&d.r&&Object.assign(PD,d.r)); (hb||[]).forEach(d=>d&&d.r&&Object.assign(HB,d.r)); (px||[]).forEach(d=>d&&d.r&&Object.assign(PX,d.r));
+  /* as notas de entrada das Notas fiscais (histórico 09.10/030237, todas as operações) também valem como "lançada no Promax" (Douglas 01/01/2027) */
+  try{ const ini=((cfg&&cfg.ini)||'2026-10-01').slice(0,7); const ix=S.nfhIdx||(S.nfhIdx=(await Store.get('nfh/idx'))||{m:{}}); const ms=Object.keys(ix.m||{}).filter(m=>m>=ini&&(ix.m[m]||{}).E);
+    for(const L of await Promise.all(ms.map(m=>nfhMes(m,'E').catch(()=>[])))) L.forEach(n=>{ const ch=nfDg(n[9]); if(ch.length!==44||ch.slice(6,20)===NF_CNPJ||PX[ch]||/^C$/i.test(n[5])) return; PX[ch]=[n[3],n[0],n[1]||n[2],n[6],n[7],n[10]]; }); }catch(e){ console.warn('nfh→notas fora',e); }
   try{ await fpLoad(); }catch(e){}
   return S.nf={HB,PX,IT,PD,tr:(tr&&tr.n)||{},cfg:Object.assign({ini:'2026-10-01',lt:3},cfg||{}),mt:mt||{}}; }
 /* prazo de trânsito: Ambev = tempo de viagem da fábrica (Farol · Tempos de viagem); demais = prazo padrão */
@@ -10466,7 +10474,7 @@ function balDet(a,cols,val,cell){ const A=BAL_AT.find(x=>x[0]===a), ME=S.ui.balM
     <tr><td class="l note">Acumulado</td>${accs.map(v=>cell(v)).join('')}<td></td></tr></tbody></table></div><div style="height:220px;margin-top:10px"><canvas id="chBalD"></canvas></div></div>`; }
 
 /* ===================== Gestão de Acessos ===================== */
-const AC_CAT={'Cockpit':'Operacional','Estoque e ocupação':'Operacional','Layout do armazém':'Operacional','Giro e saídas':'Operacional','Abastecimento':'Operacional','Validade':'Operacional','KPIs do Armazém':'Gestão','Prejuízo':'Gestão','Atendimento':'Gestão','Remuneração':'Gestão','Gestão de Pessoas':'Administrativo','Cadastros e config.':'Administrativo','Conciliação estoque':'Controle','Book DPO':'Controle','Padrões':'Controle','Celular':'Celular'};
+const AC_CAT={'Cockpit':'Operacional','Estoque e ocupação':'Operacional','Layout do armazém':'Operacional','Giro e saídas':'Operacional','Abastecimento':'Operacional','Validade':'Operacional','KPIs do Armazém':'Gestão','Prejuízo':'Gestão','Atendimento':'Gestão','Remuneração':'Gestão','Gestão de Pessoas':'Administrativo','Cadastros e config.':'Administrativo','Fiscal':'Controle','Conciliação estoque':'Controle','Book DPO':'Controle','Padrões':'Controle','Celular':'Celular'};
 const AC_CATS=[['Operacional','ti-settings-2'],['Gestão','ti-chart-bar'],['Administrativo','ti-users'],['Controle','ti-shield-check'],['Celular','ti-device-mobile']];
 const AC_CEL=[['cel-icc','Duplo check (reconferência)'],['cel-rec','Recontagem de estoque'],['cel-fm','Formando Motorista']];
 const AC_SENS=['gp-adv','rm-var','rm-ppr','rm-premios','users','carga'];
@@ -10480,7 +10488,7 @@ function acMk(b,o){ const p={}; acAreas().forEach(a=>a.vs.forEach(([v])=>p[v]=b)
 // nome, ícone, cor, papel fixo (app próprio), modelo padrão
 const AC_FN=[
  ['Gerente','ti-crown','#f59e0b','',()=>acMk(2)],
- ['Supervisor','ti-users-group','#8b5cf6','',()=>acMk(1,{'Cockpit':2,'Validade':2,'KPIs do Armazém':2,'Conciliação estoque':2,'Abastecimento':2,'Celular':2,'cel-fm':0,escala:2,'gp-fer':2,'gp-dsr':2,'gp-jor':2,'gp-he':2,'gp-abs':2,'gp-adv':0,vales:2,'pj-cam':2,'Remuneração':0,'Cadastros e config.':0})],
+ ['Supervisor','ti-users-group','#8b5cf6','',()=>acMk(1,{'Cockpit':2,'Validade':2,'KPIs do Armazém':2,'Conciliação estoque':2,'Fiscal':2,'Abastecimento':2,'Celular':2,'cel-fm':0,escala:2,'gp-fer':2,'gp-dsr':2,'gp-jor':2,'gp-he':2,'gp-abs':2,'gp-adv':0,vales:2,'pj-cam':2,'Remuneração':0,'Cadastros e config.':0})],
  ['Encarregado','ti-helmet','#a78bfa','',()=>acMk(1,{'KPIs do Armazém':2,'Celular':2,'cel-fm':0,'gp-adv':0,vales:2,'Remuneração':0,'Cadastros e config.':0})],
  ['Controle','ti-shield-check','#22c55e','',()=>acMk(2,{'Remuneração':0,'Gestão de Pessoas':1,'gp-adv':0,users:0,carga:0,'Celular':0})],
  ['Supervisor distribuição','ti-truck','#3b82f6','',()=>acMk(0,{cockpit:1,'KPIs do Armazém':1,'Abastecimento':1,vales:2,vga:1,'pj-cam':2})],
