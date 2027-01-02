@@ -5264,7 +5264,7 @@ async function renderDpoTor(){ const el=$('#v-dpo-tor'); if(!el.innerHTML.trim()
     let tq; $('#torQ').oninput=e=>{ clearTimeout(tq); tq=setTimeout(async()=>{ U.q=e.target.value; await renderDpoTor(); const n=$('#torQ'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },350); };
     $('#torImp').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}); const o=torParse(XLSX,wb); if(!o.tors.length) throw new Error('não achei as abas da TOR'); o.src=f.name; await Store.set('dpo/tor',o); S.tor=null; toast(`TOR importada: ${o.resumo.length} reuniões, ${o.tors.length} abas`); renderDpoTor(); }catch(err){ toast('Não importou: '+(err.message||err),6000); } };
     return; }
-  const t=sel.t||{}, r=sel.r; const ms=torMeses(); const hj=todayStr(); const m=ms.includes(U.m)?U.m:(+hj.slice(8)<=5&&/mensal|mpr/i.test(r.freq+' '+r.nome)?ms[1]:ms[0]); U.m=m; const tab=U.tab||'kpi';
+  const t=sel.t||{}, r=sel.r; const ms=torMeses(); const hj=todayStr(); const m=ms.includes(U.m)?U.m:(+hj.slice(8)<=5?ms[1]:ms[0]); U.m=m; const tab=U.tab||'kpi';
   const K=await torKpis(m); if(curView()!=='dpo-tor') return;
   const IND=(t.ind||[]).map(i=>{ const hdr=!i.area&&/^[A-ZÁÉÍÓÚÇ ]+$/.test(i.nome); return {...i,hdr,ks:hdr?[]:torKey(i.nome)}; });
   const card=(i)=>{ if(i.hdr) return `<div style="grid-column:1/-1;font-weight:800;margin-top:6px;color:var(--text-muted)">${esc(i.nome)}</div>`;
