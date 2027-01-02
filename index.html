@@ -7604,9 +7604,16 @@ async function renderCockpit(){ const el=$('#v-cockpit'); if(Store.mode==='init'
   const pr=$('#ckPr'); if(pr) pr.onclick=()=>copyNodeImg($('#ckCap'));
 }
 
-/* ===== Planos de Ação do Dia (v1: 1 sugestão por indicador fora da meta; ainda sobe no SAVI por fora, manualmente) ===== */
+/* ===== Planos de Ação do Dia (v2: já nasce apontando causa/responsável, não genérico) ===== */
+const PA_GRUPO_DIST=['Wallison Mendes','Fagner Felipe','Erick']; const PA_COPIA_PADRAO='Guilherme Gonçalves';
+function paCopia(resp){ return PA_GRUPO_DIST.includes(resp)?PA_GRUPO_DIST.filter(x=>x!==resp).concat(PA_COPIA_PADRAO).join(', '):PA_COPIA_PADRAO; }
+const PA_RESP_EFC={'pendencia financeira':'Fagner Felipe','problema nf devolucao':'Fagner Felipe','carga chao - conferencia':'Douglas Henrique',
+  'recarga - nao classificada na roteirizacao':'Wallison Mendes','caminhao recolha':'Wallison Mendes','chopp carregado em spot':'Heitor','footprint':'Wallison Mendes','pedido retira':'Wallison Mendes'};
+const PA_RESP_EFD={'footprint':'Wallison Mendes'};
+function paResp(area,motivo){ const n=motivo?norm(motivo):''; if(n){ const tab=area==='efd'?PA_RESP_EFD:PA_RESP_EFC; if(tab[n]) return tab[n]; if(/carga virada|absente|caminhao quebrado/.test(n)) return 'Wallison Mendes'; } return 'Douglas Henrique'; }
+function paSlug(s){ return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
 async function paItens(){
-  await Promise.all([kpLoad(false,true),esLoad()]); const M=S.kpCfg.meta;
+  await Promise.all([kpLoad(false,true),esLoad(),kjLoad()]); const M=S.kpCfg.meta;
   const [ce,dpo,val]=await Promise.all([ckCe(),ckDpo(),ckVal()]);
   const hojeS=todayStr();
   const maps=kpMaps().filter(o=>o.rota&&!o.ng);
@@ -7620,31 +7627,49 @@ async function paItens(){
   let qlp=null; try{ if(S.esDoc){ const {rows}=eqData(); const T=rows.reduce((a,r)=>({mt:a.mt+r.mt,pos:a.pos+r.pos}),{mt:0,pos:0}); qlp=T.pos-T.mt; } }catch(e){}
   const pc=v=>v==null?null:(Math.round(v*1000)/10).toString().replace('.',',');
   const IT=[]; const TR='TEAM ROOM LOGÍSTICA – TEMAR 2026', DP='Auditoria DPO 2026 - Planos de ações';
-  const push=(id,indicador,pilar,valorTxt,texto,go,reuniao)=>IT.push({id,indicador,pilar,valorTxt,texto,go,reuniao});
-  if(efcOntem!=null&&efcOntem<M.efc/100) push('efc',`EFC · Carregamento${lastC?' ('+brDate(lastC).slice(0,5)+')':''}`,'Armazém',`${pc(efcOntem)}% · meta ${M.efc}%`,
-`Objetivo: reverter a EFC abaixo da meta (${M.efc}%) em ${lastC?brDate(lastC):'ontem'} (resultado: ${pc(efcOntem)}%).
+  const push=(id,indicador,pilar,valorTxt,texto,go,reuniao,resp,copia)=>IT.push({id,indicador,pilar,valorTxt,texto,go,reuniao,resp,copia});
+  if(efcOntem!=null&&efcOntem<M.efc/100){
+    const falhas=ontemC.filter(o=>!o.okC); const grp={};
+    falhas.forEach(o=>{ const j=S.kj.efc[String(o.m)]; const motivo=j&&j.m||''; const resp=paResp('efc',motivo); (grp[resp]=grp[resp]||[]).push({o,motivo}); });
+    Object.entries(grp).forEach(([resp,L])=>{
+      const linhas=L.map(({o,motivo})=>`• Mapa ${o.m} · ${o.motN||o.mot||'motorista não identificado'}${motivo?` — motivo: ${motivo}`:' — sem justificativa lançada ainda'}`).join('\n');
+      push('efc-'+paSlug(resp),`EFC · Carregamento${lastC?' ('+brDate(lastC).slice(0,5)+')':''}`,'Armazém',`${pc(efcOntem)}% · meta ${M.efc}%`,
+`Em ${lastC?brDate(lastC):'ontem'} perdemos a meta de EFC (${pc(efcOntem)}% · meta ${M.efc}%) pelos mapas abaixo:
 
-1) Levantar os mapas carregados fora da janela e identificar a causa predominante (frota, motorista, liberação do armazém).
-2) Tratar a causa com a área responsável.
-3) Acompanhar a EFC diária até voltar a bater a meta.`,'kp-efc',TR);
-  if(efdOntem!=null&&efdOntem<M.efd/100) push('efd',`EFD · Descarregamento${lastD?' ('+brDate(lastD).slice(0,5)+')':''}`,'Armazém',`${pc(efdOntem)}% · meta ${M.efd}%`,
-`Objetivo: reverter a EFD abaixo da meta (${M.efd}%) em ${lastD?brDate(lastD):'ontem'} (resultado: ${pc(efdOntem)}%).
+${linhas}
 
-1) Levantar as carretas descarregadas fora da janela e a causa (fila, doca/empilhadeira, atraso da fábrica).
-2) Tratar a causa com a área responsável.
-3) Acompanhar a EFD diária até voltar a bater a meta.`,'kp-efd',TR);
-  if(efm!=null&&efm<M.efm/100) push('efm','EFM · Eficiência de Montagem (mês)','Armazém',`${pc(efm)}% · meta ${M.efm}%`,
-`Objetivo: reverter a EFM do mês, abaixo da meta (${M.efm}%, resultado atual ${pc(efm)}%).
+Tratar com o time para não voltar a ocorrer e acompanhar a EFC diária até voltar a bater a meta.`,'kp-efc',TR,resp,paCopia(resp)); }); }
+  if(efdOntem!=null&&efdOntem<M.efd/100){
+    const falhas=ontemD.filter(o=>!o.okD); const grp={};
+    falhas.forEach(o=>{ const j=S.kj.efd[String(o.m)]; const motivo=j&&j.m||''; const resp=paResp('efd',motivo); (grp[resp]=grp[resp]||[]).push({o,motivo}); });
+    Object.entries(grp).forEach(([resp,L])=>{
+      const linhas=L.map(({o,motivo})=>`• Mapa ${o.m} · ${o.motN||o.mot||'motorista não identificado'}${motivo?` — motivo: ${motivo}`:' — sem justificativa lançada ainda'}`).join('\n');
+      push('efd-'+paSlug(resp),`EFD · Descarregamento${lastD?' ('+brDate(lastD).slice(0,5)+')':''}`,'Armazém',`${pc(efdOntem)}% · meta ${M.efd}%`,
+`Em ${lastD?brDate(lastD):'ontem'} perdemos a meta de EFD (${pc(efdOntem)}% · meta ${M.efd}%) pelas carretas abaixo:
 
-1) Identificar os montadores/paletes fora da faixa de tempo cadastrada.
-2) Entender a causa predominante (treinamento, dimensionamento, complexidade do palete).
-3) Reforçar o ponto identificado e acompanhar a EFM dia a dia até voltar a bater a meta.`,'kp-efm',TR);
-  if(perr!=null&&perr>M.erro/100) push('erro','Palete errado (mês)','Armazém',`${pc(perr)}% · máx. ${M.erro}%`,
-`Objetivo: reduzir o índice de palete errado do mês, acima do máximo (${M.erro}%, resultado atual ${pc(perr)}%).
+${linhas}
 
-1) Levantar os paletes com erro do mês e o(s) montador(es)/turno com maior incidência.
-2) Tratar a causa (dupla checagem, treinamento, leitura do mapa) com o responsável.
-3) Acompanhar o índice diário até voltar ao máximo aceitável.`,'kp-erros',TR);
+Tratar com o time para não voltar a ocorrer e acompanhar a EFD diária até voltar a bater a meta.`,'kp-efd',TR,resp,paCopia(resp)); }); }
+  if(efm!=null&&efm<M.efm/100){
+    const porLogin={}; Em.forEach(o=>{ const g=porLogin[o.login]=porLogin[o.login]||{n:0,nok:0}; g.n++; if(!efmOk(o)) g.nok++; });
+    const top=Object.entries(porLogin).map(([login,g])=>({nome:kpLoginName(login),gap:g.nok,pct:g.n?g.nok/g.n:0})).filter(x=>x.gap>0).sort((a,b)=>b.gap-a.gap).slice(0,3);
+    const linhas=top.map(x=>`• ${x.nome}: ${x.gap} palete(s) fora da faixa no mês (${pc(x.pct)}% de desvio)`).join('\n');
+    push('efm','EFM · Eficiência de Montagem (mês)','Armazém',`${pc(efm)}% · meta ${M.efm}%`,
+`A EFM do mês está em ${pc(efm)}% (meta ${M.efm}%). Os montadores que mais pesaram no resultado:
+
+${linhas||'• sem concentração clara por montador — ver causa do processo.'}
+
+Realizar ETO junto com o(s) colaborador(es) acima e acompanhar a EFM diária até voltar a bater a meta.`,'kp-efm',TR,'Douglas Henrique',paCopia('Douglas Henrique')); }
+  if(perr!=null&&perr>M.erro/100){
+    const porLoginE={}; ER.filter(o=>o.d.slice(0,7)===erM&&exE[o.login]==null).forEach(o=>{ const g=porLoginE[o.login]=porLoginE[o.login]||new Set(); g.add(o.mapa+'|'+o.pal); });
+    const topE=Object.entries(porLoginE).map(([login,s])=>({nome:kpLoginName(login),n:s.size})).sort((a,b)=>b.n-a.n).slice(0,3);
+    const linhasE=topE.map(x=>`• ${x.nome}: ${x.n} palete(s) errado(s) no mês`).join('\n');
+    push('erro','Palete errado (mês)','Armazém',`${pc(perr)}% · máx. ${M.erro}%`,
+`O índice de palete errado do mês está em ${pc(perr)}% (máximo ${M.erro}%). Os montadores com mais paletes errados:
+
+${linhasE||'• sem concentração clara por montador — ver causa do processo.'}
+
+Realizar ETO junto com o(s) colaborador(es) acima e acompanhar o índice diário até voltar ao máximo aceitável.`,'kp-erros',TR,'Douglas Henrique',paCopia('Douglas Henrique')); }
   if(dpo&&dpo.mz) push('dpo-mz','Book DPO · mandatórias com nota 0','Armazém',`${dpo.mz} mandatória${dpo.mz>1?'s':''}`,
 `Objetivo: zerar as questões mandatórias do Book DPO avaliadas com nota 0 neste mês.
 
@@ -7694,7 +7719,7 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
   const vivos=new Set(itens.map(x=>x.id));
   const prazoDef=()=>{ const d=new Date(); d.setDate(d.getDate()+3); return d.toISOString().slice(0,10); };
   itens.forEach(it=>{ const ex=byId[it.id]; if(ex){ ex.indicador=it.indicador; ex.pilar=it.pilar; ex.valorTxt=it.valorTxt; ex.texto=ex.textoEd||it.texto; ex.go=it.go; if(!ex.reuniao) ex.reuniao=it.reuniao; }
-    else doc.itens.push(Object.assign({status:'pendente',prazo:prazoDef(),copia:'Guilherme Gonçalves'},it)); });
+    else doc.itens.push(Object.assign({status:'pendente',prazo:prazoDef(),responsavel:it.resp||'Douglas Henrique',copia:it.copia||'Guilherme Gonçalves'},it)); });
   doc.itens=doc.itens.filter(x=>vivos.has(x.id)||x.status!=='pendente');
   try{ await Store.set(key,doc); }catch(e){}
   const pend=doc.itens.filter(x=>x.status==='pendente'), aprov=doc.itens.filter(x=>x.status==='aprovado'), env=doc.itens.filter(x=>x.status==='enviado'), ign=doc.itens.filter(x=>x.status==='ignorado');
@@ -7707,6 +7732,7 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
     <textarea class="paTxt" data-patxt="${esc(it.id)}" rows="5" style="width:100%;margin-top:8px;font:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;color:inherit" ${it.status==='enviado'?'disabled':''}>${esc(it.texto)}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
       <label class="note">Reunião <input type="text" data-pareu="${esc(it.id)}" value="${esc(it.reuniao||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit;min-width:260px" ${it.status==='enviado'?'disabled':''}></label>
+      <label class="note">Responsável <input type="text" data-paresp="${esc(it.id)}" value="${esc(it.responsavel||'Douglas Henrique')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit;min-width:160px" ${it.status==='enviado'?'disabled':''}></label>
       <label class="note">Em cópia <input type="text" data-pacopia="${esc(it.id)}" value="${esc(it.copia||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit;min-width:160px" ${it.status==='enviado'?'disabled':''}></label>
       <label class="note">Prazo <input type="date" data-paprazo="${esc(it.id)}" value="${esc(it.prazo||'')}" style="background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:inherit" ${it.status==='enviado'?'disabled':''}></label>
       ${it.status==='pendente'?`<button class="primary" data-paok="${esc(it.id)}">✓ Aprovar</button><button data-paig="${esc(it.id)}">Ignorar hoje</button>`
@@ -7724,10 +7750,11 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
   $$('[data-pago]').forEach(a=>a.onclick=()=>go(a.dataset.pago.split('|')[0]));
   $$('[data-patxt]').forEach(t=>t.oninput=()=>{ const it=doc.itens.find(x=>x.id===t.dataset.patxt); if(it) it.textoEd=t.value; });
   $$('[data-pareu]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.pareu); if(it) it.reuniao=i.value; });
+  $$('[data-paresp]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.paresp); if(it) it.responsavel=i.value; });
   $$('[data-pacopia]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.pacopia); if(it) it.copia=i.value; });
   $$('[data-paprazo]').forEach(i=>i.oninput=()=>{ const it=doc.itens.find(x=>x.id===i.dataset.paprazo); if(it) it.prazo=i.value; });
   const sv=async()=>{ try{ await Store.set(key,doc); }catch(e){ toast('Não salvou: '+(e.message||e),4000); } };
-  $$('[data-paok]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paok); if(!it) return; const t=$(`[data-patxt="${it.id}"]`), r=$(`[data-pareu="${it.id}"]`), c=$(`[data-pacopia="${it.id}"]`), p=$(`[data-paprazo="${it.id}"]`); it.texto=(t&&t.value)||it.texto; it.reuniao=(r&&r.value)||it.reuniao; it.copia=(c&&c.value)||it.copia; it.prazo=(p&&p.value)||it.prazo; if(!it.reuniao){ toast('Escolha a reunião antes de aprovar',3000); return; } it.status='aprovado'; it.aprovadoEm=new Date().toISOString(); it.aprovadoPor=(ME&&(ME.nome||ME.email))||''; await sv(); toast('Aprovado ✓'); renderPaDia(); });
+  $$('[data-paok]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paok); if(!it) return; const t=$(`[data-patxt="${it.id}"]`), r=$(`[data-pareu="${it.id}"]`), rp=$(`[data-paresp="${it.id}"]`), c=$(`[data-pacopia="${it.id}"]`), p=$(`[data-paprazo="${it.id}"]`); it.texto=(t&&t.value)||it.texto; it.reuniao=(r&&r.value)||it.reuniao; it.responsavel=(rp&&rp.value)||it.responsavel||'Douglas Henrique'; it.copia=(c&&c.value)||it.copia; it.prazo=(p&&p.value)||it.prazo; if(!it.reuniao){ toast('Escolha a reunião antes de aprovar',3000); return; } it.status='aprovado'; it.aprovadoEm=new Date().toISOString(); it.aprovadoPor=(ME&&(ME.nome||ME.email))||''; await sv(); toast('Aprovado ✓'); renderPaDia(); });
   $$('[data-paig]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paig); if(!it) return; it.status='ignorado'; await sv(); renderPaDia(); });
   $$('[data-pavolta]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.pavolta); if(!it) return; it.status='pendente'; delete it.aprovadoEm; delete it.aprovadoPor; await sv(); renderPaDia(); });
   $$('[data-paenv]').forEach(b=>b.onclick=async()=>{ if(Store.ro) return roWarn(); const it=doc.itens.find(x=>x.id===b.dataset.paenv); if(!it) return; it.status='enviado'; it.enviadoEm=new Date().toISOString(); it.enviadoPor=(ME&&(ME.nome||ME.email))||''; await sv(); renderPaDia(); });
@@ -7735,7 +7762,7 @@ async function renderPaDia(){ const el=$('#v-pa-dia'); if(Store.mode==='init') r
   const ev=$('#paEnv'); if(ev) ev.onclick=()=>{
     const L=doc.itens.filter(x=>x.status==='aprovado'); if(!L.length) return;
     const txt='Abra no Gestão Savi (web.gestaosavi.com.br) os planos de ação abaixo (1 por item), como fizemos no teste anterior. Para cada um: Reunião conforme indicado; Referência da reunião: a mais recente disponível; Pilar: DPO · conforme indicado; Ferramenta de gestão: Plano de Ação. Depois me avisa pra eu marcar como enviado aqui no LogTower.\n\n'
-      +L.map((it,i)=>`${i+1}) Reunião: ${it.reuniao}\n   Pilar: DPO · ${it.pilar}\n   Bloco/Item PEX: ${it.indicador} — ${it.valorTxt}\n   Responsável: Douglas Henrique\n   Em cópia: ${it.copia||''}\n   Prazo: ${brDate(it.prazo||prazoDef())}\n   Indicador: ${it.indicador}\n   Ação: ${it.texto}`).join('\n\n')
+      +L.map((it,i)=>`${i+1}) Reunião: ${it.reuniao}\n   Pilar: DPO · ${it.pilar}\n   Bloco/Item PEX: ${it.indicador} — ${it.valorTxt}\n   Responsável: ${it.responsavel||'Douglas Henrique'}\n   Em cópia: ${it.copia||''}\n   Prazo: ${brDate(it.prazo||prazoDef())}\n   Indicador: ${it.indicador}\n   Ação: ${it.texto}`).join('\n\n')
       +'\n\nAssim que cada um estiver aberto, me diga para eu marcar "enviado" no LogTower.';
     const done=()=>toast(`Comando copiado (${L.length} plano${L.length>1?'s':''}) — cole numa conversa comigo ✓`,4000);
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast('Não consegui copiar automaticamente'); } ta.remove(); });
