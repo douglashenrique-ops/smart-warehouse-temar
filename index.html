@@ -1292,6 +1292,7 @@ body.hubOn #tpBar,body.hubOn #btnXlsx,body.hubOn #btnCopy,body.hubOn #crumb,body
         <label>Código<br><input id="vcAddC" list="vcAddDl" style="width:130px"></label><datalist id="vcAddDl"></datalist>
         <small id="vcAddN" class="note" style="align-self:center"></small>
         <label>Validade<br><input id="vcAddV" type="date"></label>
+        <label>Qtde (cx)<br><input id="vcAddQ" type="number" min="0" step="1" style="width:100px" title="Fica valendo até o Promax trazer o saldo real deste produto"></label>
         <button id="vcAddS" class="primary">Salvar</button>
       </div>
       <div id="vcTables"></div>
@@ -4204,7 +4205,8 @@ $('#vsDate').onchange=e=>{ S.ui.vlDate=e.target.value; renderVls(); };
 seg('vsPer','vsPer',renderVls);
 async function vcManGet(){ try{ return (await Store.get('valid/manual-shelf'))||{r:{}}; }catch(e){ return {r:{}}; } }
 function vcManCalc(x){ const dv=dayDiff(todayStr(),x.v); let rk; if(dv<0) rk={k:'venc',t:'Vencido',c:'st-critical'}; else if(dv<=30) rk={k:'aten',t:'Atenção',c:'st-warning'}; else rk={k:'ok',t:'Tranquilo',c:'st-good'};
-  const r=S.rows.find(rr=>rr.c===x.c); return Object.assign({},x,{dv,rk,disp:r?Math.max(0,r.cx):null}); }
+  const r=S.rows.find(rr=>rr.c===x.c); const realQ=r?Math.max(0,r.cx):null; const disp=realQ!=null?realQ:(x.q!=null?x.q:null);
+  return Object.assign({},x,{dv,rk,disp,dispReal:realQ!=null}); }
 async function renderVlc(){ if(!S.dem&&!S._demP) demLoad().then(()=>{ const v=curView(); if(v==='vld'||v==='vlc') renderView(v); }).catch(()=>{}); const DFH=demFhMap();
   const ds=S.vlDates||[]; const has=ds.length>0; $('#vcEmpty').style.display=has?'none':''; $('#vcBody').style.display=has?'':'none'; if(!has) return;
   if(S.agMeta&&!S.agData){ try{ await loadAgData(); }catch(e){} }
@@ -4222,8 +4224,8 @@ async function renderVlc(){ if(!S.dem&&!S._demP) demLoad().then(()=>{ const v=cu
   $('#vcTables').innerHTML=VC_FX.map(f=>{ const rows=all.filter(x=>vcIn(f,x)).sort((a,b)=>a.dv-b.dv);
     const manRows=manAll.filter(x=>vcIn(f,x)).sort((a,b)=>a.dv-b.dv); if(S.ui.vcAntes&&!rows.length&&!manRows.length) return '';
     const tqr=rows.reduce((a,x)=>a+(pal?(x.cp?x.qr/x.cp:0):x.qr),0); const tq=rows.reduce((a,x)=>a+(qf(x)||0),0), trs=rows.reduce((a,x)=>a+x.rs,0), trr=rows.reduce((a,x)=>a+x.rsr,0), nsku=new Set([...rows,...manRows].map(x=>x.c)).size;
-    const manTr=manRows.map(x=>`<tr style="background:rgba(99,102,241,.10)"><td class="l">${esc(x.c)}</td><td class="l wrap">${esc(x.d)}</td><td class="num"><b>${fq(pal?(x.cp?x.disp/x.cp:null):x.disp)}</b></td><td class="l wrapS"><span class="tag st-muted" title="${x.by?'Incluído por '+esc(x.by):''}${x.ed?' em '+brDate(x.ed.slice(0,10)):''}">✍️ Inclusão manual</span></td><td class="l">–</td><td class="l">–</td><td class="l"><b style="color:var(--s-real)">${brDate(x.v)}</b></td>
-      <td class="num" style="${x.dv<0?'color:var(--neg);font-weight:600':''}">${x.dv<0?'vencido há '+f0(-x.dv):f0(x.dv)}</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="l"><span class="tag ${x.rk.c}">${x.rk.t}</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td>${ed?`<button class="ghost" data-vcmanx="${esc(x.k)}" title="Remover inclusão manual">✕</button>`:''}</td></tr>`).join('');
+    const manTr=manRows.map(x=>`<tr style="background:rgba(99,102,241,.10)"><td class="l">${esc(x.c)}</td><td class="l wrap">${esc(x.d)}</td><td class="num"><b>${x.disp==null?'–':fq(x.disp)}</b>${!x.dispReal&&x.disp!=null?'<div class="note">digitado</div>':''}</td><td class="l wrapS"><span class="tag st-muted" title="${x.by?'Incluído por '+esc(x.by):''}${x.ed?' em '+brDate(x.ed.slice(0,10)):''}">✍️ Inclusão manual</span></td><td class="l">–</td><td class="l">–</td><td class="l"><b style="color:var(--s-real)">${brDate(x.v)}</b></td>
+      <td class="num" style="${x.dv<0?'color:var(--neg);font-weight:600':''}">${x.dv<0?'vencido há '+f0(-x.dv):f0(x.dv)}</td><td class="num">${x.disp==null?'–':fq(x.disp)}${!x.dispReal&&x.disp!=null?'<div class="note">aguardando Promax</div>':''}</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="l"><span class="tag ${x.rk.c}">${x.rk.t}</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td>${ed?`<button class="ghost" data-vcmanx="${esc(x.k)}" title="Remover inclusão manual">✕</button>`:''}</td></tr>`).join('');
     const realTr=rows.map(x=>`<tr><td class="l">${x.c}</td><td class="l wrap">${esc(x.d)}</td><td class="num"><b>${fq(pal?(x.cp?x.disp/x.cp:null):x.disp)}</b></td><td class="l wrapS">${esc(x.origem)}</td><td class="l" title="${x.ultQ?f0(x.ultQ)+' na última nota':''}">${x.ult?brDate(x.ult):'<span class="note">antes do histórico</span>'}</td><td class="l">${demCell(x.c,x.nf||x.ult,DFH[String(x.c)],pal,x.cp)}</td><td class="l"><b style="color:var(--s-real)">${brDate(x.v)}</b>${x.est?' <span class="tag st-muted">estimada</span>':''}</td>
         <td class="num" style="${x.dv<0?'color:var(--neg);font-weight:600':''}">${x.dv<0?'vencido há '+f0(-x.dv):f0(x.dv)}</td><td class="num" title="${x.q0!=null&&x.q0-x.q>0.5?'Contado: '+f0(x.q0)+' · já saiu desde a contagem: '+f0(x.q0-x.q):''}">${fq(qf(x))}${x.q0!=null&&x.q0-x.q>0.5?`<div class="note">contado ${fq(pal?(x.cp?x.q0/x.cp:null):x.q0)}</div>`:''}</td><td class="num">${isFinite(x.dvend)?f0(x.dvend):'sem saída'}</td>
         <td class="num" style="color:${x.folga==null?'':x.folga<0?'var(--neg)':x.folga<30?'var(--warning)':''}">${x.folga==null?'–':sgn(x.folga,f0)}</td><td class="num" style="${x.qr>0.5?'color:var(--neg);font-weight:600':''}">${x.qr>0.5?fq(pal?(x.cp?x.qr/x.cp:null):x.qr):'–'}</td><td class="l"><span class="tag ${x.rk.c}">${x.rk.t}</span></td>
@@ -4251,10 +4253,10 @@ $('#vcAntes').onclick=()=>{ S.ui.vcAntes=!S.ui.vcAntes; renderVlc(); };
 seg('vcMed','vcMed',renderVlc);
 $('#vcAddBtn').onclick=()=>{ const f=$('#vcAddF'); f.style.display=f.style.display==='none'?'flex':'none'; };
 $('#vcAddC').addEventListener('input',()=>{ const c=codeKey($('#vcAddC').value.trim()); const info=c?hsInfo(c):{d:''}; $('#vcAddN').textContent=info.d||(c?'Produto não cadastrado':''); });
-$('#vcAddS').onclick=async()=>{ const c=codeKey($('#vcAddC').value.trim()), v=$('#vcAddV').value; if(!c||!v) return toast('Preencha código e validade',3000);
-  const info=hsInfo(c); const d=await vcManGet(); d.r=d.r||{}; const k=c+'|'+v; const prev=d.r[k];
-  d.r[k]={c,d:info.d||(prev&&prev.d)||'',v,by:(ME&&(ME.nome||ME.email))||'',ed:new Date().toISOString()};
-  await Store.set('valid/manual-shelf',d); toast('Produto incluído ✓'); $('#vcAddC').value=''; $('#vcAddV').value=''; $('#vcAddN').textContent=''; $('#vcAddF').style.display='none'; renderVlc(); };
+$('#vcAddS').onclick=async()=>{ const c=codeKey($('#vcAddC').value.trim()), v=$('#vcAddV').value, qv=$('#vcAddQ').value; if(!c||!v) return toast('Preencha código e validade',3000);
+  const info=hsInfo(c); const d=await vcManGet(); d.r=d.r||{}; const k=c+'|'+v; const prev=d.r[k]; const q=qv===''?null:Math.max(0,Math.round(+qv||0));
+  d.r[k]={c,d:info.d||(prev&&prev.d)||'',v,q,by:(ME&&(ME.nome||ME.email))||'',ed:new Date().toISOString()};
+  await Store.set('valid/manual-shelf',d); toast('Produto incluído ✓'); $('#vcAddC').value=''; $('#vcAddV').value=''; $('#vcAddQ').value=''; $('#vcAddN').textContent=''; $('#vcAddF').style.display='none'; renderVlc(); };
 document.addEventListener('click',async e=>{ const b=e.target.closest('[data-vcmanx]'); if(!b) return; if(!confirm('Remover esta inclusão manual?')) return;
   const d=await vcManGet(); d.r=d.r||{}; delete d.r[b.dataset.vcmanx]; await Store.set('valid/manual-shelf',d); renderVlc(); });
 
