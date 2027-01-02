@@ -5224,7 +5224,7 @@ function torParse(XLSX,wb){ const norm=s=>String(s==null?'':s).normalize('NFD').
     t.res=res?res.nome:''; if(!t.ind.length&&!t.agenda.length&&!t.obj.length){ t.livre=true; t.freq=''; t.dono=''; } t.raw=t.raw.slice(0,140); out.tors.push(t); }
   return out; }
 
-async function torLoad(force){ if(S.tor&&!force) return S.tor; let d=null; try{ d=await Store.get('dpo/tor'); }catch(e){} if(!d){ try{ d=await (await fetch('cfg/tor-2027.json?v='+Date.now())).json(); }catch(e){} } let mt=null; try{ mt=await Store.get('dpo/tor-meta'); }catch(e){} S.torMeta=(mt&&mt.k)||{}; return S.tor=d||{resumo:[],tors:[],agenda:[]}; }
+async function torLoad(force){ if(S.tor&&!force) return S.tor; let d=null; try{ d=await Store.get('dpo/tor'); }catch(e){} if(!d){ try{ d=await (await fetch('cfg/tor-2027.json?v=2')).json(); }catch(e){} } let mt=null; try{ mt=await Store.get('dpo/tor-meta'); }catch(e){} S.torMeta=(mt&&mt.k)||{}; return S.tor=d||{resumo:[],tors:[],agenda:[]}; }
 const TOR_AREA_COR={'Armazém':'#f59e0b','Frota':'#38bdf8','Distribuição':'#22c55e','Geral':'#a78bfa','Gente':'#f472b6','SPO + DPO':'#94a3b8'};
 /* indicadores da TOR → KPI do LogTower (valor do mês, meta do LogTower, tela) */
 const TOR_K=[
@@ -5253,49 +5253,97 @@ const TOR_K=[
  ['furo',/furo|\befl\b|cancelamento/i,'EFL · furos de puxada','dpo-furo'],
  ['dpo',/book|pilares|aderência ao gsdp/i,'Book DPO','dpo']];
 function torKey(nome){ const L=[]; TOR_K.forEach(k=>{ if(k[1].test(nome)) L.push(k[0]); }); return L; }
-async function torKpis(P){ if(typeof P==='string') P={ini:P+'-01',fim:P+'-31',key:P,tp:'M'}; const m=P.fim.slice(0,7), inR=d=>{ d=String(d||'').slice(0,10); return d>=P.ini&&d<=P.fim; }; S.torK=S.torK||{}; if(S.torK[P.key]) return S.torK[P.key]; const R={}; const pc=v=>v==null?'—':(Math.round(v*1000)/10).toString().replace('.',',')+'%';
-  try{ await kpLoad(false,true); }catch(e){} const M=(S.kpCfg&&S.kpCfg.meta)||{};
+/* KPIs da TOR: cada bloco calcula só o que a reunião usa, em paralelo e com cache por período (desempenho, 02/01/2027) */
+const TOR_MEMO={}; function torMemo(k,fn,ttl){ const o=TOR_MEMO[k]; if(o&&Date.now()-o.t<(ttl||300000)) return o.p; const pr=Promise.resolve().then(fn).catch(e=>{ delete TOR_MEMO[k]; throw e; }); TOR_MEMO[k]={t:Date.now(),p:pr}; return pr; }
+const TOR_KF=[
+ [["efc"],async(P,R,m,inR,pc,M)=>{
   try{ const maps=kpMaps().filter(o=>o.rota&&!o.ng&&o.em&&inR(o.em)); const rC=maps.filter(o=>o.okC!=null&&!o.xC); const v=rC.length?rC.filter(o=>o.okC).length/rC.length:null; R.efc={v,t:pc(v),meta:M.efc!=null?M.efc/100:null,mt:M.efc!=null?M.efc+'%':'',up:1,sub:rC.length?`${rC.filter(o=>!o.okC).length} de ${rC.length} mapas fora da janela`:'sem mapas no período'}; }catch(e){}
+ }],
+ [["efm"],async(P,R,m,inR,pc,M)=>{
   try{ const exF=kpExp('efm'); const E=efmRows().filter(o=>o.login&&exF[o.login]==null&&inR(o.d)); const v=E.length?E.filter(efmOk).length/E.length:null; R.efm={v,t:pc(v),meta:M.efm!=null?M.efm/100:null,mt:M.efm!=null?M.efm+'%':'',up:1,sub:E.length?`${E.length.toLocaleString('pt-BR')} paletes`:'sem paletes no período'}; }catch(e){}
+ }],
+ [["erro"],async(P,R,m,inR,pc,M)=>{
   try{ const exE=kpExp('erro'); const ER=[]; (S.kpErr||[]).forEach(d=>d.rows.forEach(a=>kjX('erro',kjErrKey(a))||ER.push({d:a[0],mapa:a[2],pal:a[3],login:a[9]}))); const pe=new Set(ER.filter(o=>inR(o.d)&&exE[o.login]==null).map(o=>o.mapa+'|'+o.pal)).size; let pt=0; (S.kpPal||[]).forEach(d=>d.rows.forEach(a=>{ if(inR(a[0])&&exE[a[1]]==null) pt+=a[2]; })); const v=pt?pe/pt:null; R.erro={v,t:pc(v),meta:M.erro!=null?M.erro/100:null,mt:M.erro!=null?'máx. '+M.erro+'%':'',up:0,sub:pt?`${pe} paletes com erro de ${pt.toLocaleString('pt-BR')}`:'sem paletes no período'}; }catch(e){}
+ }],
+ [["cxh"],async(P,R,m,inR,pc,M)=>{
   try{ const U=cxhData().U.filter(o=>inR(o.d)); const cx=U.reduce((a,o)=>a+o.cx,0), at=U.reduce((a,o)=>a+o.at,0); const v=at?cx/(at/3600):null; R.cxh={v,t:v==null?'—':Math.round(v).toLocaleString('pt-BR'),meta:null,mt:'',up:1,sub:'caixas por hora de separação'}; }catch(e){}
+ }],
+ [["pj"],async(P,R,m,inR,pc,M)=>{
   try{ const D=await pjLoad(); const a=m.slice(0,4), i=+m.slice(5)-1; const x=pjMes(D,m); const meta=a in (D.MA||{})?pjMetaLanc(D,a,i,'of'):null; R.pj={v:x&&x.tem?x.tot:null,t:x&&x.tem?'R$ '+Math.round(x.tot).toLocaleString('pt-BR'):'—',meta:meta||null,mt:meta?'R$ '+Math.round(meta).toLocaleString('pt-BR'):'',up:0,sub:(P.tp!=='M'?'mês de '+kpMl(m)+' (o prejuízo fecha por mês) · ':'')+(x&&x.tem?`${x.hv?'R$ '+(x.tot/x.hv).toLocaleString('pt-BR',{maximumFractionDigits:2})+' por hl vendido':''}`:'sem baixas no mês')}; }catch(e){}
+ }],
+ [["ce"],async(P,R,m,inR,pc,M)=>{
   try{ const ce=await ckCe(); if(ce&&ce.div!=null) R.ce={v:ce.val||0,t:'R$ '+Math.round(ce.val||0).toLocaleString('pt-BR'),meta:null,mt:'',up:0,sub:`${ce.div} itens com diferença · última contagem`}; }catch(e){}
+ }],
+ [["val"],async(P,R,m,inR,pc,M)=>{
   try{ const vl=await ckVal(); if(vl!=null) R.val={v:vl,t:String(vl),meta:0,mt:'0',up:0,sub:'lotes que vencem antes de vender'}; }catch(e){}
+ }],
+ [["dpo"],async(P,R,m,inR,pc,M)=>{
   try{ const d=await ckDpo(); if(d&&d.ava) R.dpo={v:d.pct/100,t:d.pct+'%',meta:null,mt:'',up:1,sub:`autoavaliação · ${d.mz||0} mandatória(s) com nota 0`}; }catch(e){}
+ }],
+ [["abs", "bh"],async(P,R,m,inR,pc,M)=>{
   try{ const T=await ptLoad(); const X=T&&T.P&&T.P.meses&&T.P.meses[m]; if(X){ const pp={}; (X.bh||[]).forEach(x=>pp[x.cad]=(pp[x.cad]||0)+(x.fim||0)); const n=Object.values(pp).filter(v=>v>=2400).length; R.bh={v:n,t:String(n),meta:0,mt:'0',up:0,sub:'pessoas com saldo ≥ 40h no fim de '+kpMl(m)}; const fa=(X.tot||[]).reduce((s,x)=>s+(x.fa||0),0); R.abs={v:fa,t:ptH(fa),meta:null,mt:'',up:0,sub:`horas de faltas e atrasos · ${(X.tot||[]).filter(x=>x.fa>0).length} pessoa(s)`}; } }catch(e){}
-  /* Team Room: duplo check (ICC), produtividade do picking e tempo físico/TI (Douglas 02/01/2027) */
-  try{ const cfg=await iccCfg(); const meta=cfg.meta||95; const ds=(await iccIdx()).filter(d=>inR(d)); const data=await Promise.all(ds.map(iccDay)); let palC=0,palOk=0,itC=0,itOk=0,nE=0,nf=0; data.forEach(({MP,CF})=>{ if(!MP) return; Object.entries(MP.m).forEach(([m,M])=>{ const st=iccStats(M,CF[m]); palC+=st.palC; palOk+=st.palOk; itC+=st.itC; itOk+=st.itOk; nE+=st.E.length; if(st.fin) nf++; }); });
+ }],
+ [["dc"],async(P,R,m,inR,pc,M)=>{
+  try{ const cfg=await iccCfg(); const meta=cfg.meta||95; const ds=(await iccIdx()).filter(d=>inR(d)); const data=await Promise.all(ds.map(d=>torMemo('icc:'+d,()=>iccDay(d)))); let palC=0,palOk=0,itC=0,itOk=0,nE=0,nf=0; data.forEach(({MP,CF})=>{ if(!MP) return; Object.entries(MP.m).forEach(([m,M])=>{ const st=iccStats(M,CF[m]); palC+=st.palC; palOk+=st.palOk; itC+=st.itC; itOk+=st.itOk; nE+=st.E.length; if(st.fin) nf++; }); });
     const v=palC?palOk/palC:null; R.dc={v,t:pc(v),meta:meta/100,mt:meta+'%',up:1,sub:palC?`duplo check: ${palOk.toLocaleString('pt-BR')} de ${palC.toLocaleString('pt-BR')} paletes sem divergência · ${nE} erro(s) encontrados · ${nf} carro(s) finalizados`:'sem duplo check no período'}; }catch(e){}
+ }],
+ [["pk"],async(P,R,m,inR,pc,M)=>{
   try{ let pal=0; const lg=new Set(); (S.kpPal||[]).forEach(d=>d.rows.forEach(a=>{ if(inR(a[0])){ pal+=+a[2]||0; lg.add(a[1]); } })); const C=cxhData().U.filter(o=>inR(o.d)); const cx=C.reduce((a,o)=>a+o.cx,0), at=C.reduce((a,o)=>a+o.at,0); const ch=at?cx/(at/3600):null; const nd=new Set([...(S.kpPal||[]).flatMap(d=>d.rows.filter(a=>inR(a[0])).map(a=>String(a[0]).slice(0,10)))]).size;
     R.pk={v:pal||null,t:pal?pal.toLocaleString('pt-BR')+' paletes':'—',meta:null,mt:'',up:1,sub:pal?`${lg.size} montador(es) · ${nd?Math.round(pal/nd).toLocaleString('pt-BR')+' paletes/dia · ':''}${ch?Math.round(ch).toLocaleString('pt-BR')+' caixas/hora':''}`:'sem montagens no período'}; }catch(e){}
-  try{ let cfg={mF:15,pF:85,mI:15,pI:85}; try{ Object.assign(cfg,(await Store.get('kpi/tf-cfg'))||{}); }catch(e){} let docs=[]; try{ docs=await Store.list('kpi/efc'); }catch(e){} const ts=x=>{ const q=String(x||'').match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/); return q?new Date(q[1]+'T'+q[2]+':'+q[3]+':00').getTime():null; }; const F=[],I=[];
+ }],
+ [["tf"],async(P,R,m,inR,pc,M)=>{
+  try{ let cfg={mF:15,pF:85,mI:15,pI:85}; try{ Object.assign(cfg,(await Store.get('kpi/tf-cfg'))||{}); }catch(e){} let docs=[]; try{ docs=await torMemo('l:kpi/efc',()=>Store.list('kpi/efc')); }catch(e){} const ts=x=>{ const q=String(x||'').match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/); return q?new Date(q[1]+'T'+q[2]+':'+q[3]+':00').getTime():null; }; const F=[],I=[];
     docs.forEach(d=>{ const C=d.cols||[], ix=k=>C.indexOf(k); (d.rows||[]).forEach(r=>{ const dd=String(r[7]||r[1]||'').slice(0,10); if(!inR(dd)) return; const fs=ix('fases')>=0?r[ix('fases')]||{}:{}; const fin=Object.entries(fs).find(([k])=>/financ/i.test(k)); const a=ts(r[7]), f=ts(r[12]), i=ts(fin?fin[1]:''); if(a&&f&&f>=a) F.push((f-a)/6e4); if(a&&i&&i>=a) I.push((i-a)/6e4); }); });
     const mm=v=>v==null?'—':String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v%60)).padStart(2,'0'); const av=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:null; const v=F.length?F.filter(x=>x<=cfg.mF).length/F.length:null; const vi=I.length?I.filter(x=>x<=cfg.mI).length/I.length:null;
     R.tf={v,t:pc(v),meta:cfg.pF/100,mt:cfg.pF+'%',up:1,sub:F.length?`veículos com tempo físico até ${cfg.mF} min · médio ${mm(av(F))} · ${F.length} veículo(s)${I.length?` · TI: ${pc(vi)} até ${cfg.mI} min, médio ${mm(av(I))}`:''}`:'sem retornos no período'}; }catch(e){}
-  /* EFD, picking, curva ABC, WLP, OBZ e EFL na TOR (Douglas 02/01/2027): mesmas contas das telas, no período da reunião */
+ }],
+ [["desc"],async(P,R,m,inR,pc,M)=>{
   try{ const maps=kpMaps().filter(o=>o.rota&&!o.ng&&o.em&&inR(o.em)); const rD=maps.filter(o=>o.okD!=null&&!o.xD); const v=rD.length?rD.filter(o=>o.okD).length/rD.length:null; R.desc={v,t:pc(v),meta:M.efd!=null?M.efd/100:null,mt:M.efd!=null?M.efd+'%':'',up:1,sub:rD.length?`${rD.filter(o=>!o.okD).length} de ${rD.length} mapas fora do horário da prestação de contas`:'sem mapas no período'}; }catch(e){}
+ }],
+ [["res"],async(P,R,m,inR,pc,M)=>{
   try{ const D=S.lrD||(S.lrD=await layResData()); let CF={metaRess:3,metaReab:60,capT:null}; try{ Object.assign(CF,(await Store.get('layout/res-cfg'))||{}); }catch(e){} const capT=+CF.capT||D.capT; let sk=0,skR=0,pal=0,reab=0,nd=0;
     D.dias.filter(x=>inR(x.d)).forEach(x=>{ const pk=x.it.filter(i=>!i.semPk&&i.pal!=null); const rs=pk.filter(i=>i.ress>0); sk+=pk.length; skR+=rs.length; pal+=rs.reduce((t,i)=>t+i.ress,0); reab+=pk.reduce((t,i)=>t+i.reab,0); nd++; });
     const v=sk?skR/sk:null, pr=capT&&nd?reab/(capT*nd):null; R.res={v,t:pc(v),meta:CF.metaRess/100,mt:'máx. '+CF.metaRess+'%',up:0,sub:nd?`SKUs com ressuprimento · ${Math.round(pal).toLocaleString('pt-BR')} paletes ressupridos · reabastecimento ${pc(pr)} da capacidade (meta ${CF.metaReab}%) · ${nd} dia(s)`:'sem detalhes da separação no período'}; }catch(e){}
-  try{ const D=await abcData(); let cfg={meta:0.8}; try{ cfg=Object.assign(cfg,(await Store.get('dpo/abc-cfg'))||{}); }catch(e){} const meses=Object.keys(D.M).sort(); const ix=(await ceIdx('cont')).filter(d=>inR(d)).sort(); let n=0,ok=0,nc=0;
-    for(const d of ix){ let doc=null; try{ doc=await Store.get('est/cont/'+d); }catch(e){} if(!doc||!doc.en) continue; nc++; const mm=d.slice(0,7), mp=meses[meses.indexOf(mm)-1]; const base=mp?abcCurva(D,mp,'arm','hl'):abcCurva(D,mm,'arm','hl');
+ }],
+ [["abc"],async(P,R,m,inR,pc,M)=>{
+  try{ const D=await torMemo('abc',()=>abcData(),900000); let cfg={meta:0.8}; try{ cfg=Object.assign(cfg,(await Store.get('dpo/abc-cfg'))||{}); }catch(e){} const meses=Object.keys(D.M).sort(); const ix=(await ceIdx('cont')).filter(d=>inR(d)).sort(); let n=0,ok=0,nc=0;
+    const DOCS=await Promise.all(ix.map(d=>torMemo('g:est/cont/'+d,()=>Store.get('est/cont/'+d),900000).catch(()=>null))); for(const [di,d] of ix.entries()){ let doc=DOCS[di];  if(!doc||!doc.en) continue; nc++; const mm=d.slice(0,7), mp=meses[meses.indexOf(mm)-1]; const base=mp?abcCurva(D,mp,'arm','hl'):abcCurva(D,mm,'arm','hl');
       Object.entries(doc.en).forEach(([c,A])=>A.forEach(([en,cx,un])=>{ if(!(+cx||+un)) return; const E=D.END[en]; if(!E||!E.cv) return; n++; if(E.cv===(base.cls[c]||'C')) ok++; })); }
     const v=n?ok/n:null; R.abc={v,t:pc(v),meta:cfg.meta,mt:Math.round(cfg.meta*100)+'%',up:1,sub:n?`aderência do layout à curva ABC · ${ok.toLocaleString('pt-BR')} de ${n.toLocaleString('pt-BR')} endereços · ${nc} contagem(ns)`:'sem contagem do WMS no período'}; }catch(e){}
-  try{ await esLoad(); const G=await loadAgData(); const pm=(S.masters.pal&&S.masters.pal.data)||{}; const HL={}; Object.entries(G.saidas||{}).forEach(([it,ops])=>{ const fh=(pm[it]&&pm[it][3])||0; Object.values(ops).forEach(a=>a.forEach(([d,q])=>{ if(inR(d)) HL[d]=(HL[d]||0)+(+q||0)*fh; })); });
+ }],
+ [["wlp"],async(P,R,m,inR,pc,M)=>{
+  try{ await esLoad(); const G=await torMemo('ag',()=>loadAgData(),300000); const pm=(S.masters.pal&&S.masters.pal.data)||{}; const HL={}; Object.entries(G.saidas||{}).forEach(([it,ops])=>{ const fh=(pm[it]&&pm[it][3])||0; Object.values(ops).forEach(a=>a.forEach(([d,q])=>{ if(inR(d)) HL[d]=(HL[d]||0)+(+q||0)*fh; })); });
     const PP=((S.esDoc&&S.esDoc.pessoas)||[]).filter(p=>p.st==='ativo'); let hl=0,hh=0; Object.keys(HL).filter(d=>HL[d]>0).forEach(d=>{ const dt=new Date(d+'T12:00:00'), w=esWeekOf(dt), i=(dt.getDay()+6)%7; let h=0; PP.forEach(p=>{ if(!esWorks(p,w,i)) return; const mm=esDur(p.h[ES_D[i]]); if(mm) h+=mm/60; }); if(h){ hl+=HL[d]; hh+=h; } });
     const cfg=Object.assign({meta:null},await Store.get('kpi/wlp-cfg').catch(()=>null)||{}); const v=hh?hl/hh:null; R.wlp={v,t:v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:2})+' hl/HH',meta:cfg.meta?+cfg.meta:null,mt:cfg.meta?cfg.meta+' hl/HH':'',up:1,sub:hh?`${Math.round(hl).toLocaleString('pt-BR')} hl ÷ ${Math.round(hh).toLocaleString('pt-BR')} horas-homem`:'sem saídas no período'}; }catch(e){}
+ }],
+ [["obz"],async(P,R,m,inR,pc,M)=>{
   try{ const D=await pjLoad(); const a=m.slice(0,4), i=+m.slice(5)-1; if(a in (D.MA||{})){ let mt=0,re=0,tem=0; const lin=[]; OB_PK.forEach(([k,n])=>{ const x=pjMetaM(D,a,i,k)||0, r=pjRealM(D,a,i,k,'','of').v; mt+=x; if(r!=null){ re+=r; tem++; lin.push(`${n} R$ ${Math.round(r).toLocaleString('pt-BR')}`); } });
     R.obz={v:tem?re:null,t:tem?'R$ '+Math.round(re).toLocaleString('pt-BR'):'—',meta:mt||null,mt:mt?'R$ '+Math.round(mt).toLocaleString('pt-BR'):'',up:0,sub:(P.tp!=='M'?'mês de '+kpMl(m)+' (o OBZ fecha por mês) · ':'')+(tem?lin.join(' · '):'sem realizado no mês')}; } }catch(e){}
-  try{ await fpLoad(); const G=await loadAgData(); const H=await Store.list('puxada/hist').catch(()=>[]); const hoje=todayStr(), DJ=S.ui.furoJ||7; const RR={}; [...(H||[]).flatMap(h=>h.rows||[]),...((S.fpDoc&&S.fpDoc.rows)||[])].forEach(r=>{ if(r[0]>=hoje) return; RR[r[0]+'|'+r[2]+'|'+r[5]]=r; });
+ }],
+ [["furo"],async(P,R,m,inR,pc,M)=>{
+  try{ await fpLoad(); const G=await torMemo('ag',()=>loadAgData(),300000); const H=await torMemo('l:puxada/hist',()=>Store.list('puxada/hist')).catch(()=>[]); const hoje=todayStr(), DJ=S.ui.furoJ||7; const RR={}; [...(H||[]).flatMap(h=>h.rows||[]),...((S.fpDoc&&S.fpDoc.rows)||[])].forEach(r=>{ if(r[0]>=hoje) return; RR[r[0]+'|'+r[2]+'|'+r[5]]=r; });
     const PD={}; Object.values(RR).forEach(r=>{ const k=r[5]+'|'+r[0]; const o=PD[k]=PD[k]||{c:r[5],d:r[0],ped:0}; o.ped+=+r[7]||0; }); const used={}; let tp=0,tf=0,nf=0;
     Object.values(PD).sort((a,b)=>a.d.localeCompare(b.d)).forEach(o=>{ const cp=cePalOf(o.c)||0; const C=(G.compras[o.c]||[]).filter(x=>x[1]>=o.d&&x[1]<=addDays(o.d,DJ)).sort((a,b)=>a[1].localeCompare(b[1])); let rc=0; C.forEach(x=>{ const id=x[3]+'|'+x[1]; const disp=(+x[4]||0)-(used[id+o.c]||0); if(disp<=0) return; const need=o.ped*cp-rc; if(need<=0) return; const t=Math.min(disp,need); rc+=t; used[id+o.c]=(used[id+o.c]||0)+t; });
       if(!inR(o.d)||!cp) return; const rec=rc/cp; if(o.d>addDays(hoje,-DJ)&&rec<o.ped-0.01) return; const f=Math.max(0,o.ped-rec); tp+=o.ped; tf+=f; if(f>0.01) nf++; });
     const v=tp?1-tf/tp:null; R.furo={v,t:pc(v),meta:null,mt:'',up:1,sub:tp?`EFL: recebido do pedido do Atlas · ${Math.round(tf).toLocaleString('pt-BR')} de ${Math.round(tp).toLocaleString('pt-BR')} paletes furados · ${nf} pedido(s) com furo`:'sem pedidos do Atlas no período'}; }catch(e){}
+ }],
+ [["tom"],async(P,R,m,inR,pc,M)=>{
   try{ await toMapLoad(true); const cfg=await toCfg(); const hj=todayStr().slice(0,7); const ab=S.toMap.L.filter(x=>toMapSt(x).k==='ab'); const X=toMesCalc(toPeople(),hj,cfg); const Y=toMapMes(X,ab,cfg); const prox={}; ab.forEach(x=>{ const mm=toPrevM(x); prox[mm]=(prox[mm]||0)+1; }); const mt=cfg.meta&&cfg.meta[hj.slice(0,4)];
     R.tom={v:Y.to,t:Y.to==null?'—':(Math.round(Y.to*1000)/10).toString().replace('.',',')+'%',meta:mt!=null&&mt!==''?(+mt)/100:null,mt:mt!=null&&mt!==''?'máx. '+String(mt).replace('.',',')+'%':'',up:0,sub:`${kpMl(hj)}: real + ${Y.Mp} mapeado(s) · ${ab.length} pessoa(s) mapeada(s)${Object.keys(prox).length?' · previsão: '+Object.keys(prox).sort().map(k=>kpMl(k)+' '+prox[k]).join(', '):''}`}; }catch(e){}
+ }],
+ [["to"],async(P,R,m,inR,pc,M)=>{
   try{ const T=await toCalc(m); const v=T.to; R.to={v,t:v==null?'—':(Math.round(v*1000)/10).toString().replace('.',',')+'%',meta:T.meta,mt:T.meta!=null?'máx. '+String(Math.round(T.meta*1000)/10).replace('.',',')+'%':'',up:0,sub:(P.tp!=='M'?'mês de '+kpMl(m)+' · ':'')+`${T.nA} admissões · ${T.nD} desligamentos · efetivo médio ${String(Math.round(T.ef*10)/10).replace('.',',')}`}; }catch(e){}
-  return S.torK[P.key]=R; }
+
+ }],
+];
+function torNeedOf(IND){ const n=new Set(); (IND||[]).forEach(i=>(i.ks||torKey(i.nome||'')).forEach(k=>n.add(k))); return n; }
+function torKState(P){ const c=S.torK&&S.torK[P.key]; if(!c) return {R:{},pend:null}; return c; }
+async function torKpis(P,need,onUp){ if(typeof P==='string') P={ini:P+'-01',fim:P+'-31',key:P,tp:'M'}; const m=P.fim.slice(0,7), inR=d=>{ d=String(d||'').slice(0,10); return d>=P.ini&&d<=P.fim; }; S.torK=S.torK||{}; const C=S.torK[P.key]=S.torK[P.key]||{R:{},done:{},run:{}}; const R=C.R; const pc=v=>v==null?'—':(Math.round(v*1000)/10).toString().replace('.',',')+'%';
+  const fsel=TOR_KF.map((f,ix)=>[f,ix]).filter(([f])=>!need||f[0].some(k=>need.has(k))); if(fsel.every(([,ix])=>C.done[ix])) return R;
+  try{ await torMemo('kpLoad',()=>kpLoad(false,true),120000); }catch(e){} const M=(S.kpCfg&&S.kpCfg.meta)||{};
+  await Promise.all(fsel.map(([f,ix])=>{ if(C.done[ix]) return null; if(!C.run[ix]) C.run[ix]=f[1](P,R,m,inR,pc,M).catch(()=>{}).then(()=>{ C.done[ix]=1; if(onUp) try{ onUp(R); }catch(e){} }); else if(onUp) C.run[ix].then(()=>{ try{ onUp(R); }catch(e){} }); return C.run[ix]; }));
+  return R; }
+function torPend(P,need){ const C=S.torK&&S.torK[P.key]; const pend=new Set(); TOR_KF.forEach((f,ix)=>{ if(f[0].some(k=>need.has(k))&&!(C&&C.done[ix])) f[0].forEach(k=>need.has(k)&&pend.add(k)); }); return pend; }
 /* farol: verde na meta, amarelo perto, vermelho fora; meta do Book diferente da do LogTower = alerta */
 function torFarol(x){ if(!x||x.v==null||x.meta==null) return ''; const ok=x.up?x.v>=x.meta:x.v<=x.meta; if(ok) return 'g'; const perto=x.up?x.v>=x.meta-0.05:(x.meta?x.v<=x.meta*1.1:false); return perto?'y':'r'; }
 function torMetaDif(k,x){ const b=(S.torMeta||{})[k]; if(b==null||b===''||!x||x.meta==null) return false; const n=parseFloat(String(b).replace('%','').replace(/\./g,'').replace(',','.')); if(isNaN(n)) return false; const lt=/%/.test(String(b))||(x.meta<=1&&n>1)?n/100:n; return Math.abs(lt-x.meta)>1e-6; }
@@ -5443,11 +5491,13 @@ async function renderDpoTor(){ const el=$('#v-dpo-tor'); if(!el.innerHTML.trim()
   const TRN=[['M','MANHÃ','🌅',/manh/],['T','TARDE','🌇',/tarde/],['N','NOITE','🌙',/noite|noturn/]]; const temTurno=(t0.ind||[]).some(i=>/^turno /i.test(norm(i.area||''))); U.turno=U.turno||{};
   if(temTurno&&!U.turno[U.sel]){ el.innerHTML=`<div class="toolbar" style="margin:0 0 10px"><button class="btn" id="torVolta">← Reuniões</button><h3 style="margin:0">${esc(r.nome)} <small>${esc(r.area)} · ${esc(r.freq||t0.freq||'')}</small></h3></div><div class="card" style="max-width:760px;margin:20px auto;text-align:center"><h3 style="margin:0 0 4px">De qual turno é a reunião?</h3><div class="note">Segurança, Gente e Armazém aparecem em todos; os demais indicadores conforme o turno.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">${TRN.map(x=>`<button class="btn" data-torturno="${x[0]}" style="padding:26px 10px;font-size:20px;font-weight:800;display:flex;flex-direction:column;gap:6px;align-items:center"><span style="font-size:34px">${x[2]}</span>${x[1]}<span class="note" style="font-weight:400;font-size:12px">${(t0.ind||[]).filter(i=>x[3].test(norm(i.area||''))).length} indicadores do turno</span></button>`).join('')}</div></div>`;
     $('#torVolta').onclick=()=>{ U.sel=null; renderDpoTor(); }; el.querySelectorAll('[data-torturno]').forEach(b=>b.onclick=()=>{ U.turno[U.sel]=b.dataset.torturno; renderDpoTor(); }); return; }
-  const TT=temTurno?TRN.find(x=>x[0]===U.turno[U.sel]):null; const t=TT?{...t0,ind:(t0.ind||[]).filter(i=>!/^turno /i.test(norm(i.area||''))||TT[3].test(norm(i.area||'')))}:t0; let dAuto=''; if(TPp==='D'&&!U.per[U.sel]){ /* D-1 = último dia com operação (pula domingo e feriado) */ try{ await kpLoad(false,true); const hj=todayStr(); const ds=kpMaps().filter(o=>o.rota&&o.em&&o.em<hj).map(o=>o.em).sort(); if(ds.length){ const y=ds[ds.length-1]; if(y!==addDays(hj,-1)) dAuto=y; } }catch(e){} } const P=torPer(TPp,U.per[U.sel]||dAuto||undefined); if(dAuto) P.lbl+=' (último dia com operação)'; const m=P.fim.slice(0,7); const tab=U.tab||'kpi';
-  const K=await torKpis(P); if(curView()!=='dpo-tor') return;
+  const TT=temTurno?TRN.find(x=>x[0]===U.turno[U.sel]):null; const t=TT?{...t0,ind:(t0.ind||[]).filter(i=>!/^turno /i.test(norm(i.area||''))||TT[3].test(norm(i.area||'')))}:t0; let dAuto=''; if(TPp==='D'&&!U.per[U.sel]){ /* D-1 = último dia com operação (pula domingo e feriado) */ const hj=todayStr(); if(!S.torDA||S.torDA.d!==hj){ try{ await torMemo('kpLoad',()=>kpLoad(false,true),120000); let y=''; (S.kpEfc||[]).forEach(d=>(d.rows||[]).forEach(r=>{ const em=r[1]; if(r[2]==='Rota'&&em&&em<hj&&em>y) y=em; })); S.torDA={d:hj,v:y&&y!==addDays(hj,-1)?y:''}; }catch(e){ S.torDA={d:hj,v:''}; } } dAuto=S.torDA.v; } const P=torPer(TPp,U.per[U.sel]||dAuto||undefined); if(dAuto) P.lbl+=' (último dia com operação)'; const m=P.fim.slice(0,7); const tab=U.tab||'kpi';
+  const NEED=torNeedOf((t.ind||[]).map(i=>({nome:i.nome}))); const K=torKState(P).R; const PEND=torPend(P,NEED); /* mostra na hora o que já está calculado; o resto vai aparecendo */
+  if(PEND.size){ S.torW=S.torW||{}; const wk=P.key+'|'+[...NEED].sort().join(','), sel0=U.sel; if(!S.torW[wk]){ S.torW[wk]=1; let tm; const again=()=>{ if(curView()==='dpo-tor'&&U.sel===sel0&&!document.querySelector('#v-dpo-tor input:focus')) renderDpoTor(); }; torKpis(P,NEED,()=>{ clearTimeout(tm); tm=setTimeout(again,400); }).then(()=>{ delete S.torW[wk]; clearTimeout(tm); again(); }); } }
   const IND=(t.ind||[]).map(i=>{ const hdr=!i.area&&/^[A-ZÁÉÍÓÚÇ ]+$/.test(i.nome); return {...i,hdr,ks:hdr?[]:torKey(i.nome)}; });
   const card=(i)=>{ if(i.hdr) return `<div style="grid-column:1/-1;font-weight:800;margin-top:6px;color:var(--text-muted)">${esc(i.nome)}</div>`;
     const ks=i.ks; const vals=ks.map(k=>[k,K[k],TOR_K.find(x=>x[0]===k)]).filter(x=>x[2]); const temV=vals.filter(x=>x[1]);
+    if(ks.length&&!ks.some(k=>K[k])&&ks.some(k=>PEND.has(k))) return `<div class="card torK" style="opacity:.8"><div class="note">${esc(i.area)}</div><div style="font-weight:700">${esc(i.nome)}</div><div class="note" style="margin-top:10px">⏳ calculando…</div></div>`;
     if(!ks.length) return `<div class="card torK" style="opacity:.75"><div class="note">${esc(i.area)}</div><div style="font-weight:700">${esc(i.nome)}</div><div class="note" style="margin-top:6px">⚪ sem dado no LogTower</div></div>`;
     return temV.length?temV.map(([k,x,d])=>{ const f=torFarol(x), dif=torMetaDif(k,x), bk=(S.torMeta||{})[k]; const cor=f==='g'?'#22c55e':f==='y'?'#f59e0b':f==='r'?'#ef4444':'var(--text-muted)';
       return `<div class="card torK" style="border-top:4px solid ${cor}"><div class="note">${esc(i.area)} · ${esc(i.nome)}</div><div style="font-weight:700;margin-top:2px">${esc(d[2])}</div><div style="font-size:30px;font-weight:800;color:${cor};margin:4px 0">${esc(x.t)}</div><div class="note">${esc(x.sub||'')}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px">${x.mt?`<span class="tag">meta LogTower: ${esc(x.mt)}</span>`:''}<span class="note">meta do Book:</span><input data-torbk="${k}" value="${esc(bk==null?'':bk)}" placeholder="—" style="width:70px;padding:2px 6px">${dif?'<span class="tag" style="background:rgba(239,68,68,.15);color:#f87171">⚠ meta diferente do Book</span>':''}</div><a class="lnk" style="font-size:12px" onclick="go('${d[3]}')">abrir ${esc(d[2])} →</a></div>`; }).join('')
@@ -5464,7 +5514,7 @@ async function renderDpoTor(){ const el=$('#v-dpo-tor'); if(!el.innerHTML.trim()
   $('#torVolta').onclick=()=>{ U.sel=null; renderDpoTor(); }; el.querySelectorAll('[data-torturno]').forEach(b=>b.onclick=()=>{ U.turno[U.sel]=b.dataset.torturno; renderDpoTor(); }); const sp=v=>{ U.per[U.sel]=v; renderDpoTor(); }; if($('#torPd')) $('#torPd').onchange=e=>sp(e.target.value); if($('#torPs')) $('#torPs').onchange=e=>sp(e.target.value); if($('#torPm')) $('#torPm').onchange=e=>sp(e.target.value);
   $('#torXl').onclick=()=>torXlModal(t.aba); if($('#torPa')) $('#torPa').onclick=()=>{ S.ui.paReu={sel:U.sel}; go('pa-reu'); }; el.querySelectorAll('[data-tort]').forEach(b=>b.onclick=()=>{ U.tab=b.dataset.tort; renderDpoTor(); });
   el.querySelectorAll('[data-torbk]').forEach(inp=>inp.onchange=async()=>{ const mt={k:Object.assign({},S.torMeta||{})}; const v=inp.value.trim(); if(v) mt.k[inp.dataset.torbk]=v; else delete mt.k[inp.dataset.torbk]; try{ await Store.set('dpo/tor-meta',mt); S.torMeta=mt.k; toast('Meta do Book salva'); renderDpoTor(); }catch(e){ toast('Não salvou: '+(e.message||e),5000); } });
-  $('#torApr').onclick=()=>torApresenta(TT?{...r,nome:r.nome+' · Turno '+TT[1]}:r,t,IND,K,ag,m,P); }
+  $('#torApr').onclick=async()=>{ if(PEND.size){ toast('Terminando de calcular os indicadores…'); await torKpis(P,NEED); } torApresenta(TT?{...r,nome:r.nome+' · Turno '+TT[1]}:r,t,IND,K,ag,m,P); }; }
 /* modo apresentação: capa, objetivos e farol em tela cheia; cada indicador abre a TELA REAL do LogTower (gráficos e acompanhamentos) com uma barra fina em cima — setas do teclado ou botões. Douglas 02/01/2027 */
 function torApresenta(r,t,IND,K,ag,m,P){ const SL=[]; const PL=P?P.lbl:kpMl(m);
   SL.push({h:`<div style="font-size:18px;opacity:.7">${esc(r.area)} · ${esc(PL)}</div><div style="font-size:46px;font-weight:800;margin:10px 0">${esc(r.nome)}</div><div style="font-size:18px">Dono: <b>${esc(t.dono||'—')}</b> · ${esc(String(r.dur||t.dur||'').replace(/:00$/,''))}</div><div style="font-size:15px;opacity:.75;margin-top:10px">${esc((t.part||[]).join(' · '))}</div>`,tit:'Capa'});
@@ -5508,7 +5558,7 @@ async function renderPaReu(){ const el=$('#v-pa-reu'); if(Store.mode==='init') r
     el.querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{ U.sel=+b.dataset.par; renderPaReu(); }); return; }
   const r=sel.r, t=sel.t||{}; U.per=U.per||{}; const P=torPer(sel.tp,U.per[sel.i]); const key=`pa/reu/${sel.i}/${P.key}`; let doc=null; try{ doc=await Store.get(key); }catch(e){} doc=doc||{reuniao:r.nome,per:P,itens:[]}; doc.itens=doc.itens||[];
   el.innerHTML='<div class="empty">Calculando os indicadores da '+esc(r.nome)+' ('+esc(P.lbl)+')…</div>';
-  const K=await torKpis(P); if(curView()!=='pa-reu') return; const prazo=(()=>{ const d=new Date(); d.setDate(d.getDate()+(sel.tp==='S'?7:30)); return d.toISOString().slice(0,10); })();
+  const K=await torKpis(P,torNeedOf((t.ind||[]).map(i=>({nome:i.nome})))); if(curView()!=='pa-reu') return; const prazo=(()=>{ const d=new Date(); d.setDate(d.getDate()+(sel.tp==='S'?7:30)); return d.toISOString().slice(0,10); })();
   /* sugestões: um plano macro por indicador da TOR fora da meta (farol vermelho ou amarelo) */
   const vistos=new Set(); (t.ind||[]).forEach(i=>torKey(i.nome).forEach(k=>{ const x=K[k]; if(!x||vistos.has(k)) return; vistos.add(k); const f=torFarol(x); if(f!=='r'&&f!=='y') return; const d=TOR_K.find(z=>z[0]===k); const id='s-'+k; if(doc.itens.some(o=>o.id===id)) return;
     const passos=(PA_MACRO[k]||['Analisar a tendência do período e os principais ofensores','Definir as ações estruturais com dono e prazo','Acompanhar no D-1 pelos Planos de Ação do Dia']).map((p,j)=>`${j+1}) ${p}.`).join('\n');
