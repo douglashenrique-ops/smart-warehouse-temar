@@ -7612,9 +7612,41 @@ const PA_RESP_EFC={'pendencia financeira':'Fagner Felipe','problema nf devolucao
 const PA_RESP_EFD={'footprint':'Wallison Mendes'};
 function paResp(area,motivo){ const n=motivo?norm(motivo):''; if(n){ const tab=area==='efd'?PA_RESP_EFD:PA_RESP_EFC; if(tab[n]) return tab[n]; if(/carga virada|absente|caminhao quebrado/.test(n)) return 'Wallison Mendes'; } return 'Douglas Henrique'; }
 function paSlug(s){ return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+/* ---- checks do Book DPO já existentes no LogTower, mas que faltavam no Plano de Ação do Dia (3.2 WQI · 3.5 Refugo · 5.3 WLP) ---- */
+async function wqiCur(){ try{
+  let Q=[],G,cfg={meta:500,mot:null}; Q=await Store.list('prej/qb'); G=await loadAgData(); Object.assign(cfg,(await Store.get('dpo/wqi-cfg'))||{}); if(!Q.length) return null;
+  const pm=(S.masters.pal&&S.masters.pal.data)||{}; const fh=c=>(pm[c]&&+pm[c][3])||0;
+  const L=[]; Q.forEach(d=>Object.values(d.rows||{}).forEach(r=>{ if(r[7]==='C') return; L.push({d:r[0],mot:r[2],nm:r[3],c:r[4],v:Math.abs(r[6]),hl:pjHl(r[4],r[5])}); }));
+  const MOT={}; L.forEach(x=>{ const o=MOT[x.mot]=MOT[x.mot]||{k:x.mot,nm:x.nm}; }); const motL=Object.values(MOT);
+  const sel=new Set(cfg.mot||motL.filter(o=>/perda|logist|avaria|quebra/i.test(o.nm)).map(o=>o.k)); const LP=L.filter(x=>sel.has(x.mot));
+  const ops=new Set(agCfg().opsSaida.map(String)); const ENT={};
+  Object.entries(G.saidas||{}).forEach(([it,o])=>Object.entries(o).forEach(([op,a])=>{ if(!ops.has(String(op))) return; a.forEach(([d,q])=>{ ENT[d]=(ENT[d]||0)+(+q||0)*fh(it); }); }));
+  const meses=[...new Set(LP.map(x=>x.d.slice(0,7)).concat(Object.keys(ENT).map(d=>d.slice(0,7))))].sort(); const m=meses[meses.length-1]; if(!m) return null;
+  const A=LP.filter(x=>x.d.startsWith(m)); const e=Object.entries(ENT).filter(([d])=>d.startsWith(m)).reduce((t,[,v])=>t+v,0); const hp=A.reduce((t,x)=>t+x.hl,0);
+  const g={}; A.forEach(x=>{ const y=g[x.c]=g[x.c]||{k:x.c,hl:0}; y.hl+=x.hl; });
+  return {m,ppm:e?hp/e*1e6:null,meta:cfg.meta,top:Object.values(g).sort((a,b)=>b.hl-a.hl).slice(0,5)};
+}catch(e){ return null; } }
+async function refugoCur(){ try{
+  let D=null,cfg={meta:0.85,ader:90}; D=await Store.get('prej/refugo'); Object.assign(cfg,(await Store.get('dpo/refugo-cfg'))||{}); if(!D) return null;
+  const A=D.garrafa||[]; const meses=[...new Set(A.map(x=>x.d.slice(0,7)).filter(Boolean))].sort(); const m=meses[meses.length-1]; if(!m) return null;
+  const AM=A.filter(x=>x.d.startsWith(m)); const af=AM.filter(x=>x.af>0); const a=af.reduce((t,x)=>t+x.af,0), r=af.reduce((t,x)=>t+(x.rf||0),0);
+  const bf={}; AM.forEach(x=>(bf[x.fab]=bf[x.fab]||[]).push(x));
+  const FL=Object.entries(bf).map(([k,L])=>{ const af2=L.filter(x=>x.af>0); const a2=af2.reduce((t,x)=>t+x.af,0), r2=af2.reduce((t,x)=>t+(x.rf||0),0); return {k,ix:a2?r2/a2*100:null}; }).sort((x,y)=>(y.ix||0)-(x.ix||0));
+  return {m,ix:a?r/a*100:null,meta:cfg.meta,top:FL.filter(o=>o.ix!=null&&o.ix>cfg.meta).slice(0,5)};
+}catch(e){ return null; } }
+async function wlpCur(){ try{
+  await esLoad(); const G=await loadAgData(); const pm=(S.masters.pal&&S.masters.pal.data)||{}; const HL={};
+  Object.entries(G.saidas||{}).forEach(([it,ops])=>{ const fh=(pm[it]&&pm[it][3])||0; Object.values(ops).forEach(a=>a.forEach(([d,q])=>{ HL[d]=(HL[d]||0)+(+q||0)*fh; })); });
+  const P=((S.esDoc&&S.esDoc.pessoas)||[]).filter(p=>p.st==='ativo');
+  const HH=d=>{ const dt=new Date(d+'T12:00:00'), w=esWeekOf(dt), i=(dt.getDay()+6)%7; let t=0; P.forEach(p=>{ if(!esWorks(p,w,i)) return; const mi=esDur(p.h[ES_D[i]]); if(mi) t+=mi/60; }); return t; };
+  const ds=Object.keys(HL).filter(d=>HL[d]>0).sort().slice(-62); const M={};
+  ds.forEach(d=>{ const m=d.slice(0,7); const o=M[m]=M[m]||{m,hl:0,h:0}; o.hl+=HL[d]; o.h+=HH(d); });
+  const ML=Object.values(M).map(o=>Object.assign(o,{wlp:o.h?o.hl/o.h:null})); const cur=ML[ML.length-1]; if(!cur) return null;
+  const cfg=Object.assign({meta:null},(await Store.get('kpi/wlp-cfg').catch(()=>null))||{}); return {m:cur.m,wlp:cur.wlp,meta:cfg.meta};
+}catch(e){ return null; } }
 async function paItens(){
   await Promise.all([kpLoad(false,true),esLoad(),kjLoad()]); const M=S.kpCfg.meta;
-  const [ce,dpo,val]=await Promise.all([ckCe(),ckDpo(),ckVal()]);
+  const [ce,dpo,val,wqi,refugo,wlp]=await Promise.all([ckCe(),ckDpo(),ckVal(),wqiCur(),refugoCur(),wlpCur()]);
   const hojeS=todayStr();
   const maps=kpMaps().filter(o=>o.rota&&!o.ng);
   const rC=maps.filter(o=>o.okC!=null&&!o.xC), rD=maps.filter(o=>o.okD!=null&&!o.xD);
@@ -7720,6 +7752,32 @@ ${linhas}
 Só aprovar depois de gerar o vale para o motorista. Tratar com o time de distribuição para reduzir esse tipo de solicitação.`,'pj-trc',TR,'Wallison Mendes',paCopia('Wallison Mendes'));
     }
   }catch(e){}
+  /* Book DPO · itens que exigem plano de ação obrigatório e que o LogTower já mede (3.2 WQI · 3.5 Refugo · 5.3 WLP) */
+  if(wqi&&wqi.ppm!=null&&wqi.meta&&wqi.ppm>wqi.meta){
+    const linhas=(wqi.top||[]).map(o=>`• ${o.k} ${(typeof prodName==='function'&&prodName(o.k))||''} — ${DW_1(o.hl)} hl perdidos`).join('\n')||'• sem concentração clara por produto.';
+    push('wqi',`WQI acima da meta (${kpMl(wqi.m)})`,'Armazém',`${DW_F(Math.round(wqi.ppm))} PPM · meta ${DW_F(wqi.meta)} PPM`,
+`Objetivo: reverter o WQI (quebras e perdas do armazém), hoje em ${DW_F(Math.round(wqi.ppm))} PPM, acima da meta (${DW_F(wqi.meta)} PPM), referente a ${kpMl(wqi.m)}.
+
+Produtos que mais pesaram na perda:
+${linhas}
+
+Analisar a causa da quebra (manuseio, empilhamento, embalagem) produto a produto e tratar com o time do armazém para reduzir.`,'w-quebra',TR,'Douglas Henrique',paCopia('Douglas Henrique'));
+  }
+  if(refugo&&refugo.ix!=null&&refugo.meta&&refugo.ix>refugo.meta){
+    const linhas=(refugo.top||[]).map(o=>`• Fábrica ${o.k}: índice de refugo ${DW_1(o.ix)}%`).join('\n')||'• sem concentração clara por fábrica.';
+    push('refugo',`Índice de refugo acima da meta (${kpMl(refugo.m)})`,'Armazém',`${DW_1(refugo.ix)}% · meta ${refugo.meta}%`,
+`Objetivo: reverter o índice de refugo de vasilhame (garrafa), hoje em ${DW_1(refugo.ix)}%, acima da meta (${refugo.meta}%), referente a ${kpMl(refugo.m)}.
+
+${linhas}
+
+Revisar a triagem/separação de vasilhame antes do envio à fábrica e tratar com o time do armazém para reduzir.`,'w-pavg',TR,'Douglas Henrique',paCopia('Douglas Henrique'));
+  }
+  if(wlp&&wlp.meta&&wlp.wlp!=null&&wlp.wlp<wlp.meta){
+    push('wlp',`WLP abaixo da meta (${kpMl(wlp.m)})`,'Armazém',`${DW_1(wlp.wlp)} hl/HH · meta ${DW_1(wlp.meta)}`,
+`Objetivo: reverter o WLP (produtividade do armazém), hoje em ${DW_1(wlp.wlp)} hl/HH, abaixo da meta (${DW_1(wlp.meta)} hl/HH), referente a ${kpMl(wlp.m)}.
+
+Ajustar a escala/dimensionamento ao volume previsto e acompanhar o WLP diário até voltar a bater a meta.`,'dpo-wlp',TR,'Douglas Henrique',paCopia('Douglas Henrique'));
+  }
   return IT;
 }
 
