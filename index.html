@@ -7706,6 +7706,20 @@ Realizar ETO junto com o(s) colaborador(es) acima e acompanhar o índice diário
 1) Confirmar a necessidade (QLP) por função e turno.
 2) Abrir processo seletivo/realocação para cobrir a falta.
 3) Acompanhar até o quadro ficar completo.`,'gp-equipe',TR);
+  try{
+    const L0trc=await trcLoad(); await trcImpMark(L0trc);
+    const IMp=L0trc.filter(x=>x.tp==='R'&&x.imp&&/pend/i.test(x.st));
+    if(IMp.length){
+      const brl2=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+      const linhas=IMp.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>`• Solicitação ${x.s} · cliente ${x.nc||x.cli||'—'} · mapa origem ${x.mo} · motorista ${nm2t(x.mot||'')||'—'} · produto(s) reconferido(s): ${x.imp.its.join(', ')} · ${brl2(x.v)} · aberta em ${brDate(x.d)}`).join('\n');
+      push('trc-imp','Reposições já conferidas (WMS + duplo check)','Distribuição',`${IMp.length} pendente${IMp.length>1?'s':''}`,
+`${IMp.length} reposiç${IMp.length>1?'ões foram abertas':'ão foi aberta'} para produto que o WMS já conferiu e o duplo check já reconferiu certo:
+
+${linhas}
+
+Só aprovar depois de gerar o vale para o motorista. Tratar com o time de distribuição para reduzir esse tipo de solicitação.`,'pj-trc',TR,'Wallison Mendes',paCopia('Wallison Mendes'));
+    }
+  }catch(e){}
   return IT;
 }
 
