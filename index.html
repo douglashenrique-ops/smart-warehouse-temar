@@ -4954,6 +4954,10 @@ async function renderDsr(){ const el=$('#v-gp-dsr'), U=S.ui.pd=S.ui.pd||{}; if(!
   mkChart('pdC2',{type:'bar',data:{labels:top.map(o=>o.nome.split(' ').slice(0,2).join(' ')),datasets:[{data:top.map(o=>o.min/60),backgroundColor:'#f59e0b',borderRadius:4,maxBarThickness:20}]},options:Object.assign(op(c=>{ const o=top[c.dataIndex]; return [` ${ptH(o.min)} em ${o.n} DSR`,...(V$?[` A receber: ${o.v==null?'sem remuneração cadastrada':remRS(o.v)}`]:[])]; },i=>{ U.q=Q===top[i].cad?'':top[i].cad; renderDsr(); }),{indexAxis:'y',scales:{x:{beginAtZero:true,grid:{color:G}},y:{grid:{display:false}}}})});
   gpTx('pdTu'); $('#pdTu').onchange=e=>{ U.tu=e.target.value; renderDsr(); };
   $('#pdSel').onclick=()=>{ U.selOpen=!U.selOpen; renderDsr(); };
+  /* congela Colaborador, Total, Valor e DSR ao rolar as datas para a direita (Douglas 02/01/2027) */
+  { const tb=el.querySelector('.pdT'); if(tb){ const N=V$?4:3; const fz=()=>{ const hr=tb.querySelector('thead tr'); if(!hr) return; let x=0; const L=[]; for(let i=0;i<N;i++){ const c=hr.children[i]; if(!c) break; L.push(x); x+=c.getBoundingClientRect().width; }
+      tb.querySelectorAll('tr').forEach(tr=>{ for(let i=0;i<N&&i<tr.children.length;i++){ const c=tr.children[i]; if(c.colSpan>1) break; c.style.position='sticky'; c.style.left=L[i]+'px'; c.style.zIndex=c.tagName==='TH'?4:2; c.style.background=c.tagName==='TH'?'var(--surface-3)':'var(--surface-2)'; if(i===N-1) c.style.boxShadow='2px 0 0 rgba(148,163,184,.35)'; } }); };
+    fz(); requestAnimationFrame(fz); } }
   el.querySelectorAll('[data-psel]').forEach(c=>c.onchange=()=>{ const st=new Set((U.sel||[]).map(String)); c.checked?st.add(c.dataset.psel):st.delete(c.dataset.psel); U.sel=[...st]; if(U.selOn===undefined) U.selOn=true; renderDsr(); });
   if($('#pdSelAll')) $('#pdSelAll').onclick=()=>{ const st=new Set((U.sel||[]).map(String)); pessoas.filter(o=>!PQ||norm(o.nome+' '+o.cad+' '+(o.w.funcao||'')).includes(PQ)).forEach(o=>st.add(o.cad)); U.sel=[...st]; renderDsr(); };
   if($('#pdSelNone')) $('#pdSelNone').onclick=()=>{ U.sel=[]; renderDsr(); }; if($('#pdSelOn')) $('#pdSelOn').onchange=e=>{ U.selOn=e.target.checked; renderDsr(); };
